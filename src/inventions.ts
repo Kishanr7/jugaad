@@ -1,5 +1,5 @@
-import { anchor } from './parts'
-import type { Anchor, Build, Frame, JointKind, Kind } from './types'
+import { anchor, PARTS } from './parts'
+import type { Anchor, Build, Frame, JointKind, Kind, Pose } from './types'
 
 // Use the editor's five snap points so every joint starts where a player could put it.
 function workshop() {
@@ -69,6 +69,11 @@ function kanchaExpress() {
   fit('trailer', 0, 'fan', 1, 'fan', 18)
   link('head', 0, 'aft', 0, 'rope')
 
+  // This loose tray rocks on the sloping shelf, then slides onto the train.
+  put('basket', 'bamboo', 1008, 289, 22)
+  fit('basket', 1, 'lip', 2, 'roller', 4)
+  fit('basket', 2, 'rail', 2, 'bamboo', 6)
+
   for (let y = 0; y < 4; y++) {
     for (let x = 0; x < 6; x++) put('m' + y + x, 'marble', 332 + x * 32 + 6 * (y % 2), 392 - y * 31)
   }
@@ -103,9 +108,14 @@ function dabbaAirways() {
 
 export const inventions: { id: string; name: string; line: string; build: Build }[] = [
   { id: 'sky-catch', name: 'Ladoo League', line: 'One tyre bowls. A belan bats. Can the balloon catch it?', build: skyCatch() },
-  { id: 'kancha-express', name: 'Kancha Express', line: 'The train pulls out. The last coach blows the roof off.', build: kanchaExpress() },
+  { id: 'kancha-express', name: 'Kancha Express', line: 'Can the last coach blow all four ladoos into the tray?', build: kanchaExpress() },
   { id: 'dabba-air', name: 'Dabba Airways', line: 'Two cookers, ten belans and one flying lunch.', build: dabbaAirways() }
 ]
+
+// Signed distance from a moving beam, positive on its top side.
+function above(beam: Pose, p: Pose) {
+  return (p.x - beam.x) * Math.sin(beam.angle) - (p.y - beam.y) * Math.cos(beam.angle)
+}
 
 // Look for the trick itself, even if a player has changed its timing.
 export function trickWorked(id: string, { poses }: Frame): boolean {
@@ -116,10 +126,22 @@ export function trickWorked(id: string, { poses }: Frame): boolean {
     return !!ball && !!basket && Math.hypot(ball.x - basket.x, ball.y - basket.y) < 19
   }
   if (id === 'kancha-express') {
-    let airborne = 0
+    const { basket, lip, rail, hatch, l0, l1, l2, l3 } = poses
+    if (!basket || !lip || !rail || !hatch) return false
+    // The loaded tray settles across the rear wheels and the marbles on the deck.
+    const clearance = above(hatch, basket)
+    if (Math.abs(basket.x - hatch.x) > PARTS.bamboo.w / 2 || clearance < 0 || clearance > 62) return false
+    const inside = (p: Pose) => {
+      if (!p) return false
+      const height = above(basket, p)
+      const floor = PARTS.bamboo.h / 2
+      return height > floor && height < floor + PARTS.roller.w
+        && above(lip, p) > PARTS.roller.h / 2 && above(rail, p) < -floor
+    }
+    if (![l0, l1, l2, l3].every(inside)) return false
+    let marbles = 0
     for (const key in poses) {
-      const p = poses[key]
-      if (/^[lm]\d/.test(key) && p.x > 730 && p.y < 180 && ++airborne >= 8) return true
+      if (/^m\d/.test(key) && inside(poses[key]) && ++marbles >= 3) return true
     }
   }
   return false

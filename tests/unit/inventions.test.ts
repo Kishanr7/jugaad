@@ -22,14 +22,14 @@ test.each(inventions)('$name fits the sandbox and snaps to real parts', ({ build
   }
 })
 
-function play(id: string) {
+function play(id: string, earliest = 180, latest = 240) {
   const { build } = inventions.find(item => item.id === id)!
   const run = createRun(sandbox, build)
   try {
-    const frames = [run.frame(), ...Array.from({ length: 420 }, () => run.step())]
+    const frames = [run.frame(), ...Array.from({ length: Math.max(420, latest + 120) }, () => run.step())]
     const payoff = frames.findIndex(f => trickWorked(id, f))
-    expect(payoff).toBeGreaterThan(180)
-    expect(payoff).toBeLessThanOrEqual(240)
+    expect(payoff).toBeGreaterThan(earliest)
+    expect(payoff).toBeLessThanOrEqual(latest)
     expect(trickWorked(id, { ...frames[payoff], poses: {} })).toBe(false)
     return frames
   } finally {
@@ -45,12 +45,22 @@ test('a tyre launches a ladoo and its weight brings the balloon down', () => {
   expect(trickWorked('sky-catch', frames[420])).toBe(true)
 })
 
-test('the train withdraws the floor before the lid opens and the cargo flies across', () => {
-  const frames = play('kancha-express')
+test('Kancha Express waits for the loaded tray to rock down onto the train', () => {
+  const id = 'kancha-express'
+  const frames = play(id, 405, 425)
   expect(frames[120].poses.hatch.x).toBeGreaterThan(650)
   expect(frames[180].poses.roof.angle).toBeLessThan(-0.8)
   expect(frames[240].poses.motor.x).toBeGreaterThan(1080)
-  expect(trickWorked('kancha-express', frames[240])).toBe(true)
+  expect(frames[330].poses.basket.angle).toBeGreaterThan(0.4)
+  expect(trickWorked(id, frames[330])).toBe(false)
+  const landed = frames[540]
+  expect(landed.poses.basket.y).toBeGreaterThan(350)
+  expect(trickWorked(id, landed)).toBe(true)
+  // The same train and tray positions alone cannot earn the catch.
+  const { l3, ...missingSweet } = landed.poses
+  expect(trickWorked(id, { ...landed, poses: missingSweet })).toBe(false)
+  const noMarbles = Object.fromEntries(Object.entries(landed.poses).filter(([key]) => !/^m\d/.test(key)))
+  expect(trickWorked(id, { ...landed, poses: noMarbles })).toBe(false)
 })
 
 test('the cooker whistle starts a flight that tips ten belans in order', () => {
