@@ -105,8 +105,6 @@ function skyline(p:Paper,chhat:boolean) {
       }
     })
   }
-  const palette = chhat ? ['#af6677','#be6f79','#955566'] : ['#f0b87f','#f2ce99','#da9f6b']
-  for(let i=0;i<13;i++) block(p,i*98,(chhat?320:360)+(i*27)%42,98,palette[i%2],palette[0],palette[2])
 }
 
 export function outdoors(p:Paper,chhat:boolean) {
@@ -125,6 +123,12 @@ export function outdoors(p:Paper,chhat:boolean) {
   cloud(p,585,115,.46)
   p.line('M702 146 q9 -3 15 5 q4 -9 14 -9 M746 119 q9 -2 15 5 q4 -10 16 -10 M743 161 q5 -2 10 4 q4 -7 11 -7','#86543caa',2.7)
   skyline(p,chhat)
+  p.box(0,417,1200,183,chhat?'#b8747c':'#ffd095')
+}
+
+export function neighbourhood(p:Paper,chhat:boolean) {
+  const palette = chhat ? ['#af6677','#be6f79','#955566'] : ['#f0b87f','#f2ce99','#da9f6b']
+  for(let i=0;i<13;i++) block(p,i*98,(chhat?320:360)+(i*27)%42,98,palette[i%2],palette[0],palette[2])
   if(chhat) {
     p.box(0,417,1200,183,'#b8747c')
     return

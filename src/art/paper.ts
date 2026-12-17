@@ -83,13 +83,13 @@ export class Paper {
     draw()
     c.restore()
   }
-  shadow(draw:()=>void, span=5, colour='#5b201a50') {
+  shadow(draw:()=>void, span=5, colour='#5520326b') {
     const c = this.c
     c.save()
-    c.shadowOffsetX = span * .55 * dpi
+    c.shadowOffsetX = -span * .82 * dpi
     c.shadowOffsetY = span * dpi
     c.shadowColor = colour
-    c.shadowBlur = span * 1.15 * dpi
+    c.shadowBlur = span * .77 * dpi
     draw()
     c.restore()
   }

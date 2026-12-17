@@ -16,18 +16,26 @@ function mango(p:Paper,x:number,y:number,s:number) {
   },0,s)
 }
 
-function windowView(p:Paper) {
+export function garden(p:Paper) {
+  p.box(0,0,1200,600,p.grad(0,12,0,260,'#78cec9','#f9e6ae'))
   p.at(850,40,()=>{
-    p.shadow(()=>p.box(0,0,322,269,'#b35832',4,mahogany,4),9)
-    p.box(14,15,294,239,p.grad(0,12,0,260,'#78cec9','#f9e6ae'),1,mahogany,3)
-    p.path('M14 225 Q29 206 57 213 Q89 158 141 205 Q174 175 207 202 Q224 173 258 188 L308 113 V254 H14Z','#b7c76b')
-    p.path('M308 254 Q267 106 48 84 Q100 86 147 94 Q78 42 92 20 Q149 85 226 107 Q263 112 308 170Z','#915638')
-    p.path('M15 17 H306 V116 Q278 134 260 102 Q225 127 195 86 Q123 81 113 52 Q79 74 62 53 Q33 71 15 46Z','#609e55')
-    p.path('M15 17 H306 V91 Q250 89 237 76 Q203 84 171 44 Q150 78 131 52 Q113 34 91 37 Q82 48 55 37 Q24 52 15 31Z','#327958')
+    p.path('M-23 225 Q29 206 57 213 Q89 158 141 205 Q174 175 207 202 Q224 173 258 188 L351 113 V317 H-23Z','#b7c76b')
+    p.path('M337 291 Q267 106 48 84 Q100 86 147 94 Q78 42 92 20 Q149 85 226 107 Q263 112 341 164Z','#915638')
+    p.path('M-28 -40 H360 V116 Q278 134 260 102 Q225 127 195 86 Q123 81 113 52 Q79 74 62 53 Q33 71 -28 46Z','#609e55')
+    p.path('M-28 -40 H360 V91 Q250 89 237 76 Q203 84 171 44 Q150 78 131 52 Q113 34 91 37 Q82 48 55 37 Q24 52 -28 31Z','#327958')
     mango(p,94,91,.96)
     mango(p,211,137,1)
     mango(p,260,85,.8)
     mango(p,59,112,.7)
+  },-.01)
+}
+
+function windowView(p:Paper) {
+  p.at(850,40,()=>{
+    p.shadow(()=>p.box(0,0,322,269,'#b35832',4,mahogany,4),9)
+    // An actual aperture. The garden can move independently of the window.
+    p.c.clearRect(14,15,294,239)
+    p.box(14,15,294,239,'',1,mahogany,3)
     p.box(153,9,12,255,'#c47841',1,mahogany,2)
     p.line('M14 173 H308 M14 217 H308','#845633',5)
     p.line('M6 257 V9 H313','#edb874',4)
