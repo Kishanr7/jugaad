@@ -112,7 +112,7 @@ function chassis(m:Model) {
     for(const [x,y] of [[-168,-60],[37,-45]]) {
       for(const k of [-1,1]) m.rod([x+k*25,-85,z],[x,y,z],4.5,ochre,7)
       m.rod([x,y,0],[x,y,side*60],5,iron)
-      m.group(x,y,side*59,side<0?0:PI,()=>wheel(m,-y,x<0))
+      m.group(x,y,side*59,side<0?0:PI,()=>m.spin(0,0,0,y,()=>wheel(m,-y,x<0)))
     }
   }
   for(const x of [-202,-63,68]) {

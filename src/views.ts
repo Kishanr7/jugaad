@@ -18,7 +18,7 @@ export function copy(cv:HTMLCanvasElement,style=''){
   return out
 }
 function worldArt(target:HTMLElement,world:WorldName) {
-  if(world!=='Rasoi'&&canLight()){
+  if(canLight()){
     target.append(copy(diorama(world,{width:960,focus:260,aperture:4})))
     return
   }

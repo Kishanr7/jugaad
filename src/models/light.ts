@@ -25,7 +25,7 @@ export const cameraVertex=`#version 300 es
   void main(){
     pos=point;
     if(wheel.z!=0.){
-      float a=clock*wheel.z;
+      float a=wheel.z<0.?roll/(-wheel.z):clock*wheel.z;
       pos.xy=mat2(cos(a),sin(a),-sin(a),cos(a))*(point.xy-wheel.xy)+wheel.xy;
     }
     pos.x+=roll;

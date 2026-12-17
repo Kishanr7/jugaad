@@ -132,11 +132,11 @@ export class Stage {
     this.board.addChild(this.scenery)
     const sheet=(tex:Texture,w:number,h:number,x=600,y=300)=>this.sprite(tex,w,h,x,y,this.scenery)
     if(this.stall)this.stall.visible=false
-    if(l.world!=='Rasoi'&&canLight()){
+    if(canLight()){
       if(!this.stall&&l.world==='Gali'&&l.goal?.kind==='deliver')
         this.stall=this.app.stage.addChild(passingStall())
       const width=Math.round(Math.min(900,Math.max(540,720*this.scale*dpr)))*2
-      this.set=new SetView(l,l.world==='Chhat',width)
+      this.set=new SetView(l,width)
       this.scenery.addChild(this.set.layer)
       this.depth.mount(l)
     }else{

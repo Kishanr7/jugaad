@@ -77,6 +77,14 @@ function studio(canvas:HTMLCanvasElement){
     gl.uniform3f(m('eye'),ex,ey,-f)
     gl.uniform3f(m('board'),x,y,zoom)
     gl.uniform1f(m('clock'),time)
+    function draw(){
+      if(actor){
+        gl.drawArrays(gl.TRIANGLES,0,actor)
+        gl.uniform1f(m('roll'),opts.roll??0)
+        gl.drawArrays(gl.TRIANGLES,actor,count-actor)
+        gl.uniform1f(m('roll'),0)
+      }else gl.drawArrays(gl.TRIANGLES,0,count)
+    }
     if(current!==key){
       const obj=make()
       count=obj.size/stride
@@ -89,13 +97,15 @@ function studio(canvas:HTMLCanvasElement){
       const a=roof?-.73:-.54, b=roof?-.64:-.87, c=roof?-.235:-.51, n=Math.hypot(a,b,c)
       gl.uniform3f(m('sun'),a/n,b/n,c/n)
       gl.uniform1f(m('roof'),+roof)
+    }
+    if(current!==key||actor){
       gl.activeTexture(gl.TEXTURE0)
       gl.bindTexture(gl.TEXTURE_2D,null)
       gl.bindFramebuffer(gl.FRAMEBUFFER,light)
       gl.viewport(0,0,2048,2048)
       gl.clear(gl.DEPTH_BUFFER_BIT)
       gl.uniform1i(m('shadowPass'),1)
-      gl.drawArrays(gl.TRIANGLES,0,count)
+      draw()
       gl.bindTexture(gl.TEXTURE_2D,shadow)
       gl.uniform1i(m('shadowPass'),0)
       current=key
@@ -108,12 +118,7 @@ function studio(canvas:HTMLCanvasElement){
     }
     gl.viewport(0,0,width,height)
     gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT)
-    if(actor){
-      gl.drawArrays(gl.TRIANGLES,0,actor)
-      gl.uniform1f(m('roll'),opts.roll??0)
-      gl.drawArrays(gl.TRIANGLES,actor,count-actor)
-      gl.uniform1f(m('roll'),0)
-    }else gl.drawArrays(gl.TRIANGLES,0,count)
+    draw()
     gl.bindFramebuffer(gl.FRAMEBUFFER,null)
     gl.disable(gl.DEPTH_TEST)
     film.use()

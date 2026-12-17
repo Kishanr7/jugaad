@@ -2,9 +2,10 @@ import { frame } from './support'
 import { Model } from './model'
 import { shoot, type Shot } from './camera'
 import { buildGali } from './gali'
+import { buildRasoi } from './rasoi'
 import { buildChhat } from './chhat'
 import { buildCart } from './cart'
-import type { Level,Platform } from '../types'
+import type { Level,Platform,WorldName } from '../types'
 
 let capable:boolean|undefined
 export function canLight(){
@@ -35,11 +36,12 @@ function platform(m:Model,p:Platform,roof:boolean){
     }
   },(p.rot||0)*Math.PI/12)
 }
-export function diorama(world:'Gali'|'Chhat',opts:Shot,level?:Level,hero=false){
+export function diorama(world:WorldName,opts:Shot,level?:Level,hero=false){
   const roof=world==='Chhat'
   return shoot(world+(hero?'-cart':level?.id??'-preview'),()=>{
     const m=new Model()
     if(roof)buildChhat(m)
+    else if(world==='Rasoi')buildRasoi(m)
     else buildGali(m)
     if(hero){
       m.box(600,561,-121,2400,20,220,'#ad8764:brick')
