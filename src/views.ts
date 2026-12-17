@@ -71,6 +71,7 @@ export function bench(l:Level,label:string,book:RecordBook){
   root.innerHTML=`<header class="hud">
     ${tool('back','Back','back')}
     <div class="mission"><div><b>${label}</b> ${l.title}</div><span>${l.task}</span></div>
+    <div id="payoff" role="status"></div>
     ${!l.goal ? btn('ideas','Ideas','bulb','yellow ideas') : !l.id.startsWith('daily')?tool('hint','Hint','bulb','yellow ideas'):''}
     ${l.goal?tool('track','Follow cargo','track','follow'):''}
     <div id="money" aria-label="Cost and budget"></div>
@@ -80,7 +81,6 @@ export function bench(l:Level,label:string,book:RecordBook){
     </header>
     <div id="desk"><div id="stage">
       <div class="tips" id="tip"></div>
-      <div id="payoff" role="status"></div>
       <div id="handle">${tool('rotate','Rotate 15°','rotate','yellow')}${tool('flip','Flip','flip')}${tool('delete','Delete','trash','red')}</div>
       <div id="camera">${tool('fit','Reset zoom','fit')}</div>
       ${!l.goal?`<div class="weather">${tool('wind','Wind','wind')}${tool('rain','Rain','rain')}</div>`:''}

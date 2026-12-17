@@ -76,16 +76,44 @@ function kanchaExpress() {
   return build
 }
 
+function dabbaAirways() {
+  const { build, put, fit, link } = workshop()
+  // Four balloons balance both beams, both cookers and a swinging tiffin.
+  put('leftWing', 'bamboo', 602, 103)
+  fit('leftWing', 2, 'rightWing', 1, 'bamboo')
+  fit('leftWing', 1, 'air1', 4, 'balloon')
+  fit('leftWing', 3, 'air2', 4, 'balloon')
+  fit('rightWing', 3, 'air3', 4, 'balloon')
+  fit('rightWing', 2, 'air4', 4, 'balloon')
+  fit('leftWing', 4, 'boiler', 2, 'cooker', 18)
+  fit('rightWing', 4, 'pot', 2, 'cooker', 18)
+  put('lunch', 'tiffin', 710, 245)
+  link('leftWing', 2, 'lunch', 3, 'rope')
+
+  put('table', 'almirah', 415, 476)
+  put('desk', 'almirah', 589, 476)
+  fit('table', 3, 'left', 4, 'plank')
+  fit('left', 2, 'right', 1, 'plank')
+  for (let i = 0; i < 7; i++) put('pin' + i, 'roller', 658 - i * 53, 323, 6)
+  for (let i = 7; i < 10; i++) put('pin' + i, 'roller', 124 + (9 - i) * 82, 350, 6)
+  put('sweet', 'ladoo', 116, 271)
+  put('bowl', 'bucket', 67, 369)
+  return build
+}
+
 export const inventions: { id: string; name: string; line: string; build: Build }[] = [
   { id: 'sky-catch', name: 'Ladoo League', line: 'One tyre bowls. A belan bats. Can the balloon catch it?', build: skyCatch() },
-  { id: 'kancha-express', name: 'Kancha Express', line: 'The train pulls out. The last coach blows the roof off.', build: kanchaExpress() }
+  { id: 'kancha-express', name: 'Kancha Express', line: 'The train pulls out. The last coach blows the roof off.', build: kanchaExpress() },
+  { id: 'dabba-air', name: 'Dabba Airways', line: 'Two cookers, ten belans and one flying lunch.', build: dabbaAirways() }
 ]
 
 // Look for the trick itself, even if a player has changed its timing.
 export function trickWorked(id: string, { poses }: Frame): boolean {
-  if (id === 'sky-catch') {
-    const { ball, basket } = poses
-    return !!ball && !!basket && Math.hypot(ball.x - basket.x, ball.y - basket.y) < 15
+  if (id === 'sky-catch' || id === 'dabba-air') {
+    const ball = id === 'sky-catch' ? poses.ball : poses.sweet
+    const basket = id === 'sky-catch' ? poses.basket : poses.bowl
+    // A resting ladoo can sit 14 px off-centre and 10 px below the bucket's centre.
+    return !!ball && !!basket && Math.hypot(ball.x - basket.x, ball.y - basket.y) < 19
   }
   if (id === 'kancha-express') {
     let airborne = 0

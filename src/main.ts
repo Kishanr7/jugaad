@@ -236,9 +236,9 @@ function payoff(f:Frame){
   if(!trick||trickStep||!trickWorked(trick,f))return
   trickStep=f.step
   const sign=document.createElement('b')
-  sign.textContent=trick==='sky-catch'?'What a catch!':trick==='kancha-express'?'All aboard!':'Lift-off!'
+  sign.textContent=trick==='sky-catch'?'What a catch!':trick==='kancha-express'?'All aboard!':'Lunch delivered!'
   el('payoff').replaceChildren(sign)
-  const catchPoint=f.poses.basket||{x:841,y:286}
+  const catchPoint=f.poses.basket||f.poses.bowl||{x:841,y:286}
   stage.burst(catchPoint,'confetti')
   audio.play('win')
   window.setTimeout(()=>sign.remove(),1900)
@@ -295,7 +295,7 @@ function finish(f:Frame){
     const b=panel.querySelector<HTMLButtonElement>('[data-do=bill]')
     if(b) b.disabled=false
   }).catch(()=>toast('Could not print the bill.'))
-  window.setTimeout(()=>{if(stamp===id&&run?.frame()===f&&tape?.view===f&&!panel.open)results(f)},motion.matches?0:580)
+  window.setTimeout(()=>{if(stamp===id&&run?.frame()===f&&tape?.view===f&&!panel.open&&!recording)results(f)},motion.matches?0:580)
 }
 function results(f:Frame){
   const ok=f.status==='success', s=score(level,editor.build)
@@ -387,7 +387,7 @@ async function clip(){
   finally{
     preview.free()
     if(!token.signal.aborted && run){
-      recording=undefined;timer(run.frame());update()
+      recording=undefined;timer(tape?.view??run.frame());update()
       if(finished)results(run.frame())
     }
   }

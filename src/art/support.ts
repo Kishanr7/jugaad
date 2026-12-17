@@ -74,7 +74,7 @@ export function trestleArt(world:WorldName,platforms:Platform[]) {
     let side=plank.x<600?1:-1
     const outer=plank.x+side*(21-plank.w/2)
     if((outer>165 && outer<255)||(outer>1023 && outer<1163)) side*=-1
-    const a=(plank.rot||0)*Math.PI/180
+    const a=(plank.rot||0)*Math.PI/12
     const dx=side*(20-plank.w/2)
     const x=plank.x+dx*Math.cos(a)-plank.h*.5*Math.sin(a)
     const top=plank.y+dx*Math.sin(a)+plank.h*.5*Math.cos(a)
