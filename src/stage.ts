@@ -1,11 +1,13 @@
 import { Application, Container, Graphics, Sprite, Texture } from 'pixi.js'
-import { background, partArt, platformArt, supportArt, trestleArt } from './art'
+import { background, partArt, supportArt, trestleArt } from './art'
+import { platformFace } from './art/support'
 import { anchor, localAnchor, PARTS } from './parts'
 import { dots, type Editor } from './editor'
 import type { Frame, JointKind, Level, Part, Point } from './types'
 import { GoalSign } from './fx/goal'
 import { Motion } from './fx/motion'
 import { Depth } from './fx/depth'
+import { Foreground } from './fx/foreground'
 import { Scraps, type Burst } from './fx/scraps'
 import { bake, cream, dpr, ink } from './fx/paper'
 
@@ -36,6 +38,7 @@ export class Stage {
   private trace=new Graphics()
   private motion=new Motion()
   private depth=new Depth()
+  private foreground=new Foreground()
   private sprites=new Map<string,Sprite>()
   private goal?:GoalSign
   private lastIdle=0
@@ -64,7 +67,7 @@ export class Stage {
       throw new Error('WebGL required')
     await this.app.init({preference:'webgl',width:1200,height:600,resolution:dpr,autoStart:false,
       background:'#fbe0a8',eventMode:'none',antialias:false,manageImports:false})
-    this.app.stage.addChild(this.board)
+    this.app.stage.addChild(this.board,this.foreground)
     this.canvas.setAttribute('aria-label','Contraption workbench')
     this.canvas.tabIndex=0
     return this
@@ -121,7 +124,7 @@ export class Stage {
     for(const p of l.platforms)
       sheet(Texture.from(supportArt(l.world,p.w,p.h)),p.w+48,p.h+128,p.x,p.y).rotation=(p.rot||0)*rad
     for(const p of l.platforms)
-      sheet(Texture.from(platformArt(p.w,p.h)),p.w+20,p.h+20,p.x,p.y).rotation=(p.rot||0)*rad
+      sheet(Texture.from(platformFace(l.world,p.w,p.h)),p.w+20,p.h+20,p.x,p.y).rotation=(p.rot||0)*rad
     if(this.low)this.flatten()
     this.board.addChild(this.depth.layer)
     const cargo=l.fixtures.find(p=>p.id===l.goal?.target)
@@ -165,6 +168,7 @@ export class Stage {
       this.offset.y+=(y-this.offset.y)*ease
     }
     this.goal?.sync(frame)
+    this.foreground.show(e.level.world,this.offset,this.zoom,this.tracking&&!reduced.matches)
     this.board.position.copyFrom(this.offset);this.board.scale.set(this.zoom)
     const list=e.draft?e.items.filter(p=>p.id!==e.draft!.id):e.items
     if(e.draft) list.push(e.draft)

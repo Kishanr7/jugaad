@@ -1,5 +1,6 @@
 import type { Platform, WorldName } from '../types'
 import { bake, Paper } from './paper'
+export { platformFace } from './platformFace'
 
 const brown='#774032', plum='#542d41', brass='#ffc469'
 
@@ -45,17 +46,21 @@ function enamel(p:Paper) {
 // lack of a cream cut edge distinguish scenery from the actual contact surface.
 export function supportArt(world:WorldName,w:number,h:number) {
   return bake('brace'+world+w+'x'+h,w+48,h+128,p=>p.at(24,64+h,()=>{
-    const cast=`M0 -${h-1} H${w} V0 L${w-16} 18 H-16 V${18-h}Z`
-    p.shadow(()=>p.path(cast,'#49243b4a'),3,'#51233555')
-    p.path(`M1 -2 H${w} L${w-8} 7 H-6Z`,'#784235','#633037',1.2)
-    p.line(`M2 6 H${w-10}`,'#b77844',1.4)
+    const roof=world==='Chhat', depth=roof?21:15
+    const cast=`M0 -${h-1} H${w} V0 L${w-18} ${depth} H-17 V${depth-h}Z`
+    p.shadow(()=>p.path(cast,p.grad(0,-2,0,depth,'#24102b9c','#33122e57','#3b163a3f')),4,'#3d1b4464')
+    p.path(`M1 -2 H${w} L${w-13} 11 H-8Z`,p.grad(0,3,0,11,'#301027','#7c3026','#38182c'),'#402431',1.5)
+    p.line(`M-6 9 H${w-13}`,'#aa4d35',1.6)
     const make=world==='Gali'?cane:world==='Chhat'?iron:enamel
     const count=w<116?1:Math.ceil(w/440)+1
     for(let i=0;i<count;i++) {
       const x=count===1?(w-40)/2:21+(w-42)*i/(count-1)
-      p.at(x,0,()=>p.relief(-10,-9,63,62,make,'wall',.67),0,i===count-1&&i!==0?-1:1,1)
+      p.at(x,3,()=>{
+        p.relief(-10,-9,63,62,make,'wall',roof?.84:.67)
+        p.path('M-6 3 H44 L32 12 L4 19 H-7Z','#250f2b6e')
+      },0,i===count-1&&i!==0?-1:1,1)
     }
-    p.path(`M0 -3 H${w} L${w-9} 14 H-7Z`,p.grad(0,0,0,15,'#3d1d31b5','#47243200'))
+    p.path(`M0 -3 H${w} L${w-9} 17 H-9Z`,p.grad(0,4,0,17,'#290c24db','#48152c00'))
   }))
 }
 

@@ -141,10 +141,12 @@ function update(what:Change='view'){
   handle.hidden=!p||!!e.draft||!!e.start||!!run||!!replay
   if(!handle.hidden && p){
     action('rotate').hidden=p.kind==='goat'
-    const b=stage.bounds, pt=stage.screen(p), h=handle.offsetHeight, off=Math.max(30,stage.factor*PARTS[p.kind].h/2)+10
-    const y=pt.y-b.top
-    handle.style.left=Math.min(b.width-handle.offsetWidth,Math.max(0,pt.x-b.left-handle.offsetWidth/2))+'px'
-    handle.style.top=Math.min(b.height-h,Math.max(0,y<h+off?y+off:y-off-h))+'px'
+    handle.querySelector<HTMLButtonElement>('[data-hand=join]')!.hidden=
+      level.id==='gali1'&&!book.best[key]&&p.kind==='plank'&&b.joints.some(j=>j.a===p.id||j.b===p.id)
+    const bounds=stage.bounds, pt=stage.screen(p), h=handle.offsetHeight, off=Math.max(30,stage.factor*PARTS[p.kind].h/2)+10
+    const y=pt.y-bounds.top
+    handle.style.left=Math.min(bounds.width-handle.offsetWidth,Math.max(0,pt.x-bounds.left-handle.offsetWidth/2))+'px'
+    handle.style.top=Math.min(bounds.height-h,Math.max(0,y<h+off?y+off:y-off-h))+'px'
   }
   if(!level.goal){
     action('rain').setAttribute('aria-pressed',String(stage.rain))
@@ -206,7 +208,7 @@ function timer(f:Frame){
   if(Number(slider.min)!==tape.earliest)slider.min=String(tape.earliest)
   slider.value=String(f.step)
   slider.setAttribute('aria-valuetext',`${(f.step/60).toFixed(1)} seconds`)
-  slider.style.setProperty('--elapsed',100*(f.step-tape.earliest)/(end-tape.earliest)+'%')
+  slider.style.backgroundSize=100*(f.step-tape.earliest)/Math.max(1,end-tape.earliest)+'% 6px,100% 6px,100% 12px'
 }
 function playState(stopped:boolean){
   pause=stopped;accumulator=0

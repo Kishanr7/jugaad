@@ -137,9 +137,10 @@ footer{padding-block:10px max(12px,env(safe-area-inset-bottom));background:var(-
 .running #transport{flex:1;min-width:0;display:flex;align-items:center;gap:clamp(6px,1vw,15px);justify-content:center}
 .spool{flex:1;max-width:720px;display:flex;align-items:center;flex-direction:column;min-width:0}
 #transport .speed{font-size:19px;padding:5px 9px;min-width:54px}
-#scrub{width:100%;height:44px;appearance:none;cursor:ew-resize;background:repeating-linear-gradient(90deg,#fff3c866 0 2px,transparent 2px 10px) center/100% 12px no-repeat;margin:0;touch-action:none;accent-color:var(--yellow)}
-#scrub::-webkit-slider-runnable-track{border-radius:10px;border:2px solid var(--ink);height:10px;background:linear-gradient(90deg,#ffbf33 var(--elapsed,0%),#f6e1b6 var(--elapsed,0%))}
-#scrub::-webkit-slider-thumb{appearance:none;width:22px;height:31px;background:var(--grain),#ffba28;border-radius:6px 6px 12px 12px;border:2px solid var(--ink);box-shadow:inset 0 -5px #db7823,0 2px #402616;margin-top:-12px}
+#scrub{width:100%;height:44px;appearance:none;cursor:ew-resize;background:linear-gradient(#ffbf33,#ffbf33) left center/0 6px no-repeat,linear-gradient(#f6e1b6,#f6e1b6) center/100% 6px no-repeat,repeating-linear-gradient(90deg,#fff3c866 0 2px,transparent 2px 10px) center/100% 12px no-repeat;margin:0;touch-action:none;accent-color:var(--yellow)}
+#scrub::-webkit-slider-runnable-track{border-radius:10px;border:2px solid var(--ink);height:10px}
+#scrub::-webkit-slider-thumb{appearance:none;width:22px;height:31px;background:#ffba28;border-radius:6px 6px 12px 12px;border:2px solid var(--ink);box-shadow:inset 0 -5px #db7823,0 2px #402616;margin-top:-12px}
+.running .spool{contain:layout paint;transform:translateZ(0)}
 #scrub:focus-visible{outline:3px solid var(--ivory)}
 dialog{max-height:93dvh;overflow:auto;overscroll-behavior:contain;width:min(490px,92vw);background:var(--sheet);color:var(--ink);border:3px solid var(--ink);border-radius:12px 7px;padding:22px;box-shadow:0 7px #b76e36,0 10px var(--ink),0 24px 60px #28140875}
 dialog:before{top:-4px;height:16px;left:28%;transform:rotate(-3deg)}
