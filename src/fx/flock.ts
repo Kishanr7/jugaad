@@ -26,7 +26,7 @@ function wing(p:Paper,a:number,far:boolean) {
 }
 
 function bird(frame:number) {
-  return Texture.from(bake('rose-ringed parakeet'+frame,128,120,p=>p.at(72,60,()=>{
+  const texture=Texture.from(bake('rose-ringed parakeet'+frame,128,120,p=>p.at(72,60,()=>{
     const perched=frame<0,a=frame*tau/beats
     const tilt=perched?-.66:0
     if(perched) {
@@ -55,6 +55,9 @@ function bird(frame:number) {
     },tilt)
     if(!perched)wing(p,a,false)
   })))
+  texture.source.autoGenerateMipmaps=true
+  texture.source.style.mipmapFilter='linear'
+  return texture
 }
 
 let sheets:Texture[]|undefined
@@ -65,10 +68,10 @@ function makeFlock() {
   }))
   // Feet on the pierced parapet, then two on the far kite court.
   return [
-    [667,323,814,.98,965,110,.83],
-    [595,323,664,.84,1050,202,.91],
-    [439,491,350,.73,906,129,.87],
-    [375,491,350,.55,1008,166,1],
+    [667,323,814,.53,1160,42,.95],
+    [595,323,664,.71,1046,142,1],
+    [439,491,350,.79,946,220,.89],
+    [375,491,350,.96,820,98,1.02],
   ].map(([x,y,z,start,turn,height,size])=>{
     const body=new Sprite(frames[0]),contact=new Sprite(shade)
     body.anchor.set(72/128,.5)
@@ -97,7 +100,7 @@ export class Flock extends Container {
         contact.width=43*k*size
         contact.height=8*k*size
       }
-      body.visible=t<2.36
+      body.visible=t<2.13
       if(!body.visible)continue
       const u=t/1.42,bank=Math.min(1,Math.max(0,(u-.76)*2))
       const phase=(4.2+.47*size)*t+.28*(1-Math.exp(-t*5))
@@ -111,7 +114,7 @@ export class Flock extends Container {
       body.height=120*k*size
       body.scale.x=Math.abs(body.scale.x)*(bank>.5?-1:1)
       body.rotation=t===0?0:-.48*Math.max(0,1-u)+.19*bank-.13*Math.sin(Math.PI*bank)
-      body.alpha=Math.min(1,(2.36-t)*2.3)
+      body.alpha=Math.min(1,(2.13-t)*2.5)
     }
   }
 }

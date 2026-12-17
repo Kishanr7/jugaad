@@ -58,6 +58,8 @@ function tray(p:Paper) {
   for(let i=0;i<118;i++)p.box(r()*134,r()*72,2+r()*14,.2+r()*.4,i%2?'#47133044':'#fff19b58')
   p.path('M0 1 H132 V10 H0Z',green,ink,.6)
   p.line('M0 2 H132 M0 9 H132',brass,1)
+  p.line('M1 0 V72 M131 0 V72',ink,2)
+  p.line('M2 0 V72 M130 0 V72',brass,1.5)
   p.path('M7 27 L49 4 H128 L131 46 L63 63 L4 50Z','#51223956')
   p.oval(90,35,36,13,'#31142394')
   p.oval(22,16,25,12,'#31142394')
@@ -86,11 +88,11 @@ function panel(p:Paper) {
 function festoon(p:Paper) {
   for(let i=0;i<24;i++){
     const x=6+5.7*i,y=11+Math.sin(i*.276)*9
-    p.oval(x-1,y+2,4,4,ink)
+    p.oval(x-1,y+2,4,4,'#31172ab3')
     if(i%6===2)leaf(p,x,y,13,2.76)
     if(i%4===1)flower(p,x,y,4,i%3===0)
     else for(let j=0;j<3;j++)p.oval(x-2+2*j,y+Math.cos(j)*2,1.9,2.1,
-      p.light(x-1+2*j,y-1+Math.cos(j)*2,3,'#fffcea',paper,'#ab582e'),ink,.23)
+      p.light(x-1+2*j,y-1+Math.cos(j)*2,3,'#fffcea',paper,'#de8936'),'#8f4426',.18)
   }
 }
 
@@ -99,18 +101,22 @@ function kiosk(s:SetBuilder) {
     panel(p)
     p.box(0,0,132,44,'#37112c88')
   },.37)
-  for(const x of [444,576])s.quad(side,[x,500,-167],[x,500,-239],[x,544,-239],[x,544,-167])
+  for(const x of [444,576])s.quad(side,[x,506,-167],[x,506,-228],[x,550,-228],[x,550,-167])
   s.quad(card('counter',132,72,2,tray,.34),
-    [444,500,-167],[576,500,-167],[576,500,-239],[444,500,-239])
-  s.face(card('stall-front',132,44,2.2,panel,.48),444,500,-239,132,44)
+    [444,506,-167],[576,506,-167],[576,506,-228],[444,506,-228])
+  s.face(card('stall-front',132,44,2.2,panel,.48),444,506,-228,132,44)
   s.face(card('leaves',65,30,2.3,p=>{
     for(let i=0;i<9;i++)leaf(p,17+i*4,22,12+7*Math.cos(i),.31*i-1.3)
-    for(let i=0;i<7;i++)flower(p,11+6*i,15+Math.sin(i*2)*3,4.4,i%3!==0)
-    p.path('M5 15 Q28 23 58 16 L53 23 Q36 31 11 23Z',p.grad(9,15,56,24,ink,'#c55429','#fb8d3e','#802c22'),ink,.83)
-    p.line('M8 17 Q37 24 57 17 M10 20 Q31 27 55 20',brass,1)
-  },.39),444,475,-183,65,30)
-  s.face(card('marigolds',72,34,2.5,bouquet,.45),502,472,-200,72,34)
-  s.face(card('jasmine',144,35,2.3,festoon,.56),438,491,-243,144,35)
+    for(let i=0;i<8;i++)flower(p,11+5.7*i,15+Math.sin(i*2)*3,4.4,i!==5)
+    p.path('M5 15 Q28 23 58 16 L53 23 Q36 31 11 23Z',p.grad(9,15,56,24,ink,'#a55529','#dd9a4d','#602f22'),ink,.83)
+    for(let i=0;i<13;i++)p.line(`M${8+i*3.8} ${16+3*Math.sin(i*.25)} l3 6`,brass,.8)
+    p.line('M8 17 Q37 24 57 17 M10 20 Q31 27 55 20','#732c21',1.4)
+    p.line('M8 16 Q37 23 57 16 M10 19 Q31 26 55 19',paper,.54)
+    leaf(p,37,19,10,2.18)
+    flower(p,43,19,3.4,true)
+  },.42),444,481,-183,65,30)
+  s.face(card('marigolds',72,34,2.5,bouquet,.48),502,478,-200,72,34)
+  s.face(card('jasmine',144,35,2.3,festoon,.56),438,496,-232,144,35)
 }
 
 export class Kiosk extends Container {
@@ -120,7 +126,8 @@ export class Kiosk extends Container {
   show(offset:Point,zoom:number,step:number) {
     const x=(600-offset.x)/zoom
     const y=(300-offset.y)/zoom
-    this.visible=x<578+614/zoom-123 && y>469-300/zoom+63
+    const backScale=zoom*800/(800-167*zoom)
+    this.visible=(x-582)*backScale<612&&(478-y)*backScale<312
     if(!this.visible)return
     if(!this.set){
       this.set=new SetBuilder(this)
@@ -137,7 +144,7 @@ export class Kiosk extends Container {
     this.set.camera(offset,zoom)
     // Light travels along the rolled rim as the camera glides by.
     const k=800/(800-200*zoom),glint=this.gleam!
-    glint.position.set(x+(543+.12*(x-510)-x)*k,y+(493-y)*k)
+    glint.position.set(x+(543+.12*(x-510)-x)*k,y+(499-y)*k)
     glint.width=glint.height=k*14
     glint.alpha=Math.max(0,1-Math.abs(x-540)/65)*(.83+.16*Math.sin(step*.11))
   }
