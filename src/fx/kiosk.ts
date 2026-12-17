@@ -1,6 +1,7 @@
 import { Container, Sprite, Texture } from 'pixi.js'
 import type { Paper } from '../art/paper'
 import type { Point } from '../types'
+import { FLOOR } from '../parts'
 import { card, noise } from '../scenery/bazaarCourt'
 import { SetBuilder } from '../scenery/set'
 
@@ -123,8 +124,8 @@ export class Kiosk extends Container {
   private set?:SetBuilder
   private gleam?:Sprite
 
-  show(offset:Point,zoom:number,step:number) {
-    const x=(600-offset.x)/zoom
+  show(offset:Point,zoom:number,step:number,shift:number) {
+    const x=(600-offset.x)/zoom+shift
     const y=(300-offset.y)/zoom
     const backScale=zoom*800/(800-167*zoom)
     this.visible=(x-582)*backScale<612&&(478-y)*backScale<312
@@ -139,11 +140,14 @@ export class Kiosk extends Container {
       },.33))))
       this.gleam.anchor.set(.5)
     }
-    this.position.copyFrom(offset)
-    this.scale.set(zoom)
-    this.set.camera(offset,zoom)
-    // Light travels along the rolled rim as the camera glides by.
+    // Keep the highest petals below the contact line. The wheels and the
+    // obstacles they ride over must stay visible even at full magnification.
     const k=800/(800-200*zoom),glint=this.gleam!
+    const below=Math.max(0,FLOOR-y-(478-y)*k)
+    this.position.set(offset.x,offset.y+below*zoom)
+    this.scale.set(zoom)
+    this.set.camera(offset,zoom,shift)
+    // Light travels along the rolled rim as the camera glides by.
     glint.position.set(x+(543+.12*(x-510)-x)*k,y+(499-y)*k)
     glint.width=glint.height=k*14
     glint.alpha=Math.max(0,1-Math.abs(x-540)/65)*(.83+.16*Math.sin(step*.11))

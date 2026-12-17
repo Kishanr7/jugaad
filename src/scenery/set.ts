@@ -75,8 +75,8 @@ export class SetBuilder {
       buffer.update()
     })
   }
-  camera(offset:Point,zoom:number){
-    const x=(600-offset.x)/zoom,y=(300-offset.y)/zoom
+  camera(offset:Point,zoom:number,shift=0){
+    const x=(600-offset.x)/zoom+shift,y=(300-offset.y)/zoom
     if(Math.abs(this.lastX-x)+Math.abs(this.lastY-y)+1000*Math.abs(this.lastZoom-zoom)<.02)return
     this.lastX=x;this.lastY=y;this.lastZoom=zoom
     for(const draw of this.surfaces)draw(x,y,zoom)

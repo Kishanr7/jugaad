@@ -1,5 +1,5 @@
 import { Application, Container, Graphics, Sprite, Texture } from 'pixi.js'
-import { background, partArt, supportArt, trestleArt } from './art'
+import { background, partArt, supportArt } from './art'
 import { platformFace } from './art/support'
 import { anchor, localAnchor, PARTS } from './parts'
 import { dots, type Editor } from './editor'
@@ -12,6 +12,7 @@ import { Foreground } from './fx/foreground'
 import { Flock } from './fx/flock'
 import { SetBuilder } from './scenery/set'
 import { chhat } from './scenery/chhat'
+import { gallery } from './scenery/gallery'
 import { gali } from './scenery/gali'
 import { bake as paperSheet } from './art/paper'
 import { pavement } from './art/outdoors'
@@ -67,7 +68,7 @@ export class Stage {
   tracking=false
   private followStart=-1
   private followStep=0
-  private trestle?:Texture
+  private balcony?:SetBuilder
   private renderedScale=0
   private guide?:Sprite
   private plan?:Container
@@ -110,6 +111,7 @@ export class Stage {
     if(this.set&&this.zoom!==1)return
     this.depth.reset()
     this.set?.camera({x:0,y:0},1)
+    this.balcony?.camera({x:0,y:0},1)
     this.scenery.cacheAsTexture({resolution:Math.max(.6,Math.min(1.1,this.scale*dpr)),antialias:false})
     this.flattened=true
     this.dirty=true
@@ -125,6 +127,8 @@ export class Stage {
     this.setPlan(l)
     this.wobble=''; this.ticks=0
     this.set?.destroy()
+    this.balcony?.destroy()
+    this.balcony=undefined
     this.scenery.destroy({children:true})
     this.scenery=new Container()
     this.flattened=false;this.set=undefined
@@ -148,15 +152,14 @@ export class Stage {
       const edge=paperSheet('edge-'+l.world,1200,58,p=>p.at(0,-542,()=>pavement(p,l.world==='Chhat'?'#ed8b60':'#ebb764')))
       sheet(Texture.from(edge),1200,58,600,571)
     }else sheet(Texture.from(background(l.world,'near')),1200,600)
-    this.trestle?.destroy(true)
-    this.trestle=undefined
     if(l.world==='Chhat'){
-      this.trestle=Texture.from(trestleArt(l.world,l.platforms),true)
-      sheet(this.trestle,1200,600)
+      this.balcony=new SetBuilder(this.scenery)
+      gallery(this.balcony,l.platforms)
+      this.balcony.camera({x:0,y:0},1)
     }
     const veil=sheet(Texture.WHITE,1200,550,600,275)
     veil.tint=0xffedbf; veil.alpha=this.set?.04:.18
-    for(const p of l.platforms)
+    if(!this.balcony)for(const p of l.platforms)
       sheet(Texture.from(supportArt(l.world,p.w,p.h)),p.w+48,p.h+128,p.x,p.y).rotation=(p.rot||0)*rad
     for(const p of l.platforms)
       sheet(Texture.from(platformFace(l.world,p.w,p.h)),p.w+20,p.h+20,p.x,p.y).rotation=(p.rot||0)*rad
@@ -216,20 +219,25 @@ export class Stage {
     }
     this.goal?.sync(frame,this.zoom)
     const follow=this.tracking&&!reduced.matches
+    const time=(this.followStep-this.followStart)/60
+    // Look past the street stall and back into the lane. Moving the eye
+    // sideways keeps the play surface (z=0) locked under the cargo.
+    const shift=follow&&e.level.world==='Gali'&&time<3.15 ?
+      -94*Math.sin(Math.PI*time/3.15)**2 : 0
     if(this.flock.visible)this.flock.show(this.offset,this.zoom,reduced.matches?0:frame?.step??0)
-    this.foreground.show(e.level.world,this.offset,this.zoom,follow,frame?.step??0)
+    this.foreground.show(e.level.world,this.offset,this.zoom,follow,frame?.step??0,shift)
     this.board.position.copyFrom(this.offset);this.board.scale.set(this.zoom)
     if(this.set){
-      const t=(this.followStep-this.followStart)/60
-      const span=e.level.world==='Gali'?2.25:1.53
-      const focus=Math.max(0,Math.min(1,(t-.4)/(span-.4)))
-      const radius=(e.level.world==='Gali'?4:3.25)*(1-focus*focus*(3-2*focus))
+      const span=e.level.world==='Gali'?2.25:1.28
+      const focus=Math.max(0,Math.min(1,(time-.4)/(span-.4)))
+      const radius=(e.level.world==='Gali'?4:1.95)*(1-focus*focus*(3-2*focus))
       this.set.focus(follow&&!this.low ? radius : 0)
       if(this.flattened&&this.zoom!==1){
         this.scenery.cacheAsTexture(false);this.flattened=false
       }
       if(!this.flattened){
-        this.set.camera(this.offset,this.zoom)
+        this.set.camera(this.offset,this.zoom,shift)
+        this.balcony?.camera(this.offset,this.zoom)
         if(this.low&&this.zoom===1)this.flatten()
       }
     }
@@ -284,7 +292,7 @@ export class Stage {
         const show=p.id===e.selected || !!e.start || !!e.draft
         for(const d of dots(p)){
           const chosen=(e.start?.id===d.id && e.start.i===d.i)||(e.cursor?.id===d.id && e.cursor.i===d.i)
-          if(chosen||show||d.i===0) pin(d,chosen?'chosen':'dot',(chosen?26:show?17:13)*factor)
+          if(chosen||show||d.i===0)pin(d,chosen?'chosen':'dot',(chosen?29:show?21:15)*factor)
         }
       }
     }

@@ -119,18 +119,21 @@ export class Motion {
         const variant=phase+(level.world==='Chhat'?12:level.world==='Gali'?24:0)
         s.texture=this.fanFrames[variant]??=Texture.from(partArt('fan',phase,false,level.world))
         if(!power) continue
-        // Connect the fan to the balloon only while it is inside the actual blowing cone.
+        // Pick out the first light object in the jet using the simulation's cone.
         if(frame && !reduced && this.used<this.max){
           for(const other of parts){
-            if(other.kind!=='balloon' && other.kind!=='umbrella' && other.kind!=='blade') continue
+            const ball=other.kind==='marble'||other.kind==='ladoo'
+            if(!ball&&other.kind!=='balloon'&&other.kind!=='umbrella'&&other.kind!=='blade')continue
+            if('fixed' in other&&other.fixed)continue
             const b=sprites.get(other.id)!
             const dx=b.x-s.x,dy=b.y-s.y
             const reach=dir*(dx*c+dy*sn)
             if(reach<=0 || reach>=520 || Math.abs(dy*c-dx*sn)>46+.35*reach) continue
             const a=Math.atan2(dy+12*c,dx-12*sn)
             const dist=Math.hypot(dx-12*sn,dy+12*c)
-            const len=Math.min(114,Math.max(34,dist-72))
-            const x=b.x-Math.cos(a)*(len/2+38),y=b.y-Math.sin(a)*(len/2+38)
+            const pad=ball?PARTS[other.kind].w/2+6:38
+            const len=Math.min(114,Math.max(34,dist-34-pad))
+            const x=b.x-Math.cos(a)*(len/2+pad),y=b.y-Math.sin(a)*(len/2+pad)
             this.line('jet',x,y,a,len,43,.88+.12*Math.sin(t*.27))
             break
           }

@@ -43,7 +43,7 @@ export class Foreground extends Container {
       }
     })
   }
-  show(world:WorldName,offset:Point,zoom:number,active:boolean,step:number){
+  show(world:WorldName,offset:Point,zoom:number,active:boolean,step:number,shift:number){
     this.visible=active&&world!=='Rasoi'
     if(!this.visible)return
     const x=(600-offset.x)/zoom-600
@@ -58,7 +58,7 @@ export class Foreground extends Container {
       s.position.set(offset.x+(-180-x*.7)*zoom,offset.y+481*zoom)
       const kiosk=this.kiosk??=this.addChild(new Kiosk())
       kiosk.visible=true
-      kiosk.show(offset,zoom,step)
+      kiosk.show(offset,zoom,step,shift)
     }else{
       if(!this.edges){
         const left=this.addChild(closeup(arch(),286,236))
