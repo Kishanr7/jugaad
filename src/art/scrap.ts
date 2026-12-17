@@ -1,6 +1,7 @@
-import type { Kind } from '../types'
+import type { Kind, WorldName } from '../types'
 import { PARTS } from '../parts'
 import { bake, Paper, ink, cream, gold, red, teal } from './paper'
+import { rubyBalloon, steelLunch, sunset } from './sunlit'
 
 const bark = '#883c21', wood = '#de883e', iron = '#425660'
 
@@ -309,7 +310,7 @@ const art:Record<Kind,(p:Paper)=>void> = {
   cooker, balloon, umbrella, bucket, mattress, goat, ladoo, tiffin, chai,
   almirah, charpai, tumbler, engine, blade, stove
 }
-export function partArt(kind:Kind,frame=0,hero=false) {
+export function partArt(kind:Kind,frame=0,hero=false,world?:WorldName) {
   const {w,h} = PARTS[kind]
   if(hero){
     const phase=kind==='fan'?frame%12:0
@@ -318,6 +319,18 @@ export function partArt(kind:Kind,frame=0,hero=false) {
       p.at(10,10,()=>kind==='fan'?fan(p,phase):art[kind](p))
       p.c.scale(.5,.5)
     },true)
+  }
+  if(world==='Chhat'){
+    const phase=kind==='fan'?Math.abs(Math.floor(frame))%12:0
+    return bake('chhat-'+kind+phase,w+20,h+20,p=>{
+      p.at(10,10,()=>{
+        if(kind==='balloon') rubyBalloon(p)
+        else if(kind==='tiffin') steelLunch(p)
+        else if(kind==='fan') fan(p,phase)
+        else art[kind](p)
+      })
+      sunset(p,w+20,h+20)
+    })
   }
   if (kind==='fan') {
     const phase=Math.abs(Math.floor(frame))%12

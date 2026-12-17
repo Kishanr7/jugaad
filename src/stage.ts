@@ -165,11 +165,11 @@ export class Stage {
       let s=this.sprites.get(p.id)
       const a=PARTS[p.kind]
       if(!s){
-        s=this.sprite(Texture.from(partArt(p.kind)),a.w+20,a.h+20,p.x,p.y,this.props)
+        s=this.sprite(Texture.from(partArt(p.kind,0,false,e.level.world)),a.w+20,a.h+20,p.x,p.y,this.props)
         this.sprites.set(p.id,s)
       }
       if(!frame){
-        s.texture=Texture.from(partArt(p.kind));s.width=a.w+20;s.height=a.h+20
+        s.texture=Texture.from(partArt(p.kind,0,false,e.level.world));s.width=a.w+20;s.height=a.h+20
         s.scale.x=Math.abs(s.scale.x)*(p.flip?-1:1)
         s.position.copyFrom(p);s.rotation=p.rot*rad
         s.alpha=p===e.draft?.88:1

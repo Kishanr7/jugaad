@@ -70,6 +70,7 @@ function gate(g:Goal){
 export class GoalSign {
   private static gates=new Map<string,Texture>()
   private badge:Sprite
+  private zone:Sprite
   private stencil:Sprite
   private rays:Sprite
   private fill?:Sprite
@@ -80,7 +81,7 @@ export class GoalSign {
     const {x,y,w,h,kind}=g
     const key=[w,h].join('/')
     if(!GoalSign.gates.has(key)) GoalSign.gates.set(key,gate(g))
-    sticker(parent,GoalSign.gates.get(key)!,w+20,h+20,x,y)
+    this.zone=sticker(parent,GoalSign.gates.get(key)!,w+20,h+20,x,y)
     const a=PARTS[part.kind]
     const k=Math.min((w-23)/a.w,(h-19)/a.h,1.2)
     this.stencil=sticker(parent,Texture.from(partArt(part.kind)),(a.w+20)*k,(a.h+20)*k,x,y)
@@ -109,7 +110,8 @@ export class GoalSign {
     this.rays.visible=!frame
     const p=frame?.poses[this.g.target]
     const gap=p?Math.max(Math.abs(p.x-this.g.x)-this.g.w/2,Math.abs(p.y-this.g.y)-this.g.h/2):120
-    this.stencil.alpha=.42*Math.min(1,Math.max(0,gap/85))
+    this.zone.alpha=!frame||gap<22?1:.74
+    this.stencil.alpha=(frame?.21:.42)*Math.min(1,Math.max(0,gap/85))
     if(this.fill) this.fill.width=72*Math.min(1,(frame?.held||0)/this.g.holdSteps!)
     const won=frame?.status==='success'
     if(won!==this.won){

@@ -86,7 +86,7 @@ export function hands(e:Editor,stage:Stage){
       const {w,h}=PARTS[q.kind]
       c.save();c.translate((q.x-focus.x)*scale,(q.y-focus.y)*scale)
       c.rotate(q.rot*Math.PI/12);c.scale(q.flip?-scale:scale,scale)
-      c.drawImage(partArt(q.kind),-w/2-10,-h/2-10,w+20,h+20)
+      c.drawImage(partArt(q.kind,0,false,e.level.world),-w/2-10,-h/2-10,w+20,h+20)
       c.restore()
     }
     for(const q of parts) for(const d of dots(q)){

@@ -108,7 +108,8 @@ export class Motion {
       const c=Math.cos(angle),sn=Math.sin(angle)
       if(p.kind==='fan'){
         const phase=power&&frame?Math.floor(t*.6)%12:0
-        s.texture=this.fanFrames[phase]??=Texture.from(partArt('fan',phase))
+        const variant=phase+(level.world==='Chhat'?12:0)
+        s.texture=this.fanFrames[variant]??=Texture.from(partArt('fan',phase,false,level.world))
         if(!power) continue
         // Connect the fan to the balloon only while it is inside the actual blowing cone.
         if(frame && !reduced && this.used<this.max){
