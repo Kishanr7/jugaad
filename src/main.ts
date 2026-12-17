@@ -13,7 +13,7 @@ import { btn, icon } from './icons'
 import { Review } from './review'
 import { reaction } from './neighbours'
 import { hint, loadToy, updatePrice, workshop } from './workshop'
-import { inventions, trickWorked } from './inventions'
+import { inventions, trickWorked, trayLoad } from './inventions'
 import { bench, boxes, dialog, el, home, panel, root, sound, speak, stars } from './views'
 import { createRun, initPhysics } from './sim'
 import type { Build, Frame, Kind, Level, Run } from './types'
@@ -168,7 +168,7 @@ function update(what:Change='view'){
     const idea=inventions.find(m=>m.build.parts.filter(p=>ids.has(p.id)).length>=m.build.parts.length*.7)
     trick=idea?.id??''
     root.querySelector('.mission div')!.textContent=idea?.name??level.title
-    root.querySelector('.mission span')!.textContent=trick==='kancha-express'?'Land 4 ladoos and 3 marbles on the train.':
+    root.querySelector('.mission span')!.textContent=trick==='kancha-express'?'Land the tray with 4 ladoos and 3+ marbles.':
       trick==='sky-catch'?'Catch the flying ladoo in the bucket.':
       trick==='dabba-air'?'Tip the sweet into the bucket.':level.task
   }
@@ -195,6 +195,12 @@ function reset(){
   if(replay) replayMenu()
 }
 function timer(f:Frame){
+  if(trick==='kancha-express'&&!level.goal) {
+    const {aboard,sweets,marbles}=trayLoad(f.poses)
+    const line=`${aboard?'Aboard':'Tray'} · ${sweets}/4 ladoos · ${marbles<3?marbles+'/3':marbles+' ✓'} marbles`
+    const status=root.querySelector('.mission span')!
+    if(status.textContent!==line)status.textContent=line
+  }
   const seconds=Math.max(0,(level.limit-f.step)/60)
   const hold=level.goal?.holdSteps
   const label=(level.goal?`${seconds.toFixed(1)} s left`:`${(f.step/60).toFixed(1)} s`)+

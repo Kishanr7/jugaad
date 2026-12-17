@@ -117,6 +117,24 @@ function above(beam: Pose, p: Pose) {
   return (p.x - beam.x) * Math.sin(beam.angle) - (p.y - beam.y) * Math.cos(beam.angle)
 }
 
+export function trayLoad(poses:Frame['poses']){
+  const { basket, lip, rail, hatch, l0, l1, l2, l3 } = poses
+  if (!basket || !lip || !rail || !hatch) return {aboard:false,sweets:0,marbles:0}
+  const clearance = above(hatch, basket)
+  const aboard = Math.abs(basket.x - hatch.x) <= PARTS.bamboo.w / 2 && clearance >= 0 && clearance <= 62
+  const inside = (p: Pose) => {
+    if (!p) return false
+    const height = above(basket, p)
+    const floor = PARTS.bamboo.h / 2
+    return height > floor && height < floor + PARTS.roller.w
+      && above(lip, p) > PARTS.roller.h / 2 && above(rail, p) < -floor
+  }
+  const sweets = [l0,l1,l2,l3].filter(inside).length
+  let marbles = 0
+  for(const key in poses) if(/^m\d/.test(key) && inside(poses[key])) marbles++
+  return {aboard,sweets,marbles}
+}
+
 // Look for the trick itself, even if a player has changed its timing.
 export function trickWorked(id: string, { poses }: Frame): boolean {
   if (id === 'sky-catch' || id === 'dabba-air') {
@@ -126,23 +144,8 @@ export function trickWorked(id: string, { poses }: Frame): boolean {
     return !!ball && !!basket && Math.hypot(ball.x - basket.x, ball.y - basket.y) < 19
   }
   if (id === 'kancha-express') {
-    const { basket, lip, rail, hatch, l0, l1, l2, l3 } = poses
-    if (!basket || !lip || !rail || !hatch) return false
-    // The loaded tray settles across the rear wheels and the marbles on the deck.
-    const clearance = above(hatch, basket)
-    if (Math.abs(basket.x - hatch.x) > PARTS.bamboo.w / 2 || clearance < 0 || clearance > 62) return false
-    const inside = (p: Pose) => {
-      if (!p) return false
-      const height = above(basket, p)
-      const floor = PARTS.bamboo.h / 2
-      return height > floor && height < floor + PARTS.roller.w
-        && above(lip, p) > PARTS.roller.h / 2 && above(rail, p) < -floor
-    }
-    if (![l0, l1, l2, l3].every(inside)) return false
-    let marbles = 0
-    for (const key in poses) {
-      if (/^m\d/.test(key) && inside(poses[key]) && ++marbles >= 3) return true
-    }
+    const {aboard,sweets,marbles}=trayLoad(poses)
+    return aboard && sweets===4 && marbles>=3
   }
   return false
 }

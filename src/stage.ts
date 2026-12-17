@@ -220,7 +220,7 @@ export class Stage {
         const show=p.id===e.selected || !!e.start || !!e.draft
         for(const d of dots(p)){
           const chosen=(e.start?.id===d.id && e.start.i===d.i)||(e.cursor?.id===d.id && e.cursor.i===d.i)
-          if(chosen||show||d.i===0) pin(d,chosen?'chosen':'dot',(chosen?24:show?14:12)*factor)
+          if(chosen||show||d.i===0) pin(d,chosen?'chosen':'dot',(chosen?26:show?17:13)*factor)
         }
       }
     }

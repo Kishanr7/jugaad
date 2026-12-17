@@ -1,5 +1,5 @@
 import { beforeAll, expect, test } from 'vitest'
-import { inventions, trickWorked } from '../../src/inventions'
+import { inventions, trickWorked, trayLoad } from '../../src/inventions'
 import { legal } from '../../src/links'
 import { anchor, FLOOR, PARTS, SIN, WIDTH } from '../../src/parts'
 import { sandbox } from '../../src/progress'
@@ -53,7 +53,9 @@ test('Kancha Express waits for the loaded tray to rock down onto the train', () 
   expect(frames[240].poses.motor.x).toBeGreaterThan(1080)
   expect(frames[330].poses.basket.angle).toBeGreaterThan(0.4)
   expect(trickWorked(id, frames[330])).toBe(false)
+  expect(trayLoad(frames[330].poses)).toMatchObject({aboard:false,sweets:4})
   const landed = frames[540]
+  expect(trayLoad(landed.poses).marbles).toBeGreaterThanOrEqual(3)
   expect(landed.poses.basket.y).toBeGreaterThan(350)
   expect(trickWorked(id, landed)).toBe(true)
   // The same train and tray positions alone cannot earn the catch.
