@@ -1,9 +1,12 @@
 import type { Impact, WorldName } from './types'
 
-type Cue = Impact['sound'] | 'win' | 'lose' | 'tap' | 'paper'
+type Cue = Impact['sound'] | 'win' | 'lose' | 'tap' | 'paper' | 'start' | 'nail' | 'rope'
 export class Soundscape {
   private ctx?: AudioContext
   private bus!: GainNode
+  private out!: AudioNode
+  private channels:StereoPannerNode[]=[]
+  private strike=0
   private noise!: AudioBuffer
   private fan?: GainNode
   private loop?: number
@@ -17,6 +20,15 @@ export class Soundscape {
       this.bus=c.createGain()
       this.bus.gain.value=.42
       this.bus.connect(c.destination)
+      this.out=this.bus
+      if(c.createStereoPanner){
+        for(let i=-3;i<=3;i++){
+          const pan=c.createStereoPanner()
+          pan.pan.value=i*.18
+          pan.connect(this.bus)
+          this.channels.push(pan)
+        }
+      }
       this.noise=c.createBuffer(1,c.sampleRate*2,c.sampleRate)
       const samples=this.noise.getChannelData(0)
       let seed=147
@@ -43,7 +55,7 @@ export class Soundscape {
     g.gain.setValueAtTime(0,at)
     g.gain.linearRampToValueAtTime(volume,at+attack)
     g.gain.exponentialRampToValueAtTime(.0001,at+duration)
-    o.connect(g).connect(this.bus)
+    o.connect(g).connect(this.out)
     o.start(at); o.stop(at+duration+.01)
   }
   private rustle(hz:number,duration:number,volume:number,delay=0) {
@@ -54,7 +66,7 @@ export class Soundscape {
     g.gain.setValueAtTime(0,at)
     g.gain.linearRampToValueAtTime(volume,at+duration*.16)
     g.gain.exponentialRampToValueAtTime(.0001,at+duration)
-    n.connect(f).connect(g).connect(this.bus)
+    n.connect(f).connect(g).connect(this.out)
     n.start(at); n.stop(at+duration)
   }
   blowing(active:boolean) {
@@ -71,24 +83,57 @@ export class Soundscape {
     }
     this.fan?.gain.setTargetAtTime(active?.055:0,c.currentTime,.09)
   }
+  impact(hit:Impact){
+    if(!this.ctx || this.muted) return
+    this.out=this.channels[Math.max(0,Math.min(6,Math.round(hit.x/200)))]||this.bus
+    this.play(hit.sound)
+    this.out=this.bus
+  }
+  private pluck(hz:number,delay:number,level:number){
+    this.tone(hz*1.03,.42,level,hz,delay,'triangle',.004)
+    this.tone(hz*2.004,.28,level*.37,hz*2,delay)
+    this.tone(hz*3.014,.14,level*.12,hz*3,delay)
+  }
   play(cue:Cue) {
     if(!this.ctx || this.muted) return
     switch(cue){
-      case 'clack': this.tone(690,.09,.32,410); this.tone(510,.08,.25,280,.046); break
+      case 'start':
+        this.tone(174,.18,.36,82)
+        this.rustle(780,.115,.35)
+        this.pluck(392,0,.18);this.pluck(587,.065,.19);break
+      case 'nail':
+        this.tone(218,.09,.37,102)
+        this.tone(1479,.25,.15,1443,.018)
+        this.tone(2941,.09,.06,2811,.022)
+        this.rustle(2280,.07,.26);break
+      case 'rope':
+        this.tone(185,.14,.23,415,0,'triangle')
+        this.pluck(330,.085,.17);break
+      case 'clack': {
+        const pitch=[607,690,574,631][this.strike++%4]
+        this.tone(pitch,.09,.3,410);this.tone(pitch*.73,.08,.21,280,.039)
+        this.rustle(1860,.056,.17);break
+      }
       case 'tap': this.tone(490,.08,.21,315); this.rustle(2000,.06,.13); break
-      case 'thud': this.tone(135,.22,.55,43); this.rustle(440,.14,.6); break
+      case 'thud': {
+        const pitch=[143,121,156,129,146][this.strike++%5]
+        this.tone(pitch,.18,.46,53)
+        this.tone(pitch*2.3,.11,.17,185)
+        this.rustle(570,.115,.46)
+        break
+      }
       case 'paper': for(let i=0;i<5;i++) this.rustle(850+i*490,.13,.25,i*.044); break
       case 'whistle': this.rustle(3500,.8,.24); this.tone(995,.64,.16,1880,0,'triangle',.12); break
       case 'bleat': for(let i=0;i<6;i++) this.tone(325+i*8,.13,.085,239,i*.065,'sawtooth'); break
       case 'bell': [784,1577,2391,3360].forEach((f,i)=>this.tone(f,2.1-i*.33,.24/(i+1))); break
-      case 'lose': this.tone(349,.24,.23,330); this.tone(294,.44,.26,220,.18); break
+      case 'lose': this.pluck(349,0,.19);this.pluck(294,.125,.15);this.pluck(262,.27,.19);break
       case 'win':
-        ;[392,494,587,784,988,1175,1568].forEach((f,i)=>{
-          const t=i*.095, d=i===6?.94:.55
-          this.tone(f,d,.24,f*.998,t,'triangle',.028)
-          this.tone(f*1.003,d,.055,f,t,'sawtooth',.036)
-          this.tone(f/2,d,.1,f/2,t)
-        })
+        this.tone(161,.32,.31,82)
+        this.tone(285,.18,.22,210,.21)
+        this.tone(168,.42,.32,89,.48)
+        ;[392,494,587,784,880,1175].forEach((f,i)=>this.pluck(f,i*.096,.22))
+        this.tone(784,1.05,.16,784,.48)
+        this.tone(1569,.77,.08,1568,.48)
     }
   }
   private ambient() {

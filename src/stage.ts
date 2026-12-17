@@ -5,6 +5,7 @@ import { dots, type Editor } from './editor'
 import type { Frame, JointKind, Level, Part, Point } from './types'
 import { GoalSign } from './fx/goal'
 import { Motion } from './fx/motion'
+import { Scraps, type Burst } from './fx/scraps'
 import { bake, cream, dpr, ink } from './fx/paper'
 
 const rad=Math.PI/12
@@ -22,7 +23,6 @@ function dotArt(kind:keyof typeof dotColours) {
     else {c.beginPath();c.arc(0,0,kind==='hinge'?6:4,0,7); c.stroke()}
   })
 }
-type Speck={s:Sprite;vx:number;vy:number;ttl:number;type:'rain'|'dust'|'confetti'}
 
 export class Stage {
   private app=new Application()
@@ -30,17 +30,16 @@ export class Stage {
   private props=new Container()
   private links=new Graphics()
   private pins=new Container()
-  private fx=new Container()
+  private scraps=new Scraps()
+  private trace=new Graphics()
   private motion=new Motion()
   private far!:Sprite
   private sprites=new Map<string,Sprite>()
   private goal?:GoalSign
   private lastIdle=0
   private icons=new Map<string,Texture>()
-  private specks:Speck[]=[]
   private wobble=''
   private ticks=0
-  private n=0
   private badFrames=0
   low=false
   rain=false
@@ -83,10 +82,11 @@ export class Stage {
     host.prepend(this.canvas)
     this.resize()
     this.fit()
-    this.clearFx()
+    this.scraps.clear()
+    this.trace.clear()
     this.wobble=''; this.ticks=0
     this.board.removeChildren().forEach(s=>{
-      if(![this.props,this.pins,this.fx,this.links,this.motion.layer].includes(s as Container)) s.destroy()
+      if(![this.props,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace].includes(s as Container)) s.destroy()
     })
     this.props.removeChildren().forEach(s=>s.destroy())
     this.sprites.clear();this.guide=undefined
@@ -103,7 +103,7 @@ export class Stage {
       this.guide=this.sprite(Texture.from(partArt(p.kind)),a.w+20,a.h+20,p.x,p.y)
       this.guide.alpha=.42
     }
-    this.board.addChild(this.motion.layer,this.props,this.links,this.pins,this.fx)
+    this.board.addChild(this.trace,this.motion.layer,this.props,this.links,this.pins,this.scraps.layer)
     this.dirty=true
   }
   point(p:Point):Point {
@@ -123,6 +123,7 @@ export class Stage {
     this.dirty=true
   }
   sync(e:Editor,frame?:Frame) {
+    this.trace.visible=!frame
     this.goal?.sync(frame)
     this.board.position.copyFrom(this.offset);this.board.scale.set(this.zoom)
     this.far.x=600-this.offset.x*.006/this.zoom
@@ -195,18 +196,33 @@ export class Stage {
   drop(id:string){
     this.wobble=id;this.ticks=reduced.matches?0:12
   }
-  burst(p:Point,type:Speck['type']){
-    if(reduced.matches) return
-    const count=type==='confetti'?(this.low?40:135):type==='rain'?3:this.low?2:6
-    for(let i=0;i<count && this.specks.length<236;i++){
-      const n=(++this.n*139)%311,f=n/311
-      const rain=type==='rain',dust=type==='dust'
-      const s=this.sprite(Texture.WHITE,rain?2:dust?6:12,rain?16:dust?5:7,rain?(n*17)%1200:p.x,rain?-12:p.y,this.fx)
-      s.tint=rain?0xd5edff:dust?0xffe6ad:[0xf83b2d,0x00ab90,0xffbc12,0xfff4cf,0x42342a][n%5]
-      this.specks.push({s,vx:rain?-2:(f-.5)*(dust?6:30),vy:rain?15:dust?-(n%4):-(n%15+6),ttl:rain?44:dust?14:96,type})
+  burst(p:Point,type:Burst){
+    if(!reduced.matches) this.scraps.burst(p,type,this.low)
+  }
+  setTrace(points:Point[]){
+    const g=this.trace.clear()
+    this.dirty=true
+    if(points.length<2) return
+    let last=points[0]
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i],p=points[i-2]||a,n=points[i+1]||b
+      const steps=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/4))
+      for(let j=1;j<=steps;j++){
+        const t=j/steps,u=1-t
+        const curve=(k:keyof Point)=>a[k]*u*u*(1+2*t)+b[k]*t*t*(1+2*u)+
+          .5*u*t*((b[k]-p[k])*u-(n[k]-a[k])*t)
+        const x=curve('x'),y=curve('y')
+        if(Math.hypot(x-last.x,y-last.y)<13) continue
+        const f=(i-1+t)/(points.length-1)
+        g.circle(x,y,2+f*2).fill({color:0x773421,alpha:.25+f*.6}).stroke({color:cream,width:1.6,alpha:.3+f*.6})
+        last={x,y}
+      }
+    }
+    const {x,y}=points[points.length-1]
+    for(const [width,color] of [[9,0xffefc5],[5,0xc33720]]){
+      g.moveTo(x-9,y-8).lineTo(x+8,y+9).moveTo(x+9,y-9).lineTo(x-8,y+8).stroke({width,color,cap:'round'})
     }
   }
-  private clearFx(){this.fx.removeChildren().forEach(s=>s.destroy()); this.specks=[]}
   paint(ms:number,edit?:Editor){
     if(ms>24 && ms<220) this.badFrames+=2
     else this.badFrames=Math.max(0,this.badFrames-1)
@@ -219,21 +235,11 @@ export class Stage {
         this.dirty=true
       }
     }
-    if(this.rain) this.burst({x:0,y:0},'rain')
+    if(this.scraps.paint(ms,this.rain,this.low,reduced.matches)) this.dirty=true
     if(this.ticks && edit) {
       const s=this.sprites.get(this.wobble), p=edit.items.find(p=>p.id===this.wobble)
       if(s && p) s.rotation=p.rot*rad+(this.ticks%6<3?-1:1)*.006*(this.ticks-1)
       this.ticks--;this.dirty=true
-    }
-    if(this.specks.length){
-      for(let i=this.specks.length-1;i>=0;i--){
-        const f=this.specks[i], s=f.s
-        s.x+=f.vx;s.y+=f.vy
-        if(f.type==='rain'){ s.alpha=.45;s.rotation=.13 }
-        else {s.rotation+=.17;f.vy+=.41;s.alpha=Math.min(1,f.ttl/16)}
-        if(--f.ttl<=0){s.destroy();this.specks.splice(i,1)}
-      }
-      this.dirty=true
     }
     if(this.dirty){this.app.render();this.dirty=false}
   }

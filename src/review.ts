@@ -1,0 +1,38 @@
+import type { Frame, Point, Run } from './types'
+
+// Keep exact frames. Looking back never mutates, clones or fast-forwards a Rapier World.
+// Limit sandbox history by both time and body count so a large build stays inexpensive.
+export class Review {
+  private frames:Frame[]=[]
+  private capacity:number
+  cursor=0
+  constructor(private run:Run) {
+    const frame=run.frame()
+    this.capacity=Math.min(1081,Math.floor(45000/Math.max(1,Object.keys(frame.poses).length)))
+    this.frames[0]=frame
+  }
+  get latest(){return this.run.frame().step}
+  get earliest(){return Math.max(0,this.latest-this.capacity+1)}
+  get view(){return this.frames[this.cursor%this.capacity]}
+  seek(step:number){
+    this.cursor=Math.max(this.earliest,Math.min(this.latest,Math.round(step)))
+    return this.view
+  }
+  next(){
+    if(this.cursor<this.latest)return this.seek(this.cursor+1)
+    if(this.view.status!=='running')return this.view
+    const frame=this.run.step()
+    this.frames[++this.cursor%this.capacity]=frame
+    return frame
+  }
+  path(id:string){
+    const points:Point[]=[]
+    const stride=Math.max(1,Math.ceil((this.latest-this.earliest)/28))
+    for(let i=this.latest;i>=this.earliest;i-=stride){
+      const p=this.frames[i%this.capacity].poses[id]
+      if(!p)continue
+      if(!points.length || Math.hypot(p.x-points[0].x,p.y-points[0].y)>9)points.unshift({x:p.x,y:p.y})
+    }
+    return points
+  }
+}

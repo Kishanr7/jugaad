@@ -68,7 +68,13 @@ export function bench(l:Level,label:string,book:RecordBook){
     </div></div>
     <footer>
       <div id="tray" aria-label="Scrap tray">${(Object.keys(l.stock) as Kind[]).map(k=>`<button class="part" data-kind="${k}" title="${PARTS[k].name} · ${PARTS[k].line}" aria-label="${PARTS[k].name}, ₹${PARTS[k].price}"><strong>₹${PARTS[k].price}</strong><i></i><span>${PARTS[k].name}</span></button>`).join('')}</div>
-      <div id="timer" role="timer"></div>
+      <div id="transport">
+        ${tool('rewind','Rewind','rewind')}${tool('pause','Pause','pause','yellow')}
+        <div class="spool"><div id="timer" role="timer"></div>
+          <input type="range" id="scrub" aria-label="Review run" min="0" max="1" value="0" step="1">
+        </div>
+        ${btn('speed','1×',undefined,'speed')}
+      </div>
       ${btn('run','Chalo!','play','red go')}${btn('reset','Reset','reset','yellow go')}
     </footer>
     <div class="landscape">${icon('rotate')}<b>Turn your phone sideways to play</b>${tool('back','Back','back')}</div>`

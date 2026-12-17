@@ -1,4 +1,6 @@
 const paths = {
+  pause:'M8 5V19 M16 5V19',
+  rewind:'M11 5 3 12 11 19Z M21 5 13 12 21 19Z',
   play:'M7 4 20 12 7 20Z',
   daily:'M4 5H20V21H4Z M8 3V7 M16 3V7 M4 10H20 M9 15L11 17L15 13',
   sandbox:'M3 11H21L19 20H5Z M6 10Q10 1 15 10 M15 11L19 3 22 5 20 7 18 6',

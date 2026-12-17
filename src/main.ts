@@ -8,7 +8,8 @@ import { Editor } from './editor'
 import { canRecord, recordClip } from './clip'
 import { Soundscape } from './audio'
 import { paper } from './sign'
-import { btn } from './icons'
+import { btn, icon } from './icons'
+import { Review } from './review'
 import { bench, boxes, dialog, el, home, panel, root, sound, speak, stars } from './views'
 import { createRun, initPhysics } from './sim'
 import type { Build, Frame, Kind, Level, Run } from './types'
@@ -29,6 +30,7 @@ let wind=false, key='', today=0, stamp=0
 let pause=false, picking=false, showing=false, pending=false, finished=false
 let bill:File|undefined, snap:HTMLCanvasElement|undefined
 let recording:AbortController|undefined
+let tape:Review|undefined, slow=false
 let last=0,accumulator=0,nextNoise=0
 const action=(name:string)=>root.querySelector<HTMLButtonElement>(`[data-do="${name}"]`)!
 let toastId=0
@@ -43,7 +45,7 @@ function stop(){
   recording?.abort()
   recording=undefined
   run?.free()
-  run=undefined; finished=false; pause=false
+  tape=undefined;run=undefined; finished=false; pause=false;slow=false
   snap=bill=undefined; audio.blowing(false)
 }
 function leave(keepHash=false){
@@ -95,6 +97,7 @@ async function openLevel(l:Level,build?:Build,shared?:'watch'|'stale',breeze=fal
   void initPhysics().catch(()=>toast('Physics could not load. Reload to try again.'))
   bench(l,label(l),book)
   stage.mount(el('stage'),l)
+  stage.setTrace([])
   stage.wind=wind
   stage.rain=!l.goal && book.rain
   showing=true
@@ -112,14 +115,21 @@ function update(what:Change='view'){
   if(!showing) return
   const e=editor, b=e.build
   if(what!=='view' && !replay){
+    const before=book.builds[key]
+    const joined=b.joints.findIndex((j,i)=>j!==before?.joints[i] && !before?.joints.includes(j))
     book.builds[key]=b
     persist()
     if(what==='drop'){
       stage.drop(e.selected)
       audio.play(e.part?.kind==='goat'?'bleat':e.part?.kind==='bamboo'?'clack':'thud')
-    }else audio.play('tap')
+    }else if(joined<0) audio.play('tap')
+    if(joined>=0){
+      const kind=b.joints[joined].kind
+      audio.play(kind==='rope'||kind==='band'?'rope':'nail')
+      stage.burst(e.points[joined],'snap')
+    }
   }
-  stage.sync(e,run?.frame())
+  stage.sync(e,tape?.view??run?.frame())
   const handle=el('handle'),p=e.part
   handle.hidden=!p||!!e.draft||!!e.start||!!run||!!replay
   if(!handle.hidden && p){
@@ -148,6 +158,7 @@ function update(what:Change='view'){
   if(motion.matches) stage.paint(0)
 }
 function reset(){
+  if(tape && level.goal) stage.setTrace(tape.view.status==='failure'?tape.path(level.goal.target):[])
   stop();panel.close()
   root.classList.remove('running')
   update()
@@ -160,6 +171,36 @@ function timer(f:Frame){
     (hold?` · Hold ${(f.held/60).toFixed(1)} / ${hold/60} s`:'')
   const display=el('timer')
   if(display.textContent!==label) display.textContent=label
+  if(!tape)return
+  const slider=el('scrub') as HTMLInputElement
+  const end=finished?tape.latest:level.goal?level.limit:Math.max(1,tape.latest)
+  if(Number(slider.max)!==end)slider.max=String(end)
+  if(Number(slider.min)!==tape.earliest)slider.min=String(tape.earliest)
+  slider.value=String(f.step)
+  slider.setAttribute('aria-valuetext',`${(f.step/60).toFixed(1)} seconds`)
+  slider.style.setProperty('--elapsed',100*(f.step-tape.earliest)/(end-tape.earliest)+'%')
+}
+function playState(stopped:boolean){
+  pause=stopped;accumulator=0
+  const name=stopped?'Resume':'Pause', b=action('pause')
+  b.title=name;b.setAttribute('aria-label',name);b.innerHTML=icon(stopped?'play':'pause')
+  if(tape)audio.blowing(!stopped && (level.power || (level.powerAfter!==undefined && tape.cursor>=level.powerAfter)) && editor.items.some(p=>p.kind==='fan'))
+}
+function seek(step:number,stopped=true) {
+  if(!tape||recording)return
+  const f=tape.seek(step)
+  nextNoise=f.step
+  playState(stopped);stage.sync(editor,f);timer(f)
+}
+root.addEventListener('input',ev=>{
+  if((ev.target as HTMLElement).id==='scrub')seek(Number((ev.target as HTMLInputElement).value))
+})
+function rate(value:boolean){
+  slow=value
+  const b=action('speed')
+  b.textContent=slow?'½×':'1×'
+  b.title=slow?'Normal speed':'Slow motion'
+  b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(slow))
 }
 async function chalo(){
   if(run||!showing||pending) return
@@ -169,11 +210,14 @@ async function chalo(){
   if(!showing||run||id!==stamp) return
   editor.cancel();editor.selected=''
   stage.fit()
+  stage.setTrace([])
   run=createRun(level,editor.build,wind)
+  tape=new Review(run)
+  playState(false);rate(false)
   last=performance.now();accumulator=0;nextNoise=0
   root.classList.add('running')
   if(!replay){book.tries[key]=(book.tries[key]||0)+1;persist()}
-  audio.play('clack')
+  audio.play('start')
   timer(run.frame());update()
 }
 function frame(now:number){
@@ -182,20 +226,20 @@ function frame(now:number){
   last=now
   if(!showing) return
   if(recording) return
-  if(run && !finished && !pause && !panel.open){
-    const quantum=1000/60
+  if(run && tape && !pause && !panel.open){
+    const quantum=slow?1000/30:1000/60
     accumulator=Math.min(accumulator+Math.max(0,dt),quantum*4)
-    let f=run.frame()
+    let f=tape.view
     const before=f.step
     while(accumulator>=quantum-.0001 && f.status==='running'){
       accumulator-=quantum
-      f=run.step()
+      f=tape.next()
       for(const impact of f.impacts){
         if(impact.sound==='clack'||impact.sound==='thud'){
           if(f.step<nextNoise)continue
           nextNoise=f.step+5; stage.burst(impact,'dust')
         }
-        audio.play(impact.sound)
+        audio.impact(impact)
       }
       if(f.step===1||f.step===level.powerAfter){
         audio.blowing((level.power||f.step===level.powerAfter)&&editor.items.some(p=>p.kind==='fan'))
@@ -204,8 +248,11 @@ function frame(now:number){
     if(f.step!==before){
       stage.sync(editor,f)
       timer(f)
-      if(level.goal && ((before<30 && f.step>=30) || (before<130 && f.step>=130))) snap=stage.snapshot()
-      if(f.status!=='running') finish(f)
+      if(!finished && level.goal && ((before<30 && f.step>=30) || (before<130 && f.step>=130))) snap=stage.snapshot()
+      if(f.status!=='running'){
+        playState(true)
+        if(!finished)finish(f)
+      }
     }
   }
   stage.paint(dt,run?undefined:editor)
@@ -213,6 +260,7 @@ function frame(now:number){
 function finish(f:Frame){
   const ok=f.status==='success',id=stamp
   finished=true;audio.blowing(false)
+  timer(f)
   audio.play(ok?'win':'lose')
   if(ok&&!replay){win(book,key,score(level,editor.build),today);persist()}
   if(ok) stage.burst(level.goal!,'confetti')
@@ -223,7 +271,7 @@ function finish(f:Frame){
     const b=panel.querySelector<HTMLButtonElement>('[data-do=bill]')
     if(b) b.disabled=false
   }).catch(()=>toast('Could not print the bill.'))
-  window.setTimeout(()=>{if(stamp===id&&run?.frame()===f)results(f)},motion.matches?0:580)
+  window.setTimeout(()=>{if(stamp===id&&run?.frame()===f&&tape?.view===f&&!panel.open)results(f)},motion.matches?0:580)
 }
 function results(f:Frame){
   const ok=f.status==='success', s=score(level,editor.build)
@@ -237,6 +285,7 @@ function results(f:Frame){
     ${ok&&today&&!replay?`<p>Daily streak · ${book.streak}</p>`:''}
     </div><div class="actions">
     ${btn('reset',replay?'Replay':'Tweak','reset','yellow')}
+    ${btn('rewind','Review','rewind')}
     ${ok&&levels.includes(level)&&!replay?btn('next',level===levels.at(-1)?'Levels':'Next','next','red'):''}
     ${replay==='watch'?btn('beat','Try to beat it','play','red'):''}
     ${ok&&today&&!replay?btn('daily-share','Share score','share','green'):btn('share','Share link','link')}
@@ -346,6 +395,12 @@ async function handle(name:string){
     case 'clip':return clip()
     case 'fit':stage.fit();update();return
     case 'reset':reset();return
+    case 'rewind':panel.close();seek(0,false);return
+    case 'pause':
+      if(tape?.view.status!=='running')seek(0,false)
+      else playState(!pause)
+      return
+    case 'speed':rate(!slow);return
     case 'run':if(replay)replayMenu();else await chalo();return
     case 'watch':await chalo();return
     case 'beat':
