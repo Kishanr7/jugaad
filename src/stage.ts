@@ -8,6 +8,11 @@ import { GoalSign } from './fx/goal'
 import { Motion } from './fx/motion'
 import { Depth } from './fx/depth'
 import { Foreground } from './fx/foreground'
+import { SetBuilder } from './scenery/set'
+import { chhat } from './scenery/chhat'
+import { gali } from './scenery/gali'
+import { bake as paperSheet } from './art/paper'
+import { pavement } from './art/outdoors'
 import { Scraps, type Burst } from './fx/scraps'
 import { bake, cream, dpr, ink } from './fx/paper'
 
@@ -31,6 +36,8 @@ export class Stage {
   private app=new Application()
   private board=new Container()
   private scenery=new Container()
+  private set?:SetBuilder
+  private flattened=false
   private props=new Container()
   private links=new Graphics()
   private pins=new Container()
@@ -87,8 +94,11 @@ export class Stage {
   }
   private flatten(){
     // On a slow renderer, composite the static set once, keeping moving pieces separate.
+    if(this.set&&this.zoom!==1)return
     this.depth.reset()
+    this.set?.camera({x:0,y:0},1)
     this.scenery.cacheAsTexture({resolution:Math.max(.6,Math.min(1.1,this.scale*dpr)),antialias:false})
+    this.flattened=true
     this.dirty=true
   }
   mount(host:HTMLElement,l:Level) {
@@ -102,6 +112,7 @@ export class Stage {
     this.wobble=''; this.ticks=0
     this.scenery.destroy({children:true})
     this.scenery=new Container()
+    this.flattened=false;this.set=undefined
     this.board.removeChildren().forEach(s=>{
       if(![this.props,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.depth.layer].includes(s as Container)) s.destroy()
     })
@@ -109,10 +120,18 @@ export class Stage {
     this.sprites.clear();this.guide=undefined
     this.board.addChild(this.scenery)
     const sheet=(tex:Texture,w:number,h:number,x=600,y=300)=>this.sprite(tex,w,h,x,y,this.scenery)
-    this.depth.mount(l,
-      sheet(Texture.from(background(l.world,'back')),1248,620),
-      sheet(Texture.from(background(l.world,'middle')),1226,614))
-    sheet(Texture.from(background(l.world,'near')),1200,600)
+    const sky=sheet(Texture.from(background(l.world,'back')),1248,620)
+    const middle=sheet(l.world==='Gali'?Texture.WHITE:Texture.from(background(l.world,'middle')),1226,614)
+    middle.visible=l.world!=='Gali'
+    this.depth.mount(l,sky,middle)
+    if(l.world!=='Rasoi'){
+      const scene=this.set=new SetBuilder(this.scenery)
+      if(l.world==='Chhat')chhat(scene)
+      else gali(scene)
+      scene.camera({x:0,y:0},1)
+      const edge=paperSheet('edge-'+l.world,1200,58,p=>p.at(0,-542,()=>pavement(p,l.world==='Chhat'?'#ed8b60':'#ebb764')))
+      sheet(Texture.from(edge),1200,58,600,571)
+    }else sheet(Texture.from(background(l.world,'near')),1200,600)
     this.trestle?.destroy(true)
     this.trestle=undefined
     if(l.world==='Chhat'){
@@ -120,7 +139,7 @@ export class Stage {
       sheet(this.trestle,1200,600)
     }
     const veil=sheet(Texture.WHITE,1200,550,600,275)
-    veil.tint=0xffedbf; veil.alpha=l.world==='Chhat'?.075:.18
+    veil.tint=0xffedbf; veil.alpha=this.set?.04:.18
     for(const p of l.platforms)
       sheet(Texture.from(supportArt(l.world,p.w,p.h)),p.w+48,p.h+128,p.x,p.y).rotation=(p.rot||0)*rad
     for(const p of l.platforms)
@@ -170,6 +189,15 @@ export class Stage {
     this.goal?.sync(frame)
     this.foreground.show(e.level.world,this.offset,this.zoom,this.tracking&&!reduced.matches)
     this.board.position.copyFrom(this.offset);this.board.scale.set(this.zoom)
+    if(this.set){
+      if(this.flattened&&this.zoom!==1){
+        this.scenery.cacheAsTexture(false);this.flattened=false
+      }
+      if(!this.flattened){
+        this.set.camera(this.offset,this.zoom)
+        if(this.low&&this.zoom===1)this.flatten()
+      }
+    }
     const list=e.draft?e.items.filter(p=>p.id!==e.draft!.id):e.items
     if(e.draft) list.push(e.draft)
     const byId=new Map(list.map(p=>[p.id,p]))
