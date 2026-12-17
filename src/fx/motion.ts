@@ -106,7 +106,7 @@ export class Motion {
       if(p.kind==='goat'&&frame&&!reduced){
         const cycle=t%300
         const phase=cycle<33?(7+Math.floor(cycle/5))%12:Math.floor(cycle/6)%12
-        const variant=phase+(level.world==='Chhat'?12:0)
+        const variant=phase+(level.world==='Chhat'?12:level.world==='Gali'?24:0)
         sprites.get(p.id)!.texture=this.goatFrames[variant]??=Texture.from(partArt('goat',phase,false,level.world))
         continue
       }
@@ -116,7 +116,7 @@ export class Motion {
       const c=Math.cos(angle),sn=Math.sin(angle)
       if(p.kind==='fan'){
         const phase=power&&frame?Math.floor(t*.6)%12:0
-        const variant=phase+(level.world==='Chhat'?12:0)
+        const variant=phase+(level.world==='Chhat'?12:level.world==='Gali'?24:0)
         s.texture=this.fanFrames[variant]??=Texture.from(partArt('fan',phase,false,level.world))
         if(!power) continue
         // Connect the fan to the balloon only while it is inside the actual blowing cone.

@@ -43,7 +43,7 @@ function mangoCart(p:Paper) {
   p.line('M133 11 H196 V50 M174 82 L196 50 L219 82',ink,2.6)
   p.path('M171 81 H220 Q197 102 171 81Z',copper,ink,2.4)
   p.line('M173 81 H219',sun,2)
-  p.line('M74 140 L38 184 M130 116 L177 185',ink,8)
+  p.line('M74 140 L38 202 M130 116 L177 201',ink,8)
   p.box(14,111,221,35,green,3,ink,4)
   p.box(11,141,227,7,copper,2,ink,2)
   p.box(0,104,254,10,sun,2,ink,3)
@@ -63,7 +63,6 @@ function mangoCart(p:Paper) {
   wheel(p,122,167,40)
   p.box(56,108,28,27,'#eed78e',1,ink,2)
   p.line('M61 114 H77 M61 119 H74 M65 114 Q76 121 63 123 L72 131',ink,2)
-  pigeon(p,152,21,-.96)
 }
 
 function cycle(p:Paper) {
@@ -127,11 +126,58 @@ function garland(p:Paper) {
   }
 }
 
+function props() {
+  return [
+    [card('parasol',266,213,.84,parasol),180,246,465,266,213],
+    [card('produce',258,216,.86,mangoCart),180,340,435,258,216],
+    [card('lamp',168,398,.78,p=>p.at(34,0,()=>lampPost(p))),799,165,394,168,398],
+    [card('cycle',235,172,.91,p=>{
+      cycle(p)
+      p.c.globalCompositeOperation='source-atop'
+      p.box(0,0,235,172,'#36253b4b')
+    },.72),792,383,311,235,172]
+  ] as const
+}
+
+// Cast each cut-out onto the same floor, including the negative space between
+// the bicycle spokes. The sun enters from high on the right, behind the lamp.
+export function streetShadows(s:SetBuilder) {
+  for(const [i,[canvas,x,y,z,w,h]] of props().entries()){
+    const shade=card('cast'+i,w,h,.61,p=>{
+      p.c.filter='blur(1.2px)'
+      p.c.drawImage(canvas,0,0,w,h)
+      p.c.globalCompositeOperation='source-in'
+      p.box(0,0,w,h,p.grad(0,0,0,h,'#3820398c','#241328b0'))
+    })
+    const a=550-y,b=a-h
+    s.quad(shade,[x-.74*a,550,z-.63*a],[x+w-.74*a,550,z-.63*a],
+      [x+w-.74*b,550,z-.63*b],[x-.74*b,550,z-.63*b])
+  }
+}
+
 export function streetLife(s:SetBuilder) {
-  s.face(card('parasol',266,213,.84,parasol),180,246,465,266,213)
-  s.face(card('produce',258,216,.86,mangoCart),180,340,435,258,216)
-  s.face(card('lamp',133,398,.78,lampPost),833,165,394,133,398)
-  s.face(card('cycle',235,172,.91,cycle),813,383,311,235,172)
+  for(const [canvas,x,y,z,w,h] of props())s.face(canvas,x,y,z,w,h)
   s.quad(card('garland',890,153,.8,garland),
-    [154,9,214],[1044,-15,385],[1044,138,385],[154,162,214])
+    [154,62,214],[1044,30,385],[1044,183,385],[154,215,214])
+}
+
+export function sunlight(s:SetBuilder) {
+  // A translucent card picks up the warm shafts and suspended paper dust.
+  // It sits inside the colonnade, behind the nearest signs and shop fronts.
+  const light=card('light',1512,656,.37,p=>{
+    const r=noise(527)
+    p.box(0,0,1512,656,p.grad(0,0,1512,0,'#220e34b3','#38173529','#ffcb5300','#11324e2d','#15122db2'))
+    p.box(0,0,1512,656,p.grad(0,315,0,656,'#32204300','#411f3e04','#2d15365f'))
+    p.box(0,0,1512,656,p.grad(564,226,768,497,'#ffef9600','#fff39829','#fff6ae09','#ffdc7900'))
+    p.path('M1065 0 H1114 L402 649 H210Z M1157 0 H1171 L674 621 H614Z',
+      p.grad(0,0,0,591,'#ffffc221','#ffe88512','#fff9c908'))
+    p.glow(928,198,364,'#ffe89d44')
+    for(let i=0;i<138;i++){
+      const x=r()*1024+246,y=r()*557+68
+      p.glow(x,y,r()*4+1,'#fff6bd96')
+    }
+    p.c.globalCompositeOperation='destination-in'
+    p.box(0,0,1512,656,p.grad(0,545,0,654,'#fff','#ffffff00'))
+  })
+  s.face(light,-156,-96,193,1512,656)
 }

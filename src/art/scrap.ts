@@ -2,6 +2,7 @@ import type { Kind, WorldName } from '../types'
 import { PARTS } from '../parts'
 import { bake, Paper, ink, cream, gold, red, teal } from './paper'
 import { rubyBalloon, steelLunch, sunset } from './sunlit'
+import { cupboard, daylight, scooterTyre } from './daylight'
 
 const bark = '#883c21', wood = '#de883e', iron = '#425660'
 
@@ -167,10 +168,17 @@ function mattress(p:Paper) {
   p.line('M114 36 H130 M114 39 H122',red,1)
 }
 
-function goat(p:Paper,phase=0) {
+function goat(p:Paper,phase=0,market=false) {
   // A cardboard ride-on goat, safely held in its little bumper cart.
   const nod=Math.sin(phase*Math.PI/6)
-  p.box(2,2,92,72,'#ffedc642',20,'#89451f',2)
+  if(!market) p.box(2,2,92,72,'#ffedc642',20,'#89451f',2)
+  else {
+    p.line('M6 66 V46 Q6 39 12 41 M89 66 V51 Q89 47 96 47',ink,6)
+    p.line('M7 65 V46 Q7 39 12 41 M90 66 V51 Q90 47 96 47','#ef9b38',2.5)
+    p.box(93,40,5,14,p.grad(0,40,0,54,'#926242','#311e24'),2,ink,1.6)
+    p.path('M0 65 L7 60 H92 L96 65Z','#ffd57c',ink,1.8)
+    p.oval(36,63,30,2,'#4c1428b8')
+  }
   p.c.save()
   p.c.translate(55,37);p.c.rotate(nod*.16);p.c.translate(-55,-37)
   p.line('M70 19 Q65 11 69 2 Q76 14 78 16 M60 20 Q51 13 55 5 Q65 15 68 16',ink,5)
@@ -178,14 +186,21 @@ function goat(p:Paper,phase=0) {
   p.c.restore()
   p.at(14,38,()=>p.path('M-6 1 Q-16 -10 -9 -13 Q3 -12 4 -2Z','#e1ad75',ink),nod*.49)
   p.path('M15 51 L18 70 H27 L31 58 L47 57 L53 70 H63 L59 47Z','#e1ad75',ink)
-  p.path('M10 45 Q10 29 36 33 Q51 37 57 20 C70 21 77 55 58 58 Q39 69 17 58Z',cream,ink)
+  p.path('M10 45 Q10 29 36 33 Q51 37 57 20 C70 21 77 55 58 58 Q39 69 17 58Z',market?p.grad(36,33,34,61,'#fffde2','#ffedc2','#dfa163'):cream,ink)
   p.path('M12 46 Q13 34 32 35 Q24 46 12 46 M41 42 Q51 43 50 52 Q45 63 37 54 Q32 46 41 42Z','#bf6e40')
   p.line('M54 34 L65 45',red,6)
-  p.oval(55-nod*3,46,5,6,gold,ink,2)
+  const bell=55-nod*3
+  p.oval(bell,46,5,6,market?p.light(bell+2,43,9,'#fffeac','#ffa41b','#ae4212'):gold,ink,2)
   p.c.save()
   p.c.translate(55,37);p.c.rotate(nod*.16);p.c.translate(-55,-37)
   p.path('M71 41 Q72 49 78 53 Q84 48 82 39Z',cream,ink)
-  p.path('M53 26 Q56 12 71 14 Q80 14 83 24 Q98 27 91 40 Q83 48 68 42 Q55 38 53 26Z',cream,ink)
+  if(market) p.path('M52 27 Q48 38 62 44 L67 44 L64 32Z M41 35 Q46 39 56 31 L54 26Z','#63233068')
+  p.path('M53 26 Q56 12 71 14 Q80 14 83 24 Q98 27 91 40 Q83 48 68 42 Q55 38 53 26Z',market?p.grad(71,18,60,42,'#fffde4','#ffeac1','#d69661'):cream,ink)
+  if(market){
+    p.path('M77 36 Q78 25 86 26 Q96 31 90 39 Q82 42 77 36Z','#efa96a')
+    p.oval(64,33,3.8,2.3,'#e77548a8')
+    p.line('M72 16 Q78 16 81 23','#fffddc',2)
+  }
   p.at(57,21,()=>p.path('M0 0 Q-20 -10 -20 2 Q-12 19 0 0Z','#c97845',ink),nod*-.36)
   if(phase===4)p.line('M65 25 Q69 29 73 25',ink,2.6)
   else{p.oval(69,25,3,4,ink);p.oval(68,24,1,1,cream)}
@@ -193,8 +208,11 @@ function goat(p:Paper,phase=0) {
   if(phase===8||phase===9)p.oval(79,38,3,2.5,ink)
   else p.line('M76 36 Q79 39 82 37',ink,1.7)
   p.c.restore()
-  p.box(0,65,96,9,'#2bab9e',4,ink)
-  for (const x of [20,76]) p.oval(x,74,6,6,gold,ink)
+  p.box(0,65,96,9,market?p.grad(0,65,0,74,'#77ebc0','#14847d','#114351'):'#2bab9e',4,ink)
+  for (const x of [20,76]){
+    p.oval(x,74,6,6,market?p.light(x+2,71,8,'#ffef8b','#e99627','#ac4c15'):gold,ink)
+    if(market)p.oval(x,74,2.5,2.5,ink)
+  }
 }
 
 function ladoo(p:Paper) {
@@ -220,15 +238,20 @@ function tiffin(p:Paper) {
   p.box(22,26,7,4,ink,1)
 }
 
-function chai(p:Paper) {
+function chai(p:Paper,market=false) {
   p.path('M29 17 Q45 10 44 26 Q43 39 30 41 L30 34 Q38 34 38 25 Q38 21 31 24Z',gold,ink,2.3)
-  p.path('M1 7 L5 49 Q15 60 31 51 L35 7Z','#ffde71',ink)
+  p.path('M1 7 L5 49 Q15 60 31 51 L35 7Z',market?p.grad(2,10,33,12,'#a44112','#e6941c','#ffce37','#fff6af','#eb9125'):'#ffde71',ink)
   p.path('M4 22 Q15 27 33 22 L32 38 Q20 43 5 38Z',red)
+  if(market){
+    p.path('M3 11 Q19 15 34 10 L33 14 Q15 23 4 16Z','#8a321884')
+    p.path('M5 24 L8 39 L18 40 L18 25Z','#8e182972')
+    p.line('M28 17 L26 36','#fff8d593',3)
+  }
   p.oval(18,7,17,6,cream,ink)
   p.oval(18,8,14,4,'#9e4d1e')
   p.oval(13,7,4,1.4,'#f8aa62')
   p.path('M18 35 Q8 29 14 27 Q16 26 18 29 Q24 23 24 30Z',cream)
-  p.line('M8 16 L9 22 M11 43 L12 48',cream,2.5)
+  p.line(market?'M25 43 L24 49':'M8 16 L9 22 M11 43 L12 48',cream,2.5)
 }
 
 function almirah(p:Paper) {
@@ -328,6 +351,20 @@ export function partArt(kind:Kind,frame=0,hero=false,world?:WorldName) {
       p.at(10,10,()=>kind==='fan'?fan(p,phase):art[kind](p))
       p.c.scale(.5,.5)
     },true)
+  }
+  if(world==='Gali'){
+    const phase=kind==='fan'||kind==='goat'?Math.abs(Math.floor(frame))%12:0
+    return bake('gali-'+kind+phase,w+20,h+20,p=>{
+      p.at(10,10,()=>{
+        if(kind==='goat') goat(p,phase,true)
+        else if(kind==='almirah') cupboard(p)
+        else if(kind==='tyre') scooterTyre(p)
+        else if(kind==='chai') chai(p,true)
+        else if(kind==='fan') fan(p,phase)
+        else art[kind](p)
+      })
+      daylight(p,w+20,h+20,kind==='tyre'||kind==='wheel'||kind==='marble')
+    })
   }
   if(world==='Chhat'){
     const phase=kind==='fan'||kind==='goat'?Math.abs(Math.floor(frame))%12:0

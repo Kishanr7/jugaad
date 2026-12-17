@@ -111,7 +111,6 @@ function shutters(p:Paper,red:boolean) {
   }
   p.path('M0 292 H357 L87 512 H0Z','#1a142c76')
   p.box(0,294,360,226,p.grad(0,294,0,520,'#20122c98','#48233f00','#28112e82'))
-  plant(p,red?230:65,524,1.3,false)
 }
 
 function bricks(p:Paper,i:number,side:boolean) {

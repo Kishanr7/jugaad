@@ -1,4 +1,4 @@
-import { Container, type Sprite } from 'pixi.js'
+import { Container, type Sprite, type Texture } from 'pixi.js'
 import { FLOOR, PARTS } from '../parts'
 import type { Frame, Joint, Level, Part, Point } from '../types'
 import { earlier } from './contact'
@@ -50,6 +50,41 @@ function vehicleArt(){
   })
   return {spring,rubber,glint,dust,key}
 }
+// The wheel turns under a stationary reflection. Keep this separate from
+// the tread so the bright and shaded sides stay aligned with the street.
+function marketArt(){
+  const reflection=bake(72,72,c=>{
+    const light=c.createLinearGradient(12,63,58,8)
+    light.addColorStop(0,'#120f21cc')
+    light.addColorStop(.46,'#301d3200')
+    light.addColorStop(.82,'#ffcd7745')
+    light.addColorStop(1,'#ffe8a5a6')
+    c.fillStyle=light
+    c.beginPath();c.arc(36,36,36,0,7);c.fill()
+    c.lineWidth=2.3;c.strokeStyle='#fff4c6cc'
+    c.stroke(new Path2D('M38 15 A21 21 0 0 1 56 29 M41 2 A34 34 0 0 1 68 25'))
+    c.strokeStyle='#feeac575';c.lineWidth=1.4
+    c.stroke(new Path2D('M13 49 Q20 63 36 62'))
+  })
+  const patch=bake(48,14,c=>{
+    const tread=new Path2D('M0 0 Q5 13 15 13 H33 Q43 13 48 0')
+    c.fillStyle='#211824';c.fill(tread)
+    c.strokeStyle='#100f19';c.lineWidth=2
+    c.stroke(new Path2D('M8 4l4 6 M18 6l4 6 M28 6l4 6 M38 4l4 5'))
+  })
+  const cast=bake(108,14,c=>{
+    const shade=c.createLinearGradient(0,0,0,14)
+    shade.addColorStop(0,'#301525db');shade.addColorStop(1,'#40203300')
+    c.fillStyle=shade;c.fill(new Path2D('M11 0 H108 L97 14 H0Z'))
+  })
+  const sky=bake(20,90,c=>{
+    const light=c.createLinearGradient(0,0,0,90)
+    light.addColorStop(0,'#fff0ad00');light.addColorStop(.5,'#fffece')
+    light.addColorStop(1,'#c4f6ee00')
+    c.fillStyle=light;c.beginPath();c.roundRect(0,0,20,90,4);c.fill()
+  })
+  return {reflection,patch,cast,sky}
+}
 type Art=ReturnType<typeof vehicleArt>
 const clamp=(n:number,min=0,max=1)=>Math.min(max,Math.max(min,n))
 
@@ -85,10 +120,11 @@ function response(frame:Frame,id:string){
 
 export class Vehicle {
   private art?:Art
+  private market?:ReturnType<typeof marketArt>
   private detail?:Container
   private used=0
-  private mark(texture:keyof Art,x:number,y:number,w:number,h:number,angle=0,alpha=1){
-    const parent=this.detail!,tex=this.art![texture]
+  private mark(texture:keyof Art|Texture,x:number,y:number,w:number,h:number,angle=0,alpha=1){
+    const parent=this.detail!,tex=typeof texture==='string'?this.art![texture]:texture
     const s=parent.children[this.used++] as Sprite || sticker(parent,tex,w,h)
     s.visible=true;s.texture=tex;s.width=w;s.height=h
     s.position.set(x,y);s.rotation=angle;s.alpha=alpha
@@ -105,7 +141,8 @@ export class Vehicle {
         const first=j.a===beam.id
         if(!first && j.b!==beam.id) continue
         const id=first?j.b:j.a
-        if(j.kind==='nail' && id===level.goal?.target) load=parts.find(p=>p.id===id)
+        const cargoMount=level.world==='Gali' && !level.goal && (first?j.ai:j.bi)===3 && (first?j.bi:j.ai)===4
+        if(j.kind==='nail' && (id===level.goal?.target || cargoMount)) load=parts.find(p=>p.id===id)
         if(j.kind!=='hinge' || (first?j.bi:j.ai)!==0) continue
         const wheel=parts.find(p=>p.id===id)
         if(!wheel || (wheel.kind!=='tyre' && wheel.kind!=='wheel')) continue
@@ -121,7 +158,8 @@ export class Vehicle {
       }
       this.detail.visible=true
       const weight=load?clamp(PARTS[load.kind].mass/15):0
-      let bounce=0,kick=0
+      const market=level.world==='Gali'?(this.market??=marketArt()):undefined
+      let bounce=0,kick=0,tilt=0
       for(const wheel of [left,right]){
         const s=sprites.get(wheel.id)!,r=PARTS[wheel.kind].w/2
         const contact=clamp(1-gap(level,s,r)/4)
@@ -129,13 +167,17 @@ export class Vehicle {
         const speed=clamp(Math.abs(movement.speed)/2)
         const flicker=(1+Math.cos(s.rotation*(r===36?5:10)))/2
         const flex=contact*clamp(.36+weight*.42+movement.bounce*.32+.14*speed*flicker)
-        bounce+=movement.bounce+speed*(flicker-.5)*contact
+        const compression=movement.bounce+speed*(flicker-.5)*contact
+        bounce+=compression
+        tilt+=wheel===left?-compression:compression
         kick+=movement.kick
         if(contact>.1 && wheel.kind==='tyre'){
           const h=5+9*flex
-          this.mark('rubber',s.x,s.y+r-h*.33,26+flex*23,h,0,contact)
+          if(market)this.mark(market.patch,s.x,s.y+r-h*.5,22+flex*25,h,0,contact)
+          else this.mark('rubber',s.x,s.y+r-h*.33,26+flex*23,h,0,contact)
         }
-        this.mark('glint',s.x,s.y,r===36?46:84,r===36?46:84,0,(.24+.72*flicker)*(.48+.52*speed))
+        if(market && wheel.kind==='tyre')this.mark(market.reflection,s.x,s.y,72,72,0,.84+.16*flicker)
+        else this.mark('glint',s.x,s.y,r===36?46:84,r===36?46:84,0,(.24+.72*flicker)*(.48+.52*speed))
         if(low || speed<.07) continue
         // Each puff starts at a real contact patch, not at the current wheel centre.
         for(let j=0;j<3;j++){
@@ -147,7 +189,26 @@ export class Vehicle {
           this.mark('dust',p.x-sign*(24+f*19),p.y+r-3-f*(10+speed*7),size,size*.57,-.1*sign,(1-f)*(.4+speed*.37))
         }
       }
+      // Stage restores each pose before sync. Deflect the sprung mass as
+      // one rigid piece, bounded by the play in the two axle bushes.
+      if(market && beam.kind!=='engine'){
+        const heave=clamp(.35*weight+bounce*1.1,-1.6,1.7)
+        const pitch=clamp((tilt+kick*.5)*1.4,-1.2,1.2)*2/PARTS[beam.kind].w
+        const dx=-Math.sin(body.rotation)*heave,dy=Math.cos(body.rotation)*heave
+        if(load){
+          const cargo=sprites.get(load.id)!
+          const x=cargo.x-body.x,y=cargo.y-body.y
+          cargo.x+=dx+x*(Math.cos(pitch)-1)-y*Math.sin(pitch)
+          cargo.y+=dy+y*(Math.cos(pitch)-1)+x*Math.sin(pitch)
+          cargo.rotation+=pitch
+        }
+        body.x+=dx;body.y+=dy;body.rotation+=pitch
+      }
       const a=body.rotation,c=Math.cos(a),sn=Math.sin(a)
+      if(market && (load?.kind==='almirah'||load?.kind==='chai')){
+        const d=PARTS[beam.kind].h/2-6
+        this.mark(market.cast,body.x+sn*d-5*c,body.y-c*d-5*sn,load.kind==='almirah'?98:42,12,a)
+      }
       if(beam.kind!=='engine'){
         const h=clamp(20-weight*4-6*bounce,5,25)
         const d=PARTS[beam.kind].h/2+h/2-2
@@ -156,6 +217,13 @@ export class Vehicle {
       if(load?.kind==='almirah'){
         const cabinet=sprites.get(load.id)!,angle=cabinet.rotation
         const dir=load.flip?-1:1
+        if(market && !low){
+          const mx=cabinet.x-20*dir*Math.cos(angle)+5*Math.sin(angle)
+          const my=cabinet.y-20*dir*Math.sin(angle)-5*Math.cos(angle)
+          // The glass catches the gaps between awnings as it passes them.
+          const sun=Math.max(0,Math.cos(mx/44+angle*3))**4
+          this.mark(market.sky,mx,my,20,90,angle,.44*sun)
+        }
         const x=cabinet.x+Math.cos(angle)*dir*7-Math.sin(angle)*12
         const y=cabinet.y+Math.sin(angle)*dir*7+Math.cos(angle)*12
         const swing=clamp(kick*.47+bounce*.09+Math.sin(sprites.get(left.id)!.rotation*5)*.08,-.7,.7)
