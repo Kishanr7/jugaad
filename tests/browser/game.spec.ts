@@ -86,6 +86,30 @@ test('keyboard build and landscape sandbox',async({page,browserName})=>{
   await page.keyboard.press('Space')
   expect(await page.evaluate(()=>window.qa.current())).toEqual(build)
 })
+test('touch placement on a landscape phone',async({browser,browserName})=>{
+  const page=await browser.newPage({hasTouch:true,viewport:{width:844,height:390},deviceScaleFactor:2,reducedMotion:'reduce'})
+  await page.goto(process.env.JUGAAD_PREVIEW!)
+  await page.getByRole('button',{name:'Play',exact:true}).tap()
+  await page.screenshot({path:screens+'phone-select-'+browserName+'.png'})
+  await page.getByRole('button',{name:/Gali 1,/}).tap()
+  const card=page.getByRole('button',{name:/Plank,/})
+  await expect(card).toBeVisible()
+  if(browserName==='chromium'){
+    const c=(await card.boundingBox())!,r=(await page.locator('#stage>canvas').boundingBox())!
+    const driver=await page.context().newCDPSession(page)
+    const x=c.x+c.width/2, y=c.y+c.height/2
+    const piece=levels[0].solutions.cheap.parts[0]
+    for(let i=0;i<=12;i++){
+      await driver.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{
+        x:x+(r.x+r.width*piece.x/1200-x)*i/12,y:y+(r.y+r.height*piece.y/600-y)*i/12
+      }]})
+    }
+    await driver.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    expect((await page.evaluate(()=>window.qa.current())).joints[0]?.kind).toBe('nail')
+  }else await card.tap()
+  expect((await page.evaluate(()=>window.qa.current())).parts[0]?.kind).toBe('plank')
+  await page.close()
+})
 test('every puzzle at edit time and exactly 180 physics steps',async({page,browserName})=>{
   const phone=browserName==='webkit'
   const dir=phone?screens+'phone/':screens

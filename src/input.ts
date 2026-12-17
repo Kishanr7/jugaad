@@ -4,7 +4,7 @@ import { Editor, distance } from './editor'
 import { SIN } from './parts'
 
 export type Change='edit'|'view'|'drop'
-type Gesture={ down:Point; id:number; fromTray?:Kind; part?:Part; delta:Point; moving:boolean; rotating?:number; pan?:Point }
+type Gesture={ down:Point; id:number; fromTray?:Kind; part?:Part; delta:Point; moving:boolean; rotating?:number; pan?:Point; scroll?:number }
 const midpoint=(a:Point,b:Point)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2})
 const coord=(ev:PointerEvent)=>({x:ev.clientX,y:ev.clientY})
 function notch(p:Point,centre:Point){
@@ -21,6 +21,7 @@ export function controls(e:Editor,stage:Stage,change:(what:Change)=>void,playing
   let drag:Gesture|undefined
   let pinch:{world:Point;scale:number}|undefined
   const root=document.querySelector<HTMLElement>('#root')!
+  const tray=document.getElementById('tray')!
   const notify=(what:Change='view')=>change(what)
   const active=()=>!playing() && !document.querySelector('dialog[open]')
   const add=(kind:Kind)=>{
@@ -70,6 +71,14 @@ export function controls(e:Editor,stage:Stage,change:(what:Change)=>void,playing
     }
     if(!drag || ev.pointerId!==drag.id || (!drag.moving && distance(drag.down,p)<5)) return
     const w=stage.point(p)
+    // Native pan-x can cancel diagonal drags before the part reaches the stage.
+    if(!drag.moving && drag.fromTray && ev.pointerType==='touch' && tray.scrollWidth>tray.clientWidth
+        && Math.abs(p.x-drag.down.x)>2.5*Math.abs(p.y-drag.down.y)){
+      drag.scroll=tray.scrollLeft;drag.moving=true
+    }
+    if(drag.scroll!==undefined){
+      tray.scrollLeft=drag.scroll+drag.down.x-p.x;return
+    }
     if(drag.pan){
       stage.pan(drag.pan,p,stage.zoom);drag.moving=true;notify();return
     }
@@ -88,7 +97,7 @@ export function controls(e:Editor,stage:Stage,change:(what:Change)=>void,playing
     if(!pointers.delete(ev.pointerId))return
     if(pinch){pinch=undefined;return}
     const d=drag;drag=undefined
-    if(!d || ev.pointerId!==d.id || !active()) return
+    if(!d || ev.pointerId!==d.id || !active() || d.scroll!==undefined) return
     const w=stage.point(coord(ev))
     if(d.rotating!==undefined && e.part){
       e.modify('rotate',d.moving?(d.rotating+notch(w,e.part)+24)%24:undefined)
@@ -97,6 +106,7 @@ export function controls(e:Editor,stage:Stage,change:(what:Change)=>void,playing
     if(d.moving){
       if(d.pan) return
       if(!e.draft||w.x<0||w.y<0||w.x>1200||w.y>601){cancel();return}
+      e.move({x:w.x-d.delta.x,y:w.y-d.delta.y},Math.min(36,18/stage.factor),ev.altKey)
       notify(e.drop()?'drop':'view')
       return
     }
