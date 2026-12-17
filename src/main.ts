@@ -1,4 +1,5 @@
 import './style.css'
+import './bench.css'
 import { levels, dailies } from './levels'
 import { cost, PARTS } from './parts'
 import { dailyFor, dailyText, dayNumber, empty, load, sandbox, save, score, site, win } from './progress'
@@ -10,6 +11,7 @@ import { Soundscape } from './audio'
 import { paper } from './sign'
 import { btn, icon } from './icons'
 import { Review } from './review'
+import { hint, loadToy, updatePrice, workshop } from './workshop'
 import { bench, boxes, dialog, el, home, panel, root, sound, speak, stars } from './views'
 import { createRun, initPhysics } from './sim'
 import type { Build, Frame, Kind, Level, Run } from './types'
@@ -146,7 +148,9 @@ function update(what:Change='view'){
   el('camera').hidden=stage.zoom===1
   el('tip').textContent=level.id==='gali1'&&!run&&!replay&&!book.best[key]?
     !b.parts.length?'Drag the plank here':!b.joints.length?'Touch the dots to nail it':'Nailed it! Press Chalo!':''
-  el('money').innerHTML='₹'+cost(b)+(level.goal?`<span> / ₹${level.budget}</span>`:'')
+  updatePrice(level,e.previewCost())
+  const ideas=root.querySelector<HTMLElement>('.ideas')
+  if(ideas)ideas.hidden=!!run||!!replay
   action('undo').disabled=!e.past.length||!!replay
   action('redo').disabled=!e.future.length||!!replay
   for(const card of root.querySelectorAll<HTMLButtonElement>('[data-kind]')){
@@ -409,7 +413,18 @@ async function handle(name:string){
   }
   if(name.startsWith('level-')) return wipe(()=>openLevel(levels.find(l=>l.id===name.slice(6))!))
   if(!showing||run||replay)return
+  if(name.startsWith('toy-')){
+    const b=loadToy(name.slice(4))
+    if(b && !level.goal && editor.commit(b)){
+      editor.selected='';stage.fit();panel.close()
+      if(wind)toast('Wind is on. Turn it off for the original trick.')
+      update('edit')
+    }
+    return
+  }
   switch(name){
+    case 'ideas':workshop();return
+    case 'hint':case 'sketch':if(levels.includes(level))hint(level,name==='sketch');return
     case 'wind':stage.wind=wind=book.wind=!wind;persist();update();toast(wind?'Wind blowing right':'Wind off');return
     case 'rain':stage.rain=book.rain=!stage.rain;persist();update();return
     case 'rotate':return // handled by the drag handle

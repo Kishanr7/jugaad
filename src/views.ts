@@ -55,6 +55,7 @@ export function bench(l:Level,label:string,book:RecordBook){
   root.innerHTML=`<header class="hud">
     ${tool('back','Back','back')}
     <div class="mission"><div><b>${label}</b> ${l.title}</div><span>${l.task}</span></div>
+    ${!l.goal ? btn('ideas','Ideas','bulb','yellow ideas') : !l.id.startsWith('daily')?tool('hint','Hint','bulb','yellow ideas'):''}
     <div id="money" aria-label="Cost and budget"></div>
     <div class="edits">${tool('undo','Undo','undo')}${tool('redo','Redo','redo')}</div>
     <div class="optional">${tool('share','Share link','share')}${sound(book)}</div>

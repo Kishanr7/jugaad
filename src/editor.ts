@@ -97,13 +97,15 @@ export class Editor {
     ;(redo?this.past:this.future).push(this.build)
     this.build=prev
   }
-  drop(){
+  private placement():Build{
     const p=this.draft!
     const parts=[...this.build.parts.filter(x=>x.id!==p.id),p]
     const joints=this.build.joints.filter(j=>j.a!==p.id && j.b!==p.id)
     if(this.snap) joints.push(this.snap)
-    return this.commit({parts,joints})
+    return {parts,joints}
   }
+  previewCost(){return cost(this.draft?this.placement():this.build)}
+  drop(){return this.commit(this.placement())}
   modify(action:'flip'|'rotate'|'delete',angle?:number){
     const p=this.part
     if(!p) return
