@@ -151,10 +151,11 @@ export class Stage {
   sync(e:Editor,frame?:Frame) {
     this.board.position.copyFrom(this.offset);this.board.scale.set(this.zoom)
     this.far.x=600-this.offset.x*.006/this.zoom
-    const list=e.items.filter(p=>p.id!==e.draft?.id)
+    const list=e.draft?e.items.filter(p=>p.id!==e.draft!.id):e.items
     if(e.draft) list.push(e.draft)
+    const byId=new Map(list.map(p=>[p.id,p]))
     for(const [key,s] of this.sprites){
-      if(!list.some(p=>p.id===key)){s.destroy();this.sprites.delete(key)}
+      if(!byId.has(key)){s.destroy();this.sprites.delete(key)}
     }
     if(this.guide) this.guide.visible=!frame && !e.build.parts.length
     for(const p of list){
@@ -178,7 +179,7 @@ export class Stage {
     }
     this.links.clear()
     let used=0
-    const factor=Math.max(.75,Math.min(2.6,1/this.factor))
+    const factor=frame?1:Math.max(.75,Math.min(2.6,1/this.factor))
     const pin=(p:Point,k:JointKind|'chosen'|'dot',size:number)=>{
       if(!this.icons.has(k)) this.icons.set(k,dotArt(k))
       const tex=this.icons.get(k)!
@@ -186,7 +187,6 @@ export class Stage {
       if(!s) s=this.sprite(tex,1,1,0,0,this.pins)
       s.texture=tex;s.position.copyFrom(p);s.width=s.height=size;s.visible=true
     }
-    const byId=new Map(list.map(p=>[p.id,p]))
     const endpoint=(p:Part,i:0|1|2|3|4)=>{
       if(!frame) return anchor(p,i)
       const s=this.sprites.get(p.id)!, v=localAnchor({...p,flip:false},i)
@@ -257,6 +257,7 @@ export class Stage {
     const out=document.createElement('canvas')
     out.width=960;out.height=480
     this.app.render()
+    this.dirty=false
     out.getContext('2d')!.drawImage(this.canvas,0,0,960,480)
     return out
   }

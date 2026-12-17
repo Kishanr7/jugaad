@@ -155,8 +155,10 @@ function reset(){
 function timer(f:Frame){
   const seconds=Math.max(0,(level.limit-f.step)/60)
   const hold=level.goal?.holdSteps
-  el('timer').textContent=(level.goal?`${seconds.toFixed(1)} s left`:`${(f.step/60).toFixed(1)} s`)+
+  const label=(level.goal?`${seconds.toFixed(1)} s left`:`${(f.step/60).toFixed(1)} s`)+
     (hold?` · Hold ${(f.held/60).toFixed(1)} / ${hold/60} s`:'')
+  const display=el('timer')
+  if(display.textContent!==label) display.textContent=label
 }
 async function chalo(){
   if(run||!showing||pending) return
@@ -183,6 +185,7 @@ function frame(now:number){
     const quantum=1000/60
     accumulator=Math.min(accumulator+Math.max(0,dt),quantum*4)
     let f=run.frame()
+    const before=f.step
     while(accumulator>=quantum-.0001 && f.status==='running'){
       accumulator-=quantum
       f=run.step()
@@ -197,10 +200,12 @@ function frame(now:number){
         audio.blowing((level.power||f.step===level.powerAfter)&&editor.items.some(p=>p.kind==='fan'))
       }
     }
-    stage.sync(editor,f)
-    timer(f)
-    if(level.goal && (f.step>=24 && !snap || f.step>=90 && f.step<94 && f.status==='running')) snap=stage.snapshot()
-    if(f.status!=='running') finish(f)
+    if(f.step!==before){
+      stage.sync(editor,f)
+      timer(f)
+      if(level.goal && ((before<30 && f.step>=30) || (before<130 && f.step>=130))) snap=stage.snapshot()
+      if(f.status!=='running') finish(f)
+    }
   }
   stage.paint(dt,run?undefined:editor)
 }
