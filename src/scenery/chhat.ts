@@ -1,14 +1,14 @@
 import type { SetBuilder } from './set'
 import { roofCourt } from './roofCourt'
-import { arcade, balcony, crest, eaves, facade, lodgers, parapet, planter, soffit, terrace, tiles } from './roofCraft'
+import { arcade, balcony, brackets, crest, eaves, facade, lodgers, parapet, planter, soffit, terrace, tiles } from './roofCraft'
 
 // The sun lies between the houses. Returns face the sun, fronts face
 // the camera. Build each balcony from the interior out to the eaves.
 function haveli(s:SetBuilder,blue:boolean) {
   const dir=blue?-1:1
-  const x=blue?1035:224, front=blue?154:108, far=364
-  const y=blue?98:85, deck=blue?245:292
-  const w=blue?302:314, left=dir===1?x-w:x, right=left+w
+  const x=blue?1017:243, front=blue?106:74, far=364
+  const y=blue?98:85, deck=blue?238:292
+  const w=blue?318:347, left=dir===1?x-w:x, right=left+w
   const side=(image:HTMLCanvasElement,u:number,v:number,top:number,bottom:number,offset=0)=>{
     const a=dir===1?u:v,b=dir===1?v:u
     const px=x+dir*offset
@@ -18,14 +18,19 @@ function haveli(s:SetBuilder,blue:boolean) {
     s.quad(image,[left-inset,top,far+inset],[right+inset,top,far+inset],
       [right+inset,top,front-inset],[left-inset,top,front-inset])
 
-  side(facade(true,blue),front,far,deck,550)
-  s.face(facade(false,blue),left,deck,front,w,550-deck)
+  // Cut the lower storey back on both axes. The projecting upper rooms
+  // stand on carved brackets, revealing their undersides from the ground.
+  const inset=blue?75:86,base=front+105
+  side(facade(true,blue),base,far,deck,550,-inset)
+  s.face(facade(false,blue),left+(blue?inset:-70),deck,base,w-inset+70,550-deck)
   s.face(lodgers(blue),left,y,far,w,deck-y)
   side(lodgers(blue),front,far,y,deck,-w)
   ceiling(soffit(),deck,0)
+  side(brackets(blue),front,far,deck,deck+81)
+  s.face(brackets(blue),left,deck,front,w,81)
   side(arcade(true,blue),front,far,y,deck)
   const h=deck-y
-  s.face(balcony(blue),left,y-7*h/180,front-1,w,220*h/180)
+  s.face(balcony(blue),left,y-7*h/180,front-1,w,286*h/180)
 
   const cornice=y-13,peak=blue?27:20,crown=(front+far)/2
   const middle=left+w/2
@@ -44,9 +49,9 @@ function haveli(s:SetBuilder,blue:boolean) {
 export function chhat(s:SetBuilder) {
   roofCourt(s)
   s.quad(terrace(),[-210,550,350],[1410,550,350],[1410,550,0],[-210,550,0])
-  for(let i=0;i<6;i++)s.face(parapet(),i*270-210,456,350,271,94)
+  s.face(parapet(),-210,456,350,1620,94)
   haveli(s,false)
   haveli(s,true)
-  s.face(planter(),132,417,61,173,133)
-  s.face(planter(),963,412,66,182,138)
+  s.face(planter(),84,417,122,173,133)
+  s.face(planter(),1001,412,105,182,138)
 }

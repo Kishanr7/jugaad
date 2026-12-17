@@ -1,4 +1,5 @@
 import { bake, Paper } from '../art/paper'
+import { auto } from '../art/lane'
 import type { SetBuilder } from './set'
 
 // Paint in the model's units, reserving the highest texel density for close-ups.
@@ -50,6 +51,37 @@ function horizon(p:Paper) {
   p.c.drawImage(p.c.canvas,0,0,4100,1250)
 }
 
+function alley(p:Paper) {
+  const r=noise(113)
+  for(let i=0;i<6;i++){
+    const x=i*120,y=[110,55,207,155,72,121][i]
+    p.box(x,y,120,402-y,i%2?'#db9057':'#9a5754')
+    p.box(x+30,y,90,402-y,i%2?'#ffe8ae':'#efbc7b')
+    p.box(x+30,y,90,9,shadow)
+    p.box(x+28,y-12,95,12,ivory)
+    p.box(x+92,y-56,4,55,shadow)
+    p.path(`M${x+94} ${y-50} l48 13 -48 8Z`,i%2?'#dd3425':tile)
+    for(let j=0;j<2;j++){
+      p.box(x+45+34*j,y+31,26,49,tile,9)
+      p.box(x+43+34*j,y+69,31,5,'#ffdb88')
+    }
+    p.box(x+26,y+93,98,201,'#844547')
+    p.box(x+31,y+101,87,251,i%2?tile:shadow)
+    for(let j=0;j<6;j++)p.path(`M${x+24+j*17} ${y+86} h18 l-9 31 q-8 14 -18 0Z`,j%2?ivory:'#c5402a')
+    for(let j=0;j<26;j++){
+      const a=r()*Math.PI*2,b=r()*74
+      p.oval(x+b*Math.cos(a),300+b*Math.sin(a),19,19,r()<.5?'#7a8b46':'#345f51')
+    }
+    p.box(x-4,306,10,99,'#724542')
+  }
+  p.box(0,388,720,44,'#efb769')
+  p.path('M0 382 H720 V398 L215 415 H0Z','#974854')
+  p.at(388,407,()=>auto(p,0,0,1.27),0,-1,1)
+  p.c.globalCompositeOperation='source-atop'
+  p.box(0,0,720,432,p.grad(0,0,90,352,'#ffde8c8f','#ffda81ac','#ffa26064'))
+  p.glow(449,135,261,'#fff4b294')
+}
+
 function rangoli(p:Paper) {
   p.oval(0,0,137,137,'#ba552e94','#fff0b0ba',5)
   p.oval(0,0,109,109,'#d6814e','#fff6ceac',4)
@@ -89,6 +121,9 @@ function paving(p:Paper) {
   p.path('M274 -869 H942 L660 -710 H63 Z M-500 -840 H326 L93 -93 H-610Z M865 -866 H1960 V-73 H877 L905 -172 L638 -160 L567 -244 L730 -352Z','#68374c68')
   p.path('M-660 -646 H272 L33 -130 L175 -111 L71 -39 L-660 -11Z M971 -692 H1850 V-15 H809 L705 -83 L909 -290 L785 -386Z','#402b475e')
   p.path('M-624 -286 H199 L-5 -85 H-626Z M927 -315 L1764 -308 V-75 H670Z','#411f3c82')
+  for(const [x,z,rx,ry] of [[221,290,167,55],[841,574,150,47],[970,191,136,52],[459,872,328,45]]){
+    p.at(x,-z,()=>p.glow(0,0,rx,'#301436bf'),0,1,ry/rx)
+  }
   p.at(862,-170,()=>{
     p.c.transform(1,0,-1.9,1,0,0)
     p.box(0,0,520,14,'#4f1f38a1')
@@ -140,7 +175,7 @@ function gateway(p:Paper) {
   p.at(327,0,()=>{
     p.at(0,4,()=>cupola(p))
     for(const x of [-242,242])p.at(x,128,()=>cupola(p),0,.72)
-    p.box(-322,267,644,360,p.grad(-325,410,325,120,'#a44344','#dc7051','#ffb05e'))
+    p.box(-322,267,644,360,p.grad(-325,410,325,120,'#8e3340','#dc7051','#ffb05e'))
     p.path('M-319 267 H316 L262 329 H-320Z','#782c386b')
     for(const x of [-236,236]){
       p.box(x-91,270,182,350,p.grad(x-94,460,x+92,460,'#ac4743','#db684a','#f78d4d'))
@@ -176,7 +211,10 @@ function gateway(p:Paper) {
     p.path(arch,'#000')
     p.c.globalCompositeOperation='source-over'
     p.path('M-314 292 H-191 L-243 618 H-327Z','#6e293d38')
-    p.glow(205,255,215,'#ffcf7147')
+    p.c.globalCompositeOperation='source-atop'
+    p.path('M-320 230 L-62 620 H-330Z M-130 201 H91 L43 330 H-225Z','#46183441')
+    p.box(-327,0,654,621,p.grad(-40,22,125,608,'#e9bb6227','#ffc86c0c','#ffd28746'))
+    p.glow(205,255,255,'#ffcf7161')
   })
 }
 
@@ -198,9 +236,10 @@ function clock(p:Paper) {
 }
 
 export function court(s:SetBuilder) {
-  s.face(card('horizon',4100,1250,.31,horizon),-1450,-700,1510,4100,1250)
-  s.quad(card('stone',2460,1470,.47,p=>p.at(630,1450,()=>paving(p))),
+  s.face(card('horizon',4100,1250,.255,horizon),-1450,-700,1450,4100,1265)
+  s.quad(card('stone',2460,1470,.395,p=>p.at(630,1450,()=>paving(p))),
     [-630,550,1450],[1830,550,1450],[1830,550,-20],[-630,550,-20])
+  s.face(card('alley',720,432,.48,alley),250,118,1220,720,432)
   const front=card('gate',654,620,.75,gateway)
   // A second, darker cut-through card gives the central arch a visible reveal.
   s.face(card('reveal',654,620,.55,p=>{

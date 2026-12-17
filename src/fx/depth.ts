@@ -50,7 +50,8 @@ export class Depth {
     const dx=cargo?cargo.x-this.cargo!.x:0,dy=cargo?cargo.y-this.cargo!.y:0
     const x=reduced?0:clamp(dx*.035-offset.x*.014/zoom,22)
     const y=reduced?0:clamp(dy*.019-offset.y*.01/zoom,9)
-    if(!low){
+    // A slow frame can freeze a cached full view, never a moving camera.
+    if(!low||zoom!==1){
       // Let the two distant sheets travel a shorter distance than the stage.
       const cx=(600-offset.x)/zoom-600,cy=(300-offset.y)/zoom-300
       const plane=(s:Sprite,depth:number,w:number,h:number,k:number)=>{
@@ -59,7 +60,7 @@ export class Depth {
         s.width=w*scale;s.height=h*scale
         s.position.set(600+cx*f+x*k*scale,300+cy*f+y*k*scale)
       }
-      plane(this.back,.57,1248,620,1)
+      plane(this.back,this.sunset?.23:.57,1248,620,this.sunset?.1:1)
       plane(this.middle,.3,1226,614,.49)
     }
     const texture=this.shadow??=occlusion()
@@ -101,8 +102,8 @@ export class Depth {
       const shade=this.layer.children[used++] as Sprite || sticker(this.layer,texture,1,1)
       shade.visible=true;shade.texture=texture;shade.tint=0xffffff;shade.rotation=angle
       shade.position.set(x+c*along-s*3,y+s*along+c*3)
-      shade.width=width;shade.height=Math.min(26,12+width*.065+distance*.05)
-      shade.alpha=(1-distance/106)**1.5*.77
+      shade.width=width;shade.height=Math.min(28,12+width*.065+distance*.05)
+      shade.alpha=(1-distance/106)**1.5*(p.kind==='tyre'||p.kind==='wheel'||p.kind==='goat'?1:.8)
       if(used>=(low?32:96)) break
     }
     for(let i=used;i<this.layer.children.length;i++) this.layer.children[i].visible=false

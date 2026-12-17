@@ -1,6 +1,7 @@
 import type { Paper } from '../art/paper'
 import { pigeon, plant } from '../art/outdoors'
 import { card, noise } from './bazaarCourt'
+import { display } from './bazaarTrades'
 
 const plum='#392338', cream='#ffd990', jade='#105459', brass='#d18744'
 
@@ -62,7 +63,7 @@ export function balcony(p:Paper,w:number,cloth:string) {
   pigeon(p,w-28,8,-.9)
 }
 
-function arcade(p:Paper,trim:string) {
+function arcade(p:Paper,trim:string,i:number) {
   p.path('M0 296 H360 V530 H0Z',p.grad(0,294,0,529,plum,'#a45a46','#e29152'))
   for(let i=0;i<3;i++)p.at(120*i,0,()=>{
     p.path('M8 508 V370 Q10 344 30 344 Q28 327 60 316 Q92 327 90 344 Q110 344 112 370 V508Z',p.grad(16,326,93,508,'#261d34','#392739','#75363d'),cream,5)
@@ -89,7 +90,28 @@ function arcade(p:Paper,trim:string) {
     p.path(`M${x} 300 h28 l-18 48 q-17 25 -29 0Z`,i%2?'#c53a37':cream,plum,1.6)
     p.line(`M${x-19} 346 q11 21 28 0`,'#fff2ae',2.1)
   }
-  plant(p,314,522,1)
+  plant(p,i%2?52:314,522,i===0?.82:1)
+}
+
+function shutters(p:Paper,red:boolean) {
+  const hue=red?'#a23c36':'#085663'
+  p.box(0,291,360,234,p.grad(2,319,176,505,plum,hue,'#a05c4d'))
+  for(const x of [11,184]){
+    p.box(x,327,165,187,plum,0,cream,5)
+    p.box(x+6,336,151,173,hue)
+    for(let i=0;i<19;i++){
+      const y=i*9+339
+      p.box(x+7,y,149,3,'#18173253')
+      p.box(x+8,y+4,147,2,'#ffebac4f')
+    }
+    p.box(x+6,498,150,6,brass)
+    p.box(x+76,498,12,17,plum)
+    p.oval(x+82,505,3,3,cream)
+    p.box(x+5,311,155,12,cream,1,plum,3)
+  }
+  p.path('M0 292 H357 L87 512 H0Z','#1a142c76')
+  p.box(0,294,360,226,p.grad(0,294,0,520,'#20122c98','#48233f00','#28112e82'))
+  plant(p,red?230:65,524,1.3,false)
 }
 
 function bricks(p:Paper,i:number,side:boolean) {
@@ -108,7 +130,8 @@ function bricks(p:Paper,i:number,side:boolean) {
     p.box(x,44,16,488,p.grad(x,0,x+16,0,shade,middle,light))
     p.box(x+3,54,2,431,cream)
   }
-  if(side||i<2)arcade(p,trim)
+  if(i<2)arcade(p,trim,i)
+  else if(side)shutters(p,i%2===1)
   else interior(p,i===2)
   p.box(0,520,360,30,p.grad(0,520,0,550,'#ffbe6d',shade,plum))
   p.line('M0 520 H360 M0 535 H360',cream,2.2)
@@ -116,7 +139,7 @@ function bricks(p:Paper,i:number,side:boolean) {
   cornice(p,roof+23,360,trim)
   if(side){
     p.at(28,193,()=>balcony(p,306,'#f17843'),0,1)
-    p.box(0,34,360,516,i%2?'#2519336b':'#ffdb7823')
+    p.box(0,34,360,516,i%2?'#25193384':'#ffdb782b')
   }
   p.box(0,roof,7,550-roof,'#271c2e70')
   p.box(355,roof,5,550-roof,'#ffe69d9c')
@@ -149,6 +172,7 @@ function interior(p:Paper,tea:boolean) {
   p.box(26,448,306,72,tea?jade:'#842f43',0,plum,4)
   p.box(13,444,334,12,p.grad(0,444,0,457,cream,brass,plum))
   p.box(42,465,275,45,'',0,brass,3)
+  display(p,tea)
 }
 
 export function lamp(p:Paper,x:number,y:number) {
@@ -162,5 +186,5 @@ export function lamp(p:Paper,x:number,y:number) {
 }
 
 export function wall(i:number,side:boolean) {
-  return card('wall'+i+side,360,550,i<2?.61:.93,p=>bricks(p,i,side))
+  return card('wall'+i+side,360,550,i<2?.55:side?.74:.93,p=>bricks(p,i,side))
 }

@@ -29,7 +29,7 @@ function rail(p:Paper,w:number,n:number) {
   for(let i=0;i<w;i+=83)p.line(`M${i} -8l-2 6`,edge,1.4)
 }
 
-export function parapet() {
+function railSegment() {
   return bake('chhat terrace rail',270,94,p=>{
     p.at(0,43,()=>rail(p,270,16))
     for(let i=0;i<2;i++)p.at(17+i*135,0,()=>{
@@ -40,6 +40,12 @@ export function parapet() {
       p.box(-9,43,18,39,'#773148',1,light,1.2)
       flower(p,0,63,9)
     })
+  })
+}
+
+export function parapet() {
+  return bake('chhat terrace railing',1620,94,p=>{
+    for(let i=0;i<6;i++)p.c.drawImage(railSegment(),i*270,0,270,94)
   })
 }
 
@@ -61,7 +67,7 @@ export function terrace() {
     p.box(0,0,1620,350,p.grad(0,0,1620,0,'#431b4b96','#67183820','#fff68190','#b0353830','#31173ab3'))
     // The same cut-outs cast long perforated shadows into the tiled floor.
     const cast=bake('chhat rail shadow',270,94,q=>{
-      q.c.drawImage(parapet(),0,0,270,94)
+      q.c.drawImage(railSegment(),0,0,270,94)
       q.c.globalCompositeOperation='source-in'
       q.box(0,0,270,94,'#542047')
     })
@@ -130,9 +136,40 @@ export function lodgers(blue:boolean) {
   })
 }
 
+// A folded peacock perches over the blue house. Layered train feathers
+// trail past the sill. The ochre rings are the exposed card underneath.
+function peacock(p:Paper) {
+  const indigo='#183353',green='#117573',jade='#38a679'
+  p.shadow(()=>{
+    p.line('M75 112 L72 128 H62 M87 111 L84 128 H78',gold,3)
+    for(let i=0;i<5;i++)p.at(103+i*4,101,()=>{
+      const len=[138,167,154,126,104][i]
+      p.path(`M0 0 Q39 38 11 ${len-28} Q8 ${len-11} -12 ${len} Q-27 ${len-10} -15 ${len-33} Q12 32 0 0`,
+        p.grad(-18,0,29,0,indigo,green,jade,green,indigo),'#113944',2)
+      p.line(`M2 3 Q28 45 -6 ${len-12}`,'#8cc270',1.7)
+      for(let j=0;j<3;j++)p.at(-5+j*9,len-19-j*37,()=>{
+        p.path('M-7 6 Q-13 -5 4 -18 Q12 -2 6 7 Q-2 14 -7 6',gold,light,1.3)
+        p.oval(0,2,5.4,7,'#163b66')
+        p.oval(-1,4,2.6,3,teal)
+      },.12)
+    },-.25+i*.045)
+    p.path('M34 68 Q31 48 50 49 Q69 50 60 73 Q57 88 78 84 Q109 75 131 119 Q111 109 97 115 Q52 139 46 98 Q44 85 49 73 Q41 75 34 68Z',
+      p.grad(32,58,85,121,'#27b5ad','#0b647b','#102656'),shadow,2)
+    p.path('M68 91 Q88 70 119 108 Q95 102 88 110 Q72 119 68 91Z',green,light,1.8)
+    for(let j=0;j<4;j++)p.line(`M${74+j*6} 90l9 12`,jade,3.5)
+    p.path('M35 61Q47 52 55 62Q43 72 35 61',light)
+    p.oval(44,61,3,3,shadow)
+    p.path('M34 60L20 67L36 67Z',gold,edge,1.4)
+    for(let j=0;j<3;j++)p.at(48,51,()=>{
+      p.line('M0 0V-16',indigo,2)
+      p.oval(0,-16,3.4,5,green,gold,1.4)
+    },-.25+j*.53)
+  },7,'#1a113ac9')
+}
+
 export function balcony(blue:boolean) {
-  return bake('chhat balcony'+blue,240,220,p=>{
-    p.at(blue?154:88,0,()=>{
+  return bake('chhat balcony'+blue,240,286,p=>{
+    p.at(blue?183:88,0,()=>{
       p.line('M0 0V66',shadow,2.5)
       p.glow(0,82,44,'#ff912da3')
       p.path('M-15 72L0 56L15 72L10 98H-10Z',p.light(0,83,22,'#fffad0','#ffb631','#c53134'),shadow,2)
@@ -140,17 +177,21 @@ export function balcony(blue:boolean) {
       p.oval(0,102,3,6,gold)
     })
     p.at(0,7,()=>p.c.drawImage(arcade(false,blue),0,0,240,180))
-    const x=blue?76:168
+    if(blue) {
+      peacock(p)
+      return
+    }
+    const x=168
     p.shadow(()=>p.at(x,129,()=>{
-      const silk=blue?'#cc3850':'#138480'
+      const silk='#138480'
       p.path('M-30 0 Q-4 -5 29 1 L34 76 Q5 82 -28 76Z',p.grad(-32,0,33,0,shadow,silk,silk,'#ffd17d',silk),edge,1.6)
       p.line('M-28 5H29M-27 64Q5 68 32 64 M-27 69Q5 73 33 69',light,2.2)
       for(let i=-3;i<=3;i++)p.line(`M${i*9} 78 v7`,gold,2)
       for(const y of [17,49])for(let i=-1;i<=1;i++)flower(p,i*19,y,6)
       p.path('M0 21L12 33L0 45L-12 33Z',gold,light,1.5)
     },-.037),5)
-    pigeon(p,blue?159:92,130,blue?1.03:-.96)
-    pigeon(p,blue?196:48,130,blue?-.79:.82)
+    pigeon(p,92,130,-.96)
+    pigeon(p,48,130,.82)
   })
 }
 
@@ -182,7 +223,7 @@ export function facade(sun:boolean,blue:boolean) {
       for(const u of [-30,30])p.path(`M${u-7} 152h14l-4 18h-7Z`,edge)
       flower(p,0,26,12)
     })
-    p.path('M0 0H240V27L0 82Z','#290f328a')
+    p.path('M0 0H240V46L0 147Z','#290f3299')
     for(let i=0;i<10;i++)p.at(i*24,14,()=>{
       p.path('M0 0H24L12 21Z',blue?'#b74541':teal,gold,1)
       p.oval(12,7,3,3,light)
@@ -191,6 +232,21 @@ export function facade(sun:boolean,blue:boolean) {
     p.box(0,279,240,31,p.grad(0,279,0,310,wall,shadow))
     p.line('M0 268 H240 M0 276H240',gold,2)
     p.line('M238 0V310',sun?'#ba4939':gold,4)
+  })
+}
+
+export function brackets(blue:boolean) {
+  return bake('chhat corbels'+blue,316,81,p=>{
+    p.box(0,0,316,23,p.grad(0,0,0,23,light,gold,'#853849',shadow))
+    p.flutes(0,7,316,8)
+    p.box(0,14,316,11,blue?'#12434c':'#92303e')
+    p.line('M1 15H315M1 24H315',gold,2)
+    for(let i=0;i<7;i++)p.at(22+i*45,24,()=>{
+      p.path('M-21 0H21L19 11L10 18L7 36L0 51L-7 36L-10 18L-19 11Z',p.grad(-19,0,19,0,shadow,edge,blue?'#267072':'#bc4543',gold),edge,2)
+      p.line('M-19 8H18M-10 15H9M-6 35H7',light,2)
+      p.oval(0,25,3.5,6,gold)
+      p.oval(0,51,3,4,light)
+    })
   })
 }
 
