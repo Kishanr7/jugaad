@@ -91,7 +91,7 @@ function marble(p:Paper) {
   p.line('M22 24 L25 21',cream,2)
 }
 
-function fan(p:Paper) {
+function fan(p:Paper,frame=0) {
   p.box(25,39,14,43,teal,5,ink)
   p.line('M29 58 V79','#73d8bd',3)
   p.path('M9 87 Q8 76 22 76 L46 75 Q60 75 61 87Z','#33b3a2',ink)
@@ -100,7 +100,7 @@ function fan(p:Paper) {
   p.line('M5 23 V38 M10 23 V38',ink,2)
   p.oval(33,32,22,32,'#fff4cb',ink)
   p.at(33,32,()=>{
-    for(let i=0;i<3;i++) p.at(0,0,()=>p.path('M0 0 C-17 -12 -10 -29 1 -27 Q25 -24 4 -1 Z','#ef5f42',ink,2),i*2*Math.PI/3)
+    for(let i=0;i<3;i++) p.at(0,0,()=>p.path('M0 0 C-17 -12 -10 -29 1 -27 Q25 -24 4 -1 Z','#ef5f42',ink,2),(i+frame/12)*2*Math.PI/3)
   },0,.64,1)
   p.oval(33,32,16,25,'','#368a85',2)
   p.line('M33 1 V62 M14 32 H53 M18 10 L48 53 M16 52 L49 12','#235b5e',1.8)
@@ -309,8 +309,12 @@ const art:Record<Kind,(p:Paper)=>void> = {
   cooker, balloon, umbrella, bucket, mattress, goat, ladoo, tiffin, chai,
   almirah, charpai, tumbler, engine, blade, stove
 }
-export function partArt(kind:Kind) {
+export function partArt(kind:Kind,frame=0) {
   const {w,h} = PARTS[kind]
+  if (kind==='fan') {
+    const phase=Math.abs(Math.floor(frame))%12
+    return bake('fan'+phase,w+20,h+20,p=>p.at(10,10,()=>fan(p,phase)),true)
+  }
   return bake(kind,w+20,h+20,p=>p.at(10,10,()=>art[kind](p)),true)
 }
 

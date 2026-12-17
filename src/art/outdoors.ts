@@ -4,7 +4,9 @@ const umber = '#764432', green = '#30766c', tar = '#422d36'
 
 function cloud(p:Paper,x:number,y:number,s:number) {
   p.at(x,y,()=>{
-    p.shadow(()=>p.path('M0 0 Q6 -20 34 -18 C32 -35 52 -48 72 -40 C102 -92 162 -76 173 -29 Q205 -37 217 -9 Q242 -16 246 0 Z','#fff7d8'),3,'#73342417')
+    const cut='M0 0 Q6 -20 34 -18 C32 -35 52 -48 72 -40 C102 -92 162 -76 173 -29 Q205 -37 217 -9 Q242 -16 246 0 Z'
+    p.shadow(()=>p.path(cut,p.grad(90,-60,94,0,'#fffde9','#fff0cc','#ffddac'),'#ffffdc',1.8),6,'#8d4a333d')
+    p.path('M2 0 Q33 -6 68 -4 Q87 -32 107 -21 Q138 -56 161 -14 Q185 -26 194 -9 L241 -1 Z','#fff9d9aa')
     p.box(30,6,81,4,cream,2)
     p.box(128,7,24,3,cream,2)
   },-.02,s)
@@ -19,7 +21,7 @@ export function pigeon(p:Paper,x:number,y:number,s:number) {
     p.path('M-14 -27 L-21 -24 L-14 -23Z',gold)
     p.oval(-9,-27,2,2,cream)
     p.oval(-9,-27,1,1,tar)
-  },0,s)
+  },0,s,Math.abs(s))
 }
 
 export function plant(p:Paper,x:number,y:number,s=1,bloom=true) {
@@ -46,10 +48,12 @@ export function plant(p:Paper,x:number,y:number,s=1,bloom=true) {
 // Perspective compresses from stacked terraces to the far end of the street.
 function block(p:Paper,x:number,y:number,w:number,wall:string,roof:string,glass:string) {
   p.at(x,y,()=>{
-    p.box(0,0,w,430-y,wall)
+    p.box(0,0,w,430-y,p.grad(0,0,0,430-y,wall,'#f9bd7f'))
+    p.box(w*.65,0,w*.35,430-y,'#78406230')
     p.box(-2,-5,w+4,7,roof)
-    p.box(0,2,w,5,'#9c49231c')
-    p.box(w*.65,0,w*.35,430-y,'#6e383a15')
+    p.box(0,2,w,9,'#93472827')
+    p.box(0,-6,w,2,'#fff3bc')
+    p.box(w*.65,2,2,430-y,'#fff3bc66')
     const step=w/3
     for(let t=18;t<413-y;t+=step*1.35+18) {
       for(let j=0;j<3;j++) {
@@ -79,12 +83,13 @@ function skyline(p:Paper,chhat:boolean) {
 
 export function outdoors(p:Paper,chhat:boolean) {
   p.box(0,0,1200,600,chhat
-    ? p.grad(0,0,0,440,'#735d93','#e08491','#ffa566','#ffd880','#ffddab')
-    : p.grad(0,0,0,415,'#7ec6c5','#b3dbcd','#fce5ac','#ffdfaa'))
+    ? p.grad(0,0,0,440,'#573982','#d95983','#ff9363','#ffd880','#ffddab')
+    : p.grad(0,0,0,415,'#47b6c5','#9bdedb','#ffebb8','#ffcb8c'))
   const sunX=chhat?758:875, sunY=chhat?228:148
-  p.oval(sunX,sunY,111,111,'#ffedac3a')
-  p.oval(sunX,sunY,92,92,'#ffedac48')
-  p.oval(sunX,sunY,75,75,'#fff2b5')
+  p.box(0,0,1200,600,p.light(sunX,sunY,475,'#fffaacd0','#fff0a46b','#ffca6500'))
+  p.oval(sunX,sunY,134,134,'#ffedac29')
+  p.oval(sunX,sunY,98,98,'#fffaa94d')
+  p.oval(sunX,sunY,75,75,p.grad(0,sunY-75,0,sunY+45,'#fffee3','#fff3a4'),'#fff9da',3)
   cloud(p,138,124,1.1)
   cloud(p,385,217,.66)
   cloud(p,764,chhat?274:208,1.2)
@@ -97,6 +102,7 @@ export function outdoors(p:Paper,chhat:boolean) {
     return
   }
   for(const [x,y,w,colour] of [[360,291,89,'#e9ac76'],[783,284,97,'#ecb884'],[285,226,112,'#e29b68'],[848,238,135,'#dca478'],[183,166,136,'#de8c67'],[911,171,140,'#ebb376']] as const) {
+    p.shadow(()=>p.box(x,y,w,430-y,colour),10,'#ac562f47')
     block(p,x,y,w,colour,'#ffd298','#ae6d56')
   }
   p.path('M215 325 L396 363 V434 L206 482 Z M860 342 L979 302 V461 L860 429 Z','#e7a774')
@@ -110,7 +116,9 @@ export function outdoors(p:Paper,chhat:boolean) {
   p.path('M0 464 L405 443 L306 471 L366 477 L0 510Z M1200 429 L884 455 L979 474 L920 480 L1200 501Z','#bc74483f')
   p.line('M20 523 L408 453 M1170 513 L877 448 M477 492 L536 469 M685 456 L740 479 M599 527 H679 M343 484 L324 489 M745 495 H765','#bd795642',3)
   // Air between the rear cut-outs and the foreground playing pieces.
-  p.box(0,0,1200,550,'#ffebbb33')
+  p.box(0,0,1200,550,p.light(608,398,455,'#fff8cf85','#ffefc04a','#ffebbb12'))
+  p.path('M779 192 L906 183 L406 549 H113 Z M935 171 L967 170 L572 550 H482Z','#fff7ce36')
+  p.box(0,0,1200,550,p.grad(0,460,0,550,'#7d2b3200','#9944340e','#792b3845'))
 }
 
 function wires(p:Paper) {
@@ -125,8 +133,8 @@ function wires(p:Paper) {
   p.line('M210 -30 C469 89 627 123 880 66 M940 51 Q1106 172 1241 83 M906 93 Q746 177 718 93 M943 92 Q1025 330 1182 134','#59383b',1.6)
   p.line('M888 91 Q786 114 722 91 M954 88 Q1042 181 1240 103',tar,2.2)
   p.oval(721,95,4,5,tar)
-  pigeon(p,820,80,-.93)
-  pigeon(p,788,89,.76)
+  pigeon(p,825,82,-.93)
+  pigeon(p,784,94,.76)
 }
 
 // Drawn in strokes so the tea seller's sign has the same lettering everywhere.
@@ -256,9 +264,12 @@ function dairy(p:Paper) {
 }
 
 export function street(p:Paper) {
+  p.path('M0 463 L187 440 L335 471 L228 473 L349 483 L128 536 L0 530 Z M899 476 L951 467 L886 453 L1200 426 V524Z','#913f3745')
+  p.path('M949 473 L905 547 L880 547 L945 473Z','#7731324f')
   wires(p)
   shop(p)
   dairy(p)
+  p.box(0,0,1200,550,p.grad(0,0,1200,0,'#5115313d','#ff883300','#ffdd8400','#ff883300','#51153142'))
 }
 
 export function pavement(p:Paper, accent:string) {

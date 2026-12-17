@@ -66,6 +66,11 @@ export class Paper {
     colours.forEach((s,i)=>g.addColorStop(i/(colours.length-1),s))
     return g
   }
+  light(x:number,y:number,r:number,...colours:string[]) {
+    const g = this.c.createRadialGradient(x,y,0,x,y,r)
+    colours.forEach((s,i)=>g.addColorStop(i/(colours.length-1),s))
+    return g
+  }
   at(x:number, y:number, draw:()=>void, angle=0, sx=1, sy=sx) {
     const c = this.c
     c.save()
