@@ -117,6 +117,7 @@ export function roofCourt(s:SetBuilder) {
   wall(life,6,46,554,46,deck+108,deck-14,.33)
   s.face(reflectedSun(),546,414,735,244,79,.9)
   floorLayer(s,shadeOnGlaze(arcade(false)))
+  s.tiles(true)
   wall(shop(true),width,front,width,back,deck,760)
   wall(shop(false),0,front,width,front,deck,760)
   wall(arcade(false),148,454,410,454,lintel,deck)

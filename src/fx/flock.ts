@@ -82,12 +82,12 @@ function makeFlock() {
 
 export class Flock extends Container {
   private birds?:ReturnType<typeof makeFlock>
-  show(offset:Point,zoom:number,step:number) {
+  show(offset:Point,zoom:number,step:number,shift:number,rise:number) {
     if(!this.birds) {
       this.birds=makeFlock()
       for(const b of this.birds)this.addChild(b.contact,b.body)
     }
-    const cx=(600-offset.x)/zoom,cy=(300-offset.y)/zoom
+    const cx=(600-offset.x)/zoom+shift,cy=(300-offset.y)/zoom-rise
     for(const b of this.birds) {
       const {body,contact,x,y,z,start,turn,height,size}=b
       // All timing comes from the simulation so scrubbing reverses the flight.

@@ -10,6 +10,7 @@ import { Motion } from './fx/motion'
 import { Depth } from './fx/depth'
 import { Foreground } from './fx/foreground'
 import { Flock } from './fx/flock'
+import { StreetShade } from './fx/streetShade'
 import { SetBuilder } from './scenery/set'
 import { chhat } from './scenery/chhat'
 import { gallery } from './scenery/gallery'
@@ -50,6 +51,7 @@ export class Stage {
   private depth=new Depth()
   private foreground=new Foreground()
   private flock=new Flock()
+  private streetShade=new StreetShade()
   private sprites=new Map<string,Sprite>()
   private goal?:GoalSign
   private lastIdle=0
@@ -134,7 +136,7 @@ export class Stage {
     this.scenery=new Container()
     this.flattened=false;this.set=undefined
     this.board.removeChildren().forEach(s=>{
-      if(![this.props,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.depth.layer,this.flock].includes(s as Container)) s.destroy()
+      if(![this.props,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.depth.layer,this.flock,this.streetShade].includes(s as Container)) s.destroy()
     })
     this.props.removeChildren().forEach(s=>s.destroy())
     this.sprites.clear();this.guide=undefined
@@ -182,7 +184,8 @@ export class Stage {
       this.guide=this.sprite(Texture.from(partArt(p.kind)),a.w+20,a.h+20,p.x,p.y)
       this.guide.alpha=.42
     }
-    this.board.addChild(this.trace,this.motion.layer,this.props,this.links,this.pins,this.scraps.layer)
+    this.streetShade.visible=l.world==='Gali'
+    this.board.addChild(this.trace,this.streetShade,this.motion.layer,this.props,this.links,this.pins,this.scraps.layer)
     this.dirty=true
   }
   point(p:Point):Point {
@@ -231,12 +234,15 @@ export class Stage {
     const time=(this.followStep-this.followStart)/60
     // Look past the street stall and back into the lane. Moving the eye
     // sideways keeps the play surface (z=0) locked under the cargo.
-    const shift=follow&&e.level.world==='Gali'&&time<3.15 ?
-      -94*Math.sin(Math.PI*time/3.15)**2 : 0
-    if(this.flock.visible)this.flock.show(this.offset,this.zoom,reduced.matches?0:frame?.step??0)
+    const arc=follow&&time<3.15 ? Math.sin(Math.PI*time/3.15)**2 : 0
+    const shift=(this.balcony?136:-94)*arc
+    const rise=this.balcony?102*arc:0
+    if(this.flock.visible)this.flock.show(this.offset,this.zoom,reduced.matches?0:frame?.step??0,shift,rise)
     this.foreground.show(e.level.world,this.offset,this.zoom,follow,frame?.step??0,shift,time)
     if(this.air)this.air.alpha=follow?Math.min(.86,(this.zoom-1)*1.3):0
     this.board.position.copyFrom(this.offset);this.board.scale.set(this.zoom)
+    const list=e.draft?e.items.filter(p=>p.id!==e.draft!.id):e.items
+    if(e.draft) list.push(e.draft)
     if(this.set){
       const span=e.level.world==='Gali'?2.25:1.28
       const focus=Math.max(0,Math.min(1,(time-.4)/(span-.4)))
@@ -247,13 +253,12 @@ export class Stage {
         this.scenery.cacheAsTexture(false);this.flattened=false
       }
       if(!this.flattened){
-        this.set.camera(this.offset,this.zoom,shift)
-        this.balcony?.camera(this.offset,this.zoom)
+        this.set.camera(this.offset,this.zoom,shift,rise)
+        this.set.light(list,frame,follow)
+        this.balcony?.camera(this.offset,this.zoom,shift,rise)
         if(this.low&&this.zoom===1)this.flatten()
       }
     }
-    const list=e.draft?e.items.filter(p=>p.id!==e.draft!.id):e.items
-    if(e.draft) list.push(e.draft)
     const byId=new Map(list.map(p=>[p.id,p]))
     for(const [key,s] of this.sprites){
       if(!byId.has(key)){s.destroy();this.sprites.delete(key)}
@@ -281,6 +286,7 @@ export class Stage {
     }
     this.depth.sync(list,this.sprites,this.offset,this.zoom,reduced.matches,this.low)
     this.motion.sync(e.level,list,this.sprites,frame,this.wind,this.low,reduced.matches,e.build.joints)
+    if(e.level.world==='Gali')this.streetShade.sync(list,this.sprites,frame,e.build.joints)
     this.links.clear()
     let used=0
     const factor=frame?1:Math.max(.75,Math.min(2.6,1/this.factor))

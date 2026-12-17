@@ -1,6 +1,7 @@
 import 'pixi.js/filters'
 import { BlurFilter, Container, MeshPlane, Rectangle, Sprite, Texture } from 'pixi.js'
-import type { Point } from '../types'
+import type { Frame, Part, Point } from '../types'
+import { Reflection } from './reflection'
 
 type Corner=readonly [number,number,number]
 type Surface=(cx:number,cy:number,zoom:number)=>void
@@ -22,6 +23,14 @@ export class SetBuilder {
   private lens?:BlurFilter
   private focusing=false
   constructor(private parent:Container){}
+  private mirrors:Reflection[]=[]
+  private eye={x:600,y:300}
+  tiles(court:boolean){
+    this.mirrors.push(this.parent.addChild(new Reflection(court)))
+  }
+  light(parts:Part[],frame:Frame|undefined,follow:boolean){
+    for(const layer of this.mirrors)layer.sync(parts,frame,this.eye,this.lastZoom,follow)
+  }
   // One half-resolution focus pull on the scenery. Platforms, moving parts and
   // guide marks stay sharp. Stop the two filter passes as soon as focus settles.
   focus(radius:number){
@@ -75,10 +84,11 @@ export class SetBuilder {
       buffer.update()
     })
   }
-  camera(offset:Point,zoom:number,shift=0){
-    const x=(600-offset.x)/zoom+shift,y=(300-offset.y)/zoom
+  camera(offset:Point,zoom:number,shift=0,rise=0){
+    const x=(600-offset.x)/zoom+shift,y=(300-offset.y)/zoom-rise
     if(Math.abs(this.lastX-x)+Math.abs(this.lastY-y)+1000*Math.abs(this.lastZoom-zoom)<.02)return
     this.lastX=x;this.lastY=y;this.lastZoom=zoom
+    this.eye.x=x;this.eye.y=y
     for(const draw of this.surfaces)draw(x,y,zoom)
   }
 }
