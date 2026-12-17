@@ -8,15 +8,10 @@ import { makePlan } from './fx/plan'
 import { GoalSign } from './fx/goal'
 import { Motion } from './fx/motion'
 import { Depth } from './fx/depth'
-import { Foreground } from './fx/foreground'
 import { Flock } from './fx/flock'
 import { StreetShade } from './fx/streetShade'
-import { SetBuilder } from './scenery/set'
-import { chhat } from './scenery/chhat'
-import { gallery } from './scenery/gallery'
-import { gali } from './scenery/gali'
-import { bake as paperSheet } from './art/paper'
-import { pavement } from './art/outdoors'
+import { SetView } from './models/setView'
+import { canLight } from './models/sets'
 import { Scraps, type Burst } from './fx/scraps'
 import { bake, cream, dpr, ink } from './fx/paper'
 
@@ -40,7 +35,7 @@ export class Stage {
   private app=new Application()
   private board=new Container()
   private scenery=new Container()
-  private set?:SetBuilder
+  private set?:SetView
   private flattened=false
   private props=new Container()
   private links=new Graphics()
@@ -49,7 +44,6 @@ export class Stage {
   private trace=new Graphics()
   private motion=new Motion()
   private depth=new Depth()
-  private foreground=new Foreground()
   private flock=new Flock()
   private streetShade=new StreetShade()
   private sprites=new Map<string,Sprite>()
@@ -70,8 +64,6 @@ export class Stage {
   tracking=false
   private followStart=-1
   private followStep=0
-  private balcony?:SetBuilder
-  private air?:Sprite
   private renderedScale=0
   private guide?:Sprite
   private plan?:Container
@@ -91,7 +83,7 @@ export class Stage {
       throw new Error('WebGL required')
     await this.app.init({preference:'webgl',width:1200,height:600,resolution:dpr,autoStart:false,
       background:'#fbe0a8',eventMode:'none',antialias:false,manageImports:false})
-    this.app.stage.addChild(this.board,this.foreground)
+    this.app.stage.addChild(this.board)
     this.canvas.setAttribute('aria-label','Contraption workbench')
     this.canvas.tabIndex=0
     return this
@@ -111,10 +103,8 @@ export class Stage {
   }
   private flatten(){
     // On a slow renderer, composite the static set once, keeping moving pieces separate.
-    if(this.set&&this.zoom!==1)return
+    if(this.set)return
     this.depth.reset()
-    this.set?.camera({x:0,y:0},1)
-    this.balcony?.camera({x:0,y:0},1)
     this.scenery.cacheAsTexture({resolution:Math.max(.6,Math.min(1.1,this.scale*dpr)),antialias:false})
     this.flattened=true
     this.dirty=true
@@ -129,9 +119,6 @@ export class Stage {
     this.trace.clear()
     this.setPlan(l)
     this.wobble=''; this.ticks=0
-    this.set?.destroy()
-    this.balcony?.destroy()
-    this.balcony=undefined
     this.scenery.destroy({children:true})
     this.scenery=new Container()
     this.flattened=false;this.set=undefined
@@ -142,39 +129,22 @@ export class Stage {
     this.sprites.clear();this.guide=undefined
     this.board.addChild(this.scenery)
     const sheet=(tex:Texture,w:number,h:number,x=600,y=300)=>this.sprite(tex,w,h,x,y,this.scenery)
-    const landscape=this.scenery.addChild(new Container())
-    const sky=this.sprite(Texture.from(background(l.world,'back')),1248,620,600,300,landscape)
-    const middle=this.sprite(l.world==='Gali'?Texture.WHITE:Texture.from(background(l.world,'middle')),1226,614,600,300,landscape)
-    middle.visible=l.world!=='Gali'
-    this.depth.mount(l,sky,middle)
-    if(l.world!=='Rasoi'){
-      const scene=this.set=new SetBuilder(landscape)
-      if(l.world==='Chhat')chhat(scene)
-      else gali(scene)
-      scene.camera({x:0,y:0},1)
-      const edge=paperSheet('edge-'+l.world,1200,58,p=>p.at(0,-542,()=>pavement(p,l.world==='Chhat'?'#ed8b60':'#ebb764')))
-      sheet(Texture.from(edge),1200,58,600,571)
-    }else sheet(Texture.from(background(l.world,'near')),1200,600)
-    const veil=sheet(Texture.WHITE,1200,550,600,275)
-    veil.tint=0xffedbf; veil.alpha=this.set?.04:.18
-    this.air=undefined
-    if(l.world==='Chhat'){
-      const glow=paperSheet('late light',640,300,p=>{
-        p.box(0,0,640,300,p.grad(0,0,0,300,'#45134263','#f0977724','#47123462'))
-        p.glow(395,95,183,'#ffdb7a55')
-        p.box(0,0,640,300,p.grad(0,0,640,0,'#2710397a','#48192300','#47162700','#541a3836'))
-      })
-      this.air=sheet(Texture.from(glow),1200,550,600,275)
-      this.air.alpha=0
-      this.balcony=new SetBuilder(this.scenery)
-      gallery(this.balcony,l.platforms)
-      this.balcony.camera({x:0,y:0},1)
+    if(l.world!=='Rasoi'&&canLight()){
+      const width=Math.round(Math.min(900,Math.max(540,720*this.scale*dpr)))*2
+      this.set=new SetView(l,l.world==='Chhat',width)
+      this.scenery.addChild(this.set.layer)
+      this.depth.mount(l)
+    }else{
+      const sky=sheet(Texture.from(background(l.world,'back')),1248,620)
+      const middle=sheet(Texture.from(background(l.world,'middle')),1226,614)
+      this.depth.mount(l,sky,middle)
+      sheet(Texture.from(background(l.world,'near')),1200,600)
+      for(const p of l.platforms){
+        sheet(Texture.from(supportArt(l.world,p.w,p.h)),p.w+48,p.h+128,p.x,p.y).rotation=(p.rot||0)*rad
+        sheet(Texture.from(platformFace(l.world,p.w,p.h)),p.w+20,p.h+20,p.x,p.y).rotation=(p.rot||0)*rad
+      }
+      if(this.low)this.flatten()
     }
-    if(!this.balcony)for(const p of l.platforms)
-      sheet(Texture.from(supportArt(l.world,p.w,p.h)),p.w+48,p.h+128,p.x,p.y).rotation=(p.rot||0)*rad
-    for(const p of l.platforms)
-      sheet(Texture.from(platformFace(l.world,p.w,p.h)),p.w+20,p.h+20,p.x,p.y).rotation=(p.rot||0)*rad
-    if(this.low)this.flatten()
     this.flock.visible=l.world==='Chhat'
     this.board.addChild(this.flock,this.depth.layer)
     const cargo=l.fixtures.find(p=>p.id===l.goal?.target)
@@ -236,30 +206,13 @@ export class Stage {
     // Look past the street stall and back into the lane. Moving the eye
     // sideways keeps the play surface (z=0) locked under the cargo.
     const arc=follow&&time<3.15 ? Math.sin(Math.PI*time/3.15)**2 : 0
-    const shift=(this.balcony?148:-166)*arc
-    const rise=(this.balcony?117:45)*arc
+    const shift=(e.level.world==='Chhat'?148:-166)*arc
+    const rise=(e.level.world==='Chhat'?133:62)*arc
     if(this.flock.visible)this.flock.show(this.offset,this.zoom,reduced.matches?0:frame?.step??0,shift,rise)
-    this.foreground.show(e.level.world,this.offset,this.zoom,follow,frame?.step??0,shift,time)
-    if(this.air)this.air.alpha=follow?Math.min(.86,(this.zoom-1)*1.3):0
     this.board.position.copyFrom(this.offset);this.board.scale.set(this.zoom)
     const list=e.draft?e.items.filter(p=>p.id!==e.draft!.id):e.items
     if(e.draft) list.push(e.draft)
-    if(this.set){
-      const span=e.level.world==='Gali'?2.25:1.28
-      const focus=Math.max(0,Math.min(1,(time-.4)/(span-.4)))
-      const radius=e.level.world==='Gali'?4*(1-focus*focus*(3-2*focus)):
-        Math.max(0,1.86-1.47*focus-Math.max(0,time-3.6))
-      this.set.focus(follow&&!this.low ? radius : 0)
-      if(this.flattened&&this.zoom!==1){
-        this.scenery.cacheAsTexture(false);this.flattened=false
-      }
-      if(!this.flattened){
-        this.set.camera(this.offset,this.zoom,shift,rise)
-        this.set.light(list,frame,follow)
-        this.balcony?.camera(this.offset,this.zoom,shift,rise)
-        if(this.low&&this.zoom===1)this.flatten()
-      }
-    }
+    this.set?.camera(this.offset,this.zoom,shift,rise,this.low,follow&&Number.isFinite(time)?time:0)
     const byId=new Map(list.map(p=>[p.id,p]))
     for(const [key,s] of this.sprites){
       if(!byId.has(key)){s.destroy();this.sprites.delete(key)}

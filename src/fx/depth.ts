@@ -25,10 +25,10 @@ export class Depth {
   private ground:Surface[]=[]
   private shadow?:ReturnType<typeof occlusion>
   private cargo?:Part
-  private back!:Sprite
-  private middle!:Sprite
+  private back?:Sprite
+  private middle?:Sprite
   private sunset=false
-  mount(l:Level,back:Sprite,middle:Sprite){
+  mount(l:Level,back?:Sprite,middle?:Sprite){
     this.back=back;this.middle=middle
     this.sunset=l.world==='Chhat'
     this.cargo=l.fixtures.find(p=>p.id===l.goal?.target)
@@ -42,6 +42,7 @@ export class Depth {
     }
   }
   reset(){
+    if(!this.back||!this.middle)return
     this.back.position.set(600,300);this.back.width=1248;this.back.height=620
     this.middle.position.set(600,300);this.middle.width=1226;this.middle.height=614
   }
@@ -51,7 +52,7 @@ export class Depth {
     const x=reduced?0:clamp(dx*.035-offset.x*.014/zoom,22)
     const y=reduced?0:clamp(dy*.019-offset.y*.01/zoom,9)
     // A slow frame can freeze a cached full view, never a moving camera.
-    if(!low||zoom!==1){
+    if(this.back&&this.middle&&(!low||zoom!==1)){
       // Let the two distant sheets travel a shorter distance than the stage.
       const cx=(600-offset.x)/zoom-600,cy=(300-offset.y)/zoom-300
       const plane=(s:Sprite,depth:number,w:number,h:number,k:number)=>{
