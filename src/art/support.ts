@@ -1,4 +1,4 @@
-import type { WorldName } from '../types'
+import type { Platform, WorldName } from '../types'
 import { bake, Paper } from './paper'
 
 const brown='#774032', plum='#542d41', brass='#ffc469'
@@ -57,4 +57,48 @@ export function supportArt(world:WorldName,w:number,h:number) {
     }
     p.path(`M0 -3 H${w} L${w-9} 14 H-7Z`,p.grad(0,0,0,15,'#3d1d31b5','#47243200'))
   }))
+}
+
+// One layout per mounted terrace. Do not cache a full-size sheet per level.
+export function trestleArt(world:WorldName,platforms:Platform[]) {
+  const canvas=document.createElement('canvas')
+  canvas.width=1200
+  canvas.height=600
+  const c=canvas.getContext('2d')!
+  c.lineJoin=c.lineCap='round'
+  const p=new Paper(c)
+  if(world!=='Chhat') return canvas
+  for(const plank of platforms) {
+    // Prefer the outside bracket, except where the ladder or water tank
+    // would be crossed. A strut may land on the next shelf down.
+    let side=plank.x<600?1:-1
+    const outer=plank.x+side*(21-plank.w/2)
+    if((outer>165 && outer<255)||(outer>1023 && outer<1163)) side*=-1
+    const a=(plank.rot||0)*Math.PI/180
+    const dx=side*(20-plank.w/2)
+    const x=plank.x+dx*Math.cos(a)-plank.h*.5*Math.sin(a)
+    const top=plank.y+dx*Math.sin(a)+plank.h*.5*Math.cos(a)
+    let foot=x<=220?315:x>=992?342:473
+    for(const lower of platforms) {
+      if(lower.y>top+56 && Math.abs(lower.x-x)<lower.w/2-19) foot=Math.min(foot,lower.y-lower.h/2+2)
+    }
+    const height=foot-top
+    if(height<52||plank.w>520) continue
+    p.at(x,top,()=>{
+      p.c.globalAlpha=.81
+      const frames=Math.max(1,Math.round(height/75)), step=height/frames
+      if(foot===473) p.path(`M-20 ${height} h44 l-44 15 h-48 Z`,'#5b254861')
+      for(let i=0;i<frames;i++){
+        p.line(`M-14 ${i*step} l28 ${step} h-28 l28 -${step}`,'#8a4251',4)
+      }
+      for(const j of [-14,14]){
+        p.line(`M${j} 2 V${height}`,plum,7)
+        p.line(`M${j+2} 2 V${height}`,'#c46c53',3)
+      }
+      p.box(-24,height-8,48,10,'#754155',1,plum,1.4)
+      p.line(`M-22 ${height-7} H22`,'#f99c6a',2)
+      for(const a of [-14,14]) p.oval(a,height-3,2,2,'#ffae61')
+    },0,side,1)
+  }
+  return canvas
 }

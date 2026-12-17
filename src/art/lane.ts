@@ -40,8 +40,55 @@ function house(p:Paper,x:number,y:number,s:number,direction:number,wall:string,s
   },0,s*direction,s)
 }
 
+// A neighbourhood single-screen cinema stops the view down the lane.
+// The road bends behind it to the right.
+function cinema(p:Paper) {
+  const green='#37857a', tile='#ad4d44', purple='#684359', peach='#ffbc61'
+  p.path('M398 418 L610 421 L630 435 L384 450Z','#9f49504f')
+  p.at(434,424,()=>{
+    p.shadow(()=>p.path('M0 7 V-96 L34 -108 H155 L181 -84 V4Z',tile),8,'#5f354453')
+    p.path('M4 7 V-89 L42 -99 H160 V10Z',p.grad(10,-98,96,4,'#ef9752','#f7ba68','#df8048'))
+    p.path('M160 -101 L183 -86 V5 L160 10Z',purple)
+    p.path('M64 -75 V-117 H77 V-132 H92 V-147 H115 V-130 H131 V-117 H144 V-74Z',green)
+    p.path('M144 -117 L162 -109 V-73 H144Z M115 -147 L130 -140 V-131 H115Z','#266960')
+    p.line('M65 -116 H140 M76 -132 H131 M92 -146 H114 M70 -108 H136',peach,3)
+    p.box(74,-106,62,68,'#6a3f51')
+    for(let i=0;i<7;i++) p.box(78+i*8,-104,4,45,tile)
+    p.oval(104,-112,20,20,peach,tile,3)
+    p.oval(104,-112,16,16,green)
+    for(let i=0;i<5;i++) p.at(104,-112,()=>p.oval(0,-9,4,4,latte),Math.PI*2*i/5)
+    p.oval(104,-112,2,2,latte)
+    p.path('M32 -75 H163 V-15 L34 -24Z','#8f4041')
+    for(let i=0;i<3;i++) p.at(47+39*i,-2,()=>{
+      p.path('M0 0 V-38 Q14 -61 28 -38 V0Z',purple)
+      p.box(4,-27,20,28,green)
+      p.line('M14 -27 V0 M2 -28 H26',peach,2)
+      p.box(-7,-50,4,52,peach)
+    })
+    p.path('M24 -85 H172 V-58 H24Z',tile,brick,1.5)
+    p.path('M31 -80 H166 V-64 H31Z',latte)
+    p.line('M36 -72 H63 M132 -72 H160 M82 -72 H116',tile,4)
+    for(const j of [71,124]) p.path(`M${j} -78 l6 6 -6 6 -6 -6 Z`,green)
+    p.path('M32 -57 H172 L154 -42 H19Z',green)
+    p.line('M18 -43 H155 L172 -58',peach,3.5)
+    for(let i=0;i<12;i++) p.oval(25+11*i,-47,1.7,1.7,'#fff394')
+    p.path('M25 0 H161 V4 H25Z M18 5 H166 V9 H18Z',peach,brick,1)
+  })
+  // Walkway on the other side of the alley, partly hidden by the tree.
+  p.path('M650 415 V348 H776 V433 L651 427Z','#de7951')
+  for(let j=0;j<5;j++) p.box(659+24*j,370,13,48,purple,6)
+  p.path('M641 354 H790 V368 H641Z',latte)
+  p.path('M631 425 L684 418 L761 434 L685 434Z','#a0504555')
+  p.path('M718 439 L697 439 L704 380 L692 362 L712 370 L746 344 L718 383Z',purple)
+  for(const [x,y,r] of [[684,371,25],[712,350,36],[754,354,29],[727,328,21],[677,335,18]]) {
+    p.oval(x,y,r,r,p.grad(x-r,y,x+r,y,'#4e806a','#99ae4b'))
+    p.path(`M${x-r} ${y} q${r} ${-r} ${2*r} 0 q${-r*.8} ${-r*1.9} ${-2*r} 0 Z`,'#bfd062')
+  }
+}
+
 export function lane(p:Paper) {
   // Recede in scale and saturation toward the centre of the play space.
+  cinema(p)
   house(p,420,439,.42,1,'#d48c64','#906862','#bd6551')
   house(p,800,436,.43,-1,'#e3b66b','#a36857','#bd6551')
   house(p,329,451,.76,1,'#d3836d','#855869','#c86245')

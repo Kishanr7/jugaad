@@ -12,6 +12,7 @@ import { paper } from './sign'
 import { btn, icon } from './icons'
 import { Review } from './review'
 import { hint, loadToy, updatePrice, workshop } from './workshop'
+import { inventions, trickWorked } from './inventions'
 import { bench, boxes, dialog, el, home, panel, root, sound, speak, stars } from './views'
 import { createRun, initPhysics } from './sim'
 import type { Build, Frame, Kind, Level, Run } from './types'
@@ -33,6 +34,7 @@ let pause=false, picking=false, showing=false, pending=false, finished=false
 let bill:File|undefined, snap:HTMLCanvasElement|undefined
 let recording:AbortController|undefined
 let tape:Review|undefined, slow=false
+let trick='', trickStep=0
 let last=0,accumulator=0,nextNoise=0
 const action=(name:string)=>root.querySelector<HTMLButtonElement>(`[data-do="${name}"]`)!
 let toastId=0
@@ -145,7 +147,8 @@ function update(what:Change='view'){
     action('rain').setAttribute('aria-pressed',String(stage.rain))
     action('wind').setAttribute('aria-pressed',String(wind))
   }
-  el('camera').hidden=stage.zoom===1
+  el('camera').hidden=stage.zoom===1||stage.tracking
+  action('track')?.setAttribute('aria-pressed',String(stage.tracking))
   el('tip').textContent=level.id==='gali1'&&!run&&!replay&&!book.best[key]?
     !b.parts.length?'Drag the plank here':!b.joints.length?'Touch the dots to nail it':'Nailed it! Press Chalo!':''
   updatePrice(level,e.previewCost())
@@ -162,7 +165,9 @@ function update(what:Change='view'){
   if(motion.matches) stage.paint(0)
 }
 function reset(){
-  if(tape && level.goal) stage.setTrace(tape.view.status==='failure'?tape.path(level.goal.target):[])
+  if(tape && level.goal) stage.setTrace(run?.frame().status==='failure'?tape.path(level.goal.target):[])
+  if(stage.tracking)stage.fit()
+  el('payoff').replaceChildren()
   stop();panel.close()
   root.classList.remove('running')
   update()
@@ -193,6 +198,7 @@ function playState(stopped:boolean){
 function seek(step:number,stopped=true) {
   if(!tape||recording)return
   const f=tape.seek(step)
+  if(trickStep>f.step){trickStep=0;el('payoff').replaceChildren()}
   nextNoise=f.step
   playState(stopped);stage.sync(editor,f);timer(f)
 }
@@ -217,12 +223,25 @@ async function chalo(){
   stage.setTrace([])
   run=createRun(level,editor.build,wind)
   tape=new Review(run)
+  trickStep=0
+  trick=level.goal?'':inventions.find(m=>m.build.parts.filter(p=>run!.frame().poses[p.id]).length>=m.build.parts.length*.7)?.id||''
   playState(false);rate(false)
   last=performance.now();accumulator=0;nextNoise=0
   root.classList.add('running')
   if(!replay){book.tries[key]=(book.tries[key]||0)+1;persist()}
   audio.play('start')
   timer(run.frame());update()
+}
+function payoff(f:Frame){
+  if(!trick||trickStep||!trickWorked(trick,f))return
+  trickStep=f.step
+  const sign=document.createElement('b')
+  sign.textContent=trick==='sky-catch'?'What a catch!':trick==='kancha-express'?'All aboard!':'Lift-off!'
+  el('payoff').replaceChildren(sign)
+  const catchPoint=f.poses.basket||{x:841,y:286}
+  stage.burst(catchPoint,'confetti')
+  audio.play('win')
+  window.setTimeout(()=>sign.remove(),1900)
 }
 function frame(now:number){
   requestAnimationFrame(frame)
@@ -238,6 +257,7 @@ function frame(now:number){
     while(accumulator>=quantum-.0001 && f.status==='running'){
       accumulator-=quantum
       f=tape.next()
+      if(trick)payoff(f)
       for(const impact of f.impacts){
         if(impact.sound==='clack'||impact.sound==='thud'){
           if(f.step<nextNoise)continue
@@ -422,6 +442,10 @@ async function handle(name:string){
     case 'bill':return sendBill()
     case 'clip':return clip()
     case 'fit':stage.fit();update();return
+    case 'track':
+      if(stage.tracking)stage.fit()
+      else stage.tracking=true
+      update();return
     case 'reset':reset();return
     case 'rewind':panel.close();seek(0,false);return
     case 'pause':

@@ -147,10 +147,10 @@ export function neighbourhood(p:Paper,chhat:boolean) {
   p.line('M20 523 L408 453 M1170 513 L877 448 M477 492 L536 469 M685 456 L740 479 M599 527 H679 M343 484 L324 489 M745 495 H765','#bd795642',3)
   lane(p)
   // Air between the rear cut-outs and the foreground playing pieces.
-  p.box(0,0,1200,550,p.light(608,398,475,'#fff8cfb8','#ffefc06b','#ffebbb1e'))
+  p.box(0,0,1200,550,p.light(608,398,475,'#fff8cf55','#ffefc051','#ffebbb12'))
   p.relief(798,390,99,75,q=>auto(q,835,460,.78),'floor',.93,4)
   p.glow(835,454,170,'#fff0c058')
-  p.box(0,0,1200,550,p.grad(0,80,0,530,'#ffc86900','#ffe0b537','#ffc38a58'))
+  p.box(0,0,1200,550,p.grad(0,80,0,530,'#ffc86900','#ffe0b529','#ffc38a45'))
   p.path('M779 192 L906 183 L406 549 H113 Z M935 171 L967 170 L572 550 H482Z','#fff7ce36')
   p.box(0,0,1200,550,p.grad(0,460,0,550,'#7d2b3200','#9944340e','#792b3845'))
 }

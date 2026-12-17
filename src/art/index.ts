@@ -5,7 +5,7 @@ import { garden, tiles, kitchen } from './kitchen'
 import { rooftop } from './roof'
 import { neighbour } from './puppets'
 export { partArt, platformArt } from './scrap'
-export { supportArt } from './support'
+export { supportArt, trestleArt } from './support'
 
 export function background(world:WorldName, layer:'near'|'middle'|'back'|'far'):HTMLCanvasElement {
   // Keep the two-sheet API for static thumbnails without caching a fourth full-size layer.

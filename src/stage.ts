@@ -1,5 +1,5 @@
 import { Application, Container, Graphics, Sprite, Texture } from 'pixi.js'
-import { background, partArt, platformArt, supportArt } from './art'
+import { background, partArt, platformArt, supportArt, trestleArt } from './art'
 import { anchor, localAnchor, PARTS } from './parts'
 import { dots, type Editor } from './editor'
 import type { Frame, JointKind, Level, Part, Point } from './types'
@@ -49,6 +49,9 @@ export class Stage {
   offset={x:0,y:0}
   private host!:HTMLElement
   private dirty=true
+  private target=''
+  tracking=false
+  private trestle?:Texture
   private renderedScale=0
   private guide?:Sprite
   get canvas(){return this.app.canvas as HTMLCanvasElement}
@@ -80,6 +83,7 @@ export class Stage {
   }
   mount(host:HTMLElement,l:Level) {
     this.host=host
+    this.target=l.goal?.target||''
     host.prepend(this.canvas)
     this.resize()
     this.fit()
@@ -95,6 +99,12 @@ export class Stage {
       this.sprite(Texture.from(background(l.world,'back')),1248,620,600,300),
       this.sprite(Texture.from(background(l.world,'middle')),1226,614,600,300))
     this.sprite(Texture.from(background(l.world,'near')),1200,600,600,300)
+    this.trestle?.destroy(true)
+    this.trestle=undefined
+    if(l.world==='Chhat'){
+      this.trestle=Texture.from(trestleArt(l.world,l.platforms),true)
+      this.sprite(this.trestle,1200,600,600,300)
+    }
     const veil=this.sprite(Texture.WHITE,1200,550,600,275)
     veil.tint=0xffedbf; veil.alpha=.18
     for(const p of l.platforms)
@@ -120,8 +130,9 @@ export class Stage {
     const b=this.bounds
     return {x:b.left+(p.x*this.zoom+this.offset.x)*b.width/1200,y:b.top+(p.y*this.zoom+this.offset.y)*b.height/600}
   }
-  fit(){ this.zoom=1; this.offset={x:0,y:0};this.dirty=true }
+  fit(){ this.tracking=false;this.zoom=1; this.offset={x:0,y:0};this.dirty=true }
   pan(start:Point,screen:Point,zoom:number) {
+    this.tracking=false
     this.zoom=Math.max(1,Math.min(3.5,zoom))
     const b=this.bounds
     this.offset.x=Math.min(0,Math.max(1200*(1-this.zoom),(screen.x-b.left)*1200/b.width-start.x*this.zoom))
@@ -130,6 +141,17 @@ export class Stage {
   }
   sync(e:Editor,frame?:Frame) {
     this.trace.visible=!frame
+    if(this.tracking && frame && frame.poses[this.target]){
+      // Hold the cargo near the central third with headroom for the next obstacle.
+      // This moves the paper camera only. World coordinates and inputs stay unchanged.
+      const p=frame.poses[this.target]
+      const ease=reduced.matches?1:.14
+      this.zoom+=(1.65-this.zoom)*ease
+      const x=Math.min(0,Math.max(1200*(1-this.zoom),600-this.zoom*p.x))
+      const y=Math.min(0,Math.max(600*(1-this.zoom),300-this.zoom*p.y))
+      this.offset.x+=(x-this.offset.x)*ease
+      this.offset.y+=(y-this.offset.y)*ease
+    }
     this.goal?.sync(frame)
     this.board.position.copyFrom(this.offset);this.board.scale.set(this.zoom)
     const list=e.draft?e.items.filter(p=>p.id!==e.draft!.id):e.items
