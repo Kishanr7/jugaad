@@ -72,6 +72,7 @@ function addPiece(world: World, part: Fixture): Piece {
   const spec = PARTS[part.kind]
   const desc = part.fixed ? R.RigidBodyDesc.fixed() : R.RigidBodyDesc.dynamic().setCcdEnabled(true)
   if (part.kind === 'goat') desc.enabledTranslations(true, false).lockRotations().setGravityScale(0)
+  if (part.kind === 'blade') desc.setAngularDamping(2)
   const position = metres(part)
   const body = world.createRigidBody(desc.setTranslation(position.x, position.y).setRotation(part.rot * NOTCH))
   const pieces = shapes(part.kind)
@@ -98,6 +99,20 @@ function join(world: World, a: Piece, b: Piece, j: Joint) {
   }
   const joint = world.createImpulseJoint(data, a.body, b.body, true)
   if (j.kind === 'nail' || j.kind === 'hinge') joint.setContactsEnabled(false)
+  if (joint instanceof R.RevoluteImpulseJoint) {
+    const [motor, rim] = a.part.kind === 'engine' ? [a, b] : [b, a]
+    if (motor.part.kind === 'engine' && (rim.part.kind === 'wheel' || rim.part.kind === 'tyre')) {
+      const speed = motor.part.flip ? -8 : 8
+      joint.configureMotorVelocity(motor === a ? speed : -speed, 8)
+    }
+  }
+}
+
+function breeze(item: Piece, direction: Point, impulse: number) {
+  item.body.applyImpulse({ x: direction.x * impulse, y: direction.y * impulse }, true)
+  if (item.part.kind === 'blade') {
+    item.body.applyTorqueImpulse(impulse * (item.part.flip ? -.55 : .55), true)
+  }
 }
 
 function blow(fan: Piece, mobile: Piece[]) {
@@ -112,11 +127,11 @@ function blow(fan: Piece, mobile: Piece[]) {
     const halfWidth = 46 + .35 * reach
     if (reach <= 0 || reach >= 520 || side < -halfWidth || side > halfWidth) continue
     const impulse = sign * 24 * (1 - reach / 520) * DT
-    item.body.applyImpulse({ x: dir.x * impulse, y: dir.y * impulse }, true)
+    breeze(item, dir, impulse)
   }
 }
 
-function updateForces(pieces: Piece[], mobile: Piece[], step: number, power: boolean, wind: boolean, impacts: Impact[]) {
+function updateForces(pieces: Piece[], mobile: Piece[], stoves: Piece[], step: number, power: boolean, wind: boolean, impacts: Impact[]) {
   for (const item of pieces) {
     const { body, part, position } = item
     const { kind } = part
@@ -130,7 +145,7 @@ function updateForces(pieces: Piece[], mobile: Piece[], step: number, power: boo
       body.applyImpulse({ x: (target - v.x) * PARTS.goat.mass * .3, y: 0 }, true)
       continue
     }
-    if (wind) body.applyImpulse({ x: DT * 3, y: 0 }, true)
+    if (wind) breeze(item, { x: 1, y: 0 }, DT * 3)
     if (kind === 'cooker' && step >= 30 && (step - 30) % 180 < 10) {
       if ((step - 30) % 180 === 0) impacts.push({ sound: 'whistle', x: position.x * PX, y: position.y * PX })
       const dir = facing(body.rotation())
@@ -141,7 +156,12 @@ function updateForces(pieces: Piece[], mobile: Piece[], step: number, power: boo
       // Quadratic drag, limited to avoid reversing a light part in one step.
       const drag = (balloon ? .8 : 2.4) * Math.sqrt(item.speed2) * DT
       const factor = drag > PARTS[kind].mass ? PARTS[kind].mass : drag
-      const lift = balloon ? G * (2 + PARTS.balloon.mass) * DT : 0
+      const heated = balloon && stoves.some(stove => {
+        const dx = (position.x - stove.position.x) * PX
+        const dy = (stove.position.y - position.y) * PX
+        return dy > 0 && dy <= 330 && dx >= -80 && dx <= 80
+      })
+      const lift = balloon ? G * ((heated ? 3.5 : 2) + PARTS.balloon.mass) * DT : 0
       body.applyImpulse({ x: -factor * v.x, y: -factor * v.y - lift }, true)
     }
   }
@@ -174,6 +194,7 @@ export function createRun(level: Level, build: Build, wind = false): Run {
   for (const p of [...level.platforms].sort(byId)) platform(p.x, p.y, p.w, p.h, p.rot)
   const pieces = parts.map(p => addPiece(world, p))
   const mobile = pieces.filter(p => !p.part.fixed)
+  const stoves = pieces.filter(p => p.part.kind === 'stove')
   const byName = new Map(pieces.map(p => [p.part.id, p]))
   const byCollider = new Map<number, Piece>()
   for (const p of pieces) for (const c of p.shapes) byCollider.set(c.handle, p)
@@ -230,7 +251,7 @@ export function createRun(level: Level, build: Build, wind = false): Run {
       if (released) throw new Error('Run is already freed.')
       frame = { ...frame, step: frame.step + 1, poses: {}, impacts: [] }
       const power = level.power || (level.powerAfter !== undefined && frame.step >= level.powerAfter)
-      updateForces(pieces, mobile, frame.step, power, wind, frame.impacts)
+      updateForces(pieces, mobile, stoves, frame.step, power, wind, frame.impacts)
       world.step(queue)
       readPoses()
       queue.drainCollisionEvents(collision)

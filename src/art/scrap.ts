@@ -221,9 +221,93 @@ function chai(p:Paper) {
   p.line('M8 16 L9 22 M11 43 L12 48',cream,2.5)
 }
 
+function almirah(p:Paper) {
+  p.box(8,126,14,22,iron,2,ink)
+  p.box(76,126,14,22,iron,2,ink)
+  p.box(0,0,98,140,'#286569',4,ink,3)
+  p.box(4,4,90,129,'#59aa99',2,ink)
+  p.line('M49 5 V133 M8 10 H44 M55 10 H90',iron,3)
+  p.box(0,0,98,8,'#7bc1a0',2,ink)
+  p.box(11,19,27,98,steel(p,11,27),8,iron,2.5)
+  p.line('M15 48 L34 28 M15 57 L34 37 M15 100 L32 83',cream,3)
+  for(const x of [43,56]) p.box(x-2,60,4,19,gold,2,ink,2)
+  p.oval(56,86,3,4,ink)
+  p.line('M69 98 H83 M69 105 H83 M69 112 H83',iron,3)
+  p.at(70,35,()=>{
+    p.box(-11,-12,22,24,cream,2)
+    p.path('M-9 9 L-2 -6 L3 2 L6 -3 L9 9Z',teal)
+    p.oval(5,-6,3,3,red)
+  },.19)
+}
+
+function charpai(p:Paper) {
+  for(const x of [5,166]) {
+    p.box(x,4,15,34,wood,4,ink)
+    p.box(x-2,23,19,6,red,2,ink,1.6)
+    p.box(x,33,15,5,teal,2,ink,1.6)
+  }
+  p.box(0,1,186,17,wood,6,ink)
+  p.box(11,0,164,19,'#fbda8b',3,ink)
+  for(let i=0;i<10;i++) p.at(12+i*16,1,()=>{
+    p.path('M0 0 H7 L15 8 L7 17 H0 L8 8Z',i%2?red:teal)
+    p.line('M8 1 L15 8 L8 16',bark,1)
+  })
+  p.line('M16 3 H169','#fff1ac80',2)
+}
+
+function tumbler(p:Paper) {
+  p.path('M0 5 L6 60 Q20 67 34 60 L40 5Z',steel(p,0,40),ink)
+  p.oval(20,6,20,6,cream,ink)
+  p.oval(20,6,16,3.6,iron)
+  p.line('M5 21 Q20 26 35 21 M7 48 Q20 52 33 48',iron,2.2)
+  p.line('M6 27 Q20 32 34 27',teal,4)
+  p.line('M11 16 L14 41 M15 54 H19',cream,2.7)
+}
+
+function engine(p:Paper) {
+  p.box(8,51,68,13,iron,4,ink)
+  p.box(56,9,28,40,red,7,ink)
+  p.line('M75 17 V35 M68 17 V35',bark,3)
+  p.at(24,20,()=>{
+    p.box(-14,-16,28,38,iron,2,ink)
+    for(const y of [-14,-7,0,7]) p.box(-19,y,38,5,'#b3ccc2',2,ink,1.6)
+  },-.29)
+  p.path('M6 33 L44 9 Q66 10 68 31 L63 56 H7Z','#db6030',ink)
+  p.box(1,35,18,16,steel(p,1,18),3,ink)
+  p.oval(43,32,21,21,steel(p,22,42),ink)
+  p.oval(43,32,14,14,iron,ink,2)
+  p.path('M38 24 H48 L53 32 L48 40 H38 L33 32Z',gold,ink,2)
+  p.oval(43,32,4,4,ink)
+  p.box(66,44,20,8,steel(p,66,20),2,ink)
+}
+
+function blade(p:Paper) {
+  for (const angle of [0,Math.PI]) p.at(76,11,()=>{
+    p.path('M4 -4 L67 -11 Q75 -11 76 -4 L76 5 Q74 11 68 11 L4 5Z',teal,ink)
+    p.line('M21 0 L68 -4','#a4dec6',2)
+    p.box(58,-8,6,17,gold)
+    p.oval(14,0,3,3,cream,ink,1.5)
+  },angle)
+  p.oval(76,11,11,11,gold,ink)
+  p.oval(76,11,4,4,iron,ink,1.5)
+}
+
+function stove(p:Paper) {
+  for(const x of [10,71]) p.box(x,32,12,10,iron,2,ink)
+  p.box(0,16,92,22,red,5,ink)
+  p.box(5,13,82,7,steel(p,5,82),3,ink)
+  p.line('M16 14 V6 H27 M76 14 V6 H65',ink,5)
+  p.box(28,10,36,6,iron,2,ink,1.6)
+  p.path('M40 11 Q36 8 40 3 L43 6 L46 0 L50 6 L53 3 Q57 9 52 11Z','#6ddbf3','#245085',1.5)
+  p.oval(46,29,6,6,iron,ink,2)
+  p.line('M46 29 L49 26 M10 25 H24',cream,2)
+  p.line('M66 26 H79 M66 31 H79',bark,2)
+}
+
 const art:Record<Kind,(p:Paper)=>void> = {
   bamboo, plank, brick, crate, wheel, tyre, roller, marble, fan,
-  cooker, balloon, umbrella, bucket, mattress, goat, ladoo, tiffin, chai
+  cooker, balloon, umbrella, bucket, mattress, goat, ladoo, tiffin, chai,
+  almirah, charpai, tumbler, engine, blade, stove
 }
 export function partArt(kind:Kind) {
   const {w,h} = PARTS[kind]

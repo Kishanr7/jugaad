@@ -38,14 +38,14 @@ function receipt(p: Paper, build: Build) {
   c.fillText('S C R A P   R E C E I P T', 250, 89)
   p.line('M26 82 H123 M377 82 H474 M26 106 H474', teal, 2)
 
-  // Up to 18 scrap types + 4 joint types. Fold long lists into two columns.
+  // Up to 24 scrap types + 4 joint types. Fold long lists into two columns.
   const compact = rows.length > 11
   const count = compact ? Math.ceil(rows.length / 2) : rows.length
   const stride = Math.min(56, 272 / Math.max(1, count))
   const pictures = !compact && count <= 6
   const width = compact ? 218 : 440
   if (compact) p.line('M250 118 V386', '#477d764d', 1)
-  c.font = 'italic bold ' + (compact ? 18 : Math.min(30, stride * .8)) + 'px "Segoe Print", "Comic Sans MS", Georgia, serif'
+  c.font = 'italic bold ' + Math.min(compact ? 18 : 30, Math.round(stride * .8)) + 'px "Segoe Print", "Comic Sans MS", Georgia, serif'
   c.fillStyle = ink
   if (!count) c.fillText('No scrap needed!', 250, 265)
   rows.forEach(({ kind, label, amount }, i) => {

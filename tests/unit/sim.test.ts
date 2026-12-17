@@ -12,8 +12,8 @@ const active: Run[] = []
 beforeAll(initPhysics)
 afterEach(() => { for (const run of active.splice(0)) run.free() })
 
-function play(parts: Part[], changes: Partial<Level> = {}, joints: Build['joints'] = []) {
-  const run = createRun({ ...stage, ...changes }, { parts, joints })
+function play(parts: Part[], changes: Partial<Level> = {}, joints: Build['joints'] = [], wind = false) {
+  const run = createRun({ ...stage, ...changes }, { parts, joints }, wind)
   active.push(run)
   return (steps: number) => {
     for (let i = 0; i < steps; i++) run.step()
@@ -53,6 +53,35 @@ test('a cooker whistles once per puff, timed by physics ticks', () => {
     if (i === 40) expect(frame.poses.cooker.y).toBeLessThan(490)
   }
   expect(whistles).toEqual([30, 210])
+})
+
+test('an engine drives a hinged wheel without power and flipping reverses it', () => {
+  const engine = { ...p('engine', 550, 300), fixed: true }
+  const wheel = p('wheel', 550, 300), tyre = p('tyre', 550, 300)
+  const forward = play([wheel], { fixtures: [engine] }, [
+    { a: 'engine', b: 'wheel', ai: 0, bi: 0, kind: 'hinge' },
+  ])
+  const reverse = play([tyre], { fixtures: [{ ...engine, flip: true }] }, [
+    { a: 'tyre', b: 'engine', ai: 0, bi: 0, kind: 'hinge' },
+  ])
+  expect(forward(15).poses.wheel.angle).toBeGreaterThan(1)
+  expect(reverse(15).poses.tyre.angle).toBeLessThan(-1)
+})
+
+test('fan blades turn in powered airflow and in a sandbox breeze', () => {
+  const blade = p('blade', 350, 220)
+  const fixtures = [{ ...p('fan', 180, 220), fixed: true }]
+  expect(play([blade], { fixtures })(18).poses.blade.angle).toBe(0)
+  expect(play([blade], { fixtures, power: true })(18).poses.blade.angle).toBeGreaterThan(.5)
+  expect(play([blade], {}, [], true)(18).poses.blade.angle).toBeGreaterThan(.1)
+})
+
+test('a stove can lift a heavier payload only directly overhead', () => {
+  const load = [p('balloon', 380, 300), p('crate', 380, 380)]
+  const nails: Build['joints'] = [{ a: 'balloon', b: 'crate', ai: 4, bi: 3, kind: 'nail' }]
+  const lift = (x: number) => play(load, { fixtures: [p('stove', x, 529)] }, nails)(45).poses.crate.y
+  expect(lift(380)).toBeLessThan(330)
+  expect(lift(600)).toEqual(play(load, {}, nails)(45).poses.crate.y)
 })
 
 test('lift and air resistance counter gravity', () => {
