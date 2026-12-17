@@ -93,6 +93,25 @@ export class Paper {
     draw()
     c.restore()
   }
+  // A standing cut-out and its inked silhouette, compressed onto the floor
+  // or cast down a wall. Both scratch sheets are discarded after baking.
+  relief(x:number,y:number,w:number,h:number,draw:(p:Paper)=>void,plane:'wall'|'floor',reach=1,inset=0) {
+    const piece=sheet(w,h)
+    piece.translate(-x,-y)
+    draw(new Paper(piece))
+    const shade=sheet(w,h)
+    shade.drawImage(piece.canvas,0,0,w,h)
+    shade.globalCompositeOperation='source-in'
+    shade.fillStyle=plane==='wall'?'#33213964':'#56203a61'
+    shade.fillRect(0,0,w,h)
+    if(plane==='wall') this.c.drawImage(shade.canvas,x-10*reach,y+13*reach,w,h)
+    else this.at(x,y+h-inset,()=>{
+      this.c.transform(1,0,.77*reach,-.31*reach,0,0)
+      this.c.drawImage(shade.canvas,0,inset-h,w,h)
+    })
+    this.c.drawImage(shade.canvas,x-1.5,y+2,w,h)
+    this.shadow(()=>this.c.drawImage(piece.canvas,x,y,w,h),3,'#3e183477')
+  }
   tape(x:number, y:number, angle:number, scale=1) {
     this.at(x,y,()=>{
       this.shadow(()=>this.path('M-32 -9 H31 L29 -6 L32 -3 L29 0 L31 4 L29 7 L31 10 L-31 9 L-29 6 L-32 4 L-30 1 L-32 -3 L-30 -6 Z','#ffedafc4','#77463035',.8),1.5)
