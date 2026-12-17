@@ -1,14 +1,16 @@
 import { Paper } from './paper'
+import { neighbours } from './backstreet'
 
 export function horizon(p:Paper) {
-  p.glow(754,227,410,'#ffb65f7e')
-  p.oval(758,216,82,82,p.grad(0,140,0,286,'#ffffed','#fff2a5'),'#fffbce',3)
+  p.glow(754,227,385,'#ffb65f5a')
+  p.glow(752,213,156,'#fff9aec0')
+  p.oval(758,216,82,82,p.grad(0,140,0,286,'#ffffff','#fffabf'),'#fffbce',3)
   p.path('M554 253 L679 238 Q732 235 739 244 L837 240 L920 253Z M698 265 L820 255 L930 266Z','#ffd28cce')
   p.path('M0 227 L85 196 L166 246 L254 234 L309 275 L428 219 L477 243 L562 206 L668 249 L740 234 L841 264 L1017 176 L1144 239 L1200 202 V500 H0Z','#f1967173')
   p.path('M0 260 L181 285 L330 239 L463 302 L561 276 L595 292 L794 269 L829 282 L1012 215 L1117 250 L1200 213 V500 H0Z','#c6597966')
   // Deep skyline, silhouettes of tiny stairwells, tank stands and aerials.
   for(let i=0;i<28;i++) {
-    const x=i*45, y=243+Math.round(Math.sin(i*13.1)*21)+(i*19)%57, w=46+i%3*7
+    const x=i*45, y=265+Math.round(Math.sin(i*13.1)*18)+(i*19)%61, w=46+i%3*7
     p.at(x,y,()=>{
       const rose=['#d2657b','#dd717d','#dc7779','#cf6375'][i%4]
       p.box(0,0,w,490-y,rose)
@@ -23,7 +25,8 @@ export function horizon(p:Paper) {
       for(let j=0;j<4;j++) p.box(6+j*10,7,4,9,(j+i)%5?'#9133533d':'#ffd883')
     })
   }
-  p.glow(758,331,215,'#ffc15e6a')
+  p.glow(758,331,180,'#ffc15e43')
+  p.path('M674 226 L423 420 H245Z M725 230 L443 437 H520Z M753 235 L637 417 H688Z','#fff5b020')
 }
 
 export function terraces(p:Paper) {
@@ -71,6 +74,7 @@ export function terraces(p:Paper) {
     x+=w-2
   }
   p.box(0,409,1200,191,'#98546f')
-  p.glow(647,431,349,'#ffb9789c')
-  p.glow(758,321,210,'#ffcc694f')
+  p.glow(647,431,335,'#ffb97870')
+  p.glow(758,321,184,'#ffcc6944')
+  neighbours(p)
 }

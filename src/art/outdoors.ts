@@ -110,10 +110,10 @@ function skyline(p:Paper) {
 
 export function outdoors(p:Paper,chhat:boolean) {
   p.box(0,0,1200,600,chhat
-    ? p.grad(0,0,0,420,'#452964','#b5467a','#ff8363','#ffbd6c','#ffe194')
+    ? p.grad(0,0,0,420,'#25194f','#8f2d66','#ef6359','#ffb451','#ffe194')
     : p.grad(0,0,0,415,'#47b6c5','#9bdedb','#ffebb8','#ffcb8c'))
   const sunX=chhat?758:875, sunY=chhat?216:148
-  p.box(0,0,1200,600,p.light(sunX,sunY,475,'#fffaacd0','#fff0a46b','#ffca6500'))
+  p.box(0,0,1200,600,p.light(sunX,sunY,chhat?352:475,'#fffaacd0',chhat?'#ffbd564f':'#fff0a46b','#ffca6500'))
   p.oval(sunX,sunY,134,134,'#ffedac29')
   p.oval(sunX,sunY,98,98,'#fffaa94d')
   if(chhat) {
@@ -134,7 +134,7 @@ export function outdoors(p:Paper,chhat:boolean) {
     cloud(p,585,115,.46)
     skyline(p)
   }
-  p.line('M702 146 q9 -3 15 5 q4 -9 14 -9 M746 119 q9 -2 15 5 q4 -10 16 -10 M743 161 q5 -2 10 4 q4 -7 11 -7','#86543caa',2.7)
+  p.line('M702 146 q9 -3 15 5 q4 -9 14 -9 M746 119 q9 -2 15 5 q4 -10 16 -10 M743 161 q5 -2 10 4 q4 -7 11 -7',chhat?'#73413a':'#86543caa',2.7)
   p.box(0,417,1200,183,chhat?'#b8747c':'#ffd095')
 }
 

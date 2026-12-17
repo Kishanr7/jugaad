@@ -106,7 +106,7 @@ export class Stage {
       this.sprite(this.trestle,1200,600,600,300)
     }
     const veil=this.sprite(Texture.WHITE,1200,550,600,275)
-    veil.tint=0xffedbf; veil.alpha=.18
+    veil.tint=0xffedbf; veil.alpha=l.world==='Chhat'?.075:.18
     for(const p of l.platforms)
       this.sprite(Texture.from(supportArt(l.world,p.w,p.h)),p.w+48,p.h+128,p.x,p.y).rotation=(p.rot||0)*rad
     for(const p of l.platforms)
