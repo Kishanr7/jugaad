@@ -1,0 +1,54 @@
+import { cost, PARTS } from './parts'
+import type { Build, Kind, Level } from './types'
+
+export const DAILY_EPOCH = '2026-12-17T00:00:00Z'
+export const site = (import.meta.env.VITE_SITE_URL || 'https://jugaad.kishanr7.com').replace(/\/+$/, '')
+export const empty = (): Build => ({parts:[], joints:[]})
+export const dayNumber = (now = Date.now()) => 1 + Math.floor((now - Date.parse(DAILY_EPOCH)) / 86400000)
+export function dailyFor(pool: Level[], number: number) {
+  return pool[((number - 1) % pool.length + pool.length) % pool.length]
+}
+export const sandbox: Level = {
+  id:'sandbox', title:'Sandbox', world:'Gali', task:'Build anything', budget:30000,
+  stock:Object.fromEntries(Object.keys(PARTS).map(k => [k,149])) as Record<Kind,number>,
+  silly:'goat', power:true, limit:0, fixtures:[], goal:null,
+  platforms:[{id:'bench',x:170,y:420,w:282,h:26},{id:'step',x:1020,y:310,w:212,h:28,rot:22}],
+  solutions:{obvious:empty(), cheap:empty()}
+}
+export interface Score { rupees:number; count:number; stars:number; badge:boolean; champion:boolean }
+export interface RecordBook {
+  builds: Record<string, Build>
+  best: Record<string, Score>
+  tries: Record<string, number>
+  lastDaily: number
+  streak: number
+  muted: boolean
+  wind: boolean
+  rain: boolean
+}
+export function load(): RecordBook {
+  const clean = {builds:{},best:{},tries:{},lastDaily:0,streak:0,muted:false,wind:false,rain:false}
+  try { return {...clean, ...JSON.parse(localStorage.getItem('jugaad.1') || '{}')} }
+  catch { return clean }
+}
+export function save(book: RecordBook) {
+  try { localStorage.setItem('jugaad.1', JSON.stringify(book)); return true }
+  catch { return false }
+}
+export function score(level: Level, b: Build): Score {
+  const rupees = cost(b), cheapest = cost(level.solutions.cheap)
+  return {rupees, count:b.parts.length, stars:rupees<=cheapest ? 3 : rupees*2<=cheapest*3 ? 2 : 1,
+    badge:b.parts.some(p=>p.kind===level.silly), champion:rupees<cheapest}
+}
+export function win(book:RecordBook, id:string, result:Score, day?:number) {
+  const prev=book.best[id]
+  const better = !prev || result.rupees<prev.rupees || (result.rupees===prev.rupees && result.count<prev.count)
+  book.best[id]={...(better ? result : prev), badge:result.badge || !!prev?.badge}
+  if(day && day>book.lastDaily){
+    book.streak = book.lastDaily===day-1 ? book.streak+1 : 1
+    book.lastDaily = day
+  }
+}
+export function dailyText(day:number, b:Build, tries:number) {
+  return `Jugaad #${day} ✅ ₹${cost(b)} · ${b.parts.length} part${b.parts.length===1?'':'s'} · ${tries} ${tries===1?'try':'tries'}\n${site}/`
+}

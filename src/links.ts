@@ -1,0 +1,69 @@
+import { cost, JOINTS, PARTS } from './parts'
+import type { Anchor, Build, JointKind, Kind, Level } from './types'
+
+export const VERSION = 1
+const kinds = Object.keys(PARTS) as Kind[]
+const joints = Object.keys(JOINTS) as JointKind[]
+type Wire = {
+  v:number; l:string; w:number
+  p:[string,number,number,number,number,number][]
+  j:[string,number,string,number,number][]
+}
+const invalid = () => { throw Error('This scrap of paper is unreadable.') }
+const inRange = (n:number,max:number) => Number.isInteger(n) && n>=0 && n<=max
+const safeId = (s:string) => typeof s==='string' && /^[a-zA-Z][a-zA-Z0-9_-]{0,35}$/.test(s) && !(s in Object.prototype)
+
+async function transform(bytes: Uint8Array<ArrayBuffer>, stream: CompressionStream | DecompressionStream) {
+  const reader=new Blob([bytes]).stream().pipeThrough(stream).getReader()
+  const chunks:Uint8Array<ArrayBuffer>[]=[]
+  let size=0
+  while (true) {
+    const {done,value}=await reader.read()
+    if(done) break
+    if((size+=value.length)>64000){ await reader.cancel(); invalid() }
+    chunks.push(value)
+  }
+  return new Uint8Array(await new Blob(chunks).arrayBuffer())
+}
+
+export async function encode(level: Level, build: Build, wind=false) {
+  const data: Wire = { v:VERSION,l:level.id,w:+wind,
+    p:build.parts.map(p=>[p.id,kinds.indexOf(p.kind),p.x,p.y,p.rot,+!!p.flip]),
+    j:build.joints.map(j=>[j.a,j.ai,j.b,j.bi,joints.indexOf(j.kind)]) }
+  const raw=new TextEncoder().encode(JSON.stringify(data))
+  let payload=raw, prefix='u'
+  try { payload=await transform(raw,new CompressionStream('deflate-raw')); prefix='z' }
+  catch { /* Safari before deflate-raw */ }
+  return '#c='+prefix+btoa(String.fromCharCode(...payload)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+}
+
+export function legal(l:Level,b:Build) {
+  if(b.parts.length+l.fixtures.length>=150 || b.joints.length>280 || cost(b)>l.budget) return false
+  const left={...l.stock}
+  return b.parts.every(p=> (left[p.kind]=(left[p.kind]||0)-1)>=0)
+}
+
+export async function decode(hash:string, all:Level[], sandbox:Level) {
+  if(hash.length>88000 || !/^#c=[zu][a-zA-Z0-9_-]+$/.test(hash)) invalid()
+  let bytes=Uint8Array.from(atob(hash.slice(4).replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
+  if(hash[3]==='z') bytes=await transform(bytes,new DecompressionStream('deflate-raw'))
+  const data:Wire=JSON.parse(new TextDecoder().decode(bytes))
+  const found=all.find(l=>l.id===data.l)
+  const level=found || sandbox
+  const stale=!found || data.v!==VERSION
+  if(!Array.isArray(data.p)||!Array.isArray(data.j)||data.p.length+level.fixtures.length>=150||data.j.length>280) invalid()
+  const ids=new Set(level.fixtures.map(p=>p.id))
+  const parts=data.p.map(([id,k,x,y,rot,f])=>{
+    if(!safeId(id)||ids.has(id)||!inRange(k,kinds.length-1)||!inRange(rot,23)||!inRange(f,1)
+      ||!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>1200||y<0||y>550) invalid()
+    ids.add(id)
+    return {id,kind:kinds[k],x,y,rot,flip:!!f}
+  })
+  const build:Build={parts,joints:data.j.flatMap(([a,i,b,j,k])=>{
+    if(!found && (!ids.has(a)||!ids.has(b))) return []
+    if(!ids.has(a)||!ids.has(b)||a===b||!inRange(i,4)||!inRange(j,4)||!inRange(k,joints.length-1)) invalid()
+    return [{a,ai:i as Anchor,b,bi:j as Anchor,kind:joints[k]}]
+  })}
+  if(!stale && !legal(level,build)) invalid()
+  return {level,build,stale,wind:!level.goal && data.w===1}
+}
