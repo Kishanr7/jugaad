@@ -69,6 +69,7 @@ export class Stage {
   private followStart=-1
   private followStep=0
   private balcony?:SetBuilder
+  private air?:Sprite
   private renderedScale=0
   private guide?:Sprite
   private plan?:Container
@@ -152,13 +153,21 @@ export class Stage {
       const edge=paperSheet('edge-'+l.world,1200,58,p=>p.at(0,-542,()=>pavement(p,l.world==='Chhat'?'#ed8b60':'#ebb764')))
       sheet(Texture.from(edge),1200,58,600,571)
     }else sheet(Texture.from(background(l.world,'near')),1200,600)
+    const veil=sheet(Texture.WHITE,1200,550,600,275)
+    veil.tint=0xffedbf; veil.alpha=this.set?.04:.18
+    this.air=undefined
     if(l.world==='Chhat'){
+      const glow=paperSheet('late light',640,300,p=>{
+        p.box(0,0,640,300,p.grad(0,0,0,300,'#45134263','#f0977724','#47123462'))
+        p.glow(395,95,183,'#ffdb7a55')
+        p.box(0,0,640,300,p.grad(0,0,640,0,'#2710397a','#48192300','#47162700','#541a3836'))
+      })
+      this.air=sheet(Texture.from(glow),1200,550,600,275)
+      this.air.alpha=0
       this.balcony=new SetBuilder(this.scenery)
       gallery(this.balcony,l.platforms)
       this.balcony.camera({x:0,y:0},1)
     }
-    const veil=sheet(Texture.WHITE,1200,550,600,275)
-    veil.tint=0xffedbf; veil.alpha=this.set?.04:.18
     if(!this.balcony)for(const p of l.platforms)
       sheet(Texture.from(supportArt(l.world,p.w,p.h)),p.w+48,p.h+128,p.x,p.y).rotation=(p.rot||0)*rad
     for(const p of l.platforms)
@@ -225,12 +234,14 @@ export class Stage {
     const shift=follow&&e.level.world==='Gali'&&time<3.15 ?
       -94*Math.sin(Math.PI*time/3.15)**2 : 0
     if(this.flock.visible)this.flock.show(this.offset,this.zoom,reduced.matches?0:frame?.step??0)
-    this.foreground.show(e.level.world,this.offset,this.zoom,follow,frame?.step??0,shift)
+    this.foreground.show(e.level.world,this.offset,this.zoom,follow,frame?.step??0,shift,time)
+    if(this.air)this.air.alpha=follow?Math.min(.86,(this.zoom-1)*1.3):0
     this.board.position.copyFrom(this.offset);this.board.scale.set(this.zoom)
     if(this.set){
       const span=e.level.world==='Gali'?2.25:1.28
       const focus=Math.max(0,Math.min(1,(time-.4)/(span-.4)))
-      const radius=(e.level.world==='Gali'?4:1.95)*(1-focus*focus*(3-2*focus))
+      const radius=e.level.world==='Gali'?4*(1-focus*focus*(3-2*focus)):
+        Math.max(0,1.86-1.47*focus-Math.max(0,time-3.6))
       this.set.focus(follow&&!this.low ? radius : 0)
       if(this.flattened&&this.zoom!==1){
         this.scenery.cacheAsTexture(false);this.flattened=false

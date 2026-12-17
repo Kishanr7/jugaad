@@ -4,6 +4,7 @@ import { arch } from '../art/arch'
 import { market } from '../art/market'
 import { veranda } from '../art/veranda'
 import { Kiosk } from './kiosk'
+import { toran } from '../art/toran'
 
 // A close layer in front of the tracked view. Low-pass the art once, off the ticker.
 function closeup(source:HTMLCanvasElement,width:number,height:number,soft=0){
@@ -22,6 +23,23 @@ export class Foreground extends Container {
   private stall?:Sprite
   private kiosk?:Kiosk
   private near?:[Sprite,Sprite][]
+  private garland?:[Sprite,Sprite]
+  private pass(x:number,y:number,t:number,shift:number){
+    if(t>=1||y<0)return
+    if(!this.garland){
+      const petals=toran()
+      this.garland=[this.addChild(closeup(petals,820,154)),this.addChild(closeup(petals,820,154,2.5))]
+    }
+    const scale=1.63+1.83*t,blur=Math.min(1,t*t*2.7)
+    const sweep=-x*.69-shift*2.15
+    for(let i=0;i<2;i++){
+      const s=this.garland[i]
+      s.visible=true
+      s.alpha=(i?blur:Math.min(1,2-2*blur))*Math.min(1,y/37)
+      s.scale.set(820*scale/s.texture.width,154*scale/s.texture.height)
+      s.position.set(600-410*scale+sweep,141-145*scale-198*t**5)
+    }
+  }
   private door(x:number,y:number,t:number){
     // As the lens leaves the veranda its glass lanterns slip out of focus.
     if(!this.near){
@@ -43,7 +61,7 @@ export class Foreground extends Container {
       }
     })
   }
-  show(world:WorldName,offset:Point,zoom:number,active:boolean,step:number,shift:number){
+  show(world:WorldName,offset:Point,zoom:number,active:boolean,step:number,shift:number,time:number){
     this.visible=active&&world!=='Rasoi'
     if(!this.visible)return
     const x=(600-offset.x)/zoom-600
@@ -51,6 +69,7 @@ export class Foreground extends Container {
     this.alpha=Math.min(1,t*40)
     if(this.stall)this.stall.visible=false
     if(this.kiosk)this.kiosk.visible=false
+    if(this.garland)for(const s of this.garland)s.visible=false
     if(this.edges)for(const s of this.edges)s.visible=false
     if(world==='Gali'){
       const s=this.stall??=this.addChild(closeup(market(),1560,130))
@@ -71,6 +90,9 @@ export class Foreground extends Container {
       left.position.set(-133-x*.54,-13+offset.y*.7)
       right.position.set(1333-x*.54,-27+offset.y*.66)
     }
-    this.door(x,(300-offset.y)/zoom-300,t)
+    const y=(300-offset.y)/zoom-300
+    const u=world==='Gali'?Math.min(1,time/2.72):t
+    this.door(x+shift,y,u)
+    if(world==='Gali')this.pass(x,y,u,shift)
   }
 }

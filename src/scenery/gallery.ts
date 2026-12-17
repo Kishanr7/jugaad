@@ -136,6 +136,17 @@ function mount() {
   })
 }
 
+function plinth() {
+  return bake('gallery balcony pedestal',98,40,p=>{
+    p.box(0,10,98,29,p.grad(0,10,0,39,'#201032d6','#32112e00'))
+    p.path('M1 13H95L83 28H18Z',patina,ink,1.8)
+    p.line('M19 25H82',brass,2)
+    p.box(2,7,94,11,p.grad(0,6,0,18,sun,'#df8134','#984230',ink),2,ink,1.5)
+    p.box(10,2,78,8,p.grad(0,2,0,10,brass,rose,dark),1,ink,1.2)
+    for(const x of [14,84])boss(p,x,12,3)
+  })
+}
+
 export function gallery(s:SetBuilder,platforms:Platform[]) {
   for(const plank of platforms) {
     const {w,h,x,y}=plank
@@ -160,7 +171,19 @@ export function gallery(s:SetBuilder,platforms:Platform[]) {
         const [tip,tipY]=at(end+dir*reach,low,0)
         const height=Math.min(high?122:115,footY-py)
         // A mortise on the wall and two perpendicular faces of the bracket.
-        if(high)s.face(column(),wallX-24,py-10,wallZ,48,footY-py+10)
+        if(high){
+          // Carry the outer corner down to the terrace unless another
+          // playable shelf already passes through the post's footprint.
+          if(l&&!platforms.some(q=>q!==plank&&q.y>deck-40&&Math.abs(q.x-wallX)<q.w/2+23)){
+            const z=wallZ+8
+            s.quad(foot(),[wallX-133,550,z+30],[wallX+50,550,z+30],
+              [wallX+50,550,2],[wallX-133,550,2])
+            s.face(column(),wallX-23,deck+6,z,56,544-deck)
+          }
+          // A saddle wraps the balcony corner and takes the post's weight.
+          s.face(plinth(),wallX+(l?-67:-31),footY-8,wallZ,98,40)
+          s.face(column(),wallX-24,py-10,wallZ-2,48,footY-py+7)
+        }
         s.face(mount(),wallX-32,py+height-61,wallZ-1,64,77)
         s.quad(knee(),[wallX,py,wallZ-2],[px,py,7],[px,py+height,7],[wallX,py+height,wallZ-2])
         s.quad(knee(),[wallX,py,wallZ-3],[tip,tipY,depth*.7],

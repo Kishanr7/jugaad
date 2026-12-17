@@ -51,7 +51,11 @@ test('a failed bridge replays the miss at half speed without charging a try',asy
   await button('See miss').click()
   await expect(button('Normal speed')).toBeVisible()
   await expect(button('Resume')).toBeVisible({timeout:12000})
-  await button('Reset').click()
+  await button('Options').click()
+  await page.getByRole('dialog').getByRole('button',{name:'Hint'}).click()
+  await expect(page.getByRole('dialog')).toContainText('Where to start')
+  await button('Got it').click()
+  await expect(button('Chalo!')).toBeVisible()
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jugaad.1')!).tries.gali1)).toBe(1)
 })
 test('sandbox machines remain editable, undo restores a hand-built toy',async({page})=>{
