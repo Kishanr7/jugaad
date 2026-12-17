@@ -181,7 +181,7 @@ export class Stage {
       }
     }
     this.depth.sync(list,this.sprites,this.offset,this.zoom,reduced.matches,this.low)
-    this.motion.sync(e.level,list,this.sprites,frame,this.wind,this.low,reduced.matches)
+    this.motion.sync(e.level,list,this.sprites,frame,this.wind,this.low,reduced.matches,e.build.joints)
     this.links.clear()
     let used=0
     const factor=frame?1:Math.max(.75,Math.min(2.6,1/this.factor))

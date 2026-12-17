@@ -1,4 +1,5 @@
 import type { Frame, Point, Run } from './types'
+import { recordMotion } from './fx/contact'
 
 // Keep exact frames. Looking back never mutates, clones or fast-forwards a Rapier World.
 // Limit sandbox history by both time and body count so a large build stays inexpensive.
@@ -23,6 +24,7 @@ export class Review {
     if(this.view.status!=='running')return this.view
     const frame=this.run.step()
     this.frames[++this.cursor%this.capacity]=frame
+    recordMotion(frame,this.frames)
     return frame
   }
   path(id:string){

@@ -1,8 +1,21 @@
 import { Container, Sprite, Texture } from 'pixi.js'
 import { partArt } from '../art'
 import { PARTS } from '../parts'
-import type { Frame, Level, Part } from '../types'
+import type { Frame, Joint, Level, Part } from '../types'
 import { bake, cream, ink, sticker, teal } from './paper'
+import { Vehicle } from './vehicle'
+import { earlier } from './contact'
+
+function recentSplash(frame:Frame,id:string){
+  let a=frame.poses[id],b=earlier(frame,1)?.poses[id]
+  for(let i=0;i<22 && b;i++){
+    const c=earlier(frame,i+2)?.poses[id]
+    if(!c) break
+    const jolt=2*b.y-c.y-a.y
+    if(jolt>.45) return {hit:frame.step-i,power:Math.min(1,.4+jolt*.52)}
+    a=b;b=c
+  }
+}
 
 const sketches={
   breeze:'M6 26 C40 10 69 40 86 23 C96 13 80 3 77 15 M34 31 Q50 31 62 34',
@@ -38,6 +51,7 @@ function lineArt(line:Line){
 // These strokes use the simulation clock. Pausing or scrubbing also stops the fan.
 export class Motion {
   readonly layer=new Container()
+  private vehicle=new Vehicle()
   private used=0
   private max=0
   private previous?:Frame
@@ -50,12 +64,13 @@ export class Motion {
     s.texture=tex;s.visible=true;s.position.set(x,y)
     s.rotation=angle;s.width=w;s.height=h;s.alpha=alpha
   }
-  sync(level:Level,parts:Part[],sprites:Map<string,Sprite>,frame:Frame|undefined,wind:boolean,low:boolean,reduced:boolean){
+  sync(level:Level,parts:Part[],sprites:Map<string,Sprite>,frame:Frame|undefined,wind:boolean,low:boolean,reduced:boolean,joints:Joint[]=[]){
     this.used=0
-    this.max=low?22:64
+    this.max=(low?22:64)-this.vehicle.sync(level,parts,joints,sprites,frame,low,reduced)
     const step=frame?.step||0
     const power=level.power || step>=(level.powerAfter??Infinity)
-    const before=this.previous
+    const previous=frame && earlier(frame,1)
+    const before=previous||this.previous
     this.previous=frame
     const dt=step-(before?.step||0)
     if(!frame || dt<0 || dt>5) this.cups.clear()
@@ -129,8 +144,9 @@ export class Motion {
       }else if(p.kind==='stove' || p.kind==='chai'){
         const stove=p.kind==='stove'
         if(!stove && frame && !reduced && before?.poses[p.id] && dt>=0 && dt<=5){
-          const cup=this.cups.get(p.id)||{velocity:0,hit:-60,power:0}
-          if(dt){
+          const cup=previous?{velocity:0,hit:-60,power:0}:this.cups.get(p.id)||{velocity:0,hit:-60,power:0}
+          if(previous) Object.assign(cup,recentSplash(frame,p.id))
+          else if(dt){
             const vy=(s.y-before.poses[p.id].y)/dt
             const jolt=cup.velocity-vy
             if(jolt>.45 && step-cup.hit>8){
