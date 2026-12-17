@@ -1,10 +1,12 @@
 import { background, partArt, platformArt, puppet } from './art'
 import { btn } from './icons'
 import { inventions } from './inventions'
-import { anchor, PARTS } from './parts'
+import { anchor, cost, PARTS } from './parts'
+import { clue } from './clues'
+import { joints, jointName, objective, pieceTip } from './guide'
 import { sandbox } from './progress'
 import { copy, dialog, panel, root } from './views'
-import type {Build,Level,Part} from './types'
+import type {Build,Level,Part,Kind,JointKind} from './types'
 
 // A tiny working drawing from the actual pieces. Reuse all baked art at thumbnail scale.
 function drawing(l:Level,b:Build){
@@ -15,6 +17,12 @@ function drawing(l:Level,b:Build){
   c.scale(.3*d,.3*d)
   for(const layer of ['back','middle','near'] as const)c.drawImage(background(l.world,layer),0,0,1200,600)
   c.fillStyle='#fff3cc40';c.fillRect(0,0,1200,550)
+  if(l.goal){
+    const {x,y,w,h}=l.goal
+    c.fillStyle='#99ffda99';c.fillRect(x-w/2,y-h/2,w,h)
+    c.strokeStyle='#fffbdc';c.lineWidth=16;c.strokeRect(x-w/2,y-h/2,w,h)
+    c.strokeStyle='#006655';c.lineWidth=9;c.setLineDash([22,13]);c.strokeRect(x-w/2,y-h/2,w,h);c.setLineDash([])
+  }
   function place(obj:{x:number;y:number;rot?:number;flip?:boolean},art:HTMLCanvasElement,w:number,h:number){
     c.save();c.translate(obj.x,obj.y);c.rotate((obj.rot||0)*Math.PI/12)
     if(obj.flip)c.scale(-1,1)
@@ -81,16 +89,38 @@ const tips:Record<string,string[]>={
     'Build a long, low chassis. Hinge the wheels at the ends and keep the cup in the middle.'
   ]
 }
-export function hint(l:Level,shown=false){
-  const tip=tips[l.world][Number(l.id.slice(l.world.length))-1]
-  dialog('A little nudge',`<aside><q>${tip}</q></aside>
-    ${shown?'':'<p>Want to peek at one way to build it?</p>'}
-    <div class="actions">${shown?'':btn('sketch','Show sketch','help')}${btn('close','Got it','play','yellow')}</div>`,'nudge')
-  panel.querySelector('aside')!.append(copy(puppet(l.world)))
-  // The picture must use the mechanism the neighbour just described.
+export function hint(l:Level,step:'hint'|'more-hint'|'sketch'='hint'){
+  const daily=l.id.startsWith('daily'),shown=step==='sketch'&&!daily
+  const specific=step!=='hint'||daily
+  const tip=specific?clue(l):tips[l.world][Number(l.id.slice(l.world.length))-1]
   const plan=['gali1','gali4','gali6','gali9','chhat1','chhat2','chhat3','chhat4','chhat6','chhat8','chhat10'].includes(l.id)
     ? l.solutions.cheap : l.solutions.obvious
+  const cargo=l.fixtures.find(f=>f.id===l.goal!.target)!
+  dialog(l.title,`<div class="brief"><div class="brief-goal">
+    <strong>Goal · ${l.limit/60} s · ₹${l.budget} budget</strong>
+    <p>${objective(l)}</p></div></div>
+    <div class="advice"><div><strong>${shown?'One way to build it · ₹'+cost(plan):specific&&!daily?'How to set it up':'Where to start'}</strong>
+    <p>${tip}</p></div></div>
+    <div class="actions">${!specific?btn('more-hint','Next hint','bulb','yellow'):''}
+    ${daily||shown?'':btn('sketch','Show sketch')}${btn('parts','Parts')}${btn('close','Got it','play','green')}</div>`,'casebook'+(shown?' drawn':''))
+  panel.querySelector('.brief')!.prepend(copy(partArt(cargo.kind)))
   if(shown)panel.querySelector('.actions')!.before(drawing(l,plan))
+  else panel.querySelector('.advice')!.append(copy(puppet(l.world)))
+}
+
+export function partsGuide(l:Level){
+  const kinds=[...new Set([...l.fixtures.map(p=>p.kind),...Object.keys(l.stock) as Kind[]])]
+  const cards=kinds.map(k=>{
+    const p=PARTS[k],role=l.fixtures.find(f=>f.kind===k)
+    const label=role?.id===l.goal?.target?'Cargo':role?.fixed?'Fixed':('₹'+p.price)
+    return `<article><div><strong>${p.name}</strong> · ${label} · ${p.mass} kg<p>${pieceTip(k,l)}</p></div></article>`
+  }).join('')
+  const ties=(Object.keys(joints) as JointKind[]).map(k=>`<article><i class="${k}"></i><div><strong>${jointName(k)}</strong><p>${joints[k]}</p></div></article>`).join('')
+  dialog('Parts & joints',`<p>Drag a part onto the board. Hover or hold to inspect it. Match two dots to join them.</p>
+    <div class="manual">${cards}${ties}</div>
+    <div class="actions">${l.goal?btn('hint','Goal','bulb','yellow'):''}${btn('close','Got it','play','green')}</div>`,'parts-book')
+  const rows=panel.querySelectorAll('article')
+  kinds.forEach((k,i)=>rows[i].prepend(copy(partArt(k))))
 }
 
 export function updatePrice(l:Level,total:number){

@@ -12,7 +12,7 @@ import { paper } from './sign'
 import { btn, icon } from './icons'
 import { Review } from './review'
 import { reaction } from './neighbours'
-import { hint, loadToy, updatePrice, workshop } from './workshop'
+import { hint, loadToy, partsGuide, updatePrice, workshop } from './workshop'
 import { inventions, trickWorked, trayLoad } from './inventions'
 import { bench, boxes, dialog, el, home, panel, root, sound, speak, stars } from './views'
 import { createRun, initPhysics } from './sim'
@@ -364,7 +364,7 @@ function options(){
   dialog(level.title,`<p>${level.task} ${level.goal?`${level.limit/60} s · ${power}`:''}</p>
     ${best?`<p>Best ₹${best.rupees} · ${best.count} parts ${stars(best.stars)} ${best.badge?'✦ Pure Jugaad':''}</p>`:''}
     ${today?`<p>Daily streak · ${book.lastDaily>=today-1?book.streak:0}</p>`:''}
-    <div class="actions">${btn('help','How to play','help','yellow')}${sound(book)}
+    <div class="actions">${btn('help','How to play','help','yellow')}${!run&&!replay?btn('parts','Parts & joints'):''}${sound(book)}
     ${btn('share','Share link','share')}
     ${!run&&!replay&&book.winners[key]?btn('restore','Restore best','rewind','yellow'):''}
     ${matchMedia('(min-aspect-ratio:19/10) and (min-height:310px) and (max-height:540px)').matches?btn('tray-side',book.bottomTray?'Move tray right':'Move tray down'):''}
@@ -524,7 +524,8 @@ async function handle(name:string){
   }
   switch(name){
     case 'ideas':workshop();return
-    case 'hint':case 'sketch':if(levels.includes(level))hint(level,name==='sketch');return
+    case 'hint':case 'more-hint':case 'sketch':if(level.goal)hint(level,name);return
+    case 'parts':partsGuide(level);return
     case 'wind':stage.wind=wind=book.wind=!wind;persist();update();toast(wind?'Wind blowing right':'Wind off');return
     case 'rain':stage.rain=book.rain=!stage.rain;persist();update();return
     case 'rotate':return // handled by the drag handle
