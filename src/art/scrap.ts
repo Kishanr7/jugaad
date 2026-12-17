@@ -309,8 +309,16 @@ const art:Record<Kind,(p:Paper)=>void> = {
   cooker, balloon, umbrella, bucket, mattress, goat, ladoo, tiffin, chai,
   almirah, charpai, tumbler, engine, blade, stove
 }
-export function partArt(kind:Kind,frame=0) {
+export function partArt(kind:Kind,frame=0,hero=false) {
   const {w,h} = PARTS[kind]
+  if(hero){
+    const phase=kind==='fan'?frame%12:0
+    return bake('hero-'+kind+phase,(w+20)*2,(h+20)*2,p=>{
+      p.c.scale(2,2)
+      p.at(10,10,()=>kind==='fan'?fan(p,phase):art[kind](p))
+      p.c.scale(.5,.5)
+    },true)
+  }
   if (kind==='fan') {
     const phase=Math.abs(Math.floor(frame))%12
     return bake('fan'+phase,w+20,h+20,p=>p.at(10,10,()=>fan(p,phase)),true)
