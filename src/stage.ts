@@ -62,6 +62,8 @@ export class Stage {
   private dirty=true
   private target=''
   tracking=false
+  private followStart=-1
+  private followStep=0
   private trestle?:Texture
   private renderedScale=0
   private guide?:Sprite
@@ -165,6 +167,11 @@ export class Stage {
     return {x:b.left+(p.x*this.zoom+this.offset.x)*b.width/1200,y:b.top+(p.y*this.zoom+this.offset.y)*b.height/600}
   }
   fit(){ this.tracking=false;this.zoom=1; this.offset={x:0,y:0};this.dirty=true }
+  follow(instant:boolean){
+    this.tracking=true
+    this.followStart=instant||this.zoom!==1 ? -Infinity : -1
+    this.followStep=-1
+  }
   pan(start:Point,screen:Point,zoom:number) {
     this.tracking=false
     this.zoom=Math.max(1,Math.min(3.5,zoom))
@@ -176,17 +183,23 @@ export class Stage {
   sync(e:Editor,frame?:Frame) {
     this.trace.visible=!frame
     if(this.tracking && frame && frame.poses[this.target]){
-      // Hold the cargo near the central third with headroom for the next obstacle.
-      // This moves the paper camera only. World coordinates and inputs stay unchanged.
+      // Time the dolly by simulation step so the same movement also works in slow motion.
       const p=frame.poses[this.target]
-      const ease=reduced.matches?1:.14
-      this.zoom+=(1.65-this.zoom)*ease
-      const x=Math.min(0,Math.max(1200*(1-this.zoom),600-this.zoom*p.x))
+      if(this.followStart===-1)this.followStart=frame.step
+      const elapsed=this.followStep===-1 ? 1 : frame.step-this.followStep
+      if(elapsed<0||elapsed>6)this.followStart=-Infinity
+      const t=reduced.matches ? 1 : Math.min(1,(frame.step-this.followStart+3)/75)
+      const ease=t*t*(3-2*t)
+      this.zoom=1+.73*ease
+      const ahead=Math.min(65,Math.max(-65,(e.level.goal!.x-p.x)*.17))
+      const x=Math.min(0,Math.max(1200*(1-this.zoom),600-this.zoom*(p.x+ahead)))
       const y=Math.min(0,Math.max(600*(1-this.zoom),300-this.zoom*p.y))
-      this.offset.x+=(x-this.offset.x)*ease
-      this.offset.y+=(y-this.offset.y)*ease
+      const drift=elapsed<0||elapsed>6||reduced.matches||this.followStep===-1 ? 1 : 1-.8**elapsed
+      this.offset.x=Math.min(0,Math.max(1200*(1-this.zoom),this.offset.x+(x-this.offset.x)*drift))
+      this.offset.y=Math.min(0,Math.max(600*(1-this.zoom),this.offset.y+(y-this.offset.y)*drift))
+      this.followStep=frame.step
     }
-    this.goal?.sync(frame)
+    this.goal?.sync(frame,this.zoom)
     this.foreground.show(e.level.world,this.offset,this.zoom,this.tracking&&!reduced.matches)
     this.board.position.copyFrom(this.offset);this.board.scale.set(this.zoom)
     if(this.set){

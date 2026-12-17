@@ -49,12 +49,25 @@ function sign(kind:Goal['kind']|'done'){
   return texture
 }
 
-function gate(g:Goal){
+function gate(g:Goal,open=false){
   const {w,h}=g
   return bake(w+20,h+20,c=>{
     c.translate(10,10)
     const edge=new Path2D()
     edge.roundRect(0,0,w,h,9)
+    // A fine chalk outline leaves the scene and the approaching cargo visible.
+    if(open){
+      c.strokeStyle='#183439ba';c.lineWidth=4;c.stroke(edge)
+      c.strokeStyle='#7cfed8';c.lineWidth=2.5;c.setLineDash([8,7]);c.stroke(edge);c.setLineDash([])
+      for(const x of [0,w])for(const y of [0,h]){
+        c.save();c.translate(x,y);c.scale(x?-1:1,y?-1:1)
+        const corner=new Path2D('M0 19V7Q0 0 7 0H19')
+        c.strokeStyle=teal;c.lineWidth=8;c.stroke(corner)
+        c.strokeStyle=cream;c.lineWidth=3.5;c.stroke(corner)
+        c.restore()
+      }
+      return
+    }
     const wash=c.createLinearGradient(0,0,0,h)
     wash.addColorStop(0,'#e7ffdcaa');wash.addColorStop(.68,'#73ebcd83');wash.addColorStop(1,'#19b795da')
     c.fillStyle=wash;c.fill(edge)
@@ -71,6 +84,7 @@ export class GoalSign {
   private static gates=new Map<string,Texture>()
   private badge:Sprite
   private zone:Sprite
+  private rim:Sprite
   private stencil:Sprite
   private rays:Sprite
   private fill?:Sprite
@@ -82,6 +96,8 @@ export class GoalSign {
     const key=[w,h].join('/')
     if(!GoalSign.gates.has(key)) GoalSign.gates.set(key,gate(g))
     this.zone=sticker(parent,GoalSign.gates.get(key)!,w+20,h+20,x,y)
+    if(!GoalSign.gates.has(key+'rim'))GoalSign.gates.set(key+'rim',gate(g,true))
+    this.rim=sticker(parent,GoalSign.gates.get(key+'rim')!,w+20,h+20,x,y)
     const a=PARTS[part.kind]
     const k=Math.min((w-23)/a.w,(h-19)/a.h,1.2)
     this.stencil=sticker(parent,Texture.from(partArt(part.kind)),(a.w+20)*k,(a.h+20)*k,x,y)
@@ -106,12 +122,17 @@ export class GoalSign {
     const size=Math.min(210,r*3.05)
     this.rays=sticker(parent,badges.get('rays')!,size,size,part.x,part.y)
   }
-  sync(frame?:Frame){
+  sync(frame?:Frame,zoom=1){
     this.rays.visible=!frame
     const p=frame?.poses[this.g.target]
     const gap=p?Math.max(Math.abs(p.x-this.g.x)-this.g.w/2,Math.abs(p.y-this.g.y)-this.g.h/2):120
-    this.zone.alpha=!frame||gap<22?1:.74
-    this.stencil.alpha=(frame?.21:.42)*Math.min(1,Math.max(0,gap/85))
+    const near=Math.max(0,Math.min(1,1-gap/55))
+    this.rim.visible=!!frame
+    this.rim.alpha=.78+.22*near
+    this.zone.alpha=!frame ? 1 : frame.held ? .66 : .06+.3*near
+    this.stencil.alpha=frame?0:.42
+    const size=frame?Math.max(.45,1/zoom):1
+    this.badge.width=100*size;this.badge.height=70*size
     if(this.fill) this.fill.width=72*Math.min(1,(frame?.held||0)/this.g.holdSteps!)
     const won=frame?.status==='success'
     if(won!==this.won){

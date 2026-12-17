@@ -83,7 +83,14 @@ function marketArt(){
     light.addColorStop(1,'#c4f6ee00')
     c.fillStyle=light;c.beginPath();c.roundRect(0,0,20,90,4);c.fill()
   })
-  return {reflection,patch,cast,sky}
+  const foot=bake(18,12,c=>{
+    const steel=c.createLinearGradient(0,0,18,0)
+    steel.addColorStop(0,'#121827');steel.addColorStop(.7,'#325057')
+    steel.addColorStop(.81,'#809891');steel.addColorStop(1,'#162436')
+    c.fillStyle=steel;c.fillRect(2,0,14,10)
+    c.fillStyle='#241823';c.fillRect(0,9,18,3)
+  })
+  return {reflection,patch,cast,sky,foot}
 }
 type Art=ReturnType<typeof vehicleArt>
 const clamp=(n:number,min=0,max=1)=>Math.min(max,Math.max(min,n))
@@ -116,6 +123,25 @@ function response(frame:Frame,id:string){
     point=prev;prev=p
   }
   return {speed,kick:clamp(x,-1,1),bounce:clamp(y,-1.4,2.2)}
+}
+
+// A slow, damped rocking response to starting and stopping, plus the
+// uneven roll of the two wheels. Read recorded travel so pausing and
+// rewinding always put the cupboard back at the same angle.
+function rocking(frame:Frame,id:string,rear:number,front:number){
+  const now=frame.poses[id]
+  let last=now,velocity=0,lag=0,speed=0
+  for(let i=0;i<12;i++){
+    const before=earlier(frame,Math.min(frame.step,(i+1)*6))?.poses[id]
+    if(!before)break
+    const v=(last.x-before.x)/6
+    if(i)lag+=(velocity-v)*Math.exp(-i*.27)*Math.sin(i*.72)
+    else speed=Math.abs(v)
+    last=before;velocity=v
+    if((i+1)*6>=frame.step)break
+  }
+  const roll=.05*Math.sin(rear*4-.8)-.022*Math.sin(front*3+.4)
+  return .083*Math.tanh((clamp(speed)*roll-.36*lag)/.083)
 }
 
 export class Vehicle {
@@ -159,6 +185,10 @@ export class Vehicle {
       this.detail.visible=true
       const weight=load?clamp(PARTS[load.kind].mass/15):0
       const market=level.world==='Gali'?(this.market??=marketArt()):undefined
+      const mounted=market && load?.kind==='almirah' && beam.kind!=='engine' && joints.some(j=>
+        j.kind==='nail' && (j.a===beam.id && j.ai===3 && j.b===load.id && j.bi===4 ||
+          j.b===beam.id && j.bi===3 && j.a===load.id && j.ai===4))
+      const sway=mounted?rocking(frame,beam.id,sprites.get(left.id)!.rotation,sprites.get(right.id)!.rotation):0
       let bounce=0,kick=0,tilt=0
       for(const wheel of [left,right]){
         const s=sprites.get(wheel.id)!,r=PARTS[wheel.kind].w/2
@@ -166,7 +196,7 @@ export class Vehicle {
         const movement=response(frame,wheel.id)
         const speed=clamp(Math.abs(movement.speed)/2)
         const flicker=(1+Math.cos(s.rotation*(r===36?5:10)))/2
-        const flex=contact*clamp(.36+weight*.42+movement.bounce*.32+.14*speed*flicker)
+        const flex=contact*clamp(.36+weight*.42+movement.bounce*.32+.14*speed*flicker+sway*(wheel===left?-3:3))
         const compression=movement.bounce+speed*(flicker-.5)*contact
         bounce+=compression
         tilt+=wheel===left?-compression:compression
@@ -193,7 +223,7 @@ export class Vehicle {
       // one rigid piece, bounded by the play in the two axle bushes.
       if(market && beam.kind!=='engine'){
         const heave=clamp(.35*weight+bounce*1.1,-1.6,1.7)
-        const pitch=clamp((tilt+kick*.5)*1.4,-1.2,1.2)*2/PARTS[beam.kind].w
+        const pitch=clamp((tilt+kick*.5)*1.4+sway*16,-1.2,1.2)*2/PARTS[beam.kind].w
         const dx=-Math.sin(body.rotation)*heave,dy=Math.cos(body.rotation)*heave
         if(load){
           const cargo=sprites.get(load.id)!
@@ -201,13 +231,27 @@ export class Vehicle {
           cargo.x+=dx+x*(Math.cos(pitch)-1)-y*Math.sin(pitch)
           cargo.y+=dy+y*(Math.cos(pitch)-1)+x*Math.sin(pitch)
           cargo.rotation+=pitch
+          if(sway){
+            // Hold the bottom nail fixed while the two rubber feet compress.
+            const r=PARTS[load.kind].h/2,angle=cargo.rotation
+            cargo.x+=r*(Math.sin(angle+sway)-Math.sin(angle))
+            cargo.y+=r*(Math.cos(angle)-Math.cos(angle+sway))
+            cargo.rotation+=sway
+          }
         }
         body.x+=dx;body.y+=dy;body.rotation+=pitch
       }
       const a=body.rotation,c=Math.cos(a),sn=Math.sin(a)
       if(market && (load?.kind==='almirah'||load?.kind==='chai')){
         const d=PARTS[beam.kind].h/2-6
-        this.mark(market.cast,body.x+sn*d-5*c,body.y-c*d-5*sn,load.kind==='almirah'?98:42,12,a)
+        const shift=sway*82-5
+        this.mark(market.cast,body.x+sn*d+shift*c,body.y-c*d+shift*sn,load.kind==='almirah'?98:42,12,a)
+        if(mounted){
+          for(const offset of [-34,34]){
+            const h=9-offset*Math.sin(sway),height=d+5+h/2
+            this.mark(market.foot,body.x+c*offset+sn*height,body.y+sn*offset-c*height,18,h,a)
+          }
+        }
       }
       if(beam.kind!=='engine'){
         const h=clamp(20-weight*4-6*bounce,5,25)
@@ -226,7 +270,7 @@ export class Vehicle {
         }
         const x=cabinet.x+Math.cos(angle)*dir*7-Math.sin(angle)*12
         const y=cabinet.y+Math.sin(angle)*dir*7+Math.cos(angle)*12
-        const swing=clamp(kick*.47+bounce*.09+Math.sin(sprites.get(left.id)!.rotation*5)*.08,-.7,.7)
+        const swing=clamp(kick*.47+bounce*.09+Math.sin(sprites.get(left.id)!.rotation*5)*.08+sway*5,-.7,.7)
         this.mark('key',x-Math.sin(swing)*7,y+Math.cos(swing)*7,16,28,swing)
       }
       for(let i=this.used;i<this.detail.children.length;i++) this.detail.children[i].visible=false

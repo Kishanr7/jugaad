@@ -485,7 +485,7 @@ async function handle(name:string){
     case 'fit':stage.fit();update();return
     case 'track':
       if(stage.tracking)stage.fit()
-      else stage.tracking=true
+      else stage.follow(pause)
       update();return
     case 'tray-side':
       book.bottomTray=!book.bottomTray
