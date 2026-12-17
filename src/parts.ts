@@ -22,7 +22,13 @@ export const PARTS = Object.freeze({
   goat: part('Goat', 8, 96, 80, .9, 0, 40, 'Paid in coriander.'),
   ladoo: part('Ladoo', .45, 44, 44, .45, .18, 6, 'Round by popular demand.'),
   tiffin: part('Tiffin', 1.2, 52, 68, .52, .04, 22, 'Three floors of lunch.'),
-  chai: part('Chai', .65, 44, 56, .68, .04, 7, 'Handle with biscuit.')
+  chai: part('Chai', .65, 44, 56, .68, .04, 7, 'Handle with biscuit.'),
+  almirah: part('Almirah', 15, 98, 148, .84, .02, 115, 'Still has the spare key inside.'),
+  charpai: part('Charpai', 3, 186, 38, .68, .68, 35, 'Built for naps and rebounds.'),
+  tumbler: part('Tumbler', .48, 40, 64, .31, .15, 9, 'Proud of its polished slide.'),
+  engine: part('Engine', 3.8, 86, 64, .72, .08, 130, 'Hinge a wheel to me for a spin.'),
+  blade: part('Fan blade', .75, 152, 22, .42, .1, 18, 'Happiest in a breeze.'),
+  stove: part('Stove', 3.4, 92, 42, .95, .03, 60, 'A little extra lift for balloons.')
 } satisfies Record<Kind, ReturnType<typeof part>>)
 export const JOINTS = Object.freeze({ nail: 2, hinge: 4, rope: 3, band: 5 } satisfies Record<JointKind, number>)
 export function cost(b: Build) {

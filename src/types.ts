@@ -1,6 +1,7 @@
 export type WorldName = 'Gali' | 'Chhat' | 'Rasoi'
 export type Kind = 'bamboo' | 'plank' | 'brick' | 'crate' | 'wheel' | 'tyre' | 'roller' | 'marble'
   | 'fan' | 'cooker' | 'balloon' | 'umbrella' | 'bucket' | 'mattress' | 'goat' | 'ladoo' | 'tiffin' | 'chai'
+  | 'almirah' | 'charpai' | 'tumbler' | 'engine' | 'blade' | 'stove'
 export type JointKind = 'nail' | 'hinge' | 'rope' | 'band'
 export interface Point { x: number; y: number }
 // All coordinates are centres, in a 1200 x 600 stage. Positive y goes down.
