@@ -2,6 +2,7 @@ import type { JointKind, Kind, Part, Point } from './types'
 import type { Stage } from './stage'
 import { Editor, distance, dots, type Dot } from './editor'
 import { hands } from './hands'
+import { inspector } from './inspect'
 
 export type Change='edit'|'view'|'drop'
 type Gesture={
@@ -38,6 +39,7 @@ export function controls(e:Editor,stage:Stage,change:(what:Change)=>void,playing
   let handPress:{id:number;down:Point;cmd:string}|undefined
   const notify=(what:Change='view')=>{change(what);ui.render()}
   const active=()=>!playing() && !document.querySelector('dialog[open]')
+  const info=inspector(e,stage,signal,active)
   const focus=()=>stage.canvas.focus({preventScroll:true})
   const add=(kind:Kind)=>{
     if(!e.begin(kind)) return
@@ -103,6 +105,7 @@ export function controls(e:Editor,stage:Stage,change:(what:Change)=>void,playing
     }
   }
   root.addEventListener('pointerdown',ev=>{
+    info.hide()
     const target=ev.target as HTMLElement
     if(ev.button!==0)return
     const cmd=target.closest<HTMLElement>('[data-hand]')?.dataset.hand
@@ -139,10 +142,12 @@ export function controls(e:Editor,stage:Stage,change:(what:Change)=>void,playing
       aim(w,touch)
     }else if(!part && !fromTray && !rotate && stage.zoom>1) drag.pan=w
     if(!fromTray && !rotate) focus()
+    if(touch&&!rotate&&!drag.aiming)info.inspect(ev,true)
   },{signal})
   root.addEventListener('pointermove',ev=>{
     const p=coord(ev)
     if(!pointers.has(ev.pointerId)){
+      if(ev.pointerType==='mouse'&&!ev.buttons&&!drag)info.inspect(ev)
       if(e.start&&!drag&&ev.target===stage.canvas&&active())aim(stage.point(p),false)
       return
     }
@@ -153,6 +158,7 @@ export function controls(e:Editor,stage:Stage,change:(what:Change)=>void,playing
       notify();return
     }
     if(!drag || ev.pointerId!==drag.id || (!drag.moving && distance(drag.down,p)<(drag.touch?5:3))) return
+    info.hide()
     if(drag.aiming){drag.moving=true;aim(stage.point(p),drag.touch);return}
     // Lock the gesture to the scrolling axis only for a swipe along the tray.
     if(!drag.moving && drag.fromTray && drag.touch){
@@ -191,6 +197,7 @@ export function controls(e:Editor,stage:Stage,change:(what:Change)=>void,playing
     if(!pointers.delete(ev.pointerId))return
     if(pinch){pinch=undefined;return}
     const d=drag;drag=undefined
+    if(info.consumed())return
     if(!d || ev.pointerId!==d.id || !active() || d.scroll!==undefined) return
     const p=coord(ev),w=stage.point(p)
     if(d.aiming){
@@ -221,6 +228,7 @@ export function controls(e:Editor,stage:Stage,change:(what:Change)=>void,playing
     notify()
   },{signal})
   root.addEventListener('pointercancel',ev=>{
+    info.hide()
     if(handPress?.id===ev.pointerId)handPress=undefined
     if(pointers.delete(ev.pointerId))cancel()
   },{signal})

@@ -1,0 +1,40 @@
+import { expect, test } from '@playwright/test'
+
+test('the parts explain their uses on hover, focus and the stage',async({page})=>{
+  await page.goto(process.env.JUGAAD_PREVIEW!)
+  await page.evaluate(()=>window.qa.load('gali5','cheap'))
+  const tyre=page.getByRole('button',{name:/Scooter tyre,/}),tip=page.getByRole('tooltip')
+  await tyre.hover()
+  await expect(tip).toContainText('Hinge the centre')
+  await page.screenshot({path:'screenshots/guide-'+test.info().project.name+'.png'})
+  await page.keyboard.press('Escape')
+  await expect(tip).toHaveCount(0)
+  const fan=page.getByRole('button',{name:/Table fan,/})
+  await page.mouse.move(1,1)
+  await fan.focus()
+  await expect(tip).toContainText('widening cone')
+  await page.evaluate(()=>window.qa.load('gali1'))
+  const stage=await page.locator('#stage>canvas').boundingBox()
+  const cargo=await import('../../src/levels').then(m=>m.levels[0].fixtures.find(p=>p.id==='cargo')!)
+  await page.mouse.move(stage!.x+stage!.width*cargo.x/1200,stage!.y+stage!.height*cargo.y/600)
+  await expect(tip).toContainText('green box')
+  await page.getByRole('button',{name:/Plank,/}).hover()
+  await expect(tip).toContainText('Span a gap')
+  expect(await page.evaluate(()=>window.qa.current().parts.length)).toBe(0)
+})
+test('a long touch explains a piece without spending money',async({browser,browserName})=>{
+  test.skip(browserName!=='chromium','CDP is needed to hold a finger down')
+  const page=await browser.newPage({hasTouch:true,viewport:{width:844,height:390}})
+  try{
+    await page.goto(process.env.JUGAAD_PREVIEW!)
+    await page.evaluate(()=>window.qa.load('gali1'))
+    const part=page.getByRole('button',{name:/Plank,/}),b=(await part.boundingBox())!
+    const driver=await page.context().newCDPSession(page)
+    await driver.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2}]})
+    await expect(page.getByRole('tooltip')).toContainText('Span a gap')
+    await driver.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+    expect(await page.evaluate(()=>window.qa.current().parts.length)).toBe(0)
+    await part.tap()
+    expect(await page.evaluate(()=>window.qa.current().parts.length)).toBe(1)
+  }finally{await page.close()}
+})

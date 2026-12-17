@@ -1,0 +1,98 @@
+import {jointName,joints,objective,pieceTip} from './guide'
+import type {Editor} from './editor'
+import type {Stage} from './stage'
+import { PARTS } from './parts'
+import type {Kind} from './types'
+import {copy} from './views'
+import {partArt} from './art'
+import './guide.css'
+
+type Note={id:string;heading:string;detail:string;tag?:string;kind?:Kind;anchor:DOMRect}
+export function inspector(e:Editor,stage:Stage,signal:AbortSignal,active:()=>boolean){
+  const root=document.getElementById('root')!,tray=document.getElementById('tray')!,l=e.level
+  const note=document.createElement('div')
+  note.id='piece-tip';note.setAttribute('role','tooltip');note.hidden=true;root.append(note)
+  let pending=0,key='',held=false
+  const hide=()=>{clearTimeout(pending);key='';note.hidden=true;held=false}
+  function show(item:Note){
+    if(!active()||e.draft||e.start)return hide()
+    const title=document.createElement('strong'),words=document.createElement('p')
+    title.textContent=item.heading;words.textContent=item.detail
+    note.replaceChildren(title,words)
+    if(item.kind){
+      const img=copy(partArt(item.kind))
+      note.prepend(img)
+    }
+    if(item.tag){
+      const tag=document.createElement('b')
+      tag.textContent=item.tag;note.append(tag)
+    }
+    note.hidden=false
+    const a=item.anchor,w=note.offsetWidth,h=note.offsetHeight
+    const clamp=(v:number,max:number)=>Math.min(max-9,Math.max(9,v))
+    let x=a.left+(a.width-w)/2,y=a.top-h-16
+    if(a.left>innerWidth*.78 && a.right>innerWidth-65){
+      x=a.left-w-15;y=a.top+(a.height-h)/2
+    }else if(y<9)y=a.bottom+16
+    note.style.left=clamp(x,innerWidth-w)+'px'
+    note.style.top=clamp(y,innerHeight-h)+'px'
+  }
+  function cardTip(card:HTMLElement):Note{
+    const kind=card.dataset.kind as Kind,p=PARTS[kind]
+    return {id:'tray-'+kind,kind,heading:p.name+' · ₹'+p.price,detail:pieceTip(kind,l),
+      tag:p.mass+' kg · '+(e.canAdd(kind)||'Drag to place'),anchor:card.getBoundingClientRect()}
+  }
+  function find(ev:PointerEvent):Note|undefined{
+    const el=ev.target as HTMLElement
+    const card=el.closest<HTMLElement>('[data-kind]')
+    if(card)return cardTip(card)
+    if(el!==stage.canvas)return
+    const x=ev.clientX,y=ev.clientY,point=stage.point({x,y}),pad=(ev.pointerType==='touch'?17:8)/stage.factor
+    const anchor=new DOMRect(x-12,y-12,24,24)
+    const pin=e.nearest(e.points.map((p,i)=>({...p,i})),point,pad)
+    if(pin){
+      const {kind}=e.build.joints[pin.i]
+      return {id:'pin'+pin.i,heading:jointName(kind),detail:joints[kind],tag:'Tap to change or untie',anchor}
+    }
+    const p=e.hit(point,pad,true),goal=l.goal
+    if(p){
+      const info=PARTS[p.kind],fixture=l.fixtures.find(f=>f.id===p.id)
+      const tag=fixture?.fixed?'Fixed in place · use as an anchor':p.id===goal?.target?'Cargo · '+info.mass+' kg':info.mass+' kg'
+      return {id:'part-'+p.id,heading:info.name,kind:p.kind,tag,anchor,detail:p.id===goal?.target?objective(l):pieceTip(p.kind,l)}
+    }
+    if(goal && Math.abs(point.x-goal.x)<=goal.w/2 && Math.abs(point.y-goal.y)<=goal.h/2){
+      return {id:'goal',heading:'Goal · '+(l.limit/60)+' s',detail:objective(l),anchor}
+    }
+  }
+  function inspect(ev:PointerEvent,touch=false){
+    if(!active()||e.start||e.draft)return hide()
+    const item=find(ev)
+    if(!item)return hide()
+    if(item.id===key)return
+    hide();key=item.id
+    pending=window.setTimeout(()=>{
+      show(item)
+      held=touch&&!note.hidden
+    },touch?420:ev.target===stage.canvas?360:200)
+  }
+  root.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')hide()},{signal})
+  root.addEventListener('contextmenu',ev=>{
+    if(ev.target===stage.canvas||tray.contains(ev.target as Node))ev.preventDefault()
+  },{signal})
+  root.addEventListener('focusin',ev=>{
+    const card=(ev.target as HTMLElement).closest<HTMLElement>('[data-kind]')
+    if(card?.matches(':focus-visible')){hide();show(cardTip(card))}
+  },{signal})
+  root.addEventListener('focusout',hide,{signal})
+  tray.addEventListener('scroll',hide,{signal})
+  window.addEventListener('resize',hide,{signal})
+  window.addEventListener('blur',hide,{signal})
+  window.addEventListener('keydown',ev=>{if(ev.key!=='Tab')hide()},{signal})
+  signal.addEventListener('abort',()=>{hide();note.remove()},{once:true})
+  return {hide,inspect,consumed(){
+    if(!held){hide();return false}
+    held=false
+    pending=window.setTimeout(hide,5500)
+    return true
+  }}
+}

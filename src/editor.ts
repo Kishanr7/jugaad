@@ -64,8 +64,8 @@ export class Editor {
     }
     return best
   }
-  hit(pt:Point,pad:number){
-    return this.build.parts.slice().reverse().find(p=>{
+  hit(pt:Point,pad:number,includeFixtures=false){
+    return (includeFixtures?this.items:this.build.parts.slice()).reverse().find(p=>{
       const dx=pt.x-p.x,dy=pt.y-p.y,c=SIN[(p.rot+6)%24],s=SIN[p.rot],a=PARTS[p.kind]
       return Math.abs(c*dx+s*dy)<Math.max(pad,a.w/2) && Math.abs(c*dy-s*dx)<Math.max(pad,a.h/2)
     })
