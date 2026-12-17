@@ -1,0 +1,229 @@
+[
+  {
+    "id": "gali1",
+    "world": "Gali",
+    "title": "The missing plank",
+    "task": "Bridge the gap for the ladoo.",
+    "budget": 55,
+    "stock": {"plank":2,"crate":1,"goat":1},
+    "silly": "goat",
+    "power": false,
+    "limit": 540,
+    "platforms": [
+      {"id":"shelf1","x":333.5,"y":191.5,"w":332,"h":22,"rot":2},
+      {"id":"shelf2","x":848,"y":290,"w":342,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"ladoo","x":248,"y":74,"rot":0},
+      {"id":"post1","kind":"brick","x":474,"y":290,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"deliver","target":"cargo","x":887,"y":242,"w":144,"h":98},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"plank","x":593.9333243660161,"y":266.7062859407731,"rot":23},
+          {"id":"p2","kind":"crate","x":978,"y":239,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"plank","x":597,"y":290,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1}
+        ]
+      }
+    }
+  },
+  {
+    "id": "gali2",
+    "world": "Gali",
+    "title": "Kancha keeper",
+    "task": "Stop the marble in the box for 2 seconds.",
+    "budget": 66,
+    "stock": {"brick":3,"crate":1,"bucket":1,"mattress":1},
+    "silly": "bucket",
+    "power": false,
+    "limit": 600,
+    "platforms": [
+      {"id":"shelf1","x":800,"y":197,"w":428,"h":22,"rot":22},
+      {"id":"shelf2","x":775,"y":356,"w":234,"h":24}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"marble","x":938,"y":68,"rot":0}
+    ],
+    "goal": {"kind":"hold","target":"cargo","x":291,"y":502,"w":144,"h":96,"holdSteps":120},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"crate","x":187,"y":510,"rot":0}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"brick","x":214,"y":534,"rot":0}
+        ],
+        "joints": []
+      }
+    }
+  },
+  {
+    "id": "gali3",
+    "world": "Gali",
+    "title": "Shutter duty",
+    "task": "Roll the wheel onto the shop switch.",
+    "budget": 84,
+    "stock": {"goat":1,"fan":1,"brick":2,"crate":1,"tyre":1},
+    "silly": "goat",
+    "power": true,
+    "limit": 660,
+    "platforms": [
+      {"id":"shelf1","x":300,"y":302,"w":320,"h":22},
+      {"id":"shelf2","x":913,"y":228,"w":222,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"wheel","x":338,"y":507,"rot":0}
+    ],
+    "goal": {"kind":"switch","target":"cargo","x":911,"y":529,"w":66,"h":42},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":194,"y":506,"rot":0}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"goat","x":234,"y":510,"rot":0}
+        ],
+        "joints": []
+      }
+    }
+  },
+  {
+    "id": "gali4",
+    "world": "Gali",
+    "title": "The shortcut",
+    "task": "Get the tyre to the garage in 5 seconds.",
+    "budget": 85,
+    "stock": {"goat":1,"bamboo":1,"plank":2,"brick":2,"cooker":1},
+    "silly": "goat",
+    "power": false,
+    "limit": 300,
+    "platforms": [
+      {"id":"shelf1","x":877,"y":179,"w":233,"h":22},
+      {"id":"shelf2","x":338,"y":236,"w":280,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"tyre","x":287,"y":514,"rot":0},
+      {"id":"post1","kind":"brick","x":972,"y":305,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"timed","target":"cargo","x":619,"y":489,"w":126,"h":112},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"goat","x":159,"y":510,"rot":0}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [],
+        "joints": [
+          {"kind":"band","a":"cargo","ai":2,"b":"post1","bi":1}
+        ]
+      }
+    }
+  },
+  {
+    "id": "gali5",
+    "world": "Gali",
+    "title": "The tea round",
+    "task": "Carry the chai over the bumps. Keep it upright!",
+    "budget": 185,
+    "stock": {"goat":1,"bamboo":1,"plank":1,"fan":1,"marble":4,"tyre":2,"brick":2},
+    "silly": "goat",
+    "power": true,
+    "limit": 720,
+    "platforms": [
+      {"id":"shelf1","x":522,"y":547,"w":68,"h":11},
+      {"id":"shelf2","x":692,"y":546,"w":60,"h":14},
+      {"id":"shelf3","x":924,"y":336,"w":258,"h":24}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"chai","x":332,"y":475,"rot":0}
+    ],
+    "goal": {"kind":"carry","target":"cargo","x":911,"y":478,"w":158,"h":142},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"plank","x":332,"y":514,"rot":0},
+          {"id":"p2","kind":"tyre","x":242,"y":514,"rot":0},
+          {"id":"p3","kind":"tyre","x":422,"y":514,"rot":0},
+          {"id":"p4","kind":"fan","x":100,"y":506,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":4,"b":"p1","bi":3},
+          {"kind":"hinge","a":"p1","ai":1,"b":"p2","bi":0},
+          {"kind":"hinge","a":"p1","ai":2,"b":"p3","bi":0}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"bamboo","x":332,"y":511,"rot":0},
+          {"id":"p2","kind":"tyre","x":224,"y":511,"rot":0},
+          {"id":"p3","kind":"tyre","x":440,"y":511,"rot":0},
+          {"id":"p4","kind":"fan","x":100,"y":506,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":4,"b":"p1","bi":3},
+          {"kind":"hinge","a":"p1","ai":1,"b":"p2","bi":0},
+          {"kind":"hinge","a":"p1","ai":2,"b":"p3","bi":0}
+        ]
+      }
+    }
+  },
+  {
+    "id": "gali6",
+    "world": "Gali",
+    "title": "Third-floor tiffin",
+    "task": "Lift lunch up to the balcony.",
+    "budget": 96,
+    "stock": {"balloon":3,"fan":1,"cooker":1,"umbrella":1},
+    "silly": "cooker",
+    "power": true,
+    "limit": 600,
+    "platforms": [
+      {"id":"shelf1","x":330,"y":356,"w":290,"h":24},
+      {"id":"shelf2","x":288,"y":160,"w":374,"h":24},
+      {"id":"shelf3","x":879,"y":202,"w":216,"h":24}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"tiffin","x":664,"y":516,"rot":0}
+    ],
+    "goal": {"kind":"deliver","target":"cargo","x":662,"y":131,"w":156,"h":122},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":612,"y":412,"rot":0},
+          {"id":"p2","kind":"balloon","x":716,"y":412,"rot":0}
+        ],
+        "joints": [
+          {"kind":"rope","a":"cargo","ai":1,"b":"p1","bi":4},
+          {"kind":"rope","a":"cargo","ai":2,"b":"p2","bi":4}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":664,"y":442,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4}
+        ]
+      }
+    }
+  }
+]
