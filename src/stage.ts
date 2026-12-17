@@ -5,6 +5,7 @@ import { dots, type Editor } from './editor'
 import type { Frame, JointKind, Level, Part, Point } from './types'
 import { GoalSign } from './fx/goal'
 import { Motion } from './fx/motion'
+import { Depth } from './fx/depth'
 import { Scraps, type Burst } from './fx/scraps'
 import { bake, cream, dpr, ink } from './fx/paper'
 
@@ -33,7 +34,7 @@ export class Stage {
   private scraps=new Scraps()
   private trace=new Graphics()
   private motion=new Motion()
-  private far!:Sprite
+  private depth=new Depth()
   private sprites=new Map<string,Sprite>()
   private goal?:GoalSign
   private lastIdle=0
@@ -86,16 +87,19 @@ export class Stage {
     this.trace.clear()
     this.wobble=''; this.ticks=0
     this.board.removeChildren().forEach(s=>{
-      if(![this.props,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace].includes(s as Container)) s.destroy()
+      if(![this.props,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.depth.layer].includes(s as Container)) s.destroy()
     })
     this.props.removeChildren().forEach(s=>s.destroy())
     this.sprites.clear();this.guide=undefined
-    this.far=this.sprite(Texture.from(background(l.world,'far')),1216,608,600,300)
+    this.depth.mount(l,
+      this.sprite(Texture.from(background(l.world,'back')),1248,620,600,300),
+      this.sprite(Texture.from(background(l.world,'middle')),1226,614,600,300))
     this.sprite(Texture.from(background(l.world,'near')),1200,600,600,300)
     const veil=this.sprite(Texture.WHITE,1200,550,600,275)
     veil.tint=0xffedbf; veil.alpha=.18
     for(const p of l.platforms)
       this.sprite(Texture.from(platformArt(p.w,p.h)),p.w+20,p.h+20,p.x,p.y).rotation=(p.rot||0)*rad
+    this.board.addChild(this.depth.layer)
     const cargo=l.fixtures.find(p=>p.id===l.goal?.target)
     this.goal=l.goal && cargo?new GoalSign(this.board,l.goal,cargo):undefined
     if(l.id==='gali1'){
@@ -126,7 +130,6 @@ export class Stage {
     this.trace.visible=!frame
     this.goal?.sync(frame)
     this.board.position.copyFrom(this.offset);this.board.scale.set(this.zoom)
-    this.far.x=600-this.offset.x*.006/this.zoom
     const list=e.draft?e.items.filter(p=>p.id!==e.draft!.id):e.items
     if(e.draft) list.push(e.draft)
     const byId=new Map(list.map(p=>[p.id,p]))
@@ -153,6 +156,7 @@ export class Stage {
         s.alpha=1
       }
     }
+    this.depth.sync(list,this.sprites,this.offset,this.zoom,reduced.matches,this.low)
     this.motion.sync(e.level,list,this.sprites,frame,this.wind,this.low,reduced.matches)
     this.links.clear()
     let used=0
