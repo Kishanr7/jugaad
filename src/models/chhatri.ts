@@ -2,7 +2,8 @@ import type { Model } from './model'
 import { type Pt, cedar, chalk, cord, gold, ink, kite, lemon, petrol, red, saffron, spool, teak } from './chhatCraft'
 
 const tau=Math.PI*2
-const ivory='#fff0c9', rose='#b64a32', sea='#278584:tin'
+const ivory='#fff0c9', rose='#b64a32', sea='#197e79:glass'
+const copper='#c76332:brass', bronze='#7e351e:tin', verdigris='#0d5256:glass'
 
 // Reticulated brass strip, folded along its centre to pick up the sun.
 function fold(m:Model,a:Pt,b:Pt,r:number,colour=gold) {
@@ -64,11 +65,12 @@ function vane(m:Model) {
   m.rod([0,-25,0],[0,8,0],2.4,gold,7)
   m.rod([-46,-21,0],[44,-21,0],1.45,lemon,6)
   m.tri([-52,-21,0],[-41,-26,0],[-41,-16,0],gold)
-  m.ball(-5,-28,0,14,8,3,gold,10)
-  m.rod([-14,-28,0],[-17,-43,0],6,gold,8,3.2)
-  m.ball(-18,-44,0,6,5,3,gold,8)
+  m.ball(-5,-28,0,14,8,3,copper,10)
+  m.ball(-5,-29,-2,11,5.5,2,verdigris,10)
+  m.rod([-14,-28,0],[-17,-43,0],6,verdigris,8,3.2)
+  m.ball(-18,-44,0,6,5,3,petrol,8)
   m.tri([-29,-43,0],[-22,-46,0],[-22,-41,0],lemon)
-  m.ball(-20,-44,-3,1.45,1.45,.85,ink,6)
+  m.ball(-20,-44,-3,1.75,1.75,.85,lemon,6)
   for(const f of [-1,0,1]){
     fold(m,[-17,-45,0],[-16+5*f,-54+f*f,0],.85)
     m.ball(-16+5*f,-54+f*f,0,1.6,2,1.4,gold,5)
@@ -78,43 +80,127 @@ function vane(m:Model) {
     const a:Pt=[x,y,1],b:Pt=[-2,-27,1]
     m.rod(a,b,5.1,gold,6,1.3)
     m.ball(x,y,.7,6.6,5.1,2,gold,6)
-    m.ball(x,y,-1.5,3,2.2,1,petrol,6)
+    m.ball(x,y,-1.5,3.8,2.9,1,petrol,6)
   }
   m.ball(-25,-14,0,3,4,3,gold,6)
   m.rod([-25,-21,0],[-25,-14,0],.8,gold,4)
 }
 
+// Eight copper stays sit proud of the glazed gores. The folded section
+// changes width as it climbs, with a hammered spine and shadowed flanks.
+function stay(m:Model) {
+  const rings=[
+    [162,-157,4,4],[139,-166,5,6],[108,-177,5,6],
+    [106,-183,6,6],[113,-197,7,8],[111,-208,9,9],[102,-221,6,8],
+    [86,-233,5,7],[65,-243,5,7],[42,-251,4,6],[23,-259,3,5],[13,-266,2,3],
+  ]
+  const section=[[-1,-.65],[-.81,.58],[-.44,.87],[0,1.24],[.44,.87],[.81,.58],[1,-.65]]
+  const metal=[bronze,copper,lemon,gold,copper,bronze]
+  const p=(i:number,j:number):Pt=>{
+    const [r,y,w,h]=rings[i],[u,v]=section[j]
+    const [a,b]=rings[Math.max(i-1,0)],[c,d]=rings[Math.min(i+1,rings.length-1)]
+    const f=h*v/Math.hypot(c-a,d-b)
+    return [w*u,y+(c-a)*f,-r+(d-b)*f]
+  }
+  for(let i=1;i<rings.length;i++)for(let j=1;j<section.length;j++)
+    m.quad(p(i-1,j-1),p(i-1,j),p(i,j),p(i,j-1),metal[j-1])
+  // A pointed leaf enclosing a second, glazed leaf. The fold is real relief.
+  const leaf=[[0,-184,113],[7,-193,121],[10,-202,125],[7,-211,121],[0,-223,109]]
+  for(const s of [-1,1])for(let j=1;j<leaf.length;j++) {
+    const edge=(k:number,t:number):Pt=>{
+      const [x,y,r]=leaf[k]
+      return [s*x*t,y,-r-(1-t)*x*.68]
+    }
+    m.quad(edge(j-1,1),edge(j,1),edge(j,.56),edge(j-1,.56),s<0?lemon:gold)
+    m.quad(edge(j-1,.56),edge(j,.56),edge(j,0),edge(j-1,0),s<0?sea:verdigris)
+  }
+}
+
+// Curled lengths of gold strip form open lotus arches below the roof.
+// Only the central lobe carries a pendant, leaving sky between them.
+function lace(m:Model) {
+  const at=(u:number,h:number,d:number):Pt=>{
+    const a=u*tau/8,r=159+8*Math.sin(Math.PI*u)+d
+    return [Math.sin(a)*r,-154+6*Math.sin(Math.PI*u)+h,-Math.cos(a)*r]
+  }
+  for(let i=0;i<3;i++) {
+    const mid=i===1
+    const outline=[[-1,-1],[-.94,6],[-.72,10],[-.44,10],[-.29,16],[0,21],
+      [.29,16],[.44,10],[.72,10],[.94,6],[1,-1]]
+    const edge=(j:number,h:number,d:number):Pt=>{
+      const [x,y]=outline[j]
+      return at((i+.5+x/2)/3,(mid?1:.76)*y+h,d)
+    }
+    for(let j=1;j<outline.length;j++) {
+      m.quad(edge(j-1,-2.1,0),edge(j,-2.1,0),edge(j,0,2.6),edge(j-1,0,2.6),lemon)
+      m.quad(edge(j-1,0,2.6),edge(j,0,2.6),edge(j,2.3,0),edge(j-1,2.3,0),copper)
+    }
+    const u=(i+.5)/3
+    m.tri(at(u-.05,-1,1),at(u+.05,-1,1),at(u,mid?11:8,2),gold)
+    if(mid) {
+      const [x,y,z]=at(u,20,1)
+      m.rod([x,y,z],[x,y+7,z],1.4,copper,5)
+      m.rod([x,y+5,z],[x,y+11,z],1.6,lemon,7,4.5)
+      m.rod([x,y+11,z],[x,y+17,z],4.5,gold,7,.4)
+    }
+  }
+}
+
+// The crown is spun from two layers of overlapping copper petals.
+function crown(m:Model) {
+  for(let i=0;i<16;i++) {
+    const inner=i%2===0
+    m.group(0,0,0,i*tau/16,()=>{
+      const base:Pt=[0,-266,-12],tip:Pt=inner?[0,-238,-81]:[0,-247,-56]
+      const a:Pt=inner?[0,-258,-54]:[0,-262,-38]
+      for(const k of [-1,1]) {
+        const b:Pt=inner?[k*14,-249,-42]:[k*9,-255,-29]
+        m.tri(a,b,base,k===1?copper:gold)
+        m.tri(a,b,tip,k===1?bronze:copper)
+      }
+      if(inner)m.rod(a,tip,1.7,lemon,5,.4)
+    })
+  }
+  m.rod([0,-260,0],[0,-265,0],21,bronze,16,17)
+  m.rod([0,-265,0],[0,-268,0],17,gold,16,13)
+  m.ball(0,-269,0,8,7,8,lemon,10)
+}
+
 function canopy(m:Model) {
   // Eight broad copper leaves, each made of six gores. Radii at the ribs
   // are smaller so the profile gathers and flutes as it reaches the neck.
-  const panels=['#329795:tin','#408e85:tin','#2a827e:tin','#5baa96:tin',
-    '#449c93:tin','#39908a:tin','#5ba89a:tin','#2a8580:tin']
+  const panels=['#15867f:glass','#197a78:glass','#237573:glass','#38977b:glass',
+    '#178678:glass','#177c75:glass','#389a88:glass','#1b7777:glass']
   const profile:[number,number,number,string?][]=[
-    [4,-160,0,teak],[158,-154,8,rose],[159,-159,8,lemon],[103,-174,0,sea],
-    [102,-179,0,gold],[109,-194,4],[108,-208,6],[101,-222,7],[88,-233,6],
-    [70,-242,5],[47,-248,4],[26,-254,1.5],[13,-262,0,gold],
+    [4,-160,0,teak],[158,-154,8,rose],[162,-157,8,bronze],[162,-161,8,lemon],
+    [151,-163,7,copper],[112,-173,2,sea],[103,-174,0,verdigris],
+    [103,-178,0,gold],[103,-182,0,bronze],[110,-194,9],[108,-208,12],
+    [99,-221,12],[82,-233,11],[60,-243,8],[40,-251,5],[21,-259,2],[13,-266,0,gold],
   ]
   const point=(i:number,j:number):Pt=>{
     const [r,y,lift]=profile[j],t=tau*i/48+tau/16
     const s=Math.sin(Math.PI*(i%6)/6)
     const rad=r+lift*s
-    return [Math.sin(t)*rad,y+(j<3?s*6:0),-Math.cos(t)*rad]
+    return [Math.sin(t)*rad,y+(j<5?s*6:0),-Math.cos(t)*rad]
   }
   for(let i=0;i<48;i++){
     for(let j=1;j<profile.length;j++){
       const a=point(i,j-1),b=point(i,j)
-      m.quad(a,point(i+1,j-1),point(i+1,j),b,profile[j][3]??panels[Math.floor(i/6)])
-      if(i%6===0&&j>=3)m.rod(a,b,j===3?2.5:1.85,lemon,5)
+      const glaze=i%6===0||i%6===5?verdigris:panels[Math.floor(i/6)]
+      m.quad(a,point(i+1,j-1),point(i+1,j),b,profile[j][3]??glaze)
     }
     if(i%6===0){
+      m.group(0,0,0,-tau*i/48-tau/16,()=>{
+        stay(m)
+        lace(m)
+      })
       const [x,y,z]=point(i,1)
       m.rod([x,y,z],[x,y+11,z],1,gold,5)
       m.rod([x,y+10,z],[x,y+18,z],2.4,gold,7,5)
       m.ball(x,y+19,z,2,2.4,2,cedar,6)
     }
   }
-  m.rod([0,-258,0],[0,-267,0],17,gold,12,10)
-  m.ball(0,-269,0,8,7,8,lemon,10)
+  crown(m)
   m.group(0,-272,0,.27,()=>vane(m))
 }
 

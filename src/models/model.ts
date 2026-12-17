@@ -1,6 +1,6 @@
 /** World units are board pixels on z=0. Positive z runs into the set. */
 export type P=readonly [number,number,number]
-const materials=['paper','wood','tin','brass','glass','cloth','lamp','brick','latex']
+const materials=['paper','wood','tin','brass','glass','cloth','lamp','brick','latex','stucco','tile']
 const origin:P=[0,0,0]
 export const stride=12
 const unit=(x:number,y:number,z:number):P=>{

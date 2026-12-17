@@ -103,6 +103,22 @@ export const litFragment=`#version 300 es
       vec2 f=fract(vec2(p.x/21.+row*.5,p.y/9.));
       grain+=.12*(hash(vec2(row,floor(p.x/21.+row*.5)))-.5)+.105*step(min(f.x,f.y),.058);
     }
+    if(kind==9){
+      // Chipped limewash over porous brick. The scale differs from the
+      // corrugation on the clay roofs and the rubbed grain in the teak.
+      float wear=fibre(p*.043)*.56+fibre(p*.23)*.29+tooth*.17;
+      float lime=smoothstep(.40,.55,wear);
+      c=mix(c*vec3(.79,.76,.82),c+vec3(.11,.083,.074),lime);
+      grain*=1.+tooth*.16+.14*(fibre(p*vec2(.32,.083))-.5);
+    }else if(kind==10){
+      vec2 tileUV=abs(N.y)>.36?pos.xz:p;
+      float row=floor(tileUV.y/15.);
+      vec2 t=tileUV/vec2(12.,15.)+vec2(mod(row,2.)*.47,0.);
+      float a=fract(t.x),b=fract(t.y);
+      float shine=pow(max(0.,sin(3.1416*a)),2.);
+      grain*=.73+.21*shine+.236*hash(floor(t))+.123*smoothstep(.79,.94,b);
+      grain*=.73+.27*smoothstep(.005,.17,b);
+    }
     vec3 spec=vec3(0.);
     float rim=pow(max(0.,1.-dot(V,N)),3.);
     float gloss=max(dot(normalize(V+sun),N),0.);
@@ -138,7 +154,7 @@ export const litFragment=`#version 300 es
     vec3 surface=c*grain*(ambient*occlusion+direct*(lit*angle+bounce))+spec;
     if(kind==6)surface=c*1.28+.17;
     if(kind==8)surface+=vec3(.112,.01,.01);
-    float air=1.-exp(-max(0.,pos.z-114.)*mix(.00031,.0005,roof));
+    float air=1.-exp(-max(0.,pos.z-114.)*mix(.00031,.000415,roof));
     vec3 haze=mix(vec3(1.,.878,.674),vec3(.97,.624,.525),roof);
     colour=vec4(mix(surface,haze,air),1.);
   }
