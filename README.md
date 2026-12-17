@@ -19,7 +19,11 @@ npm run dev
 
 On a phone, turn to landscape. Tap a tray item or drag it into the scene. Wide phones put the tray on the right to make room for the stage. **Options → Move tray down** puts it along the bottom. Pinch to zoom and pan.
 
-Line up two dots to nail the pieces together. Drag the assembly to move it, or drag the rotate handle to pivot it. **Join** lets you pick a rope or rubber band. Tap a joint to change its type or untie it. A lamp in each campaign puzzle offers a hint and an optional sketch.
+Read **Goal** at the top. The piece with yellow rays is your cargo. Move it to the green box. Hover over a part, focus a tray item with Tab, or press and hold on a touchscreen to learn what it does. You can also inspect a joint, the cargo or the goal itself.
+
+Use **Hint** for a first move, then **Next hint** for setup advice. **Show sketch → Trace on board** puts a removable guide behind your pieces. You still place and connect everything yourself. **Parts** explains the pieces and joints for this puzzle. The daily **Guide** offers a nudge without revealing the solution.
+
+Line up two dots to nail the pieces together. Drag the assembly to move it, or drag the rotate handle to pivot it. **Join** lets you pick a rope or rubber band. Tap a joint to change its type or untie it.
 
 Press **Chalo!** and try following the cargo. Pause, scrub, rewind or play at half speed. **Review** replays a win. **See miss** revisits the closest approach, longest hold or spill. These replays use the recorded frames and cost no tries. Reset returns to the editor. **Options → Restore best** retrieves your lowest-cost successful machine. Undo gets your last edit back.
 

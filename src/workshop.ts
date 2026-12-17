@@ -89,12 +89,15 @@ const tips:Record<string,string[]>={
     'Build a long, low chassis. Hinge the wheels at the ends and keep the cup in the middle.'
   ]
 }
-export function hint(l:Level,step:'hint'|'more-hint'|'sketch'='hint'){
+export function sketch(l:Level){
+  return ['gali1','gali4','gali6','gali9','chhat1','chhat2','chhat3','chhat4','chhat6','chhat8','chhat10'].includes(l.id)
+    ? l.solutions.cheap : l.solutions.obvious
+}
+export function hint(l:Level,step:'hint'|'more-hint'|'sketch'='hint',tracing=false){
   const daily=l.id.startsWith('daily'),shown=step==='sketch'&&!daily
   const specific=step!=='hint'||daily
   const tip=specific?clue(l):tips[l.world][Number(l.id.slice(l.world.length))-1]
-  const plan=['gali1','gali4','gali6','gali9','chhat1','chhat2','chhat3','chhat4','chhat6','chhat8','chhat10'].includes(l.id)
-    ? l.solutions.cheap : l.solutions.obvious
+  const plan=sketch(l)
   const cargo=l.fixtures.find(f=>f.id===l.goal!.target)!
   dialog(l.title,`<div class="brief"><div class="brief-goal">
     <strong>Goal · ${l.limit/60} s · ₹${l.budget} budget</strong>
@@ -102,7 +105,8 @@ export function hint(l:Level,step:'hint'|'more-hint'|'sketch'='hint'){
     <div class="advice"><div><strong>${shown?'One way to build it · ₹'+cost(plan):specific&&!daily?'How to set it up':'Where to start'}</strong>
     <p>${tip}</p></div></div>
     <div class="actions">${!specific?btn('more-hint','Next hint','bulb','yellow'):''}
-    ${daily||shown?'':btn('sketch','Show sketch')}${btn('parts','Parts')}${btn('close','Got it','play','green')}</div>`,'casebook'+(shown?' drawn':''))
+    ${daily?'':shown?btn('trace',tracing?'Hide trace':'Trace on board','bulb','yellow'):btn('sketch','Show sketch')}
+    ${btn('parts','Parts')}${btn('close','Got it','play','green')}</div>`,'casebook'+(shown?' drawn':''))
   panel.querySelector('.brief')!.prepend(copy(partArt(cargo.kind)))
   if(shown)panel.querySelector('.actions')!.before(drawing(l,plan))
   else panel.querySelector('.advice')!.append(copy(puppet(l.world)))

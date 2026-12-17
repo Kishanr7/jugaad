@@ -3,7 +3,8 @@ import { background, partArt, supportArt, trestleArt } from './art'
 import { platformFace } from './art/support'
 import { anchor, localAnchor, PARTS } from './parts'
 import { dots, type Editor } from './editor'
-import type { Frame, JointKind, Level, Part, Point } from './types'
+import type { Build, Frame, JointKind, Level, Part, Point } from './types'
+import { makePlan } from './fx/plan'
 import { GoalSign } from './fx/goal'
 import { Motion } from './fx/motion'
 import { Depth } from './fx/depth'
@@ -67,6 +68,14 @@ export class Stage {
   private trestle?:Texture
   private renderedScale=0
   private guide?:Sprite
+  private plan?:Container
+  get tracing(){return !!this.plan}
+  setPlan(l:Level,b?:Build){
+    this.plan?.destroy({children:true,texture:true,textureSource:true})
+    this.plan=b?makePlan(l,b):undefined
+    if(this.plan)this.board.addChildAt(this.plan,this.board.getChildIndex(this.props))
+    this.dirty=true
+  }
   get canvas(){return this.app.canvas as HTMLCanvasElement}
   get bounds(){ return this.host.getBoundingClientRect() }
   get scale(){return this.bounds.width/1200}
@@ -111,6 +120,7 @@ export class Stage {
     this.fit()
     this.scraps.clear()
     this.trace.clear()
+    this.setPlan(l)
     this.wobble=''; this.ticks=0
     this.scenery.destroy({children:true})
     this.scenery=new Container()
@@ -217,7 +227,8 @@ export class Stage {
     for(const [key,s] of this.sprites){
       if(!byId.has(key)){s.destroy();this.sprites.delete(key)}
     }
-    if(this.guide) this.guide.visible=!frame && !e.build.parts.length
+    if(this.plan)this.plan.visible=!frame
+    if(this.guide) this.guide.visible=!frame && !this.plan && !e.build.parts.length
     for(const p of list){
       let s=this.sprites.get(p.id)
       const a=PARTS[p.kind]

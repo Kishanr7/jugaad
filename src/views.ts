@@ -96,6 +96,7 @@ export function bench(l:Level,label:string,book:RecordBook){
     <div class="mission${l.goal?' objective':''}"><div><b>${label}</b> ${l.title}${l.goal?`<small>${l.limit/60} s</small>`:''}</div><span>${l.task}</span></div>
     <div id="payoff" role="status"></div>
     ${!l.goal ? btn('ideas','Ideas','bulb','yellow ideas') : btn('hint',l.id.startsWith('daily')?'Guide':'Hint','bulb','yellow ideas')}
+    ${l.goal&&!l.id.startsWith('daily')?`<div id="tracing" hidden>${btn('trace','Hide trace','close')}</div>`:''}
     ${l.goal?tool('track','Follow cargo','track','follow'):''}
     <div id="money" aria-label="Cost and budget"></div>
     <div class="edits">${tool('undo','Undo','undo')}${tool('redo','Redo','redo')}</div>

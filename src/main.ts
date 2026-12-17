@@ -12,7 +12,7 @@ import { paper } from './sign'
 import { btn, icon } from './icons'
 import { Review } from './review'
 import { reaction } from './neighbours'
-import { hint, loadToy, partsGuide, updatePrice, workshop } from './workshop'
+import { hint, loadToy, partsGuide, sketch, updatePrice, workshop } from './workshop'
 import { inventions, trickWorked, trayLoad } from './inventions'
 import { bench, boxes, dialog, el, home, panel, root, sound, speak, stars } from './views'
 import { createRun, initPhysics } from './sim'
@@ -154,14 +154,12 @@ function update(what:Change='view'){
   }
   el('camera').hidden=stage.zoom===1||stage.tracking
   action('track')?.setAttribute('aria-pressed',String(stage.tracking))
-  el('tip').textContent=level.id==='gali1'&&!run&&!replay&&!book.best[key]?
-    !b.parts.length?'Drag the plank here':!b.joints.length?'Touch the dots to nail it':'Joined! Press Chalo!':''
   if(level.id==='gali1'){
     const joint=b.joints[0]
-    const note=b.parts.length===1&&b.parts[0].kind==='plank'&&b.joints.length===1
-    root.querySelector('.mission span')!.textContent=note
-      ? `₹${PARTS.plank.price} plank + ₹${JOINTS[joint.kind]} ${joint.kind} = ₹${cost(b)}`
-      : level.task
+    const price=b.parts.length===1&&b.parts[0].kind==='plank'&&b.joints.length===1
+      ? `\n₹${PARTS.plank.price} plank + ₹${JOINTS[joint.kind]} ${joint.kind} = ₹${cost(b)}` : ''
+    el('tip').textContent=run||replay||book.best[key]?'':!b.parts.length?'Drag the plank here':
+      !joint?'Touch the dots to nail it':'Joined! Press Chalo!'+price
   }
   if(!level.goal && !e.draft){
     const ids=new Set(b.parts.map(p=>p.id))
@@ -524,7 +522,12 @@ async function handle(name:string){
   }
   switch(name){
     case 'ideas':workshop();return
-    case 'hint':case 'more-hint':case 'sketch':if(level.goal)hint(level,name);return
+    case 'hint':case 'more-hint':case 'sketch':if(level.goal)hint(level,name,stage.tracing);return
+    case 'trace':
+      if(!levels.includes(level))return
+      stage.setPlan(level,stage.tracing?undefined:sketch(level))
+      el('tracing').hidden=!stage.tracing
+      panel.close();update();return
     case 'parts':partsGuide(level);return
     case 'wind':stage.wind=wind=book.wind=!wind;persist();update();toast(wind?'Wind blowing right':'Wind off');return
     case 'rain':stage.rain=book.rain=!stage.rain;persist();update();return
