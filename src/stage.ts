@@ -4,6 +4,7 @@ import { anchor, localAnchor, PARTS } from './parts'
 import { dots, type Editor } from './editor'
 import type { Frame, JointKind, Level, Part, Point } from './types'
 import { GoalSign } from './fx/goal'
+import { Motion } from './fx/motion'
 import { bake, cream, dpr, ink } from './fx/paper'
 
 const rad=Math.PI/12
@@ -30,6 +31,7 @@ export class Stage {
   private links=new Graphics()
   private pins=new Container()
   private fx=new Container()
+  private motion=new Motion()
   private far!:Sprite
   private sprites=new Map<string,Sprite>()
   private goal?:GoalSign
@@ -84,7 +86,7 @@ export class Stage {
     this.clearFx()
     this.wobble=''; this.ticks=0
     this.board.removeChildren().forEach(s=>{
-      if(![this.props,this.pins,this.fx,this.links].includes(s as Container)) s.destroy()
+      if(![this.props,this.pins,this.fx,this.links,this.motion.layer].includes(s as Container)) s.destroy()
     })
     this.props.removeChildren().forEach(s=>s.destroy())
     this.sprites.clear();this.guide=undefined
@@ -101,7 +103,7 @@ export class Stage {
       this.guide=this.sprite(Texture.from(partArt(p.kind)),a.w+20,a.h+20,p.x,p.y)
       this.guide.alpha=.42
     }
-    this.board.addChild(this.props,this.links,this.pins,this.fx)
+    this.board.addChild(this.motion.layer,this.props,this.links,this.pins,this.fx)
     this.dirty=true
   }
   point(p:Point):Point {
@@ -150,6 +152,7 @@ export class Stage {
         s.alpha=1
       }
     }
+    this.motion.sync(e.level,list,this.sprites,frame,this.wind,this.low,reduced.matches)
     this.links.clear()
     let used=0
     const factor=frame?1:Math.max(.75,Math.min(2.6,1/this.factor))
@@ -195,7 +198,7 @@ export class Stage {
   burst(p:Point,type:Speck['type']){
     if(reduced.matches) return
     const count=type==='confetti'?(this.low?40:135):type==='rain'?3:this.low?2:6
-    for(let i=0;i<count && this.specks.length<300;i++){
+    for(let i=0;i<count && this.specks.length<236;i++){
       const n=(++this.n*139)%311,f=n/311
       const rain=type==='rain',dust=type==='dust'
       const s=this.sprite(Texture.WHITE,rain?2:dust?6:12,rain?16:dust?5:7,rain?(n*17)%1200:p.x,rain?-12:p.y,this.fx)
