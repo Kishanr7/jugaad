@@ -10,6 +10,7 @@ import { Motion } from './fx/motion'
 import { Depth } from './fx/depth'
 import { Flock } from './fx/flock'
 import { StreetShade } from './fx/streetShade'
+import { passingStall } from './models/passing'
 import { SetView } from './models/setView'
 import { canLight } from './models/sets'
 import { Scraps, type Burst } from './fx/scraps'
@@ -36,6 +37,7 @@ export class Stage {
   private board=new Container()
   private scenery=new Container()
   private set?:SetView
+  private stall?:Sprite
   private flattened=false
   private props=new Container()
   private links=new Graphics()
@@ -129,7 +131,10 @@ export class Stage {
     this.sprites.clear();this.guide=undefined
     this.board.addChild(this.scenery)
     const sheet=(tex:Texture,w:number,h:number,x=600,y=300)=>this.sprite(tex,w,h,x,y,this.scenery)
+    if(this.stall)this.stall.visible=false
     if(l.world!=='Rasoi'&&canLight()){
+      if(!this.stall&&l.world==='Gali'&&l.goal?.kind==='deliver')
+        this.stall=this.app.stage.addChild(passingStall())
       const width=Math.round(Math.min(900,Math.max(540,720*this.scale*dpr)))*2
       this.set=new SetView(l,l.world==='Chhat',width)
       this.scenery.addChild(this.set.layer)
@@ -208,6 +213,14 @@ export class Stage {
     const arc=follow&&time<3.15 ? Math.sin(Math.PI*time/3.15)**2 : 0
     const shift=(e.level.world==='Chhat'?148:-166)*arc
     const rise=(e.level.world==='Chhat'?133:62)*arc
+    if(this.stall){
+      this.stall.visible=follow&&e.level.world==='Gali'&&e.level.goal?.kind==='deliver'&&time>=0&&time<2.41
+      if(this.stall.visible){
+        const approach=Math.min(1,time/1.36)
+        const pass=Math.max(0,(time-1.36)/1.05)
+        this.stall.position.set(-404+366*Math.sin(approach*Math.PI/2)**2-375*pass*pass,7+45*(1-approach))
+      }
+    }
     if(this.flock.visible)this.flock.show(this.offset,this.zoom,reduced.matches?0:frame?.step??0,shift,rise)
     this.board.position.copyFrom(this.offset);this.board.scale.set(this.zoom)
     const list=e.draft?e.items.filter(p=>p.id!==e.draft!.id):e.items

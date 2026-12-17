@@ -10,6 +10,7 @@ const unit=(x:number,y:number,z:number):P=>{
 export class Model {
   data=new Float32Array(stride*32768)
   size=0
+  actorStart=0
   sheet=document.createElement('canvas')
   private labels=0
   private matrix=new DOMMatrix()
@@ -140,3 +141,4 @@ export class Model {
     })
   }
 }
+

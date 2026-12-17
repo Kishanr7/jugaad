@@ -18,6 +18,7 @@ import { bench, boxes, dialog, el, home, panel, root, sound, speak, stars } from
 import { createRun, initPhysics } from './sim'
 import type { Build, Frame, Kind, Level, Run } from './types'
 import type { Stage } from './stage'
+import './design.css'
 
 const book=load()
 const all=[...levels,...dailies,sandbox]
@@ -436,7 +437,6 @@ async function clip(){
 }
 let joke=0
 function parade(){
-  const cart=root.querySelector<HTMLElement>('.invention')!
   const mascot=root.querySelector<HTMLElement>('.mascot')!
   if(mascot.querySelector('q'))return
   const q=document.createElement('q')
@@ -446,16 +446,7 @@ function parade(){
   audio.play('bleat')
   window.setTimeout(()=>q.remove(),2400)
   if(motion.matches)return
-  const dx=Math.min(innerWidth*.125,cart.offsetWidth*.42)
-  const roll=[0,.9,1,.97,.99,.1,0]
-  const opts={duration:2100,easing:'ease-in-out'}
-  cart.animate(roll.map(d=>({transform:`translateX(${d*dx}px) rotate(-3deg)`})),opts)
-  for(const wheel of cart.querySelectorAll<HTMLElement>('.wheel,.tyre')){
-    const angle=dx/(wheel.offsetWidth*.395)
-    wheel.animate(roll.map(d=>({rotate:`${d*angle}rad`})),opts)
-  }
-  cart.querySelector('.tiffin')!.animate([{rotate:'0deg'},{rotate:'-12deg'},{rotate:'5deg'},{rotate:'0deg'}],{duration:800})
-  mascot.querySelector('.goat')!.animate([{rotate:'0deg'},{rotate:'-6deg'},{rotate:'4deg'},{rotate:'0deg'}],{duration:450,iterations:2})
+  el('set').dispatchEvent(new Event('roll'))
 }
 async function handle(name:string){
   if(pending || (recording && name!=='reset' && name!=='back'))return
@@ -565,11 +556,6 @@ document.addEventListener('click',ev=>{
   if(b) void handle(b.dataset.do!)
 })
 window.addEventListener('resize',()=>{if(showing){stage.resize();update()}})
-root.addEventListener('pointermove',ev=>{
-  if(motion.matches || !root.classList.contains('home'))return
-  root.style.setProperty('--dx',(ev.clientX/innerWidth-.5)*18+'px')
-  root.style.setProperty('--dy',(ev.clientY/innerHeight-.5)*10+'px')
-})
 async function shared(){
   if(!location.hash.startsWith('#c='))return
   try {

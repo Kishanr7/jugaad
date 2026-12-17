@@ -1,4 +1,5 @@
-import {background, lantern, partArt, puppet} from './art'
+import {background, partArt, puppet} from './art'
+import {canLight,diorama} from './models/sets'
 import {logo} from './sign'
 import {btn,tool,icon} from './icons'
 import type {Kind,Level,WorldName} from './types'
@@ -17,6 +18,10 @@ export function copy(cv:HTMLCanvasElement,style=''){
   return out
 }
 function worldArt(target:HTMLElement,world:WorldName) {
+  if(world!=='Rasoi'&&canLight()){
+    target.append(copy(diorama(world,{width:960,focus:260,aperture:4})))
+    return
+  }
   const canvas=copy(background(world,'far'))
   canvas.getContext('2d')!.drawImage(background(world,'near'),0,0)
   target.append(canvas)
@@ -29,32 +34,35 @@ export function home(book:RecordBook) {
   root.className='home'
   root.innerHTML=`<div id="set"></div>
     <div class="corners">${tool('about','About','info')}${sound(book)}</div>
-    <h1 aria-label="Jugaad"></h1>
-    <nav aria-label="Main menu">${btn('play','Play','play','red hero')}
-    <div>${btn('daily','Daily Jugaad','daily','yellow')}${btn('sandbox','Sandbox','sandbox','green')}</div></nav>
+    <div class="lettering">
+      <div class="devanagari" lang="hi" aria-hidden="true">जुगाड़</div>
+      <h1 aria-label="Jugaad"></h1>
+      <nav aria-label="Main menu">${btn('play','Play','play','yellow hero')}
+      <div>${btn('daily','Daily Jugaad','daily')}${btn('sandbox','Sandbox','sandbox')}</div></nav>
+    </div>
     <button class="invention" data-do="parade" aria-label="Roll the lunch cart"></button>
     <button class="mascot" data-do="parade" aria-label="Say hello to the goat"></button>`
-  const set=el('set')
-  set.append(background('Gali','back'),background('Gali','middle'),background('Gali','near'),lantern())
   root.querySelector('h1')!.append(logo())
-  const pile=root.querySelector('.invention')!
-  for(const k of ['wheel','tyre','plank','tiffin','balloon','balloon'] as Kind[]) pile.append(copy(partArt(k,0,true),k))
-  const mascot=root.querySelector('.mascot')!
-  mascot.append(copy(partArt('goat',0,true),'goat'))
-  const blade=copy(partArt('fan',0,true),'fan')
-  mascot.append(blade)
-  const calm=matchMedia('(prefers-reduced-motion: reduce)')
-  let phase=0,prev=0
-  function spin(time:number){
-    if(!blade.isConnected)return
-    if(!calm.matches && time-prev>65){
-      const c=blade.getContext('2d')!
-      c.globalCompositeOperation='copy';c.drawImage(partArt('fan',++phase,true),0,0)
-      prev=time
-    }
-    requestAnimationFrame(spin)
+  const set=el('set')
+  if(!canLight()){
+    worldArt(set,'Gali')
+    return
   }
-  requestAnimationFrame(spin)
+  const width=Math.min(1920,Math.max(1200,Math.round(innerWidth*devicePixelRatio/2)*2))
+  const shoot=(time=0,roll=0)=>diorama('Gali',{width,time,roll,focus:-22,aperture:15},undefined,true)
+  set.append(shoot())
+  const calm=matchMedia('(prefers-reduced-motion: reduce)')
+  set.addEventListener('roll',()=>{
+    if(calm.matches)return
+    const start=performance.now()
+    const animate=(now:number)=>{
+      if(!set.isConnected)return
+      const t=Math.min(1,(now-start)/2100)
+      shoot(t*6,-80*Math.sin(t*Math.PI)**2)
+      if(t<1)requestAnimationFrame(animate)
+    }
+    requestAnimationFrame(animate)
+  })
 }
 export function boxes(book:RecordBook,levels:Level[]) {
   root.className='pick'
@@ -62,7 +70,7 @@ export function boxes(book:RecordBook,levels:Level[]) {
   const total=levels.reduce((n,l)=>n+(book.best[l.id]?.stars||0),0)
   root.innerHTML=`<header>${tool('back','Home','back')}<h1>${next?'Pick a level':'All stars!'} <span class="tally" aria-label="${total} out of ${levels.length*3} stars">★ ${total}/${levels.length*3}</span></h1>${sound(book)}</header>
   <div class="worlds">${themes.map((w,i)=>`<section class="box ${w}">
-    <div class="scene" id="scene${i}"></div><h2>${w}</h2>
+    <div class="scene" id="scene${i}"><h2>${w}<span>${['Market street','Kite rooftops','Home kitchen'][i]}</span></h2></div>
     <div class="numbers">${levels.filter(l=>l.world===w).map((l,j)=>{
       const score=book.best[l.id]
       return `<button data-do="level-${l.id}" class="cut${l===next?' yellow upcoming':''}" aria-label="${w} ${j+1}, ${l.title}, ${score?.stars||0} stars">${j+1}${score?.badge?'<b aria-label="Pure Jugaad">✦</b>':''}${stars(score?.stars||0)}</button>`

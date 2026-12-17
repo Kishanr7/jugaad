@@ -3,12 +3,12 @@ import { cameraVertex, litFragment, screenVertex, photograph } from './light'
 
 export interface Shot {
   x?:number; y?:number; zoom?:number; shift?:number; rise?:number
-  time?:number; width?:number; aperture?:number; focus?:number
+  time?:number; roll?:number; width?:number; aperture?:number; focus?:number
 }
 
 /** One camera for the menu and game. Geometry and light maps survive camera movement. */
 function studio(canvas:HTMLCanvasElement){
-  const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true})!
+  const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:false,preserveDrawingBuffer:true})!
   function shader(v:string,f:string){
     const prog=gl.createProgram()!
     const locations=new Map<string,WebGLUniformLocation|null>()
@@ -67,7 +67,7 @@ function studio(canvas:HTMLCanvasElement){
   gl.uniform1i(m('shadows'),0);gl.uniform1i(m('letters'),1)
   film.use()
   gl.uniform1i(s('picture'),2);gl.uniform1i(s('range'),3)
-  let current='', count=0
+  let current='', count=0,actor=0
   function shoot(key:string,make:()=>Model,roof:boolean,opts:Shot={}){
     const {x=0,y=0,zoom=1,shift=0,rise=0,time=0,width=1440,aperture=5.4,focus=68}=opts
     const height=width/2,f=800/zoom
@@ -80,6 +80,7 @@ function studio(canvas:HTMLCanvasElement){
     if(current!==key){
       const obj=make()
       count=obj.size/stride
+      actor=obj.actorStart/stride
       gl.bufferData(gl.ARRAY_BUFFER,obj.data.subarray(0,obj.size),gl.STATIC_DRAW)
       gl.activeTexture(gl.TEXTURE1)
       gl.bindTexture(gl.TEXTURE_2D,label)
@@ -107,13 +108,19 @@ function studio(canvas:HTMLCanvasElement){
     }
     gl.viewport(0,0,width,height)
     gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT)
-    gl.drawArrays(gl.TRIANGLES,0,count)
+    if(actor){
+      gl.drawArrays(gl.TRIANGLES,0,actor)
+      gl.uniform1f(m('roll'),opts.roll??0)
+      gl.drawArrays(gl.TRIANGLES,actor,count-actor)
+      gl.uniform1f(m('roll'),0)
+    }else gl.drawArrays(gl.TRIANGLES,0,count)
     gl.bindFramebuffer(gl.FRAMEBUFFER,null)
     gl.disable(gl.DEPTH_TEST)
     film.use()
     gl.uniform2f(s('pixel'),1/width,1/height)
     gl.uniform2f(s('sunSpot'),(ex*zoom+x+(355-ex)*zoom*f/(f+1900))/1200,
       1-(ey*zoom+y+(-215-ey)*zoom*f/(f+1900))/600)
+    gl.uniform1i(s('cutout'),+(key==='stall'))
     gl.uniform1f(s('aperture'),aperture*width/1440)
     gl.uniform1f(s('focus'),f+focus)
     gl.uniform1f(s('lens'),800*width/1440)

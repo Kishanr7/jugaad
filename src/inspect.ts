@@ -12,8 +12,11 @@ export function inspector(e:Editor,stage:Stage,signal:AbortSignal,active:()=>boo
   const root=document.getElementById('root')!,tray=document.getElementById('tray')!,l=e.level
   const note=document.createElement('div')
   note.id='piece-tip';note.setAttribute('role','tooltip');note.hidden=true;root.append(note)
-  let pending=0,key='',held=false
-  const hide=()=>{clearTimeout(pending);key='';note.hidden=true;held=false}
+  let pending=0,key='',held=false,lastSeen=-Infinity
+  const hide=()=>{
+    if(!note.hidden)lastSeen=performance.now()
+    clearTimeout(pending);key='';note.hidden=true;held=false
+  }
   function show(item:Note){
     if(!active()||e.draft||e.start)return hide()
     const title=document.createElement('strong'),words=document.createElement('p')
@@ -27,6 +30,7 @@ export function inspector(e:Editor,stage:Stage,signal:AbortSignal,active:()=>boo
       const tag=document.createElement('b')
       tag.textContent=item.tag;note.append(tag)
     }
+    note.classList.toggle('instant',performance.now()-lastSeen<360)
     note.hidden=false
     const a=item.anchor,w=note.offsetWidth,h=note.offsetHeight
     const clamp=(v:number,max:number)=>Math.min(max-9,Math.max(9,v))
@@ -73,7 +77,7 @@ export function inspector(e:Editor,stage:Stage,signal:AbortSignal,active:()=>boo
     pending=window.setTimeout(()=>{
       show(item)
       held=touch&&!note.hidden
-    },touch?420:ev.target===stage.canvas?360:200)
+    },touch?420:performance.now()-lastSeen<360?0:ev.target===stage.canvas?300:180)
   }
   root.addEventListener('pointerleave',ev=>{if(ev.pointerType==='mouse')hide()},{signal})
   root.addEventListener('contextmenu',ev=>{

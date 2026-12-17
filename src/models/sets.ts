@@ -1,3 +1,4 @@
+import { frame } from './support'
 import { Model } from './model'
 import { shoot, type Shot } from './camera'
 import { buildGali } from './gali'
@@ -40,9 +41,15 @@ export function diorama(world:'Gali'|'Chhat',opts:Shot,level?:Level,hero=false){
     const m=new Model()
     if(roof)buildChhat(m)
     else buildGali(m)
-    if(hero) m.group(843,550,6,0,()=>buildCart(m))
-    else if(level){
-      for(const p of level.platforms)platform(m,p,roof)
+    if(hero){
+      m.box(600,561,-121,2400,20,220,'#ad8764:brick')
+      m.actorStart=m.size
+      m.group(838,550,31,-.085,()=>buildCart(m))
+    }else if(level){
+      for(const p of level.platforms){
+        frame(m,p,roof,level.platforms)
+        platform(m,p,roof)
+      }
       m.box(600,599,-31,1640,86,31,'#6d3722:wood')
       m.box(600,564,-33,1640,6,37,'#c68d52:wood')
       m.box(600,593,-33,1640,7,39,'#392724:wood')

@@ -19,6 +19,7 @@ export const cameraVertex=`#version 300 es
   out vec3 pos;
   out vec4 dye;
   out vec2 label;
+  uniform float roll;
   uniform bool shadowPass;
   ${lens}
   void main(){
@@ -27,6 +28,7 @@ export const cameraVertex=`#version 300 es
       float a=clock*wheel.z;
       pos.xy=mat2(cos(a),sin(a),-sin(a),cos(a))*(point.xy-wheel.xy)+wheel.xy;
     }
+    pos.x+=roll;
     dye=paint; label=printUV;
     if(shadowPass){
       gl_Position=vec4(lightView(pos),1.);
@@ -132,6 +134,7 @@ export const photograph=`#version 300 es
   uniform float roof;
   uniform float lens;
   uniform float aperture;
+  uniform bool cutout;
   in vec2 uv;
   out vec4 outColor;
   float depth(vec2 u){return 40.32/(1.008-texture(range,u).r);}
@@ -147,6 +150,7 @@ export const photograph=`#version 300 es
   }
   void main(){
     float d=depth(uv);
+    if(cutout&&d>4980.){outColor=vec4(0.);return;}
     float blur=clamp(abs(1.-focus/d)*aperture,.0,6.4);
     vec3 base=sampleAt(uv,d);
     float weight=1., ao=0.;
@@ -157,7 +161,7 @@ export const photograph=`#version 300 es
       vec2 dir=r*pixel;
       vec2 s=uv+dir*sqrt(f)*max(.54,blur);
       float sd=depth(s);
-      float w=1.-.86*smoothstep(20.,100.,d-sd);
+      float w=cutout&&sd>4980.?0.:1.-.86*smoothstep(20.,100.,d-sd);
       base+=sampleAt(s,sd)*w;
       weight+=w;
       float delta=d-depth(uv+dir*(1.35+f*f*15.)*dia);
