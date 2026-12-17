@@ -9,6 +9,7 @@ import { GoalSign } from './fx/goal'
 import { Motion } from './fx/motion'
 import { Depth } from './fx/depth'
 import { Foreground } from './fx/foreground'
+import { Flock } from './fx/flock'
 import { SetBuilder } from './scenery/set'
 import { chhat } from './scenery/chhat'
 import { gali } from './scenery/gali'
@@ -47,6 +48,7 @@ export class Stage {
   private motion=new Motion()
   private depth=new Depth()
   private foreground=new Foreground()
+  private flock=new Flock()
   private sprites=new Map<string,Sprite>()
   private goal?:GoalSign
   private lastIdle=0
@@ -122,22 +124,24 @@ export class Stage {
     this.trace.clear()
     this.setPlan(l)
     this.wobble=''; this.ticks=0
+    this.set?.destroy()
     this.scenery.destroy({children:true})
     this.scenery=new Container()
     this.flattened=false;this.set=undefined
     this.board.removeChildren().forEach(s=>{
-      if(![this.props,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.depth.layer].includes(s as Container)) s.destroy()
+      if(![this.props,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.depth.layer,this.flock].includes(s as Container)) s.destroy()
     })
     this.props.removeChildren().forEach(s=>s.destroy())
     this.sprites.clear();this.guide=undefined
     this.board.addChild(this.scenery)
     const sheet=(tex:Texture,w:number,h:number,x=600,y=300)=>this.sprite(tex,w,h,x,y,this.scenery)
-    const sky=sheet(Texture.from(background(l.world,'back')),1248,620)
-    const middle=sheet(l.world==='Gali'?Texture.WHITE:Texture.from(background(l.world,'middle')),1226,614)
+    const landscape=this.scenery.addChild(new Container())
+    const sky=this.sprite(Texture.from(background(l.world,'back')),1248,620,600,300,landscape)
+    const middle=this.sprite(l.world==='Gali'?Texture.WHITE:Texture.from(background(l.world,'middle')),1226,614,600,300,landscape)
     middle.visible=l.world!=='Gali'
     this.depth.mount(l,sky,middle)
     if(l.world!=='Rasoi'){
-      const scene=this.set=new SetBuilder(this.scenery)
+      const scene=this.set=new SetBuilder(landscape)
       if(l.world==='Chhat')chhat(scene)
       else gali(scene)
       scene.camera({x:0,y:0},1)
@@ -157,7 +161,8 @@ export class Stage {
     for(const p of l.platforms)
       sheet(Texture.from(platformFace(l.world,p.w,p.h)),p.w+20,p.h+20,p.x,p.y).rotation=(p.rot||0)*rad
     if(this.low)this.flatten()
-    this.board.addChild(this.depth.layer)
+    this.flock.visible=l.world==='Chhat'
+    this.board.addChild(this.flock,this.depth.layer)
     const cargo=l.fixtures.find(p=>p.id===l.goal?.target)
     this.goal=l.goal && cargo?new GoalSign(this.board,l.goal,cargo):undefined
     if(l.id==='gali1'){
@@ -210,9 +215,16 @@ export class Stage {
       this.followStep=frame.step
     }
     this.goal?.sync(frame,this.zoom)
-    this.foreground.show(e.level.world,this.offset,this.zoom,this.tracking&&!reduced.matches)
+    const follow=this.tracking&&!reduced.matches
+    if(this.flock.visible)this.flock.show(this.offset,this.zoom,reduced.matches?0:frame?.step??0)
+    this.foreground.show(e.level.world,this.offset,this.zoom,follow,frame?.step??0)
     this.board.position.copyFrom(this.offset);this.board.scale.set(this.zoom)
     if(this.set){
+      const t=(this.followStep-this.followStart)/60
+      const span=e.level.world==='Gali'?2.25:1.53
+      const focus=Math.max(0,Math.min(1,(t-.4)/(span-.4)))
+      const radius=(e.level.world==='Gali'?4:3.25)*(1-focus*focus*(3-2*focus))
+      this.set.focus(follow&&!this.low ? radius : 0)
       if(this.flattened&&this.zoom!==1){
         this.scenery.cacheAsTexture(false);this.flattened=false
       }

@@ -1,4 +1,5 @@
-import { Container, MeshPlane, Sprite, Texture } from 'pixi.js'
+import 'pixi.js/filters'
+import { BlurFilter, Container, MeshPlane, Rectangle, Sprite, Texture } from 'pixi.js'
 import type { Point } from '../types'
 
 type Corner=readonly [number,number,number]
@@ -18,7 +19,30 @@ export class SetBuilder {
   private lastX=NaN
   private lastY=NaN
   private lastZoom=NaN
+  private lens?:BlurFilter
+  private focusing=false
   constructor(private parent:Container){}
+  // One half-resolution focus pull on the scenery. Platforms, moving parts and
+  // guide marks stay sharp. Stop the two filter passes as soon as focus settles.
+  focus(radius:number){
+    if(radius<.2){
+      if(this.focusing)this.parent.filters=null
+      this.focusing=false
+      return
+    }
+    if(!this.lens){
+      this.lens=new BlurFilter({strength:4,quality:1,kernelSize:9,resolution:.65})
+      this.lens.repeatEdgePixels=true
+      this.parent.filterArea=new Rectangle(0,0,1200,600)
+    }
+    this.lens.strength=radius
+    if(!this.focusing)this.parent.filters=this.lens
+    this.focusing=true
+  }
+  destroy(){
+    this.focus(0)
+    this.lens?.destroy()
+  }
   face(canvas:HTMLCanvasElement,x:number,y:number,z:number,w:number,h:number,alpha=1){
     const s=this.parent.addChild(new Sprite(painted(canvas)))
     s.alpha=alpha
