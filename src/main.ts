@@ -1,0 +1,382 @@
+import './style.css'
+import { levels, dailies } from './levels'
+import { cost, PARTS } from './parts'
+import { dailyFor, dailyText, dayNumber, empty, load, sandbox, save, score, site, win } from './progress'
+import { encode, decode } from './links'
+import { controls, type Change } from './input'
+import { Editor } from './editor'
+import { Soundscape } from './audio'
+import { paper } from './sign'
+import { btn } from './icons'
+import { bench, boxes, dialog, el, home, panel, root, sound, speak, stars } from './views'
+import { createRun, initPhysics } from './sim'
+import type { Build, Frame, Kind, Level, Run } from './types'
+import type { Stage } from './stage'
+
+const book=load()
+const all=[...levels,...dailies,sandbox]
+const audio=new Soundscape()
+audio.muted=book.muted
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+let stage:Stage, loading:Promise<Stage>|undefined
+function warm(){
+  return loading??=import('./stage').then(({Stage})=>new Stage().init())
+}
+let editor:Editor, level:Level, run:Run|undefined, input:AbortController|undefined
+let replay:'watch'|'stale'|undefined
+let wind=false, key='', today=0, stamp=0
+let pause=false, picking=false, showing=false, pending=false, finished=false
+let bill:File|undefined, snap:HTMLCanvasElement|undefined
+let last=0,accumulator=0,nextNoise=0
+const action=(name:string)=>root.querySelector<HTMLButtonElement>(`[data-do="${name}"]`)!
+let toastId=0
+function toast(text:string){
+  const t=el('toast')
+  t.innerText=text
+  clearTimeout(toastId)
+  toastId=window.setTimeout(()=>t.innerText='',1900)
+}
+function persist(){ if(!save(book)) toast('Storage is full. Progress is in memory only.') }
+function stop(){
+  run?.free()
+  run=undefined; finished=false; pause=false
+  snap=bill=undefined; audio.blowing(false)
+}
+function leave(){
+  input?.abort()
+  stop()
+  stamp++;showing=false
+  el('toast').textContent=''
+  audio.world('Gali')
+  if(location.hash) history.replaceState(null,'',location.pathname+location.search)
+}
+function menu(select=false){
+  leave();picking=select
+  if(select){boxes(book,levels);void warm()}
+  else home(book)
+}
+async function wipe(action:()=>void|Promise<void>){
+  if(pending) return
+  pending=true
+  panel.close()
+  audio.play('paper')
+  const fold=el('wipe')
+  if(!motion.matches){
+    fold.className='move'
+    await new Promise(resolve=>setTimeout(resolve,145))
+  }
+  try {await action()} finally {
+    if(!motion.matches) window.setTimeout(()=>fold.className='',210)
+    pending=false
+  }
+}
+function label(l:Level) {
+  const i=levels.indexOf(l)
+  return replay?'Replay':today?`Daily #${today}`:i>=0?`${l.world} ${i%6+1}`:''
+}
+async function openLevel(l:Level,build?:Build,shared?:'watch'|'stale',breeze=false){
+  leave();picking=false
+  replay=shared
+  today=dailyFor(dailies,dayNumber())===l?dayNumber():0
+  key=today?`day${today}`:l.id
+  level=l
+  wind=!l.goal && (shared?breeze:book.wind)
+  editor=new Editor(l,build??book.builds[key]??empty(),toast)
+  try { stage=await warm() } catch {
+    loading=undefined
+    menu()
+    dialog('WebGL is unavailable','<p>Turn on hardware acceleration in your browser to play Jugaad.</p>')
+    return
+  }
+  void initPhysics().catch(()=>toast('Physics could not load. Reload to try again.'))
+  bench(l,label(l),book)
+  stage.mount(el('stage'),l)
+  stage.rain=!l.goal && book.rain
+  showing=true
+  input=new AbortController()
+  controls(editor,stage,update,()=>!!run||!!replay||pending,input.signal)
+  audio.world(l.world)
+  update()
+  if(replay) replayMenu()
+}
+function replayMenu(){
+  dialog('A shared jugaad',`<p>${replay==='stale'?'An older puzzle or physics version. This preview may run differently. Watch only.':level.title+' · ₹'+cost(editor.build)}</p>
+    <div class="actions">${btn('watch','Watch it run','play','red')}${replay==='stale'?'':btn('beat','Try to beat it',undefined,'yellow')}</div>`)
+}
+function update(what:Change='view'){
+  if(!showing) return
+  const e=editor, b=e.build
+  if(what!=='view' && !replay){
+    book.builds[key]=b
+    persist()
+    if(what==='drop'){
+      stage.drop(e.selected)
+      audio.play(e.part?.kind==='goat'?'bleat':e.part?.kind==='bamboo'?'clack':'thud')
+    }else audio.play('tap')
+  }
+  stage.sync(e,run?.frame())
+  const handle=el('handle'),p=e.part
+  handle.hidden=!p||!!e.draft||!!e.start||!!run||!!replay
+  if(!handle.hidden && p){
+    action('rotate').hidden=p.kind==='goat'
+    const b=stage.bounds, pt=stage.screen(p), h=handle.offsetHeight, off=Math.max(30,stage.factor*PARTS[p.kind].h/2)+10
+    const y=pt.y-b.top
+    handle.style.left=Math.min(b.width-handle.offsetWidth,Math.max(0,pt.x-b.left-handle.offsetWidth/2))+'px'
+    handle.style.top=Math.min(b.height-h,Math.max(0,y<h+off?y+off:y-off-h))+'px'
+  }
+  if(!level.goal){
+    action('rain').setAttribute('aria-pressed',String(stage.rain))
+    action('wind').setAttribute('aria-pressed',String(wind))
+  }
+  el('camera').hidden=stage.zoom===1
+  el('tip').textContent=level.id==='gali1'&&!run&&!replay&&!book.best[key]?
+    !b.parts.length?'Drag the plank here':!b.joints.length?'Touch the dots to nail it':'Nailed it! Press Chalo!':''
+  el('money').innerHTML='₹'+cost(b)+(level.goal?`<span> / ₹${level.budget}</span>`:'')
+  action('undo').disabled=!e.past.length||!!replay
+  action('redo').disabled=!e.future.length||!!replay
+  for(const card of root.querySelectorAll<HTMLButtonElement>('[data-kind]')){
+    const k=card.dataset.kind as Kind
+    card.classList.toggle('chosen',p?.kind===k)
+    card.setAttribute('aria-disabled',String(!!e.canAdd(k)||!!replay))
+    card.querySelector('i')!.textContent=level.goal?'×'+(level.stock[k]!-b.parts.filter(p=>p.kind===k).length):''
+  }
+  if(motion.matches) stage.paint(0)
+}
+function reset(){
+  stop();panel.close()
+  root.classList.remove('running')
+  update()
+  if(replay) replayMenu()
+}
+function timer(f:Frame){
+  const seconds=Math.max(0,(level.limit-f.step)/60)
+  const hold=level.goal?.holdSteps
+  el('timer').textContent=(level.goal?`${seconds.toFixed(1)} s left`:`${(f.step/60).toFixed(1)} s`)+
+    (hold?` · Hold ${(f.held/60).toFixed(1)} / ${hold/60} s`:'')
+}
+async function chalo(){
+  if(run||!showing||pending) return
+  panel.close()
+  const id=stamp
+  try {await initPhysics()} catch {toast('Could not start physics. Please reload.');return}
+  if(!showing||run||id!==stamp) return
+  editor.cancel();editor.selected=''
+  stage.fit()
+  run=createRun(level,editor.build,wind)
+  last=performance.now();accumulator=0;nextNoise=0
+  root.classList.add('running')
+  if(!replay){book.tries[key]=(book.tries[key]||0)+1;persist()}
+  audio.play('clack')
+  timer(run.frame());update()
+}
+function frame(now:number){
+  requestAnimationFrame(frame)
+  const dt=now-last
+  last=now
+  if(!showing) return
+  if(run && !finished && !pause && !panel.open){
+    const quantum=1000/60
+    accumulator=Math.min(accumulator+Math.max(0,dt),quantum*4)
+    let f=run.frame()
+    while(accumulator>=quantum-.0001 && f.status==='running'){
+      accumulator-=quantum
+      f=run.step()
+      for(const impact of f.impacts){
+        if(impact.sound==='clack'||impact.sound==='thud'){
+          if(f.step<nextNoise)continue
+          nextNoise=f.step+5; stage.burst(impact,'dust')
+        }
+        audio.play(impact.sound)
+      }
+      if(f.step===1||f.step===level.powerAfter){
+        audio.blowing((level.power||f.step===level.powerAfter)&&editor.items.some(p=>p.kind==='fan'))
+      }
+    }
+    stage.sync(editor,f)
+    timer(f)
+    if(level.goal && (f.step>=24 && !snap || f.step>=90 && f.step<94 && f.status==='running')) snap=stage.snapshot()
+    if(f.status!=='running') finish(f)
+  }
+  stage.paint(dt,run?undefined:editor)
+}
+function finish(f:Frame){
+  const ok=f.status==='success',id=stamp
+  finished=true;audio.blowing(false)
+  audio.play(ok?'win':'lose')
+  if(ok&&!replay){win(book,key,score(level,editor.build),today);persist()}
+  if(ok) stage.burst(level.goal!,'confetti')
+  const snapshot=snap||stage.snapshot()
+  void import('./bill').then(m=>m.drawBill(level,editor.build,snapshot,ok)).then(file=>{
+    if(stamp!==id||run?.frame()!==f)return
+    bill=file
+    const b=panel.querySelector<HTMLButtonElement>('[data-do=bill]')
+    if(b) b.disabled=false
+  }).catch(()=>toast('Could not print the bill.'))
+  window.setTimeout(()=>{if(stamp===id&&run?.frame()===f)results(f)},motion.matches?0:580)
+}
+function results(f:Frame){
+  const ok=f.status==='success', s=score(level,editor.build)
+  const tries=book.tries[key]||0
+  const say=ok?{Gali:'That deserves an extra samosa!',Chhat:'Even the kites stopped to watch.',Rasoi:'Just in time for chai!'}:
+    {Gali:'I have more string in the shop.',Chhat:'The wind owes us a favour.',Rasoi:'One biscuit break, then we go again.'}
+  dialog('',`<div id="report">
+    ${ok?stars(s.stars):''}
+    <p>₹${s.rupees} · ${s.count} ${s.count===1?'part':'parts'}${replay?'':` · ${tries} ${tries===1?'try':'tries'}`}</p>
+    ${!ok?`<p>${f.reason}</p>`:`<p>${s.champion?'<strong>Jugaad champion</strong>':`Three stars at ₹${cost(level.solutions.cheap)}`}${s.badge?' · ✦ Pure Jugaad':''}</p>`}
+    ${ok&&today&&!replay?`<p>Daily streak · ${book.streak}</p>`:''}
+    </div><div class="actions">
+    ${btn('reset',replay?'Replay':'Tweak','reset','yellow')}
+    ${ok&&levels.includes(level)&&!replay?btn('next',level===levels.at(-1)?'Levels':'Next','next','red'):''}
+    ${replay==='watch'?btn('beat','Try to beat it','play','red'):''}
+    ${ok&&today&&!replay?btn('daily-share','Share score','share','green'):btn('share','Share link','link')}
+    ${btn('bill','Bill PNG')}
+    </div>`,'result')
+  el('panel-title').innerHTML=`<span class="stamp">${ok?'JUGAAD!':'TRY AGAIN'}</span>`
+  el('report').prepend(speak(level,say[level.world]))
+  panel.querySelector<HTMLButtonElement>('[data-do=bill]')!.disabled=!bill
+}
+function options(){
+  const best=book.best[key]
+  const power=level.power?'Fan power on':level.powerAfter?`Power after ${level.powerAfter/60} s`:'Fan power off'
+  dialog(level.title,`<p>${level.task} ${level.goal?`${level.limit/60} s · ${power}`:''}</p>
+    ${best?`<p>Best ₹${best.rupees} · ${best.count} parts ${stars(best.stars)} ${best.badge?'✦ Pure Jugaad':''}</p>`:''}
+    ${today?`<p>Daily streak · ${book.lastDaily>=today-1?book.streak:0}</p>`:''}
+    <div class="actions">${btn('help','How to play','help','yellow')}${sound(book)}
+    ${btn('share','Share link','share')}
+    ${!run&&!replay?btn('clear','Clear tray','trash'):''}
+    ${btn('back','Leave level','back')}${btn('close','Resume','play','green')}</div>`)
+}
+function help(){
+  dialog('How to play',`<p>Drag scrap onto the stage. Match two dots to nail them for ₹2. Tap two dots apart to tie a ₹3 rope.</p>
+    <p>Tap a joint to cycle nail → hinge ₹4 → rope → band ₹5. Move a piece to detach it. Pinch to zoom and pan.</p>
+    <p>Tab to a part and press Enter. Arrows move it, Shift makes small steps. R rotates, F flips, X selects the next piece. Space runs or resets.</p>
+    <p>J picks an anchor. Use arrows and Enter to connect it. K cycles joints. Ctrl+Z undoes.</p>
+    <p>${editor.part?PARTS[editor.part.kind].line:'The cheapest fix wins. Spend less and use fewer pieces to break ties.'}</p>
+    <div class="actions">${btn('close','Got it','play','yellow')}</div>`)
+}
+async function shareText(daily=false) {
+  const text=daily?dailyText(today,editor.build,book.tries[key]):site+'/'+await encode(level,editor.build,wind)
+  try {
+    if(navigator.share) await navigator.share(daily?{text}:{url:text})
+    else {
+      await navigator.clipboard.writeText(text)
+      panel.close()
+      toast(daily?'Score copied':'Link copied')
+    }
+  } catch (err) {
+    if((err as Error).name==='AbortError')return
+    dialog('Copy to share','<p><textarea aria-label="Copy to share" readonly></textarea></p>')
+    const input=panel.querySelector('textarea')!
+    input.value=text;input.select()
+  }
+}
+async function sendBill(){
+  if(!bill)return
+  const files=[bill]
+  if(navigator.canShare?.({files})){
+    try {await navigator.share({files});return} catch(err){if((err as Error).name==='AbortError') return}
+  }
+  const a=document.createElement('a')
+  a.download=bill.name;a.href=URL.createObjectURL(bill);a.click()
+  window.setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+async function handle(name:string){
+  if(pending)return
+  audio.play('tap')
+  switch(name){
+    case 'play':return wipe(()=>menu(true))
+    case 'daily':return wipe(()=>openLevel(dailyFor(dailies,dayNumber())))
+    case 'sandbox':return wipe(()=>openLevel(sandbox))
+    case 'next':return wipe(()=>{
+      const next=levels[levels.indexOf(level)+1]
+      if(next)return openLevel(next)
+      menu(true)
+    })
+    case 'back':return wipe(()=>menu(!picking && showing && levels.includes(level) && !replay))
+    case 'close':panel.close();return
+    case 'help':help();return
+    case 'about':dialog('About Jugaad',`<p>Jugaad means finding a clever fix with whatever you have to hand. It might be a bit of string, a spare wheel and an idea that makes the neighbours stop to watch.</p><p>By Kishan · made with GPT-6.3 Astra in Codex.</p><p>Paper art and sound made in code with PixiJS, Rapier 2D and Web Audio.</p><p><a href="https://github.com/Kishanr7/jugaad/issues" target="_blank" rel="noopener noreferrer">Leave feedback on GitHub</a></p>`);return
+    case 'sound':
+      book.muted=!book.muted;audio.mute(book.muted);persist()
+      for(const b of document.querySelectorAll('[data-do=sound]'))b.outerHTML=sound(book)
+      return
+    case 'menu':if(run&&finished)results(run.frame());else options();return
+    case 'share':return shareText()
+    case 'daily-share':return shareText(true)
+    case 'bill':return sendBill()
+    case 'fit':stage.fit();update();return
+    case 'reset':reset();return
+    case 'run':if(replay)replayMenu();else await chalo();return
+    case 'watch':await chalo();return
+    case 'beat':
+      panel.close()
+      return openLevel(level,editor.build,undefined,wind)
+  }
+  if(name.startsWith('level-')) return wipe(()=>openLevel(levels.find(l=>l.id===name.slice(6))!))
+  if(!showing||run||replay)return
+  switch(name){
+    case 'wind':wind=book.wind=!wind;persist();update();toast(wind?'Wind blowing right':'Wind off');return
+    case 'rain':stage.rain=book.rain=!stage.rain;persist();update();return
+    case 'rotate':return // handled by the drag handle
+    case 'flip':case 'delete':editor.modify(name);break
+    case 'undo':case 'redo':editor.undo(name==='redo');break
+    case 'clear':editor.selected='';editor.commit(empty());panel.close();break
+    default:return
+  }
+  update('edit')
+}
+
+window.addEventListener('pointerdown',()=>audio.unlock(),{capture:true})
+window.addEventListener('keydown',ev=>{
+  audio.unlock()
+  if(ev.code==='Space'&&showing&&!panel.open&&!ev.repeat){
+    ev.preventDefault()
+    void handle(run?'reset':'run')
+  }
+})
+document.addEventListener('click',ev=>{
+  const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-do]')
+  if(b) void handle(b.dataset.do!)
+})
+window.addEventListener('resize',()=>{if(showing){stage.resize();update()}})
+root.addEventListener('pointermove',ev=>{
+  if(motion.matches || !root.classList.contains('home'))return
+  root.style.setProperty('--dx',(ev.clientX/innerWidth-.5)*18+'px')
+  root.style.setProperty('--dy',(ev.clientY/innerHeight-.5)*10+'px')
+})
+async function shared(){
+  if(!location.hash.startsWith('#c='))return
+  try {
+    const data=await decode(location.hash,all,sandbox)
+    await openLevel(data.level,data.build,data.stale?'stale':'watch',data.wind)
+  } catch {toast('This shared build cannot be opened.')}
+}
+window.addEventListener('hashchange',()=>void shared())
+paper()
+home(book)
+audio.world('Gali')
+requestAnimationFrame(frame)
+void shared()
+
+if(import.meta.env.MODE==='e2e'){
+  Object.assign(window,{qa:{
+    hashes:async()=>{await initPhysics();return (await import('./sim/golden')).checkHashes()},
+    load:async(id:string,solution?:'obvious'|'cheap')=>{
+      panel.close()
+      const l=all.find(l=>l.id===id)!
+      await openLevel(l,solution?l.solutions[solution]:empty())
+      await initPhysics()
+      stage.paint(0)
+    },
+    at:(steps:number)=>{
+      stop();pause=true
+      run=createRun(level,editor.build,wind)
+      for(let i=0;i<steps;i++)run.step()
+      root.classList.add('running')
+      timer(run.frame());update();stage.paint(0)
+      return run.frame().status
+    },
+    current:()=>editor.build,
+    link:()=>encode(level,editor.build,wind)
+  }})
+}

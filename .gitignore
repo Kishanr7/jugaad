@@ -7,3 +7,5 @@ screenshots/
 *.local
 *.tsbuildinfo
 .DS_Store
+debug.log
+.e2e/

@@ -18,6 +18,7 @@ export class Editor {
   future: Build[]=[]
   selected=''
   start?:Dot
+  cursor?:Dot
   draft?:Part
   snap?:Joint
   constructor(public level:Level, public build:Build, private notify:(text:string)=>void){}
@@ -80,7 +81,7 @@ export class Editor {
       if(distance(p,{x,y})>.01) this.snap=undefined
     }
   }
-  cancel(){ this.snap=this.draft=this.start=undefined }
+  cancel(){ this.snap=this.draft=this.start=this.cursor=undefined }
   commit(next:Build){
     this.cancel()
     if(!legal(this.level,next)){this.notify(next.joints.length>280?'Too many joints':'Over budget!');return false}

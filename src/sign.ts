@@ -60,7 +60,7 @@ export function paper(){
   let seed=118
   const rnd=()=> (seed=seed*48271%2147483647)/2147483647
   for(let i=0;i<23500;i++){
-    c.fillStyle=i%2?'#fffad343':'#4c21151f'
+    c.fillStyle=i%2?'#fffad320':'#4c211511'
     c.fillRect(rnd()*220,rnd()*220,i%35 ? 1 : 6,1)
   }
   document.documentElement.style.setProperty('--grain',`url(${cv.toDataURL()})`)
