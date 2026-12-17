@@ -115,8 +115,12 @@ export function hint(l:Level,step:'hint'|'more-hint'|'sketch'='hint',tracing=fal
 export function partsGuide(l:Level){
   const kinds=[...new Set([...l.fixtures.map(p=>p.kind),...Object.keys(l.stock) as Kind[]])]
   const cards=kinds.map(k=>{
-    const p=PARTS[k],role=l.fixtures.find(f=>f.kind===k)
-    const label=role?.id===l.goal?.target?'Cargo':role?.fixed?'Fixed':('₹'+p.price)
+    const p=PARTS[k],fixtures=l.fixtures.filter(f=>f.kind===k)
+    const labels=[]
+    if(fixtures.some(f=>f.id===l.goal?.target))labels.push('Cargo')
+    if(fixtures.some(f=>f.fixed))labels.push('Fixed')
+    if(l.stock[k])labels.push('₹'+p.price)
+    const label=labels.join(' · ')||'On the board'
     return `<article><div><strong>${p.name}</strong> · ${label} · ${p.mass} kg<p>${pieceTip(k,l)}</p></div></article>`
   }).join('')
   const ties=(Object.keys(joints) as JointKind[]).map(k=>`<article><i class="${k}"></i><div><strong>${jointName(k)}</strong><p>${joints[k]}</p></div></article>`).join('')

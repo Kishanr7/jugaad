@@ -47,6 +47,7 @@ test('a failed bridge replays the miss at half speed without charging a try',asy
   const button=(name:string)=>page.getByRole('button',{name,exact:true})
   await button('Chalo!').click()
   await expect(button('See miss')).toBeVisible({timeout:35000})
+  await expect(page.getByRole('dialog').getByRole('button',{name:'Hint'})).toBeVisible()
   await button('See miss').click()
   await expect(button('Normal speed')).toBeVisible()
   await expect(button('Resume')).toBeVisible({timeout:12000})

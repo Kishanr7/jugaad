@@ -347,6 +347,7 @@ function results(f:Frame){
     </div><div class="actions">
     ${btn('reset',replay?'Replay':'Tweak','reset','yellow')}
     ${highlight && highlight.step>0?btn('miss','See miss','rewind'):btn('rewind','Review','rewind')}
+    ${!ok&&!replay?btn('retry-hint',today?'Guide':'Hint','bulb','yellow'):''}
     ${ok&&levels.includes(level)&&!replay?btn('next',level===levels.at(-1)?'Levels':'Next','next','red'):''}
     ${replay==='watch'?btn('beat','Try to beat it','play','red'):''}
     ${ok&&today&&!replay?btn('daily-share','Share score','share','green'):btn('share','Share link','link')}
@@ -371,7 +372,9 @@ function options(){
     ${btn('back','Leave level','back')}${btn('close','Resume','play','green')}</div>`)
 }
 function help(){
-  dialog('How to play',`<p>Drag scrap onto the stage. Match two dots to nail them for ₹2. Tap two dots apart to tie a ₹3 rope.</p>
+  dialog('How to play',`${level.goal?`<p><strong>${level.task}</strong> Look for the piece with yellow rays and the green target. Tap the bulb for a first move.</p>`:''}
+    <p>Hover over a part or press and hold it to learn what it does. Drag it onto the stage to use it.</p>
+    <p>Match two dots to nail them for ₹2. Tap two dots apart to tie a ₹3 rope.</p>
     <p>Tap a joint to cycle nail → hinge ₹4 → rope → band ₹5. Drag to move a build. Use Join to connect dots, or untie a joint. Pinch to zoom and pan.</p>
     <p>Tab to a part and press Enter. Arrows move it, Shift makes small steps. R rotates, F flips, X selects the next piece. Space runs or resets.</p>
     <p>J picks an anchor. Use arrows and Enter to connect it. K cycles joints. Ctrl+Z undoes.</p>
@@ -490,6 +493,12 @@ async function handle(name:string){
       root.classList.toggle('bottom',book.bottomTray)
       persist();panel.close();stage.resize();update();return
     case 'reset':reset();return
+    case 'retry-hint':
+      if(level.goal&&!replay){
+        reset()
+        hint(level,'hint',stage.tracing)
+      }
+      return
     case 'miss':{
       if(!level.goal||!tape||!finished)return
       const moment=tape.highlight(level.goal).step
