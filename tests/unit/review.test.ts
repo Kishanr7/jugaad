@@ -33,3 +33,16 @@ test('sandbox reuses the oldest slots and clamps the playhead',()=>{
     expect(tape.seek(2222).step).toBe(2000)
   }finally{r.free()}
 })
+test('the highlight finds the best pass without moving the playhead',()=>{
+  const level=levels.find(l=>l.id==='gali2')!
+  const run=createRun(level,level.solutions.cheap)
+  try{
+    const r=new Review(run)
+    while(r.view.status==='running')r.next()
+    const end=r.view
+    r.seek(0)
+    expect(r.highlight(level.goal!)).toBe(end)
+    expect(r.highlight({...level.goal!,x:end.poses[level.goal!.target].x})).toBe(end)
+    expect(r.cursor).toBe(0)
+  }finally{run.free()}
+})

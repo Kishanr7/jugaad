@@ -1,7 +1,7 @@
 import './style.css'
 import './bench.css'
 import { levels, dailies } from './levels'
-import { cost, PARTS } from './parts'
+import { cost, JOINTS, PARTS } from './parts'
 import { dailyFor, dailyText, dayNumber, empty, load, sandbox, save, score, site, win } from './progress'
 import { encode, decode } from './links'
 import { controls, type Change } from './input'
@@ -35,6 +35,7 @@ let pause=false, picking=false, showing=false, pending=false, finished=false
 let bill:File|undefined, snap:HTMLCanvasElement|undefined
 let recording:AbortController|undefined
 let tape:Review|undefined, slow=false
+let pauseAt=Infinity
 let trick='', trickStep=0
 let last=0,accumulator=0,nextNoise=0
 const action=(name:string)=>root.querySelector<HTMLButtonElement>(`[data-do="${name}"]`)!
@@ -50,7 +51,7 @@ function stop(){
   recording?.abort()
   recording=undefined
   run?.free()
-  tape=undefined;run=undefined; finished=false; pause=false;slow=false
+  tape=undefined;run=undefined; finished=false; pause=false;slow=false;pauseAt=Infinity
   snap=bill=undefined; audio.blowing(false)
 }
 function leave(keepHash=false){
@@ -152,7 +153,14 @@ function update(what:Change='view'){
   el('camera').hidden=stage.zoom===1||stage.tracking
   action('track')?.setAttribute('aria-pressed',String(stage.tracking))
   el('tip').textContent=level.id==='gali1'&&!run&&!replay&&!book.best[key]?
-    !b.parts.length?'Drag the plank here':!b.joints.length?'Touch the dots to nail it':'₹2 nail added · Press Chalo!':''
+    !b.parts.length?'Drag the plank here':!b.joints.length?'Touch the dots to nail it':'Joined! Press Chalo!':''
+  if(level.id==='gali1'){
+    const joint=b.joints[0]
+    const note=b.parts.length===1&&b.parts[0].kind==='plank'&&b.joints.length===1
+    root.querySelector('.mission span')!.textContent=note
+      ? `₹${PARTS.plank.price} plank + ₹${JOINTS[joint.kind]} ${joint.kind} = ₹${cost(b)}`
+      : level.task
+  }
   if(!level.goal && !e.draft){
     const ids=new Set(b.parts.map(p=>p.id))
     const idea=inventions.find(m=>m.build.parts.filter(p=>ids.has(p.id)).length>=m.build.parts.length*.7)
@@ -208,6 +216,7 @@ function playState(stopped:boolean){
 }
 function seek(step:number,stopped=true) {
   if(!tape||recording)return
+  pauseAt=Infinity
   const f=tape.seek(step)
   if(trickStep>f.step){trickStep=0;el('payoff').replaceChildren()}
   nextNoise=f.step
@@ -265,7 +274,7 @@ function frame(now:number){
     accumulator=Math.min(accumulator+Math.max(0,dt),quantum*4)
     let f=tape.view
     const before=f.step
-    while(accumulator>=quantum-.0001 && f.status==='running'){
+    while(accumulator>=quantum-.0001 && f.status==='running' && f.step<pauseAt){
       accumulator-=quantum
       f=tape.next()
       if(trick)payoff(f)
@@ -282,9 +291,11 @@ function frame(now:number){
     }
     if(f.step!==before){
       stage.sync(editor,f)
-      timer(f)
+      if(Math.floor(f.step/4)!==Math.floor(before/4) || f.status!=='running')timer(f)
       if(!finished && level.goal && ((before<30 && f.step>=30) || (before<130 && f.step>=130))) snap=stage.snapshot()
-      if(f.status!=='running'){
+      if(f.step>=pauseAt){
+        pauseAt=Infinity;playState(true);timer(f)
+      }else if(f.status!=='running'){
         playState(true)
         if(!finished)finish(f)
       }
@@ -317,14 +328,19 @@ function finish(f:Frame){
 function results(f:Frame){
   const ok=f.status==='success', s=score(level,editor.build)
   const tries=book.tries[key]||0
+  const highlight=!ok && level.goal?tape?.highlight(level.goal):undefined
+  const held=highlight?.held
+  const miss=held&&level.goal?.holdSteps
+    ? `Held for ${(Math.floor(held/6)/10).toFixed(1)} s. Aim for ${level.goal.holdSteps/60} s.`
+    : f.reason
   dialog('',`<div id="report">
     ${ok?stars(s.stars):''}
     <p>${newBest?'<strong>New best!</strong> ':''}₹${s.rupees} · ${s.count} ${s.count===1?'part':'parts'}${replay?'':` · ${tries} ${tries===1?'try':'tries'}`}</p>
-    ${!ok?`<p>${f.reason}</p>`:`<p>${s.champion?'<strong>Jugaad champion</strong>':`Three stars at ₹${cost(level.solutions.cheap)}`}${s.badge?' · ✦ Pure Jugaad':''}</p>`}
+    ${!ok?`<p>${miss}</p>`:`<p>${s.champion?'<strong>Jugaad champion</strong>':`Three stars at ₹${cost(level.solutions.cheap)}`}${s.badge?' · ✦ Pure Jugaad':''}</p>`}
     ${ok&&today&&!replay?`<p>Daily streak · ${book.streak}</p>`:''}
     </div><div class="actions">
     ${btn('reset',replay?'Replay':'Tweak','reset','yellow')}
-    ${btn('rewind','Review','rewind')}
+    ${highlight && highlight.step>0?btn('miss','See miss','rewind'):btn('rewind','Review','rewind')}
     ${ok&&levels.includes(level)&&!replay?btn('next',level===levels.at(-1)?'Levels':'Next','next','red'):''}
     ${replay==='watch'?btn('beat','Try to beat it','play','red'):''}
     ${ok&&today&&!replay?btn('daily-share','Share score','share','green'):btn('share','Share link','link')}
@@ -468,10 +484,17 @@ async function handle(name:string){
       root.classList.toggle('bottom',book.bottomTray)
       persist();panel.close();stage.resize();update();return
     case 'reset':reset();return
+    case 'miss':{
+      if(!level.goal||!tape||!finished)return
+      const moment=tape.highlight(level.goal).step
+      panel.close();rate(true);seek(moment-75,false)
+      pauseAt=moment+30
+      return
+    }
     case 'rewind':panel.close();seek(0,false);return
     case 'pause':
       if(tape?.view.status!=='running')seek(0,false)
-      else playState(!pause)
+      else {playState(!pause);if(tape)timer(tape.view)}
       return
     case 'speed':rate(!slow);return
     case 'run':if(replay)replayMenu();else await chalo();return

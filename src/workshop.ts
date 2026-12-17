@@ -25,12 +25,14 @@ function drawing(l:Level,b:Build){
   const parts=new Map<string,Part>()
   for(const p of [...l.fixtures,...b.parts]){
     parts.set(p.id,p)
-    place(p,partArt(p.kind),PARTS[p.kind].w,PARTS[p.kind].h)
+    place(p,partArt(p.kind,0,false,l.world),PARTS[p.kind].w,PARTS[p.kind].h)
   }
   for(const j of b.joints){
     const a=anchor(parts.get(j.a)!,j.ai),z=anchor(parts.get(j.b)!,j.bi)
-    c.strokeStyle='#472817';c.lineWidth=6;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(z.x,z.y);c.stroke()
-    c.beginPath();c.arc((a.x+z.x)/2,(a.y+z.y)/2,10,0,7);c.fillStyle='#ffbb23';c.fill();c.stroke()
+    const colour={rope:'#eec07e',band:'#ff7b72',nail:'#ffbb23',hinge:'#58dbca'}[j.kind]
+    c.strokeStyle='#472817';c.lineWidth=11;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(z.x,z.y);c.stroke()
+    c.strokeStyle=colour;c.lineWidth=5;c.stroke()
+    c.strokeStyle='#472817';c.beginPath();c.arc((a.x+z.x)/2,(a.y+z.y)/2,11,0,7);c.fillStyle=colour;c.fill();c.stroke()
   }
   return cv
 }
@@ -46,7 +48,7 @@ const tips:Record<string,string[]>={
     'Lay a plank across the gap. When its left end touches the brick, look for the gold nail.',
     'A marble that lands in the box can still roll straight out. Give it a backstop.',
     'Give the wheel a push from behind. A little breeze or a hungry goat will do.',
-    'The tyre needs a head start. A taut rubber band can pull it towards a distant brick.',
+    'Join the tyre to the brick with a band. Tap the rope knot once to make it stretchy.',
     'Nail a flat bed under the cup. Put wheels on hinges at both ends so the bed stays level. Now find a tailwind.',
     'A balloon can carry two kilos. A tiffin weighs less than that. Join them before lunch gets cold.',
     'An engine wants to turn. Put the centre of a wheel on each side, then tap each nail once for a hinge.',
@@ -55,7 +57,7 @@ const tips:Record<string,string[]>={
     'A bridge doubles as a road. Save enough rupees for something to push the crate across it.'
   ],
   Chhat:[
-    'The bell needs just a touch. A balloon tied to the marble can make it fly.',
+    'The bell needs just a touch. Drop a balloon on the marble to nail them together.',
     'Start at the tiffin and tap a dot on the high brick. A long rope makes a fine pendulum.',
     'A slanted board can turn a fast marble down towards the bucket. Think of a bank shot.',
     'Even a ladoo can sail. Use a canopy to catch the moving air.',
@@ -85,7 +87,10 @@ export function hint(l:Level,shown=false){
     ${shown?'':'<p>Want to peek at one way to build it?</p>'}
     <div class="actions">${shown?'':btn('sketch','Show sketch','help')}${btn('close','Got it','play','yellow')}</div>`,'nudge')
   panel.querySelector('aside')!.append(copy(puppet(l.world)))
-  if(shown)panel.querySelector('.actions')!.before(drawing(l,l.solutions.obvious))
+  // The picture must use the mechanism the neighbour just described.
+  const plan=['gali1','gali4','gali6','gali9','chhat1','chhat2','chhat3','chhat4','chhat6','chhat8','chhat10'].includes(l.id)
+    ? l.solutions.cheap : l.solutions.obvious
+  if(shown)panel.querySelector('.actions')!.before(drawing(l,plan))
 }
 
 export function updatePrice(l:Level,total:number){

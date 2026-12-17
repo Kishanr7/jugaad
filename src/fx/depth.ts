@@ -27,8 +27,10 @@ export class Depth {
   private cargo?:Part
   private back!:Sprite
   private middle!:Sprite
+  private sunset=false
   mount(l:Level,back:Sprite,middle:Sprite){
     this.back=back;this.middle=middle
+    this.sunset=l.world==='Chhat'
     this.cargo=l.fixtures.find(p=>p.id===l.goal?.target)
     this.ground=[{x:600,y:FLOOR,c:1,s:0,half:600,angle:0}]
     for(const p of l.platforms){
@@ -39,18 +41,43 @@ export class Depth {
       this.ground.push({x:p.x+s*p.h/2,y:p.y-c*p.h/2,c,s,half:p.w/2,angle})
     }
   }
+  reset(){
+    this.back.position.set(600,300);this.back.width=1248;this.back.height=620
+    this.middle.position.set(600,300);this.middle.width=1226;this.middle.height=614
+  }
   sync(parts:Part[],sprites:Map<string,Sprite>,offset:Point,zoom:number,reduced:boolean,low:boolean){
     const cargo=this.cargo&&sprites.get(this.cargo.id)
     const dx=cargo?cargo.x-this.cargo!.x:0,dy=cargo?cargo.y-this.cargo!.y:0
     const x=reduced?0:clamp(dx*.035-offset.x*.014/zoom,22)
     const y=reduced?0:clamp(dy*.019-offset.y*.01/zoom,9)
-    this.back.position.set(600+x,300+y)
-    this.middle.position.set(600+.49*x,300+.54*y)
+    if(!low){
+      // Let the two distant sheets travel a shorter distance than the stage.
+      const cx=(600-offset.x)/zoom-600,cy=(300-offset.y)/zoom-300
+      const plane=(s:Sprite,depth:number,w:number,h:number,k:number)=>{
+        const f=reduced?0:depth
+        const scale=1-f*(1-1/zoom)
+        s.width=w*scale;s.height=h*scale
+        s.position.set(600+cx*f+x*k*scale,300+cy*f+y*k*scale)
+      }
+      plane(this.back,.57,1248,620,1)
+      plane(this.middle,.3,1226,614,.49)
+    }
     const texture=this.shadow??=occlusion()
     let used=0
     for(const p of parts){
       const obj=sprites.get(p.id)!
       const {w,h}=PARTS[p.kind]
+      if(this.sunset&&!low){
+        // Let the setting sun throw silhouettes onto the parapet and two side walls.
+        const wall=Math.max(obj.y-393,Math.min(236-obj.x,obj.y-143),Math.min(obj.x-984,obj.y-171))
+        if(wall>0){
+          const cast=this.layer.children[used++] as Sprite || sticker(this.layer,obj.texture,w+20,h+20)
+          cast.visible=true;cast.texture=obj.texture;cast.tint=0x321333
+          cast.scale.copyFrom(obj.scale);cast.rotation=obj.rotation
+          cast.position.set(obj.x+clamp((obj.x-758)*.026,16),obj.y+9)
+          cast.alpha=.33*Math.min(1,wall/55)
+        }
+      }
       const disc=round.has(p.kind)
       let distance=106,width=0,along=0,plane:Surface|undefined
       for(const surface of this.ground){
@@ -72,7 +99,7 @@ export class Depth {
       if(!plane) continue
       const {x,y,c,s,angle}=plane
       const shade=this.layer.children[used++] as Sprite || sticker(this.layer,texture,1,1)
-      shade.visible=true;shade.rotation=angle
+      shade.visible=true;shade.texture=texture;shade.tint=0xffffff;shade.rotation=angle
       shade.position.set(x+c*along-s*3,y+s*along+c*3)
       shade.width=width;shade.height=Math.min(26,12+width*.065+distance*.05)
       shade.alpha=(1-distance/106)**1.5*.77

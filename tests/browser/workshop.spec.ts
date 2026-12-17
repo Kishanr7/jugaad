@@ -41,6 +41,18 @@ test('campaign sketches are optional, daily puzzles remain private',async({page}
   await page.evaluate(()=>window.qa.load('daily1'))
   await expect(page.getByRole('button',{name:'Hint'})).toHaveCount(0)
 })
+test('a failed bridge replays the miss at half speed without charging a try',async({page})=>{
+  await page.goto(process.env.JUGAAD_PREVIEW!)
+  await page.evaluate(()=>window.qa.load('gali1'))
+  const button=(name:string)=>page.getByRole('button',{name,exact:true})
+  await button('Chalo!').click()
+  await expect(button('See miss')).toBeVisible({timeout:35000})
+  await button('See miss').click()
+  await expect(button('Normal speed')).toBeVisible()
+  await expect(button('Resume')).toBeVisible({timeout:12000})
+  await button('Reset').click()
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jugaad.1')!).tries.gali1)).toBe(1)
+})
 test('sandbox machines remain editable, undo restores a hand-built toy',async({page})=>{
   await page.goto(process.env.JUGAAD_PREVIEW!)
   await page.setViewportSize({width:844,height:390})

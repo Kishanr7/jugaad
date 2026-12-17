@@ -17,9 +17,15 @@ npm ci
 npm run dev
 ```
 
-On a phone, turn to landscape. Tap a tray item or drag it into the scene. Touch two anchors to auto-nail, tap two distant dots to tie a rope, or tap an existing joint to cycle its type. Move a piece to detach it. Pinch to zoom and pan. Reset restores your build.
+On a phone, turn to landscape. Tap a tray item or drag it into the scene. Wide phones put the tray on the right to make room for the stage. **Options → Move tray down** puts it along the bottom. Pinch to zoom and pan.
 
-On desktop, use Tab and Enter to add a part, X to change selection, arrows to move, Shift for fine steps, R to rotate, F to flip, and Delete to remove. Use J, arrows and Enter to connect anchors. K cycles a joint. Ctrl+Z and Ctrl+Y undo and redo. Space runs or resets.
+Line up two dots to nail the pieces together. Drag the assembly to move it, or drag the rotate handle to pivot it. **Join** lets you pick a rope or rubber band. Tap a joint to change its type or untie it. A lamp in each campaign puzzle offers a hint and an optional sketch.
+
+Press **Chalo!** and try following the cargo. Pause, scrub, rewind or play at half speed. **Review** replays a win. **See miss** revisits the closest approach, longest hold or spill. These replays use the recorded frames and cost no tries. Reset returns to the editor. **Options → Restore best** retrieves your lowest-cost successful machine. Undo gets your last edit back.
+
+In **Sandbox → Ideas**, try catching a ladoo with a flying bucket, loading a train with falling marbles or delivering lunch by balloon. Each machine is editable. Undo after opening a machine to recover your previous build.
+
+On desktop, use Tab and Enter to add a part, X to change selection, arrows to move, Shift for fine steps, R or Shift+R to rotate, F to flip, and Delete to remove. Alt-drag moves one piece while keeping its ropes and bands. Use J, arrows and Enter to connect anchors. K cycles joints. Ctrl+Z and Ctrl+Y undo and redo. Space runs or resets.
 
 ## Verify
 

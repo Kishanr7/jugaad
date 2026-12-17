@@ -28,6 +28,7 @@ function dotArt(kind:keyof typeof dotColours) {
 export class Stage {
   private app=new Application()
   private board=new Container()
+  private scenery=new Container()
   private props=new Container()
   private links=new Graphics()
   private pins=new Container()
@@ -69,7 +70,7 @@ export class Stage {
     return this
   }
   resize(){
-    const resolution=Math.max(.4,Math.min(this.low?1.15:2,this.scale*dpr))
+    const resolution=Math.max(.4,Math.min(this.low?1:2,this.scale*dpr*(this.low?.83:1)))
     if(Math.abs(resolution-this.renderedScale)<.005) return
     this.renderedScale=resolution
     this.app.renderer.resize(1200,600,resolution)
@@ -81,6 +82,12 @@ export class Stage {
     layer.addChild(s)
     return s
   }
+  private flatten(){
+    // On a slow renderer, composite the static set once, keeping moving pieces separate.
+    this.depth.reset()
+    this.scenery.cacheAsTexture({resolution:Math.max(.6,Math.min(1.1,this.scale*dpr)),antialias:false})
+    this.dirty=true
+  }
   mount(host:HTMLElement,l:Level) {
     this.host=host
     this.target=l.goal?.target||''
@@ -90,27 +97,32 @@ export class Stage {
     this.scraps.clear()
     this.trace.clear()
     this.wobble=''; this.ticks=0
+    this.scenery.destroy({children:true})
+    this.scenery=new Container()
     this.board.removeChildren().forEach(s=>{
       if(![this.props,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.depth.layer].includes(s as Container)) s.destroy()
     })
     this.props.removeChildren().forEach(s=>s.destroy())
     this.sprites.clear();this.guide=undefined
+    this.board.addChild(this.scenery)
+    const sheet=(tex:Texture,w:number,h:number,x=600,y=300)=>this.sprite(tex,w,h,x,y,this.scenery)
     this.depth.mount(l,
-      this.sprite(Texture.from(background(l.world,'back')),1248,620,600,300),
-      this.sprite(Texture.from(background(l.world,'middle')),1226,614,600,300))
-    this.sprite(Texture.from(background(l.world,'near')),1200,600,600,300)
+      sheet(Texture.from(background(l.world,'back')),1248,620),
+      sheet(Texture.from(background(l.world,'middle')),1226,614))
+    sheet(Texture.from(background(l.world,'near')),1200,600)
     this.trestle?.destroy(true)
     this.trestle=undefined
     if(l.world==='Chhat'){
       this.trestle=Texture.from(trestleArt(l.world,l.platforms),true)
-      this.sprite(this.trestle,1200,600,600,300)
+      sheet(this.trestle,1200,600)
     }
-    const veil=this.sprite(Texture.WHITE,1200,550,600,275)
+    const veil=sheet(Texture.WHITE,1200,550,600,275)
     veil.tint=0xffedbf; veil.alpha=l.world==='Chhat'?.075:.18
     for(const p of l.platforms)
-      this.sprite(Texture.from(supportArt(l.world,p.w,p.h)),p.w+48,p.h+128,p.x,p.y).rotation=(p.rot||0)*rad
+      sheet(Texture.from(supportArt(l.world,p.w,p.h)),p.w+48,p.h+128,p.x,p.y).rotation=(p.rot||0)*rad
     for(const p of l.platforms)
-      this.sprite(Texture.from(platformArt(p.w,p.h)),p.w+20,p.h+20,p.x,p.y).rotation=(p.rot||0)*rad
+      sheet(Texture.from(platformArt(p.w,p.h)),p.w+20,p.h+20,p.x,p.y).rotation=(p.rot||0)*rad
+    if(this.low)this.flatten()
     this.board.addChild(this.depth.layer)
     const cargo=l.fixtures.find(p=>p.id===l.goal?.target)
     this.goal=l.goal && cargo?new GoalSign(this.board,l.goal,cargo):undefined
@@ -253,7 +265,7 @@ export class Stage {
   paint(ms:number,edit?:Editor){
     if(ms>24 && ms<220) this.badFrames+=2
     else this.badFrames=Math.max(0,this.badFrames-1)
-    if(this.badFrames>=18 && !this.low){this.low=true;this.resize()}
+    if(this.badFrames>=18 && !this.low){this.low=true;this.resize();this.flatten()}
     if(this.goal){
       const now=performance.now(),still=this.low||reduced.matches
       if(this.dirty || (!still && now-this.lastIdle>=1000/24)){
