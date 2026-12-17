@@ -313,7 +313,7 @@ function options(){
 }
 function help(){
   dialog('How to play',`<p>Drag scrap onto the stage. Match two dots to nail them for ₹2. Tap two dots apart to tie a ₹3 rope.</p>
-    <p>Tap a joint to cycle nail → hinge ₹4 → rope → band ₹5. Move a piece to detach it. Pinch to zoom and pan.</p>
+    <p>Tap a joint to cycle nail → hinge ₹4 → rope → band ₹5. Drag to move a build. Use Join to connect dots, or untie a joint. Pinch to zoom and pan.</p>
     <p>Tab to a part and press Enter. Arrows move it, Shift makes small steps. R rotates, F flips, X selects the next piece. Space runs or resets.</p>
     <p>J picks an anchor. Use arrows and Enter to connect it. K cycles joints. Ctrl+Z undoes.</p>
     <p>${editor.part?PARTS[editor.part.kind].line:'The cheapest fix wins. Spend less and use fewer pieces to break ties.'}</p>
@@ -372,10 +372,34 @@ async function clip(){
     }
   }
 }
+let joke=0
+function parade(){
+  const cart=root.querySelector<HTMLElement>('.invention')!
+  const mascot=root.querySelector<HTMLElement>('.mascot')!
+  if(mascot.querySelector('q'))return
+  const q=document.createElement('q')
+  const lines=['Is that my lunch?','Will push for coriander.','I asked for a light lunch.','Two wheels, three meals!']
+  q.textContent=lines[joke++%lines.length]
+  mascot.append(q)
+  audio.play('bleat')
+  window.setTimeout(()=>q.remove(),2400)
+  if(motion.matches)return
+  const dx=Math.min(innerWidth*.125,cart.offsetWidth*.42)
+  const roll=[0,.9,1,.97,.99,.1,0]
+  const opts={duration:2100,easing:'ease-in-out'}
+  cart.animate(roll.map(d=>({transform:`translateX(${d*dx}px) rotate(-3deg)`})),opts)
+  for(const wheel of cart.querySelectorAll<HTMLElement>('.wheel,.tyre')){
+    const angle=dx/(wheel.offsetWidth*.395)
+    wheel.animate(roll.map(d=>({rotate:`${d*angle}rad`})),opts)
+  }
+  cart.querySelector('.tiffin')!.animate([{rotate:'0deg'},{rotate:'-12deg'},{rotate:'5deg'},{rotate:'0deg'}],{duration:800})
+  mascot.querySelector('.goat')!.animate([{rotate:'0deg'},{rotate:'-6deg'},{rotate:'4deg'},{rotate:'0deg'}],{duration:450,iterations:2})
+}
 async function handle(name:string){
   if(pending || (recording && name!=='reset' && name!=='back'))return
   audio.play('tap')
   switch(name){
+    case 'parade':parade();return
     case 'play':return wipe(()=>menu(true))
     case 'daily':return wipe(()=>openLevel(dailyFor(dailies,dayNumber())))
     case 'sandbox':return wipe(()=>openLevel(sandbox))

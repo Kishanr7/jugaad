@@ -1,4 +1,4 @@
-import {background, partArt, puppet} from './art'
+import {background, lantern, partArt, puppet} from './art'
 import {logo} from './sign'
 import {btn,tool,icon} from './icons'
 import type {Kind,Level,WorldName} from './types'
@@ -31,13 +31,29 @@ export function home(book:RecordBook) {
     <h1 aria-label="Jugaad"></h1>
     <nav aria-label="Main menu">${btn('play','Play','play','red hero')}
     <div>${btn('daily','Daily Jugaad','daily','yellow')}${btn('sandbox','Sandbox','sandbox','green')}</div></nav>
-    <div class="invention" aria-hidden="true"></div><div class="mascot"></div>`
+    <button class="invention" data-do="parade" aria-label="Roll the lunch cart"></button>
+    <button class="mascot" data-do="parade" aria-label="Say hello to the goat"></button>`
   const set=el('set')
-  set.append(copy(background('Gali','far'),'sky'),copy(background('Gali','near'),'street'))
+  set.append(background('Gali','back'),background('Gali','middle'),background('Gali','near'),lantern())
   root.querySelector('h1')!.append(logo())
   const pile=root.querySelector('.invention')!
-  for(const k of ['wheel','tyre','plank','tiffin','balloon','balloon'] as Kind[]) pile.append(copy(partArt(k),k))
-  root.querySelector('.mascot')!.append(copy(partArt('goat'),'goat'),copy(partArt('fan'),'fan'))
+  for(const k of ['wheel','tyre','plank','tiffin','balloon','balloon'] as Kind[]) pile.append(copy(partArt(k,0,true),k))
+  const mascot=root.querySelector('.mascot')!
+  mascot.append(copy(partArt('goat',0,true),'goat'))
+  const blade=copy(partArt('fan',0,true),'fan')
+  mascot.append(blade)
+  const calm=matchMedia('(prefers-reduced-motion: reduce)')
+  let phase=0,prev=0
+  function spin(time:number){
+    if(!blade.isConnected)return
+    if(!calm.matches && time-prev>65){
+      const c=blade.getContext('2d')!
+      c.globalCompositeOperation='copy';c.drawImage(partArt('fan',++phase,true),0,0)
+      prev=time
+    }
+    requestAnimationFrame(spin)
+  }
+  requestAnimationFrame(spin)
 }
 export function boxes(book:RecordBook,levels:Level[]) {
   root.className='pick'
