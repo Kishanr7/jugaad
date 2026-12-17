@@ -34,6 +34,14 @@ test('load level one, run its reference solution and save the bill',async({page}
   const download=page.waitForEvent('download',{timeout:4000})
   await page.getByRole('button',{name:'Bill PNG'}).click()
   expect((await download).suggestedFilename()).toBe('jugaad-gali1.png')
+  const clip=page.getByRole('button',{name:'Save clip'})
+  if(await clip.isVisible()){
+    const saved=page.waitForEvent('download',{timeout:15000})
+    await clip.click()
+    const file=await saved
+    expect(file.suggestedFilename()).toMatch(/\.(webm|mp4)$/)
+    expect(await file.failure()).toBeNull()
+  }
   await page.getByRole('button',{name:'Tweak'}).click()
   expect(await page.evaluate(()=>window.qa.current())).toEqual(levels[0].solutions.cheap)
 })
@@ -79,17 +87,19 @@ test('keyboard build and landscape sandbox',async({page,browserName})=>{
   expect(await page.evaluate(()=>window.qa.current())).toEqual(build)
 })
 test('every puzzle at edit time and exactly 180 physics steps',async({page,browserName})=>{
-  test.skip(browserName!=='chromium','Capture the image set once')
+  const phone=browserName==='webkit'
+  const dir=phone?screens+'phone/':screens
+  if(phone)await page.setViewportSize({width:844,height:390})
   test.setTimeout(150000)
   for(const level of [...levels,...dailies]){
     await page.evaluate(id=>window.qa.load(id,'cheap'),level.id)
-    await page.screenshot({path:screens+level.id+'-start.png'})
+    await expect(page.locator('#stage>canvas')).toBeInViewport({ratio:.99})
+    await page.screenshot({path:dir+level.id+'-start.png'})
     await page.evaluate(()=>window.qa.at(180))
-    await page.screenshot({path:screens+level.id+'-3s.png'})
+    await page.screenshot({path:dir+level.id+'-3s.png'})
   }
 })
-test('measure delivered frame rate with the fan cart running',async({page,browserName})=>{
-  test.skip(browserName!=='chromium','One desktop profile')
+test('measure delivered frame rate with the fan cart running',async({page})=>{
   await page.setViewportSize({width:844,height:390})
   await page.emulateMedia({reducedMotion:'no-preference'})
   await page.evaluate(()=>window.qa.load('gali5','obvious'))

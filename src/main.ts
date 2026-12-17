@@ -5,6 +5,7 @@ import { dailyFor, dailyText, dayNumber, empty, load, sandbox, save, score, site
 import { encode, decode } from './links'
 import { controls, type Change } from './input'
 import { Editor } from './editor'
+import { canRecord, recordClip } from './clip'
 import { Soundscape } from './audio'
 import { paper } from './sign'
 import { btn } from './icons'
@@ -27,6 +28,7 @@ let replay:'watch'|'stale'|undefined
 let wind=false, key='', today=0, stamp=0
 let pause=false, picking=false, showing=false, pending=false, finished=false
 let bill:File|undefined, snap:HTMLCanvasElement|undefined
+let recording:AbortController|undefined
 let last=0,accumulator=0,nextNoise=0
 const action=(name:string)=>root.querySelector<HTMLButtonElement>(`[data-do="${name}"]`)!
 let toastId=0
@@ -38,17 +40,19 @@ function toast(text:string){
 }
 function persist(){ if(!save(book)) toast('Storage is full. Progress is in memory only.') }
 function stop(){
+  recording?.abort()
+  recording=undefined
   run?.free()
   run=undefined; finished=false; pause=false
   snap=bill=undefined; audio.blowing(false)
 }
-function leave(){
+function leave(keepHash=false){
   input?.abort()
   stop()
   stamp++;showing=false
   el('toast').textContent=''
   audio.world('Gali')
-  if(location.hash) history.replaceState(null,'',location.pathname+location.search)
+  if(!keepHash && location.hash) history.replaceState(null,'',location.pathname+location.search)
 }
 function menu(select=false){
   leave();picking=select
@@ -72,10 +76,10 @@ async function wipe(action:()=>void|Promise<void>){
 }
 function label(l:Level) {
   const i=levels.indexOf(l)
-  return replay?'Replay':today?`Daily #${today}`:i>=0?`${l.world} ${i%6+1}`:''
+  return replay?'Replay':today?`Daily #${today}`:i>=0?`${l.world} ${l.id.slice(l.world.length)}`:''
 }
 async function openLevel(l:Level,build?:Build,shared?:'watch'|'stale',breeze=false){
-  leave();picking=false
+  leave(!!shared);picking=false
   replay=shared
   today=dailyFor(dailies,dayNumber())===l?dayNumber():0
   key=today?`day${today}`:l.id
@@ -174,6 +178,7 @@ function frame(now:number){
   const dt=now-last
   last=now
   if(!showing) return
+  if(recording) return
   if(run && !finished && !pause && !panel.open){
     const quantum=1000/60
     accumulator=Math.min(accumulator+Math.max(0,dt),quantum*4)
@@ -229,7 +234,7 @@ function results(f:Frame){
     ${ok&&levels.includes(level)&&!replay?btn('next',level===levels.at(-1)?'Levels':'Next','next','red'):''}
     ${replay==='watch'?btn('beat','Try to beat it','play','red'):''}
     ${ok&&today&&!replay?btn('daily-share','Share score','share','green'):btn('share','Share link','link')}
-    ${btn('bill','Bill PNG')}
+    ${btn('bill','Bill PNG')}${canRecord?btn('clip','Save clip'):''}
     </div>`,'result')
   el('panel-title').innerHTML=`<span class="stamp">${ok?'JUGAAD!':'TRY AGAIN'}</span>`
   el('report').prepend(speak(level,say[level.world]))
@@ -243,7 +248,8 @@ function options(){
     ${today?`<p>Daily streak · ${book.lastDaily>=today-1?book.streak:0}</p>`:''}
     <div class="actions">${btn('help','How to play','help','yellow')}${sound(book)}
     ${btn('share','Share link','share')}
-    ${!run&&!replay?btn('clear','Clear tray','trash'):''}
+    ${!run&&!replay?btn('clear','Clear build','trash'):''}
+    ${run && !level.goal && canRecord?btn('clip','Save clip'):''}
     ${btn('back','Leave level','back')}${btn('close','Resume','play','green')}</div>`)
 }
 function help(){
@@ -276,12 +282,39 @@ async function sendBill(){
   if(navigator.canShare?.({files})){
     try {await navigator.share({files});return} catch(err){if((err as Error).name==='AbortError') return}
   }
+  download(bill)
+}
+function download(file:File){
   const a=document.createElement('a')
-  a.download=bill.name;a.href=URL.createObjectURL(bill);a.click()
+  a.download=file.name;a.href=URL.createObjectURL(file);a.click()
   window.setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
+async function clip(){
+  if(!run||recording||!canRecord)return
+  const preview=createRun(level,editor.build,wind)
+  const token=recording=new AbortController()
+  panel.close()
+  stage.fit()
+  el('timer').textContent='Recording a replay…'
+  try{
+    const file=await recordClip(stage.canvas,steps=>{
+      for(let i=0;i<steps && preview.frame().status==='running';i++)preview.step()
+      const f=preview.frame()
+      stage.sync(editor,f);stage.paint(0)
+      return f
+    },token.signal)
+    if(file)download(file)
+  }catch{toast('Clip recording is unavailable.')}
+  finally{
+    preview.free()
+    if(!token.signal.aborted && run){
+      recording=undefined;timer(run.frame());update()
+      if(finished)results(run.frame())
+    }
+  }
+}
 async function handle(name:string){
-  if(pending)return
+  if(pending || (recording && name!=='reset' && name!=='back'))return
   audio.play('tap')
   switch(name){
     case 'play':return wipe(()=>menu(true))
@@ -304,6 +337,7 @@ async function handle(name:string){
     case 'share':return shareText()
     case 'daily-share':return shareText(true)
     case 'bill':return sendBill()
+    case 'clip':return clip()
     case 'fit':stage.fit();update();return
     case 'reset':reset();return
     case 'run':if(replay)replayMenu();else await chalo();return
