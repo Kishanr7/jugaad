@@ -112,30 +112,29 @@ export function outdoors(p:Paper,chhat:boolean) {
   p.box(0,0,1200,600,chhat
     ? p.grad(0,0,0,420,'#452964','#b5467a','#ff8363','#ffbd6c','#ffe194')
     : p.grad(0,0,0,415,'#47b6c5','#9bdedb','#ffebb8','#ffcb8c'))
-  const sunX=chhat?758:875, sunY=chhat?228:148
+  const sunX=chhat?758:875, sunY=chhat?216:148
   p.box(0,0,1200,600,p.light(sunX,sunY,475,'#fffaacd0','#fff0a46b','#ffca6500'))
   p.oval(sunX,sunY,134,134,'#ffedac29')
   p.oval(sunX,sunY,98,98,'#fffaa94d')
-  p.oval(sunX,sunY,75,75,p.grad(0,sunY-75,0,sunY+45,'#fffee3','#fff3a4'),'#fff9da',3)
   if(chhat) {
     for(let i=0;i<26;i++) {
-      const x=(i*239)%1200, y=(i*97)%116
+      const x=(i*397+43)%1200, y=(i*i*7+i*13)%116
       p.oval(x,y,i%3?1:1.6,i%3?1:1.6,'#fff9deaa')
       if(i%5===0) p.line(`M${x-3} ${y} h6 M${x} ${y-4} v8`,'#ffd6adaf',1.3)
     }
     p.path('M-20 139 L167 112 Q222 82 280 104 L365 101 L260 121 L130 127Z M97 152 L216 131 L345 127 L251 140Z M1200 90 L1100 100 Q1043 91 1002 113 L883 125 L1073 125 L1200 110Z','#f48a9d9e')
     p.path('M-10 157 L202 134 L288 133 L200 142Z M288 167 L426 148 L506 149 L389 157Z M932 137 L1110 120 L1139 121 L1071 131Z','#ffb59a94')
-    p.path('M554 253 L679 238 Q732 235 739 244 L837 240 L920 253Z M698 265 L820 255 L930 266Z','#ffd28cce')
+    horizon(p)
   } else {
+    p.oval(sunX,sunY,75,75,p.grad(0,sunY-75,0,sunY+45,'#fffee3','#fff3a4'),'#fff9da',3)
     cloud(p,138,124,1.1)
     cloud(p,385,217,.66)
     cloud(p,764,208,1.2)
     cloud(p,916,113,.55)
     cloud(p,585,115,.46)
+    skyline(p)
   }
   p.line('M702 146 q9 -3 15 5 q4 -9 14 -9 M746 119 q9 -2 15 5 q4 -10 16 -10 M743 161 q5 -2 10 4 q4 -7 11 -7','#86543caa',2.7)
-  if(chhat) horizon(p)
-  else skyline(p)
   p.box(0,417,1200,183,chhat?'#b8747c':'#ffd095')
 }
 
