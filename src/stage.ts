@@ -55,6 +55,8 @@ export class Stage {
   private wobble=''
   private ticks=0
   private badFrames=0
+  private lateShots=0
+  private cachedLens=false
   low=false
   rain=false
   wind=false
@@ -225,8 +227,12 @@ export class Stage {
     this.board.position.copyFrom(this.offset);this.board.scale.set(this.zoom)
     const list=e.draft?e.items.filter(p=>p.id!==e.draft!.id):e.items
     if(e.draft) list.push(e.draft)
-    const solid=this.set?.camera(this.offset,this.zoom,shift,rise,this.low,
-      follow&&Number.isFinite(time)?time:0,list,follow?frame:undefined)
+    // Slow graphics still track the target at the display frame rate. The
+    // board pans over the original lit panorama and Pixi moves the parts.
+    const solid=this.cachedLens
+      ?this.set?.camera({x:0,y:0},1,0,0,true,0,list)
+      :this.set?.camera(this.offset,this.zoom,shift,rise,this.low,
+        follow&&Number.isFinite(time)?time:0,list,follow?frame:undefined)
     if(this.stall&&solid)this.stall.visible=false
     this.motion.layer.visible=this.props.visible=!solid
     this.goal?.emphasis(solid?Math.max(0,1-arc*2.6):1)
@@ -329,6 +335,10 @@ export class Stage {
     }
   }
   paint(ms:number,edit?:Editor){
+    if(!this.cachedLens&&this.set&&this.tracking&&this.zoom>1&&!document.hidden){
+      this.lateShots=Math.max(0,this.lateShots+(ms>95?6:ms>42?3:ms>24?1:-2))
+      if(this.lateShots>=12)this.cachedLens=true
+    }else this.lateShots=0
     if(ms>24 && ms<220) this.badFrames+=2
     else this.badFrames=Math.max(0,this.badFrames-1)
     if(this.badFrames>=18 && !this.low){this.low=true;this.resize();this.flatten()}
