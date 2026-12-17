@@ -225,5 +225,165 @@
         ]
       }
     }
+  },
+  {
+    "id": "rasoi7",
+    "world": "Rasoi",
+    "title": "Warm air",
+    "task": "Lift the heavy crate to the shelf in 4 seconds.",
+    "budget": 124,
+    "stock": {"balloon":2,"stove":1,"fan":1,"umbrella":1,"brick":2},
+    "silly": "stove",
+    "power": true,
+    "limit": 240,
+    "platforms": [
+      {"id":"shelf1","x":305,"y":184,"w":168,"h":22},
+      {"id":"shelf2","x":883,"y":315,"w":290,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"crate","x":518,"y":439,"rot":0}
+    ],
+    "goal": {"kind":"timed","target":"cargo","x":519,"y":220,"w":153,"h":112},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":518,"y":359,"rot":0},
+          {"id":"p2","kind":"stove","x":518,"y":529,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":518,"y":359,"rot":0},
+          {"id":"p2","kind":"balloon","x":518,"y":279,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4},
+          {"kind":"nail","a":"p1","ai":3,"b":"p2","bi":4}
+        ]
+      }
+    }
+  },
+  {
+    "id": "rasoi8",
+    "world": "Rasoi",
+    "title": "A narrow escape",
+    "task": "Slide the tumbler under the low shelf.",
+    "budget": 152,
+    "stock": {"roller":1,"goat":1,"cooker":1,"fan":2,"bamboo":1,"plank":1},
+    "silly": "goat",
+    "power": true,
+    "limit": 720,
+    "platforms": [
+      {"id":"shelf1","x":596,"y":485,"w":268,"h":22},
+      {"id":"shelf2","x":238,"y":289,"w":252,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"tumbler","x":943,"y":518,"rot":0}
+    ],
+    "goal": {"kind":"deliver","target":"cargo","x":302,"y":495,"w":154,"h":110},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":1060,"y":506,"rot":0,"flip":true},
+          {"id":"p2","kind":"fan","x":1140,"y":506,"rot":0,"flip":true}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":1020,"y":506,"rot":0,"flip":true}
+        ],
+        "joints": []
+      }
+    }
+  },
+  {
+    "id": "rasoi9",
+    "world": "Rasoi",
+    "title": "The rolling buffet",
+    "task": "Catch the ladoo in the bucket for 2 seconds.",
+    "budget": 164,
+    "stock": {"charpai":1,"mattress":1,"brick":2,"bamboo":1,"plank":1,"almirah":1},
+    "silly": "charpai",
+    "power": false,
+    "limit": 780,
+    "platforms": [
+      {"id":"shelf1","x":420,"y":192,"w":328,"h":22,"rot":2},
+      {"id":"shelf2","x":956,"y":269,"w":270,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"ladoo","x":353,"y":90,"rot":0},
+      {"id":"post1","kind":"bucket","x":798,"y":512,"rot":0,"fixed":true},
+      {"id":"post2","kind":"brick","x":542,"y":282,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"hold","target":"cargo","x":798,"y":503,"w":65,"h":91,"holdSteps":120},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"mattress","x":888,"y":469,"rot":6}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"charpai","x":864,"y":457,"rot":6}
+        ],
+        "joints": []
+      }
+    }
+  },
+  {
+    "id": "rasoi10",
+    "world": "Rasoi",
+    "title": "All the tea",
+    "task": "Deliver the chai across two counters, upright.",
+    "budget": 292,
+    "stock": {"charpai":1,"bamboo":2,"plank":2,"wheel":2,"tyre":2,"fan":1,"engine":1,"goat":1},
+    "silly": "goat",
+    "power": true,
+    "limit": 540,
+    "platforms": [
+      {"id":"shelf1","x":267,"y":316,"w":410,"h":22},
+      {"id":"shelf2","x":875,"y":316,"w":318,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"chai","x":283,"y":200,"rot":0},
+      {"id":"post1","kind":"brick","x":505,"y":316,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"carry","target":"cargo","x":891,"y":227,"w":155,"h":154},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"bamboo","x":646,"y":316,"rot":0},
+          {"id":"p2","kind":"engine","x":283,"y":260,"rot":0},
+          {"id":"p3","kind":"tyre","x":240,"y":260,"rot":0},
+          {"id":"p4","kind":"tyre","x":326,"y":260,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1},
+          {"kind":"nail","a":"cargo","ai":4,"b":"p2","bi":3},
+          {"kind":"hinge","a":"p2","ai":1,"b":"p3","bi":0},
+          {"kind":"hinge","a":"p2","ai":2,"b":"p4","bi":0}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"bamboo","x":646,"y":316,"rot":0},
+          {"id":"p2","kind":"plank","x":283,"y":239,"rot":0},
+          {"id":"p3","kind":"wheel","x":193,"y":239,"rot":0},
+          {"id":"p4","kind":"wheel","x":373,"y":239,"rot":0},
+          {"id":"p5","kind":"fan","x":111,"y":261,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1},
+          {"kind":"nail","a":"cargo","ai":4,"b":"p2","bi":3},
+          {"kind":"hinge","a":"p2","ai":1,"b":"p3","bi":0},
+          {"kind":"hinge","a":"p2","ai":2,"b":"p4","bi":0}
+        ]
+      }
+    }
   }
 ]

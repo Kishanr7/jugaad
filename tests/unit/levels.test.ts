@@ -25,9 +25,9 @@ function result(level: Level, build: Build) {
 test('unique puzzle ids and full world and daily rosters', () => {
   expect(new Set(puzzles.map(l => l.id)).size).toBe(puzzles.length)
   for (const name of ['Gali', 'Chhat', 'Rasoi']) {
-    expect(levels.filter(l => l.world === name).length).toBeGreaterThanOrEqual(6)
+    expect(levels.filter(l => l.world === name).length).toBeGreaterThanOrEqual(10)
   }
-  expect(dailies.length).toBeGreaterThanOrEqual(14)
+  expect(dailies.length).toBeGreaterThanOrEqual(30)
 })
 
 describe.each(puzzles)('$id · $title', level => {

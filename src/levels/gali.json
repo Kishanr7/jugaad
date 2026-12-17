@@ -225,5 +225,180 @@
         ]
       }
     }
+  },
+  {
+    "id": "gali7",
+    "world": "Gali",
+    "title": "Two-wheeler",
+    "task": "Drive the engine to the garage in 5 seconds.",
+    "budget": 105,
+    "stock": {"wheel":2,"tyre":2,"roller":1,"bamboo":1,"goat":1},
+    "silly": "goat",
+    "power": false,
+    "limit": 300,
+    "platforms": [
+      {"id":"shelf1","x":280,"y":297,"w":334,"h":22},
+      {"id":"shelf2","x":835,"y":224,"w":242,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"engine","x":296,"y":507,"rot":0}
+    ],
+    "goal": {"kind":"timed","target":"cargo","x":893,"y":489,"w":141,"h":122},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"tyre","x":253,"y":507,"rot":0},
+          {"id":"p2","kind":"tyre","x":339,"y":507,"rot":0}
+        ],
+        "joints": [
+          {"kind":"hinge","a":"cargo","ai":1,"b":"p1","bi":0},
+          {"kind":"hinge","a":"cargo","ai":2,"b":"p2","bi":0}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"wheel","x":253,"y":507,"rot":0},
+          {"id":"p2","kind":"wheel","x":339,"y":507,"rot":0}
+        ],
+        "joints": [
+          {"kind":"hinge","a":"cargo","ai":1,"b":"p1","bi":0},
+          {"kind":"hinge","a":"cargo","ai":2,"b":"p2","bi":0}
+        ]
+      }
+    }
+  },
+  {
+    "id": "gali8",
+    "world": "Gali",
+    "title": "Parcel post",
+    "task": "Park the tiffin at the window for 2 seconds.",
+    "budget": 145,
+    "stock": {"crate":2,"brick":2,"almirah":1,"bamboo":1,"plank":1,"charpai":1},
+    "silly": "charpai",
+    "power": false,
+    "limit": 660,
+    "platforms": [
+      {"id":"shelf1","x":247,"y":357,"w":216,"h":22},
+      {"id":"shelf2","x":661,"y":488,"w":454,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"tiffin","x":285,"y":227,"rot":0},
+      {"id":"post1","kind":"brick","x":597,"y":103,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"hold","target":"cargo","x":622,"y":413,"w":154,"h":135,"holdSteps":120},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"almirah","x":723,"y":403,"rot":0}
+        ],
+        "joints": [
+          {"kind":"rope","a":"cargo","ai":0,"b":"post1","bi":4}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"brick","x":669,"y":461,"rot":0}
+        ],
+        "joints": [
+          {"kind":"rope","a":"cargo","ai":0,"b":"post1","bi":4}
+        ]
+      }
+    }
+  },
+  {
+    "id": "gali9",
+    "world": "Gali",
+    "title": "Moving day",
+    "task": "Roll the almirah under the awning.",
+    "budget": 248,
+    "stock": {"marble":4,"plank":1,"wheel":2,"tyre":2,"goat":1,"engine":1,"cooker":2},
+    "silly": "goat",
+    "power": false,
+    "limit": 840,
+    "platforms": [
+      {"id":"shelf1","x":914,"y":285,"w":312,"h":22},
+      {"id":"shelf2","x":568,"y":173,"w":210,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"almirah","x":358,"y":429,"rot":0}
+    ],
+    "goal": {"kind":"deliver","target":"cargo","x":838,"y":429,"w":174,"h":212},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"plank","x":358,"y":514,"rot":0},
+          {"id":"p2","kind":"tyre","x":268,"y":514,"rot":0},
+          {"id":"p3","kind":"tyre","x":448,"y":514,"rot":0},
+          {"id":"p4","kind":"cooker","x":277,"y":429,"rot":6}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":4,"b":"p1","bi":3},
+          {"kind":"hinge","a":"p1","ai":1,"b":"p2","bi":0},
+          {"kind":"hinge","a":"p1","ai":2,"b":"p3","bi":0},
+          {"kind":"nail","a":"cargo","ai":1,"b":"p4","bi":3}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"plank","x":358,"y":514,"rot":0},
+          {"id":"p2","kind":"tyre","x":268,"y":514,"rot":0},
+          {"id":"p3","kind":"tyre","x":448,"y":514,"rot":0},
+          {"id":"p4","kind":"goat","x":143,"y":510,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":4,"b":"p1","bi":3},
+          {"kind":"hinge","a":"p1","ai":1,"b":"p2","bi":0},
+          {"kind":"hinge","a":"p1","ai":2,"b":"p3","bi":0}
+        ]
+      }
+    }
+  },
+  {
+    "id": "gali10",
+    "world": "Gali",
+    "title": "The last mile",
+    "task": "Race the crate across the gap in 5 seconds.",
+    "budget": 183,
+    "stock": {"marble":2,"bamboo":2,"plank":2,"tyre":2,"wheel":2,"fan":1,"goat":1},
+    "silly": "goat",
+    "power": true,
+    "limit": 300,
+    "platforms": [
+      {"id":"shelf1","x":270,"y":316,"w":390,"h":22},
+      {"id":"shelf2","x":899,"y":316,"w":314,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"crate","x":282,"y":220,"rot":0},
+      {"id":"post1","kind":"brick","x":498,"y":316,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"timed","target":"cargo","x":818,"y":246,"w":140,"h":130},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"bamboo","x":639,"y":316,"rot":0},
+          {"id":"p2","kind":"wheel","x":240,"y":220,"rot":0},
+          {"id":"p3","kind":"wheel","x":324,"y":220,"rot":0},
+          {"id":"p4","kind":"fan","x":150,"y":261,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1},
+          {"kind":"hinge","a":"cargo","ai":1,"b":"p2","bi":0},
+          {"kind":"hinge","a":"cargo","ai":2,"b":"p3","bi":0}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"bamboo","x":639,"y":316,"rot":0},
+          {"id":"p2","kind":"marble","x":240,"y":220,"rot":0},
+          {"id":"p3","kind":"marble","x":324,"y":220,"rot":0},
+          {"id":"p4","kind":"fan","x":137,"y":261,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1},
+          {"kind":"hinge","a":"cargo","ai":1,"b":"p2","bi":0},
+          {"kind":"hinge","a":"cargo","ai":2,"b":"p3","bi":0}
+        ]
+      }
+    }
   }
 ]
