@@ -23,6 +23,7 @@ export class Editor {
   snap?:Joint
   constructor(public level:Level, public build:Build, private notify:(text:string)=>void){}
   get items(){ return [...this.level.fixtures,...this.build.parts] }
+  get previewJoints(){return this.draft?this.placement().joints:this.build.joints}
   get part(){ return this.build.parts.find(p=>p.id===this.selected) }
   get allDots(){ return this.items.flatMap(dots) }
   get points(){ return this.build.joints.map(j=>{

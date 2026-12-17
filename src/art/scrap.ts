@@ -328,14 +328,19 @@ export function partArt(kind:Kind,frame=0,hero=false) {
 
 export function platformArt(w:number,h:number) {
   return bake('shelf'+w+'x'+h,w+20,h+20,p=>p.at(10,10,()=>{
-    const lip=Math.min(9,h*.48)
-    p.box(0,0,w,h,'#c0824a',2,ink,2.5)
-    p.box(.5,1,w-1,h-lip,'#f3b967',1)
+    const lip=Math.min(9,h*.42)
+    p.box(0,0,w,h,'#bb7338',2,ink,2.5)
+    p.box(.5,1,w-1,h-lip,p.grad(0,0,0,h-lip,'#ffe28f','#f4b65a','#cf7832'),1)
+    p.path(`M1 6 L${w*.43} 3 L${w*.29} 8 L${w*.65} 6 L${w-1} 8 H1Z`,'#aa582332')
     p.flutes(1,h-lip-1,w-2,lip)
-    p.line('M2 2 H'+(w-2),'#fff5ae',2)
-    if(w>70) {
-      p.tape(23,h*.46,.14,Math.min(.55,h/34))
-      p.tape(w-20,h*.46,-.08,Math.min(.55,h/34))
+    p.line(`M2 2 H${w-2} M3 ${h-lip-2} H${w-2}`,'#fff5ae',1.6)
+    if(w>86 && h>=18) {
+      p.tape(35,h*.46,.2,.44)
+      p.tape(w-34,h*.46,-.12,.45)
+    }
+    if(h>=18) for(const x of [10,w-10]) {
+      p.oval(x,7,3,3,'#bf8338',ink,1.3)
+      p.line(`M${x-1} 6 H${x+1}`,cream,1.2)
     }
   }), true)
 }

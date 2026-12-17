@@ -1,5 +1,5 @@
 import { Application, Container, Graphics, Sprite, Texture } from 'pixi.js'
-import { background, partArt, platformArt } from './art'
+import { background, partArt, platformArt, supportArt } from './art'
 import { anchor, localAnchor, PARTS } from './parts'
 import { dots, type Editor } from './editor'
 import type { Frame, JointKind, Level, Part, Point } from './types'
@@ -98,6 +98,8 @@ export class Stage {
     const veil=this.sprite(Texture.WHITE,1200,550,600,275)
     veil.tint=0xffedbf; veil.alpha=.18
     for(const p of l.platforms)
+      this.sprite(Texture.from(supportArt(l.world,p.w,p.h)),p.w+48,p.h+128,p.x,p.y).rotation=(p.rot||0)*rad
+    for(const p of l.platforms)
       this.sprite(Texture.from(platformArt(p.w,p.h)),p.w+20,p.h+20,p.x,p.y).rotation=(p.rot||0)*rad
     this.board.addChild(this.depth.layer)
     const cargo=l.fixtures.find(p=>p.id===l.goal?.target)
@@ -184,8 +186,7 @@ export class Stage {
         }
       }
     }
-    for(const j of [...e.build.joints,...(e.snap?[e.snap]:[])]) {
-      if(j!==e.snap && e.draft && (j.a===e.draft.id || j.b===e.draft.id)) continue
+    for(const j of e.previewJoints) {
       const a=endpoint(byId.get(j.a)!,j.ai),b=endpoint(byId.get(j.b)!,j.bi)
       if(Math.abs(a.x-b.x)+Math.abs(a.y-b.y)>3){
         for(const [width,color] of [[7,0x452514],[3,j.kind==='band'?0xf26242:0xf0b25b]]){
