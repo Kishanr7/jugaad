@@ -211,8 +211,8 @@ export class Stage {
     // Look past the street stall and back into the lane. Moving the eye
     // sideways keeps the play surface (z=0) locked under the cargo.
     const arc=follow&&time<3.15 ? Math.sin(Math.PI*time/3.15)**2 : 0
-    const shift=(e.level.world==='Chhat'?148:-166)*arc
-    const rise=(e.level.world==='Chhat'?133:62)*arc
+    const shift=(e.level.world==='Chhat'?28:-232)*arc
+    const rise=(e.level.world==='Chhat'?Math.max(-82,Math.min(190,(time-1.62)*360)):96)*arc
     if(this.stall){
       this.stall.visible=follow&&e.level.world==='Gali'&&e.level.goal?.kind==='deliver'&&time>=0&&time<2.41
       if(this.stall.visible){
@@ -225,7 +225,8 @@ export class Stage {
     this.board.position.copyFrom(this.offset);this.board.scale.set(this.zoom)
     const list=e.draft?e.items.filter(p=>p.id!==e.draft!.id):e.items
     if(e.draft) list.push(e.draft)
-    this.set?.camera(this.offset,this.zoom,shift,rise,this.low,follow&&Number.isFinite(time)?time:0)
+    const solid=this.set?.camera(this.offset,this.zoom,shift,rise,this.low,
+      follow&&Number.isFinite(time)?time:0,list,follow?frame:undefined)
     const byId=new Map(list.map(p=>[p.id,p]))
     for(const [key,s] of this.sprites){
       if(!byId.has(key)){s.destroy();this.sprites.delete(key)}
@@ -239,6 +240,7 @@ export class Stage {
         s=this.sprite(Texture.from(partArt(p.kind,0,false,e.level.world)),a.w+20,a.h+20,p.x,p.y,this.props)
         this.sprites.set(p.id,s)
       }
+      s.visible=!solid
       if(!frame){
         s.texture=Texture.from(partArt(p.kind,0,false,e.level.world));s.width=a.w+20;s.height=a.h+20
         s.scale.x=Math.abs(s.scale.x)*(p.flip?-1:1)
@@ -251,9 +253,11 @@ export class Stage {
         s.alpha=1
       }
     }
-    this.depth.sync(list,this.sprites,this.offset,this.zoom,reduced.matches,this.low)
+    this.depth.layer.visible=!solid
+    this.streetShade.visible=e.level.world==='Gali'&&!solid
+    if(!solid)this.depth.sync(list,this.sprites,this.offset,this.zoom,reduced.matches,this.low)
     this.motion.sync(e.level,list,this.sprites,frame,this.wind,this.low,reduced.matches,e.build.joints)
-    if(e.level.world==='Gali')this.streetShade.sync(list,this.sprites,frame,e.build.joints)
+    if(this.streetShade.visible)this.streetShade.sync(list,this.sprites,frame,e.build.joints)
     this.links.clear()
     let used=0
     const factor=frame?1:Math.max(.75,Math.min(2.6,1/this.factor))
@@ -287,7 +291,7 @@ export class Stage {
           this.links.moveTo(a.x,a.y).lineTo(b.x,b.y).stroke({width,color})
         }
       }
-      pin({x:(a.x+b.x)/2,y:(a.y+b.y)/2},j.kind,frame?19:25*factor)
+      if(!solid||j.kind==='band'||j.kind==='rope')pin({x:(a.x+b.x)/2,y:(a.y+b.y)/2},j.kind,frame?19:25*factor)
     }
     for(let i=used;i<this.pins.children.length;i++) this.pins.children[i].visible=false
     this.dirty=true

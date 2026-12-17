@@ -1,3 +1,6 @@
+import { PARTS } from '../parts'
+import { road } from './road'
+import { flight } from './flight'
 import { frame } from './support'
 import { Model } from './model'
 import { shoot, type Shot } from './camera'
@@ -36,6 +39,27 @@ function platform(m:Model,p:Platform,roof:boolean){
     }
   },(p.rot||0)*Math.PI/12)
 }
+// Only switch to solid actors for complete assemblies. A mixed build
+// stays in the illustrated view so there is never a missing piece.
+const cart=['almirah','plank','tyre','goat'] as const
+const air=['balloon','fan','tiffin'] as const
+export function cast(level:Level):readonly string[]{
+  const target=level.fixtures.find(f=>f.id===level.goal?.target)
+  if(target?.kind==='almirah'&&level.world==='Gali')return cart
+  if(target?.kind==='tiffin'&&level.world==='Chhat')return air
+  return []
+}
+function pieces(m:Model,level:Level){
+  const list=cast(level)
+  if(list===cart)for(const k of cart){
+    const {w,h}=PARTS[k]
+    m.part(k,()=>road(m,k,w,h))
+  }
+  if(list===air)for(const k of air){
+    const {w,h}=PARTS[k]
+    m.part(k,()=>flight(m,k,w,h))
+  }
+}
 export function diorama(world:WorldName,opts:Shot,level?:Level,hero=false){
   const roof=world==='Chhat'
   return shoot(world+(hero?'-cart':level?.id??'-preview'),()=>{
@@ -56,6 +80,7 @@ export function diorama(world:WorldName,opts:Shot,level?:Level,hero=false){
       m.box(600,564,-33,1640,6,37,'#c68d52:wood')
       m.box(600,593,-33,1640,7,39,'#392724:wood')
       for(let i=0;i<12;i++)m.rod([50+100*i,578,-47],[50+100*i,578,-50],3.5,'#d7a057:brass')
+      pieces(m,level)
     }
     return m
   },roof,opts)

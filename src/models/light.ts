@@ -20,6 +20,7 @@ export const cameraVertex=`#version 300 es
   out vec4 dye;
   out vec2 label;
   uniform float roll;
+  uniform vec4 pose;
   uniform bool shadowPass;
   ${lens}
   void main(){
@@ -27,6 +28,10 @@ export const cameraVertex=`#version 300 es
     if(wheel.z!=0.){
       float a=wheel.z<0.?roll/(-wheel.z):clock*wheel.z;
       pos.xy=mat2(cos(a),sin(a),-sin(a),cos(a))*(point.xy-wheel.xy)+wheel.xy;
+    }
+    if(pose.w!=0.){
+      float c=cos(pose.z), s=sin(pose.z);
+      pos.xy=pose.xy+mat2(c,s,-s,c)*(pos.xy*vec2(pose.w,1.));
     }
     pos.x+=roll;
     dye=paint; label=printUV;
@@ -94,7 +99,13 @@ export const litFragment=`#version 300 es
     float gloss=max(dot(normalize(V+sun),N),0.);
     vec3 R=reflect(-V,N);
     float up=clamp(.53-.47*N.y,0.,1.);
-    if(kind>=2&&kind<=4){
+    if(kind==8){
+      // Tinted light through stretched latex and two softbox reflections.
+      float sky=pow(max(dot(R,normalize(vec3(-.6,-.55,-.5))),0.),13.);
+      float soft=pow(max(dot(R,normalize(vec3(.38,-.63,-.78))),0.),24.);
+      spec=vec3(.96,.89,.79)*(.56*sky+.24*soft+.48*lit*pow(gloss,43.));
+      spec+=vec3(1.,.37,.086)*(.75*rim+.12*max(N.y,0.));
+    }else if(kind>=2&&kind<=4){
       float metal=kind==4?.36:1.;
       vec3 shine=kind==3?vec3(1.,.75,.36):vec3(.84,.94,1.);
       float bulb=smoothstep(.95,.993,dot(R,normalize(vec3(.56,-.38,-1.))));
@@ -112,7 +123,7 @@ export const litFragment=`#version 300 es
     float occlusion=1.-.27*exp(-abs(548.-pos.y)*.113)*(1.-abs(N.y));
     vec3 surface=c*grain*(ambient*occlusion+direct*(lit*angle+bounce))+spec;
     if(kind==6)surface=c*1.28+.17;
-    float air=1.-exp(-max(0.,pos.z-114.)*mix(.00034,.00062,roof));
+    float air=1.-exp(-max(0.,pos.z-114.)*mix(.00034,.00051,roof));
     vec3 haze=mix(vec3(1.,.878,.674),vec3(.97,.624,.525),roof);
     colour=vec4(mix(surface,haze,air),1.);
   }

@@ -1,7 +1,10 @@
 import { Model,stride } from './model'
 import { cameraVertex, litFragment, screenVertex, photograph } from './light'
 
+import type {Pose,Part} from '../types'
+export interface Players {list:Part[]; poses:Record<string,Pose>}
 export interface Shot {
+  players?:Players; focalLength?:number
   x?:number; y?:number; zoom?:number; shift?:number; rise?:number
   time?:number; roll?:number; width?:number; aperture?:number; focus?:number
 }
@@ -67,10 +70,10 @@ function studio(canvas:HTMLCanvasElement){
   gl.uniform1i(m('shadows'),0);gl.uniform1i(m('letters'),1)
   film.use()
   gl.uniform1i(s('picture'),2);gl.uniform1i(s('range'),3)
-  let current='', count=0,actor=0
+  let current='', count=0,actor=0,parts=new Map<string,[number,number]>(), moving=false
   function shoot(key:string,make:()=>Model,roof:boolean,opts:Shot={}){
     const {x=0,y=0,zoom=1,shift=0,rise=0,time=0,width=1440,aperture=5.4,focus=68}=opts
-    const height=width/2,f=800/zoom
+    const height=width/2,f=(opts.focalLength??800)/zoom
     const ex=(600-x)/zoom+shift,ey=(300-y)/zoom-rise-95/zoom
     gl.enable(gl.DEPTH_TEST)
     model.use()
@@ -84,10 +87,20 @@ function studio(canvas:HTMLCanvasElement){
         gl.drawArrays(gl.TRIANGLES,actor,count-actor)
         gl.uniform1f(m('roll'),0)
       }else gl.drawArrays(gl.TRIANGLES,0,count)
+      if(opts.players){
+        for(const p of opts.players.list){
+          const span=parts.get(p.kind),loc=opts.players.poses[p.id]
+          if(!span||!loc)continue
+          gl.uniform4f(m('pose'),loc.x,loc.y,loc.angle,p.flip?-1:1)
+          gl.drawArrays(gl.TRIANGLES,...span)
+        }
+        gl.uniform4f(m('pose'),0,0,0,0)
+      }
     }
     if(current!==key){
       const obj=make()
-      count=obj.size/stride
+      parts=obj.parts
+      count=parts.values().next().value?.[0]??obj.size/stride
       actor=obj.actorStart/stride
       gl.bufferData(gl.ARRAY_BUFFER,obj.data.subarray(0,obj.size),gl.STATIC_DRAW)
       gl.activeTexture(gl.TEXTURE1)
@@ -98,7 +111,8 @@ function studio(canvas:HTMLCanvasElement){
       gl.uniform3f(m('sun'),a/n,b/n,c/n)
       gl.uniform1f(m('roof'),+roof)
     }
-    if(current!==key||actor){
+    if(current!==key||actor||moving||opts.players){
+      moving=!!opts.players
       gl.activeTexture(gl.TEXTURE0)
       gl.bindTexture(gl.TEXTURE_2D,null)
       gl.bindFramebuffer(gl.FRAMEBUFFER,light)

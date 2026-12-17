@@ -1,6 +1,6 @@
 /** World units are board pixels on z=0. Positive z runs into the set. */
 export type P=readonly [number,number,number]
-const materials=['paper','wood','tin','brass','glass','cloth','lamp','brick']
+const materials=['paper','wood','tin','brass','glass','cloth','lamp','brick','latex']
 const origin:P=[0,0,0]
 export const stride=12
 const unit=(x:number,y:number,z:number):P=>{
@@ -11,6 +11,12 @@ export class Model {
   data=new Float32Array(stride*32768)
   size=0
   actorStart=0
+  readonly parts=new Map<string,[number,number]>()
+  part(name:string,fn:()=>void){
+    const start=this.size/stride
+    fn()
+    this.parts.set(name,[start,this.size/stride-start])
+  }
   sheet=document.createElement('canvas')
   private labels=0
   private matrix=new DOMMatrix()
