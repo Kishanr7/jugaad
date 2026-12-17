@@ -167,23 +167,32 @@ function mattress(p:Paper) {
   p.line('M114 36 H130 M114 39 H122',red,1)
 }
 
-function goat(p:Paper) {
+function goat(p:Paper,phase=0) {
   // A cardboard ride-on goat, safely held in its little bumper cart.
+  const nod=Math.sin(phase*Math.PI/6)
   p.box(2,2,92,72,'#ffedc642',20,'#89451f',2)
+  p.c.save()
+  p.c.translate(55,37);p.c.rotate(nod*.16);p.c.translate(-55,-37)
   p.line('M70 19 Q65 11 69 2 Q76 14 78 16 M60 20 Q51 13 55 5 Q65 15 68 16',ink,5)
   p.line('M68 14 L69 6 M60 15 L56 7','#cb965c',2)
-  p.path('M8 39 Q-2 28 5 25 Q17 26 18 36Z M15 51 L18 70 H27 L31 58 L47 57 L53 70 H63 L59 47Z','#e1ad75',ink)
+  p.c.restore()
+  p.at(14,38,()=>p.path('M-6 1 Q-16 -10 -9 -13 Q3 -12 4 -2Z','#e1ad75',ink),nod*.49)
+  p.path('M15 51 L18 70 H27 L31 58 L47 57 L53 70 H63 L59 47Z','#e1ad75',ink)
   p.path('M10 45 Q10 29 36 33 Q51 37 57 20 C70 21 77 55 58 58 Q39 69 17 58Z',cream,ink)
   p.path('M12 46 Q13 34 32 35 Q24 46 12 46 M41 42 Q51 43 50 52 Q45 63 37 54 Q32 46 41 42Z','#bf6e40')
   p.line('M54 34 L65 45',red,6)
-  p.oval(55,46,5,6,gold,ink,2)
+  p.oval(55-nod*3,46,5,6,gold,ink,2)
+  p.c.save()
+  p.c.translate(55,37);p.c.rotate(nod*.16);p.c.translate(-55,-37)
   p.path('M71 41 Q72 49 78 53 Q84 48 82 39Z',cream,ink)
   p.path('M53 26 Q56 12 71 14 Q80 14 83 24 Q98 27 91 40 Q83 48 68 42 Q55 38 53 26Z',cream,ink)
-  p.path('M57 21 Q37 11 37 23 Q45 40 57 21Z','#c97845',ink)
-  p.oval(69,25,3,4,ink)
-  p.oval(68,24,1,1,cream)
+  p.at(57,21,()=>p.path('M0 0 Q-20 -10 -20 2 Q-12 19 0 0Z','#c97845',ink),nod*-.36)
+  if(phase===4)p.line('M65 25 Q69 29 73 25',ink,2.6)
+  else{p.oval(69,25,3,4,ink);p.oval(68,24,1,1,cream)}
   p.oval(87,32,5,3,ink)
-  p.line('M76 36 Q79 39 82 37',ink,1.7)
+  if(phase===8||phase===9)p.oval(79,38,3,2.5,ink)
+  else p.line('M76 36 Q79 39 82 37',ink,1.7)
+  p.c.restore()
   p.box(0,65,96,9,'#2bab9e',4,ink)
   for (const x of [20,76]) p.oval(x,74,6,6,gold,ink)
 }
@@ -321,16 +330,21 @@ export function partArt(kind:Kind,frame=0,hero=false,world?:WorldName) {
     },true)
   }
   if(world==='Chhat'){
-    const phase=kind==='fan'?Math.abs(Math.floor(frame))%12:0
+    const phase=kind==='fan'||kind==='goat'?Math.abs(Math.floor(frame))%12:0
     return bake('chhat-'+kind+phase,w+20,h+20,p=>{
       p.at(10,10,()=>{
         if(kind==='balloon') rubyBalloon(p)
         else if(kind==='tiffin') steelLunch(p)
         else if(kind==='fan') fan(p,phase)
+        else if(kind==='goat') goat(p,phase)
         else art[kind](p)
       })
       sunset(p,w+20,h+20)
     })
+  }
+  if (kind==='goat' && frame) {
+    const phase=Math.abs(Math.floor(frame))%12
+    return bake('goat'+phase,w+20,h+20,p=>p.at(10,10,()=>goat(p,phase)),true)
   }
   if (kind==='fan') {
     const phase=Math.abs(Math.floor(frame))%12

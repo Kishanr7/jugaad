@@ -37,8 +37,8 @@ export class Foreground extends Container {
       }
       const [left,right]=this.edges
       left.visible=right.visible=true
-      left.position.set(-84-x*.33,-22+offset.y*.52)
-      right.position.set(1284-x*.33,-43+offset.y*.47)
+      left.position.set(-133-x*.54,-13+offset.y*.7)
+      right.position.set(1333-x*.54,-27+offset.y*.66)
     }
   }
 }

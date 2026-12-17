@@ -57,6 +57,7 @@ export class Motion {
   private previous?:Frame
   private cups=new Map<string,{velocity:number;hit:number;power:number}>()
   private fanFrames:Texture[]=[]
+  private goatFrames:Texture[]=[]
   private line(name:Line,x:number,y:number,angle:number,w:number,h:number,alpha:number){
     if(this.used>=this.max || alpha<=0) return
     const tex=lineArt(name)
@@ -102,6 +103,13 @@ export class Motion {
       }
     }
     for(const p of parts){
+      if(p.kind==='goat'&&frame&&!reduced){
+        const cycle=t%300
+        const phase=cycle<33?(7+Math.floor(cycle/5))%12:Math.floor(cycle/6)%12
+        const variant=phase+(level.world==='Chhat'?12:0)
+        sprites.get(p.id)!.texture=this.goatFrames[variant]??=Texture.from(partArt('goat',phase,false,level.world))
+        continue
+      }
       if(p.kind!=='fan' && p.kind!=='cooker' && p.kind!=='chai' && p.kind!=='stove') continue
       const s=sprites.get(p.id)!
       const dir=p.flip?-1:1,angle=s.rotation

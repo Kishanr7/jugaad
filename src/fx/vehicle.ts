@@ -149,7 +149,7 @@ export class Vehicle {
       }
       const a=body.rotation,c=Math.cos(a),sn=Math.sin(a)
       if(beam.kind!=='engine'){
-        const h=clamp(20-weight*4-3.5*bounce,9,23)
+        const h=clamp(20-weight*4-6*bounce,5,25)
         const d=PARTS[beam.kind].h/2+h/2-2
         this.mark('spring',body.x-sn*d,body.y+c*d,PARTS[beam.kind].w-98,h,a)
       }
