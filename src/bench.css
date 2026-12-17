@@ -1,4 +1,21 @@
 /* Brass pins and recycled label stock across the bench. */
+.tally{display:inline-block;vertical-align:middle;rotate:3deg;margin-left:.45em;padding:.26em .5em .35em;font-size:max(16px,.55em);
+  background:var(--grain),#095951;color:#ffe18f;letter-spacing:0;line-height:1}
+.numbers .upcoming{outline:3px dashed #7f321f;outline-offset:2px;rotate:-3deg}
+.scene{position:relative}
+.ticket{position:absolute;inset:0;display:flex;gap:6%;align-items:center;justify-content:center;padding-bottom:6%;color:var(--ink);
+  font-size:clamp(16px,1.3vw,22px);line-height:1.2;background:var(--grain),#ffefc8ee}
+.ticket strong,.ticket span{display:block}
+.ticket strong{margin-bottom:6px;font-weight:950;letter-spacing:-.035em}
+.ticket canvas{width:23%;height:59%;object-fit:contain;rotate:-6deg}
+@media(max-height:540px),(max-width:1020px){
+  .ticket{padding-bottom:0;z-index:2;gap:3%}
+  .ticket strong{margin:0}
+}
+@media(orientation:portrait){
+  .ticket{display:none}
+  .pick h1{font-size:clamp(18px,5vw,28px);padding:9px}
+}
 .bench:not(.running) .follow{display:none}
 #payoff{pointer-events:none;text-align:center;white-space:nowrap}
 #payoff:empty{display:none}

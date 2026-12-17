@@ -57,14 +57,36 @@ export function home(book:RecordBook) {
 }
 export function boxes(book:RecordBook,levels:Level[]) {
   root.className='pick'
-  root.innerHTML=`<header>${tool('back','Home','back')}<h1>Pick a level</h1>${sound(book)}</header>
+  const next=levels.find(l=>!book.best[l.id])??levels.find(l=>book.best[l.id].stars<3)
+  const total=levels.reduce((n,l)=>n+(book.best[l.id]?.stars||0),0)
+  root.innerHTML=`<header>${tool('back','Home','back')}<h1>${next?'Pick a level':'All stars!'} <span class="tally" aria-label="${total} out of ${levels.length*3} stars">★ ${total}/${levels.length*3}</span></h1>${sound(book)}</header>
   <div class="worlds">${themes.map((w,i)=>`<section class="box ${w}">
     <div class="scene" id="scene${i}"></div><h2>${w}</h2>
     <div class="numbers">${levels.filter(l=>l.world===w).map((l,j)=>{
       const score=book.best[l.id]
-      return `<button data-do="level-${l.id}" class="cut" title="${l.title}" aria-label="${w} ${j+1}, ${l.title}, ${score?.stars||0} stars">${j+1}${score?.badge?'<b aria-label="Pure Jugaad">✦</b>':''}${stars(score?.stars||0)}</button>`
+      return `<button data-do="level-${l.id}" class="cut${l===next?' yellow upcoming':''}" aria-label="${w} ${j+1}, ${l.title}, ${score?.stars||0} stars">${j+1}${score?.badge?'<b aria-label="Pure Jugaad">✦</b>':''}${stars(score?.stars||0)}</button>`
     }).join('')}</div></section>`).join('')}</div>`
   themes.forEach((w,i)=>worldArt(el('scene'+i),w))
+  root.querySelectorAll<HTMLButtonElement>('.numbers button').forEach((button,index)=>{
+    const l=levels[index],scene=button.closest('.box')!.querySelector('.scene')!
+    const score=book.best[l.id]
+    const show=()=>{
+      const label=document.createElement('div')
+      const item=l.fixtures.find(p=>p.id===l.goal?.target)
+      label.className='ticket'
+      if(item)label.append(copy(partArt(item.kind)))
+      const words=document.createElement('div')
+      words.innerHTML=`<strong>${l.title}</strong><span>${score?'Best ₹'+score.rupees:'Budget ₹'+l.budget}</span>`
+      label.append(words)
+      scene.querySelector('.ticket')?.remove()
+      scene.append(label)
+    }
+    const hide=()=>scene.querySelector('.ticket')?.remove()
+    button.addEventListener('pointerenter',ev=>{if(ev.pointerType==='mouse')show()})
+    button.addEventListener('focus',show)
+    button.addEventListener('pointerleave',hide)
+    button.addEventListener('blur',hide)
+  })
 }
 export function bench(l:Level,label:string,book:RecordBook){
   root.className='bench '+l.world

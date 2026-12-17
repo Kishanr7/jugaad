@@ -11,6 +11,7 @@ import { Soundscape } from './audio'
 import { paper } from './sign'
 import { btn, icon } from './icons'
 import { Review } from './review'
+import { reaction } from './neighbours'
 import { hint, loadToy, updatePrice, workshop } from './workshop'
 import { inventions, trickWorked } from './inventions'
 import { bench, boxes, dialog, el, home, panel, root, sound, speak, stars } from './views'
@@ -151,7 +152,16 @@ function update(what:Change='view'){
   el('camera').hidden=stage.zoom===1||stage.tracking
   action('track')?.setAttribute('aria-pressed',String(stage.tracking))
   el('tip').textContent=level.id==='gali1'&&!run&&!replay&&!book.best[key]?
-    !b.parts.length?'Drag the plank here':!b.joints.length?'Touch the dots to nail it':'Nailed it! Press Chalo!':''
+    !b.parts.length?'Drag the plank here':!b.joints.length?'Touch the dots to nail it':'₹2 nail added · Press Chalo!':''
+  if(!level.goal && !e.draft){
+    const ids=new Set(b.parts.map(p=>p.id))
+    const idea=inventions.find(m=>m.build.parts.filter(p=>ids.has(p.id)).length>=m.build.parts.length*.7)
+    trick=idea?.id??''
+    root.querySelector('.mission div')!.textContent=idea?.name??level.title
+    root.querySelector('.mission span')!.textContent=trick==='kancha-express'?'Land 4 ladoos and 3 marbles on the train.':
+      trick==='sky-catch'?'Catch the flying ladoo in the bucket.':
+      trick==='dabba-air'?'Tip the sweet into the bucket.':level.task
+  }
   updatePrice(level,e.previewCost())
   const ideas=root.querySelector<HTMLElement>('.ideas')
   if(ideas)ideas.hidden=!!run||!!replay
@@ -225,7 +235,7 @@ async function chalo(){
   run=createRun(level,editor.build,wind)
   tape=new Review(run)
   trickStep=0
-  trick=level.goal?'':inventions.find(m=>m.build.parts.filter(p=>run!.frame().poses[p.id]).length>=m.build.parts.length*.7)?.id||''
+  if(level.goal)trick=''
   playState(false);rate(false)
   last=performance.now();accumulator=0;nextNoise=0
   root.classList.add('running')
@@ -302,13 +312,11 @@ function finish(f:Frame){
     const b=panel.querySelector<HTMLButtonElement>('[data-do=bill]')
     if(b) b.disabled=false
   }).catch(()=>toast('Could not print the bill.'))
-  window.setTimeout(()=>{if(stamp===id&&run?.frame()===f&&tape?.view===f&&!panel.open&&!recording)results(f)},motion.matches?0:580)
+  window.setTimeout(()=>{if(stamp===id&&run?.frame()===f&&tape?.view===f&&!panel.open&&!recording)results(f)},motion.matches?0:ok?1250:580)
 }
 function results(f:Frame){
   const ok=f.status==='success', s=score(level,editor.build)
   const tries=book.tries[key]||0
-  const say=ok?{Gali:'That deserves an extra samosa!',Chhat:'Even the kites stopped to watch.',Rasoi:'Just in time for chai!'}:
-    {Gali:'I have more string in the shop.',Chhat:'The wind owes us a favour.',Rasoi:'One biscuit break, then we go again.'}
   dialog('',`<div id="report">
     ${ok?stars(s.stars):''}
     <p>${newBest?'<strong>New best!</strong> ':''}₹${s.rupees} · ${s.count} ${s.count===1?'part':'parts'}${replay?'':` · ${tries} ${tries===1?'try':'tries'}`}</p>
@@ -323,7 +331,7 @@ function results(f:Frame){
     ${btn('bill','Bill PNG')}${canRecord?btn('clip','Save clip'):''}
     </div>`,'result')
   el('panel-title').innerHTML=`<span class="stamp">${ok?'JUGAAD!':'TRY AGAIN'}</span>`
-  el('report').prepend(speak(level,say[level.world]))
+  el('report').prepend(speak(level,reaction(level,ok,tries)))
   panel.querySelector<HTMLButtonElement>('[data-do=bill]')!.disabled=!bill
 }
 function options(){
