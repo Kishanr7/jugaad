@@ -2,13 +2,15 @@ import { Container, Sprite, Texture } from 'pixi.js'
 import type { Point, WorldName } from '../types'
 import { arch } from '../art/arch'
 import { market } from '../art/market'
+import { veranda } from '../art/veranda'
 
 // A close layer in front of the tracked view. Low-pass the art once, off the ticker.
-function closeup(source:HTMLCanvasElement,width:number,height:number){
+function closeup(source:HTMLCanvasElement,width:number,height:number,soft=0){
   const c=document.createElement('canvas')
   c.width=Math.round(width*.63);c.height=Math.round(height*.63)
   const brush=c.getContext('2d')!
   brush.imageSmoothingQuality='high'
+  if(soft)brush.filter=`blur(${soft}px)`
   brush.drawImage(source,0,0,c.width,c.height)
   const s=new Sprite(Texture.from(c))
   s.width=width;s.height=height
@@ -17,11 +19,33 @@ function closeup(source:HTMLCanvasElement,width:number,height:number){
 export class Foreground extends Container {
   private edges?:Sprite[]
   private stall?:Sprite
+  private near?:[Sprite,Sprite][]
+  private door(x:number,y:number,t:number){
+    // As the lens leaves the veranda its glass lanterns slip out of focus.
+    if(!this.near){
+      const art=veranda()
+      const sharp=closeup(art,326,730).texture,soft=closeup(art,326,730,3.4).texture
+      this.near=[0,1].map(()=>[this.addChild(new Sprite(sharp)),this.addChild(new Sprite(soft))])
+    }
+    const k=.94+.79*t, blur=Math.min(1,t*1.5)
+    this.near.forEach((pair,i)=>{
+      const sign=i?-1:1
+      const inset=47+235*t+76*t*t+Math.max(-62,Math.min(62,x*.3))*sign
+      for(const [j,s] of pair.entries()){
+        s.alpha=j?blur:1-blur
+        s.visible=s.alpha>.01
+        if(!s.visible)continue
+        s.scale.set(sign*k*326/s.texture.width,k*730/s.texture.height)
+        s.position.set(1200*i-sign*inset*k,300-(i?332:372)*k-y*.53)
+      }
+    })
+  }
   show(world:WorldName,offset:Point,zoom:number,active:boolean){
     this.visible=active&&world!=='Rasoi'
     if(!this.visible)return
     const x=(600-offset.x)/zoom-600
-    this.alpha=Math.min(1,Math.max(0,(zoom-1)*2))
+    const t=Math.min(1,Math.max(0,(zoom-1)/.73))
+    this.alpha=Math.min(1,t*15)
     if(this.stall)this.stall.visible=false
     if(this.edges)for(const s of this.edges)s.visible=false
     if(world==='Gali'){
@@ -40,5 +64,6 @@ export class Foreground extends Container {
       left.position.set(-133-x*.54,-13+offset.y*.7)
       right.position.set(1333-x*.54,-27+offset.y*.66)
     }
+    this.door(x,(300-offset.y)/zoom-300,t)
   }
 }
