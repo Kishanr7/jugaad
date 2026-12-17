@@ -71,6 +71,9 @@ export class Paper {
     colours.forEach((s,i)=>g.addColorStop(i/(colours.length-1),s))
     return g
   }
+  glow(x:number,y:number,r:number,colour:string) {
+    this.oval(x,y,r,r,this.light(x,y,r,colour,colour.slice(0,7)+'00'))
+  }
   at(x:number, y:number, draw:()=>void, angle=0, sx=1, sy=sx) {
     const c = this.c
     c.save()
@@ -122,6 +125,7 @@ export function bake(key:string, w:number, h:number, draw:(p:Paper)=>void, stick
   const p = new Paper(c)
   draw(p)
   c.globalCompositeOperation = 'source-atop'
+  c.globalAlpha = sticker ? .85 : .65
   c.fillStyle = c.createPattern(fibres(),'repeat')!
   c.fillRect(0,0,w,h)
   let canvas = c.canvas
