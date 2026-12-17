@@ -100,6 +100,7 @@ async function openLevel(l:Level,build?:Build,shared?:'watch'|'stale',breeze=fal
   }
   void initPhysics().catch(()=>toast('Physics could not load. Reload to try again.'))
   bench(l,label(l),book)
+  root.classList.toggle('bottom',!!book.bottomTray)
   stage.mount(el('stage'),l)
   stage.setTrace([])
   stage.wind=wind
@@ -281,12 +282,18 @@ function frame(now:number){
   }
   stage.paint(dt,run?undefined:editor)
 }
+let newBest=false
 function finish(f:Frame){
   const ok=f.status==='success',id=stamp
   finished=true;audio.blowing(false)
   timer(f)
   audio.play(ok?'win':'lose')
-  if(ok&&!replay){win(book,key,score(level,editor.build),today);persist()}
+  newBest=false
+  if(ok&&!replay){
+    const hadRecord=!!book.best[key]
+    newBest=win(book,key,score(level,editor.build),today,editor.build) && hadRecord
+    persist()
+  }
   if(ok) stage.burst(level.goal!,'confetti')
   const snapshot=snap||stage.snapshot()
   void import('./bill').then(m=>m.drawBill(level,editor.build,snapshot,ok)).then(file=>{
@@ -304,7 +311,7 @@ function results(f:Frame){
     {Gali:'I have more string in the shop.',Chhat:'The wind owes us a favour.',Rasoi:'One biscuit break, then we go again.'}
   dialog('',`<div id="report">
     ${ok?stars(s.stars):''}
-    <p>₹${s.rupees} · ${s.count} ${s.count===1?'part':'parts'}${replay?'':` · ${tries} ${tries===1?'try':'tries'}`}</p>
+    <p>${newBest?'<strong>New best!</strong> ':''}₹${s.rupees} · ${s.count} ${s.count===1?'part':'parts'}${replay?'':` · ${tries} ${tries===1?'try':'tries'}`}</p>
     ${!ok?`<p>${f.reason}</p>`:`<p>${s.champion?'<strong>Jugaad champion</strong>':`Three stars at ₹${cost(level.solutions.cheap)}`}${s.badge?' · ✦ Pure Jugaad':''}</p>`}
     ${ok&&today&&!replay?`<p>Daily streak · ${book.streak}</p>`:''}
     </div><div class="actions">
@@ -327,6 +334,8 @@ function options(){
     ${today?`<p>Daily streak · ${book.lastDaily>=today-1?book.streak:0}</p>`:''}
     <div class="actions">${btn('help','How to play','help','yellow')}${sound(book)}
     ${btn('share','Share link','share')}
+    ${!run&&!replay&&book.winners[key]?btn('restore','Restore best','rewind','yellow'):''}
+    ${matchMedia('(min-aspect-ratio:19/10) and (min-height:310px) and (max-height:540px)').matches?btn('tray-side',book.bottomTray?'Move tray right':'Move tray down'):''}
     ${!run&&!replay?btn('clear','Clear build','trash'):''}
     ${run && !level.goal && canRecord?btn('clip','Save clip'):''}
     ${btn('back','Leave level','back')}${btn('close','Resume','play','green')}</div>`)
@@ -446,6 +455,10 @@ async function handle(name:string){
       if(stage.tracking)stage.fit()
       else stage.tracking=true
       update();return
+    case 'tray-side':
+      book.bottomTray=!book.bottomTray
+      root.classList.toggle('bottom',book.bottomTray)
+      persist();panel.close();stage.resize();update();return
     case 'reset':reset();return
     case 'rewind':panel.close();seek(0,false);return
     case 'pause':
@@ -478,6 +491,9 @@ async function handle(name:string){
     case 'rotate':return // handled by the drag handle
     case 'flip':case 'delete':editor.modify(name);break
     case 'undo':case 'redo':editor.undo(name==='redo');break
+    case 'restore':
+      if(!book.winners[key] || !editor.commit(structuredClone(book.winners[key])))return
+      editor.selected='';stage.fit();stage.setTrace([]);panel.close();break
     case 'clear':editor.selected='';editor.commit(empty());panel.close();break
     default:return
   }

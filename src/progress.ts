@@ -19,6 +19,8 @@ export interface Score { rupees:number; count:number; stars:number; badge:boolea
 export interface RecordBook {
   builds: Record<string, Build>
   best: Record<string, Score>
+  winners: Record<string, Build>
+  bottomTray?: boolean
   tries: Record<string, number>
   lastDaily: number
   streak: number
@@ -27,7 +29,7 @@ export interface RecordBook {
   rain: boolean
 }
 export function load(): RecordBook {
-  const clean = {builds:{},best:{},tries:{},lastDaily:0,streak:0,muted:false,wind:false,rain:false}
+  const clean = {builds:{},best:{},winners:{},tries:{},lastDaily:0,streak:0,muted:false,wind:false,rain:false}
   try { return {...clean, ...JSON.parse(localStorage.getItem('jugaad.1') || '{}')} }
   catch { return clean }
 }
@@ -40,14 +42,18 @@ export function score(level: Level, b: Build): Score {
   return {rupees, count:b.parts.length, stars:rupees<=cheapest ? 3 : rupees*2<=cheapest*3 ? 2 : 1,
     badge:b.parts.some(p=>p.kind===level.silly), champion:rupees<cheapest}
 }
-export function win(book:RecordBook, id:string, result:Score, day?:number) {
+export function win(book:RecordBook, id:string, result:Score, day?:number, build?:Build) {
   const prev=book.best[id]
   const better = !prev || result.rupees<prev.rupees || (result.rupees===prev.rupees && result.count<prev.count)
   book.best[id]={...(better ? result : prev), badge:result.badge || !!prev?.badge}
+  if(build && (better || (!book.winners[id] && result.rupees===prev?.rupees && result.count===prev?.count))){
+    book.winners[id]=structuredClone(build)
+  }
   if(day && day>book.lastDaily){
     book.streak = book.lastDaily===day-1 ? book.streak+1 : 1
     book.lastDaily = day
   }
+  return better
 }
 export function dailyText(day:number, b:Build, tries:number) {
   return `Jugaad #${day} ✅ ₹${cost(b)} · ${b.parts.length} part${b.parts.length===1?'':'s'} · ${tries} ${tries===1?'try':'tries'}\n${site}/`

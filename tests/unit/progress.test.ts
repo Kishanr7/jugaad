@@ -33,6 +33,17 @@ test('star thresholds and badge survive a better score and a tie',()=>{
   expect(book.best.l).toMatchObject({count:1,badge:true})
   expect(score(level,empty()).champion).toBe(true)
 })
+test('the cheapest successful machine survives edits and more costly wins',()=>{
+  const book=load(),first=structuredClone(b)
+  expect(win(book,'test',score(level,first),undefined,first)).toBe(true)
+  first.parts[0].x+=50
+  first.parts.push({...b.parts[1],id:'last'})
+  expect(win(book,'test',score(level,first),undefined,first)).toBe(false)
+  expect(book.winners.test).toEqual(b)
+  const cheap={parts:[b.parts[0]],joints:[]}
+  expect(win(book,'test',score(level,cheap),undefined,cheap)).toBe(true)
+  expect(book.winners.test).toEqual(cheap)
+})
 test('replay round-trip, sandbox wind, missing levels and rejected overspend',async()=>{
   const hash=await encode(level,b)
   expect(hash).toMatch(/^#c=z/)
