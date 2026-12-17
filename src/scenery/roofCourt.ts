@@ -1,32 +1,9 @@
 import { bake, Paper } from '../art/paper'
 import { pigeon, plant } from '../art/outdoors'
 import type { SetBuilder } from './set'
+import { back, courtPoint as point, deck, floorLayer, front, jali, lintel, paving, reflectedSun, shadeOnGlaze, width } from './roofGlaze'
 
 const amber='#ffb348', ochre='#bb5c38', ivory='#ffe3a6', shade='#71354c', blue='#235866'
-
-// The kite maker's terrace stands across the alley, seen from below at
-// launch. Its inlay and the pool of shade open up as the balloon rises.
-function paving() {
-  return bake('kite terrace',560,510,p=>{
-    p.box(0,0,560,510,'#eca456')
-    for(let y=0;y<10;y++)for(let x=0;x<11;x++)p.at(x*51,y*51,()=>{
-      p.box(0,0,49,49,(x+y)%2?'#ffce76':'#dc7952')
-      p.path('M25 2 L48 25 L25 48 L2 25Z',x*y%3?'#eba263':ivory)
-      p.box(20,20,10,10,x%3?ochre:blue)
-    })
-    p.path('M120 27H430L441 292L231 480L-3 454V253Z','#762d4299')
-    p.path('M165 42H409L402 299L167 336Z','#391b4480')
-    for(const [x,y] of [[156,306],[267,306],[396,306],[399,55]])p.at(x,y,()=>{
-      p.path('M-12 0H16L-158 151L-181 150Z','#47203b87')
-      p.oval(0,0,34,15,'#43173571')
-    })
-    for(const [x,y,r] of [[87,464,51],[231,464,26],[290,464,22],[461,464,48]])p.at(x,y,()=>{
-      p.oval(-5,0,r,15,p.light(-5,0,r,'#391136af','#47183d00'))
-    })
-    p.box(0,490,560,20,'#f48d3c')
-    p.line('M1 495H558M2 506H559',ivory,5)
-  })
-}
 
 function shop(lit:boolean) {
   return bake('kite terrace workshop'+lit,560,290,p=>{
@@ -113,33 +90,42 @@ function kiteRack() {
 }
 
 function roofLife(p:Paper) {
+  for(const [x,y] of [[80,107],[222,108],[280,109],[382,100],[458,102]]) {
+    p.oval(x-2,y,26,6,p.light(x,y,27,'#291430d6','#53203100'))
+  }
   plant(p,85,107,1)
   pigeon(p,222,108,1.21)
   pigeon(p,280,109,-.92)
   pigeon(p,380,100,.9)
   plant(p,459,102,.83,false)
-  p.line('M4 89H177M365 89H538M4 99H177M365 99H538',shade,6)
-  for(let i=0;i<2;i++)for(let j=0;j<11;j++)p.line(`M${i*361+j*17+4} 85V121`,ochre,4)
-  p.line('M4 84H177M365 84H538',ivory,4)
 }
 
 export function roofCourt(s:SetBuilder) {
   // The lane below bends here. Its houses face 26 degrees away from the
   // near parapet, so the camera can look down the side of the workshop.
-  const point=(x:number,y:number,z:number)=>[110+x*.9+z*.436,y,602-x*.436+z*.9] as const
-  const wall=(image:HTMLCanvasElement,x:number,z:number,X:number,Z:number,y:number,Y:number)=>
-    s.quad(image,point(x,y,z),point(X,y,Z),point(X,Y,Z),point(x,Y,z))
+  const wall=(image:HTMLCanvasElement,x:number,z:number,X:number,Z:number,y:number,Y:number,alpha=1)=>
+    s.quad(image,point(x,y,z),point(X,y,Z),point(X,Y,Z),point(x,Y,z),alpha)
   const plane=(image:HTMLCanvasElement,x:number,z:number,X:number,Z:number,y:number)=>
     s.quad(image,point(x,y,Z),point(X,y,Z),point(X,y,z),point(x,y,z))
-  const deck=375,lintel=152
-  wall(shop(true),560,0,560,510,deck,760)
-  wall(shop(false),0,0,560,0,deck,760)
-  plane(paving(),0,0,560,510,deck)
+  floorLayer(s,paving())
+  // Mirror the metalwork through the roof plane. The reflected image
+  // moves with the eye. The two street walls trim it at the edge.
+  const life=bake('kite terrace birds',548,122,roofLife)
+  wall(arcade(false),148,212,410,212,2*deck-lintel,deck,.41)
+  wall(arcade(true),410,212,410,454,2*deck-lintel,deck,.38)
+  wall(jali(),410,212,410,454,deck+88,deck,.38)
+  wall(life,6,46,554,46,deck+108,deck-14,.33)
+  s.face(reflectedSun(),546,414,735,244,79,.9)
+  floorLayer(s,shadeOnGlaze(arcade(false)))
+  wall(shop(true),width,front,width,back,deck,760)
+  wall(shop(false),0,front,width,front,deck,760)
   wall(arcade(false),148,454,410,454,lintel,deck)
   wall(arcade(true),148,212,148,454,lintel,deck)
+  wall(jali(),148,212,148,454,deck-88,deck)
   plane(bake('chhat dome shade',80,70,p=>p.box(0,0,80,70,'#562349')),118,187,440,482,lintel)
   wall(kiteRack(),162,320,392,320,155,351)
   wall(arcade(true),410,212,410,454,lintel,deck)
+  wall(jali(),410,212,410,454,deck-88,deck)
   wall(arcade(false),148,212,410,212,lintel,deck)
   const roof=bake('chhat drum',270,64,p=>{
     p.box(0,0,270,51,p.grad(0,0,240,0,'#60203e','#b26246','#dd7c40',amber))
@@ -154,5 +140,5 @@ export function roofCourt(s:SetBuilder) {
   s.face(cupola(),x-204,-93,z,408,264)
   wall(roof,440,187,440,482,116,181)
   wall(roof,118,187,440,187,116,181)
-  wall(bake('kite terrace birds',548,122,roofLife),6,46,554,46,253,deck)
+  wall(life,6,46,554,46,deck-108,deck+14)
 }

@@ -49,6 +49,7 @@ function haveli(s:SetBuilder,blue:boolean) {
 export function chhat(s:SetBuilder) {
   roofCourt(s)
   s.quad(terrace(),[-210,550,350],[1410,550,350],[1410,550,0],[-210,550,0])
+  s.face(parapet(),-210,644,350,1620,-94,.23)
   s.face(parapet(),-210,456,350,1620,94)
   haveli(s,false)
   haveli(s,true)

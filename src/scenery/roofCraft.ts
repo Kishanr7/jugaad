@@ -1,5 +1,6 @@
 import { bake, Paper } from '../art/paper'
 import { pigeon, plant } from '../art/outdoors'
+import { jali } from './roofGlaze'
 
 const edge='#57263e', gold='#ffb34c', light='#ffe6a3', teal='#167170', shadow='#281736'
 
@@ -32,6 +33,8 @@ function rail(p:Paper,w:number,n:number) {
 function railSegment() {
   return bake('chhat terrace rail',270,94,p=>{
     p.at(0,43,()=>rail(p,270,16))
+    p.c.clearRect(18,38,134,54)
+    p.c.drawImage(jali(),18,36,134,57)
     for(let i=0;i<2;i++)p.at(17+i*135,0,()=>{
       p.box(-12,32,24,62,p.grad(-12,0,12,0,edge,'#bd4c43','#da7647',light,gold))
       p.box(-17,29,34,11,p.grad(0,29,0,40,light,gold,'#8e3343',edge),2)
@@ -50,7 +53,9 @@ export function parapet() {
 }
 
 export function terrace() {
-  return bake('chhat inlaid court',1620,350,p=>{
+  return bake('chhat inlaid court',1620,168,p=>{
+    p.c.save()
+    p.c.scale(1,168/350)
     p.box(0,0,1620,350,'#934645')
     const colours=['#ec8752','#ee9159','#fac16c','#ef9855','#e97b4f']
     for(let i=0;i<18;i++)for(let j=0;j<4;j++)p.at(90*i,90*j,()=>{
@@ -62,19 +67,26 @@ export function terrace() {
         p.path('M45 0 L90 45 L45 90 L0 45Z','#ffde8b')
         p.path('M45 13 L77 45 L45 77 L13 45Z',teal)
         flower(p,45,45,27)
-      } else p.path('M0 0 L45 20 L90 0 L70 45 L90 90 L45 70 L0 90 L20 45Z','#ffcc7655')
+      } else {
+        p.path('M0 0 L45 20 L90 0 L70 45 L90 90 L45 70 L0 90 L20 45Z',i%2?'#ffca79':'#eb843e',light,1.7)
+        p.path('M11 12L45 27L79 11L64 45L79 79L45 63L11 79L27 45Z',i%2?'#dd6340':'#ffc358')
+        p.path('M23 45L45 22L67 45L45 68Z',i%3?'#146c6c':'#ae3638',light,2.2)
+        p.path('M23 45H67L45 68Z','#47233866')
+        p.box(4,5,81,77,p.grad(14,7,72,66,'#fffce85c','#ffeac728','#44203226'))
+      }
     })
-    p.box(0,0,1620,350,p.grad(0,0,1620,0,'#431b4b96','#67183820','#fff68190','#b0353830','#31173ab3'))
+    p.box(0,0,1620,350,p.grad(0,0,1620,0,'#431b4b96','#67183811','#fff68150','#b0353830','#31173ab3'))
+    p.at(928,211,()=>p.glow(0,0,108,'#fffcbdb5'),.1,2,1)
     // The same cut-outs cast long perforated shadows into the tiled floor.
     const cast=bake('chhat rail shadow',270,94,q=>{
       q.c.drawImage(railSegment(),0,0,270,94)
       q.c.globalCompositeOperation='source-in'
-      q.box(0,0,270,94,'#542047')
+      q.box(0,0,270,94,'#321a45')
     })
     p.c.save()
-    p.c.transform(1,0,1.39,-1.65,-131,163)
-    p.c.globalAlpha=.42
-    p.c.filter='blur(1.6px)'
+    p.c.transform(1,0,1.12,-2.65,-105,255)
+    p.c.globalAlpha=.58
+    p.c.filter='blur(.85px)'
     p.c.globalCompositeOperation='multiply'
     for(let i=0;i<6;i++)p.c.drawImage(cast,i*270,0,270,94)
     p.c.restore()
@@ -83,6 +95,7 @@ export function terrace() {
     p.path('M-20 -20H553L302 370H-20Z M1317 -20H1640V370H948Z','#36173596')
     p.c.restore()
     p.box(0,0,1620,35,p.grad(0,0,0,35,'#3d10358e','#25163d00'))
+    p.c.restore()
   })
 }
 
