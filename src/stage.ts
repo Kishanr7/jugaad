@@ -218,9 +218,10 @@ export class Stage {
       if(this.followStart===-1)this.followStart=frame.step
       const elapsed=this.followStep===-1 ? 1 : frame.step-this.followStep
       if(elapsed<0||elapsed>6)this.followStart=-Infinity
-      const t=reduced.matches ? 1 : Math.min(1,(frame.step-this.followStart+3)/75)
+      const longShot=e.level.world==='Gali'&&e.level.goal?.kind==='deliver'
+      const t=reduced.matches ? 1 : Math.min(1,(frame.step-this.followStart+3)/(longShot?139:75))
       const ease=t*t*(3-2*t)
-      this.zoom=1+.73*ease
+      this.zoom=1+(longShot?.85:.73)*ease
       const ahead=Math.min(65,Math.max(-65,(e.level.goal!.x-p.x)*.17))
       const x=Math.min(0,Math.max(1200*(1-this.zoom),600-this.zoom*(p.x+ahead)))
       const y=Math.min(0,Math.max(600*(1-this.zoom),300-this.zoom*p.y))
@@ -235,8 +236,8 @@ export class Stage {
     // Look past the street stall and back into the lane. Moving the eye
     // sideways keeps the play surface (z=0) locked under the cargo.
     const arc=follow&&time<3.15 ? Math.sin(Math.PI*time/3.15)**2 : 0
-    const shift=(this.balcony?136:-94)*arc
-    const rise=this.balcony?102*arc:0
+    const shift=(this.balcony?148:-166)*arc
+    const rise=(this.balcony?117:45)*arc
     if(this.flock.visible)this.flock.show(this.offset,this.zoom,reduced.matches?0:frame?.step??0,shift,rise)
     this.foreground.show(e.level.world,this.offset,this.zoom,follow,frame?.step??0,shift,time)
     if(this.air)this.air.alpha=follow?Math.min(.86,(this.zoom-1)*1.3):0

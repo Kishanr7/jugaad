@@ -153,7 +153,12 @@ export function gallery(s:SetBuilder,platforms:Platform[]) {
     const angle=(plank.rot||0)*Math.PI/12,c=Math.cos(angle),r=Math.sin(angle)
     const at=(dx:number,dy:number,z:number):Corner=>[x+dx*c-dy*r,y+dx*r+dy*c,z]
     const left=-w/2,right=w/2,top=-h/2,low=h/2
-    const span=w>520,high=span&&y<116,depth=high?44:Math.abs(y-294)<70?59:36
+    const span=w>520,high=span&&y<116,depth=high?95:Math.abs(y-294)<70?86:62
+    // The rear timber shades the face of the wall and the upright below.
+    const shade=bake('gallery shade',240,72,p=>{
+      p.box(0,0,240,72,p.grad(0,0,0,72,'#130826a8','#2b10335e','#52213c00'))
+    })
+    s.quad(shade,at(left-12,low,depth),at(right,low,depth),at(right-20,low+36,depth),at(left-30,low+36,depth))
     const nearLeft=x<600,side=nearLeft?1:-1
 
     if(high||(!span&&y<342)) {

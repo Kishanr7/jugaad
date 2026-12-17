@@ -1,7 +1,7 @@
 import {jointName,joints,objective,pieceTip} from './guide'
 import type {Editor} from './editor'
 import type {Stage} from './stage'
-import { PARTS } from './parts'
+import { PARTS, JOINTS } from './parts'
 import type {Kind} from './types'
 import {copy} from './views'
 import {partArt} from './art'
@@ -40,7 +40,7 @@ export function inspector(e:Editor,stage:Stage,signal:AbortSignal,active:()=>boo
   function cardTip(card:HTMLElement):Note{
     const kind=card.dataset.kind as Kind,p=PARTS[kind]
     return {id:'tray-'+kind,kind,heading:p.name+' · ₹'+p.price,detail:pieceTip(kind,l),
-      tag:p.mass+' kg · '+(e.canAdd(kind)||'Drag to place'),anchor:card.getBoundingClientRect()}
+      tag:p.mass+' kg · '+(e.canAdd(kind)||'Drag to place · Nail +₹'+JOINTS.nail),anchor:card.getBoundingClientRect()}
   }
   function find(ev:PointerEvent):Note|undefined{
     const el=ev.target as HTMLElement

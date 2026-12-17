@@ -31,7 +31,7 @@ export class Foreground extends Container {
       this.garland=[this.addChild(closeup(petals,820,154)),this.addChild(closeup(petals,820,154,2.5))]
     }
     const scale=1.63+1.83*t,blur=Math.min(1,t*t*2.7)
-    const sweep=-x*.69-shift*2.15
+    const sweep=-x*1.25-shift*3.1
     for(let i=0;i<2;i++){
       const s=this.garland[i]
       s.visible=true
@@ -74,7 +74,7 @@ export class Foreground extends Container {
     if(world==='Gali'){
       const s=this.stall??=this.addChild(closeup(market(),1560,130))
       s.visible=true;s.scale.set(1560*zoom/s.texture.width,130*zoom/s.texture.height)
-      s.position.set(offset.x+(-180-x*.7)*zoom,offset.y+481*zoom)
+      s.position.set(offset.x+(-180-x*.92-.65*shift)*zoom,offset.y+481*zoom)
       const kiosk=this.kiosk??=this.addChild(new Kiosk())
       kiosk.visible=true
       kiosk.show(offset,zoom,step,shift)
@@ -91,7 +91,7 @@ export class Foreground extends Container {
       right.position.set(1333-x*.54,-27+offset.y*.66)
     }
     const y=(300-offset.y)/zoom-300
-    const u=world==='Gali'?Math.min(1,time/2.72):t
+    const u=world==='Gali'?Math.min(1,time/3.18):t
     this.door(x+shift,y,u)
     if(world==='Gali')this.pass(x,y,u,shift)
   }
