@@ -2,39 +2,12 @@ import { Application, Container, Graphics, Sprite, Texture } from 'pixi.js'
 import { background, partArt, platformArt } from './art'
 import { anchor, localAnchor, PARTS } from './parts'
 import { dots, type Editor } from './editor'
-import type { Frame, Goal, JointKind, Level, Part, Point } from './types'
+import type { Frame, JointKind, Level, Part, Point } from './types'
+import { GoalSign } from './fx/goal'
+import { bake, cream, dpr, ink } from './fx/paper'
 
-const dpr=Math.min(devicePixelRatio,2)
 const rad=Math.PI/12
 export const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-const ink='#402319', cream='#fff3cf', teal='#087269'
-function bake(w:number,h:number,paint:(ctx:CanvasRenderingContext2D)=>void){
-  const cv=document.createElement('canvas')
-  cv.width=w*dpr; cv.height=h*dpr
-  const c=cv.getContext('2d')!
-  c.scale(dpr,dpr)
-  c.lineCap=c.lineJoin='round'
-  paint(c)
-  return Texture.from(cv)
-}
-function marker(g:Goal) {
-  return bake(g.w+20,g.h+68,c=>{
-    c.translate(10,58)
-    c.beginPath();c.roundRect(0,0,g.w,g.h,10)
-    c.fillStyle='#2ad6aa49'; c.fill()
-    c.strokeStyle=cream;c.lineWidth=9;c.stroke()
-    c.strokeStyle=teal;c.lineWidth=5;c.setLineDash([10,10]);c.stroke();c.setLineDash([])
-    c.translate(g.w/2,Math.max(-22,30-g.y+g.h/2))
-    c.lineWidth=4;c.strokeStyle=ink
-    c.fillStyle='#ffc02e'
-    const badge=new Path2D('M-22 -23 23 -25 24 8 10 10 0 21 -9 10 -24 11Z')
-    c.fill(badge);c.stroke(badge)
-    const symbol=g.kind==='bell'?'M-14 2C-6 -3 -14 -16 0 -16C14 -16 6 -3 14 2Z M-2 6H2 M0 -19V-17':
-      g.kind==='switch'?'M-14 4H14 M-7 1V-9H7V1Z M0 -17V-12':
-      'M-14 -13V-17H-4V-13 M-9 -13V4 M-9 -13H13L7 -7L13 -2H-9'
-    c.stroke(new Path2D(symbol))
-  })
-}
 const dotColours={dot:cream,chosen:'#ffbd24',nail:'#ffb22e',hinge:'#58dbca',rope:'#eec07e',band:'#ff7b72'}
 function dotArt(kind:keyof typeof dotColours) {
   return bake(40,40,c=>{
@@ -59,7 +32,8 @@ export class Stage {
   private fx=new Container()
   private far!:Sprite
   private sprites=new Map<string,Sprite>()
-  private markers=new Map<string,Texture>()
+  private goal?:GoalSign
+  private lastIdle=0
   private icons=new Map<string,Texture>()
   private specks:Speck[]=[]
   private wobble=''
@@ -68,6 +42,7 @@ export class Stage {
   private badFrames=0
   low=false
   rain=false
+  wind=false
   zoom=1
   offset={x:0,y:0}
   private host!:HTMLElement
@@ -119,11 +94,8 @@ export class Stage {
     veil.tint=0xffedbf; veil.alpha=.18
     for(const p of l.platforms)
       this.sprite(Texture.from(platformArt(p.w,p.h)),p.w+20,p.h+20,p.x,p.y).rotation=(p.rot||0)*rad
-    if(l.goal) {
-      const g=l.goal
-      if(!this.markers.has(l.id)) this.markers.set(l.id,marker(g))
-      this.sprite(this.markers.get(l.id)!,g.w+20,g.h+68,g.x,g.y-24)
-    }
+    const cargo=l.fixtures.find(p=>p.id===l.goal?.target)
+    this.goal=l.goal && cargo?new GoalSign(this.board,l.goal,cargo):undefined
     if(l.id==='gali1'){
       const p=l.solutions.cheap.parts[0], a=PARTS[p.kind]
       this.guide=this.sprite(Texture.from(partArt(p.kind)),a.w+20,a.h+20,p.x,p.y)
@@ -149,6 +121,7 @@ export class Stage {
     this.dirty=true
   }
   sync(e:Editor,frame?:Frame) {
+    this.goal?.sync(frame)
     this.board.position.copyFrom(this.offset);this.board.scale.set(this.zoom)
     this.far.x=600-this.offset.x*.006/this.zoom
     const list=e.draft?e.items.filter(p=>p.id!==e.draft!.id):e.items
@@ -235,6 +208,14 @@ export class Stage {
     if(ms>24 && ms<220) this.badFrames+=2
     else this.badFrames=Math.max(0,this.badFrames-1)
     if(this.badFrames>=18 && !this.low){this.low=true;this.resize()}
+    if(this.goal){
+      const now=performance.now(),still=this.low||reduced.matches
+      if(this.dirty || (!still && now-this.lastIdle>=1000/24)){
+        this.goal.animate(now,still)
+        this.lastIdle=now
+        this.dirty=true
+      }
+    }
     if(this.rain) this.burst({x:0,y:0},'rain')
     if(this.ticks && edit) {
       const s=this.sprites.get(this.wobble), p=edit.items.find(p=>p.id===this.wobble)

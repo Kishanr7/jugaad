@@ -95,6 +95,7 @@ async function openLevel(l:Level,build?:Build,shared?:'watch'|'stale',breeze=fal
   void initPhysics().catch(()=>toast('Physics could not load. Reload to try again.'))
   bench(l,label(l),book)
   stage.mount(el('stage'),l)
+  stage.wind=wind
   stage.rain=!l.goal && book.rain
   showing=true
   input=new AbortController()
@@ -354,7 +355,7 @@ async function handle(name:string){
   if(name.startsWith('level-')) return wipe(()=>openLevel(levels.find(l=>l.id===name.slice(6))!))
   if(!showing||run||replay)return
   switch(name){
-    case 'wind':wind=book.wind=!wind;persist();update();toast(wind?'Wind blowing right':'Wind off');return
+    case 'wind':stage.wind=wind=book.wind=!wind;persist();update();toast(wind?'Wind blowing right':'Wind off');return
     case 'rain':stage.rain=book.rain=!stage.rain;persist();update();return
     case 'rotate':return // handled by the drag handle
     case 'flip':case 'delete':editor.modify(name);break
@@ -396,6 +397,18 @@ home(book)
 audio.world('Gali')
 requestAnimationFrame(frame)
 void shared()
+
+if(import.meta.hot){
+  // A live art or code update should put the player back at their workbench.
+  const saved=sessionStorage.getItem('dev:bench')
+  sessionStorage.removeItem('dev:bench')
+  const resume=all.find(l=>l.id===saved)
+  if(!location.hash && resume) void openLevel(resume)
+  else if(!location.hash && saved==='levels')menu(true)
+  import.meta.hot.on('vite:beforeFullReload',()=>{
+    if(!replay)sessionStorage.setItem('dev:bench',showing?level.id:picking?'levels':'')
+  })
+}
 
 if(import.meta.env.MODE==='e2e'){
   Object.assign(window,{qa:{
