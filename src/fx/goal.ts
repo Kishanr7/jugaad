@@ -141,6 +141,11 @@ export class GoalSign {
       this.badge.texture=sign(won?'done':this.g.kind)
     }
   }
+  emphasis(strength:number){
+    this.rim.alpha*=strength
+    this.badge.alpha=strength
+    this.zone.alpha*=strength
+  }
   animate(now:number,still:boolean){
     const pulse=still?0:Math.sin(now*.0039)
     const bounce=this.won&&!still?Math.max(0,1-(now-this.finishedAt)/400):0

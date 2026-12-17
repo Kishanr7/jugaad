@@ -211,8 +211,8 @@ export class Stage {
     // Look past the street stall and back into the lane. Moving the eye
     // sideways keeps the play surface (z=0) locked under the cargo.
     const arc=follow&&time<3.15 ? Math.sin(Math.PI*time/3.15)**2 : 0
-    const shift=(e.level.world==='Chhat'?28:-232)*arc
-    const rise=(e.level.world==='Chhat'?Math.max(-82,Math.min(190,(time-1.62)*360)):96)*arc
+    const shift=(e.level.world==='Chhat'?28:-166)*arc
+    const rise=(e.level.world==='Chhat'?Math.max(-82,Math.min(190,(time-1.62)*360)):62)*arc
     if(this.stall){
       this.stall.visible=follow&&e.level.world==='Gali'&&e.level.goal?.kind==='deliver'&&time>=0&&time<2.41
       if(this.stall.visible){
@@ -227,6 +227,9 @@ export class Stage {
     if(e.draft) list.push(e.draft)
     const solid=this.set?.camera(this.offset,this.zoom,shift,rise,this.low,
       follow&&Number.isFinite(time)?time:0,list,follow?frame:undefined)
+    if(this.stall&&solid)this.stall.visible=false
+    this.motion.layer.visible=this.props.visible=!solid
+    this.goal?.emphasis(solid?Math.max(0,1-arc*2.6):1)
     const byId=new Map(list.map(p=>[p.id,p]))
     for(const [key,s] of this.sprites){
       if(!byId.has(key)){s.destroy();this.sprites.delete(key)}
@@ -240,7 +243,6 @@ export class Stage {
         s=this.sprite(Texture.from(partArt(p.kind,0,false,e.level.world)),a.w+20,a.h+20,p.x,p.y,this.props)
         this.sprites.set(p.id,s)
       }
-      s.visible=!solid
       if(!frame){
         s.texture=Texture.from(partArt(p.kind,0,false,e.level.world));s.width=a.w+20;s.height=a.h+20
         s.scale.x=Math.abs(s.scale.x)*(p.flip?-1:1)

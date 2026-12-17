@@ -1,4 +1,6 @@
 import { PARTS } from '../parts'
+import { curtain } from './curtain'
+import { nearStall } from './near'
 import { road } from './road'
 import { flight } from './flight'
 import { frame } from './support'
@@ -51,6 +53,25 @@ export function cast(level:Level):readonly string[]{
 }
 function pieces(m:Model,level:Level){
   const list=cast(level)
+  if(list===cart||list===air)m.part('close',()=>{
+    m.box(600,649,-194,2800,98,430,'#533a2e:wood')
+    if(list===cart){
+      m.group(-174,0,-165,-.12,()=>nearStall(m))
+      m.box(-371,176,366,696,904,498,'#89402d:brick')
+      m.box(-190,305,3,438,571,55,'#154445:wood')
+      for(let y=0;y<560;y+=35)m.box(-166,y,-25,366,31,7,'#24605a:wood')
+    }else{
+      m.group(119,0,1,.07,()=>curtain(m))
+      // Strap the fan base to a narrow shelf on its supporting beam.
+      for(const p of level.fixtures)if(p.kind==='fan'&&p.fixed){
+        m.box(p.x,p.y+48,19,94,8,63,'#88472b:wood')
+        for(const x of [p.x-34,p.x+34]){
+          m.box(x,p.y-9,34,6,127,10,'#233434:tin')
+          m.rod([x,p.y+51,-7],[x,p.y+51,-10],3,'#db9935:brass',8)
+        }
+      }
+    }
+  })
   if(list===cart)for(const k of cart){
     const {w,h}=PARTS[k]
     m.part(k,()=>road(m,k,w,h))

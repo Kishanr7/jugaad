@@ -5,6 +5,7 @@ import type {Pose,Part} from '../types'
 export interface Players {list:Part[]; poses:Record<string,Pose>}
 export interface Shot {
   players?:Players; focalLength?:number
+  orbit?:{yaw:number; pitch:number; dx:number; dy:number}
   x?:number; y?:number; zoom?:number; shift?:number; rise?:number
   time?:number; roll?:number; width?:number; aperture?:number; focus?:number
 }
@@ -77,7 +78,22 @@ function studio(canvas:HTMLCanvasElement){
     const ex=(600-x)/zoom+shift,ey=(300-y)/zoom-rise-95/zoom
     gl.enable(gl.DEPTH_TEST)
     model.use()
-    gl.uniform3f(m('eye'),ex,ey,-f)
+    let sx=(ex*zoom+x+(355-ex)*zoom*f/(f+1900))/1200
+    let sy=1-(ey*zoom+y+(-215-ey)*zoom*f/(f+1900))/600
+    if(opts.orbit){
+      const {yaw,pitch,dx,dy}=opts.orbit
+      const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pitch),d=Math.sin(pitch)
+      const cx=(600-x)/zoom+dx,cy=(300-y)/zoom+dy
+      gl.uniformMatrix3fv(m('view'),false,[a,0,-b,-d*b,c,-d*a,b*c,d,a*c])
+      gl.uniform1f(m('focal'),f*zoom)
+      gl.uniform3f(m('eye'),cx-b*c*f,cy-d*f,-a*c*f)
+      const u=355-cx,v=-215-cy,z=1900,t=f*zoom/(f+u*b*c+v*d+z*a*c)
+      sx=.5+t*(u*a-z*b)/1200
+      sy=.5-t*(-u*d*b+v*c-z*d*a)/600
+    }else{
+      gl.uniform1f(m('focal'),0)
+      gl.uniform3f(m('eye'),ex,ey,-f)
+    }
     gl.uniform3f(m('board'),x,y,zoom)
     gl.uniform1f(m('clock'),time)
     function draw(){
@@ -88,6 +104,8 @@ function studio(canvas:HTMLCanvasElement){
         gl.uniform1f(m('roll'),0)
       }else gl.drawArrays(gl.TRIANGLES,0,count)
       if(opts.players){
+        const foreground=parts.get('close')
+        if(foreground)gl.drawArrays(gl.TRIANGLES,...foreground)
         for(const p of opts.players.list){
           const span=parts.get(p.kind),loc=opts.players.poses[p.id]
           if(!span||!loc)continue
@@ -137,8 +155,7 @@ function studio(canvas:HTMLCanvasElement){
     gl.disable(gl.DEPTH_TEST)
     film.use()
     gl.uniform2f(s('pixel'),1/width,1/height)
-    gl.uniform2f(s('sunSpot'),(ex*zoom+x+(355-ex)*zoom*f/(f+1900))/1200,
-      1-(ey*zoom+y+(-215-ey)*zoom*f/(f+1900))/600)
+    gl.uniform2f(s('sunSpot'),sx,sy)
     gl.uniform1i(s('cutout'),+(key==='stall'))
     gl.uniform1f(s('aperture'),aperture*width/1440)
     gl.uniform1f(s('focus'),f+focus)

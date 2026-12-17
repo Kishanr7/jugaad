@@ -24,11 +24,16 @@ export class SetView {
     const width=zoom===1?this.width:Math.min(this.width,low?800:1152)
     const sweep=players&&time<3.15?Math.sin(Math.PI*time/3.15)**2:0
     const street=this.level.world==='Gali'
+    const orbit=players?{
+      yaw:street?-.45*Math.sin(Math.min(1,time/2.96)*2*Math.PI):.25*sweep,
+      pitch:street?.16*sweep:.035+sweep*Math.max(-.11,Math.min(.43,(time-1.38)*.76)),
+      dx:street?-49*sweep:-38*sweep,dy:street?22*sweep:-9*sweep
+    }:undefined
     const canvas=diorama(this.level.world,{
-      x,y,zoom,shift,rise,time,width,players,
-      focalLength:800+sweep*(street?285:410),
-      focus:players?25:zoom===1?102:Math.min(300,time*130),
-      aperture:players?6.3+4.1*sweep:zoom===1?5.6:5.1
+      x,y,zoom,shift,rise,time:frame?frame.step/60:time,width,players,orbit,
+      focalLength:800+sweep*(street?48:30),
+      focus:players?(street?28+235*Math.exp(-(((time-.95)*3.4)**2)):54):zoom===1?102:Math.min(300,time*130),
+      aperture:players?(street?9.3:8.3)+3.6*sweep:zoom===1?5.6:5.1
     },this.level)
     const source=this.sprite.texture.source
     if(source.width!==canvas.width)source.resize(canvas.width,canvas.height)

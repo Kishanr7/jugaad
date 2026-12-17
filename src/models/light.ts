@@ -21,6 +21,8 @@ export const cameraVertex=`#version 300 es
   out vec2 label;
   uniform float roll;
   uniform vec4 pose;
+  uniform mat3 view;
+  uniform float focal;
   uniform bool shadowPass;
   ${lens}
   void main(){
@@ -38,9 +40,15 @@ export const cameraVertex=`#version 300 es
     if(shadowPass){
       gl_Position=vec4(lightView(pos),1.);
     }else{
-      float d=pos.z-eye.z;
-      vec2 xy=(eye.xy+(pos.xy-eye.xy)*(-eye.z/d))*board.z+board.xy;
-      gl_Position=vec4((xy/vec2(600.,300.)-1.)*vec2(d,-d),1.016*d-80.64,d);
+      vec3 ray=pos-eye;
+      if(focal>0.){
+        vec3 v=ray*view;
+        gl_Position=vec4(v.xy*vec2(focal/600.,-focal/300.),1.016*v.z-80.64,v.z);
+      }else{
+        float d=ray.z;
+        vec2 xy=(eye.xy+ray.xy*(-eye.z/d))*board.z+board.xy;
+        gl_Position=vec4((xy/vec2(600.,300.)-1.)*vec2(d,-d),1.016*d-80.64,d);
+      }
     }
   }
 `
@@ -86,7 +94,8 @@ export const litFragment=`#version 300 es
     float grain=.87+.23*mottling+.083*tooth;
     int kind=int(dye.w+.5);
     if(kind==1){
-      grain*=.77+.33*fibre(vec2(p.x*.095,p.y*.85+4.*mottling))+.09*fibre(p*vec2(.017,.27));
+      float line=p.y+4.6*sin(p.x*.026)+5.2*mottling;
+      grain*=.66+.41*fibre(vec2(p.x*.073,line*.75))+.19*fibre(p*vec2(.017,.27));
     }else if(kind==5){
       grain*=.966+.06*sin(p.x*2.)*sin(p.y*2.5);
     }else if(kind==7){
@@ -110,8 +119,10 @@ export const litFragment=`#version 300 es
       vec3 shine=kind==3?vec3(1.,.75,.36):vec3(.84,.94,1.);
       float bulb=smoothstep(.95,.993,dot(R,normalize(vec3(.56,-.38,-1.))));
       float window=(1.-smoothstep(.15,.29,abs(R.y+.43)))*(.62+.38*cos(R.x*6.));
-      spec=shine*((.15+.35*lit)*metal*(window+.15-R.y*.29)+pow(gloss,32.)*lit*.78+bulb*.56+rim*.28);
-      grain*=.94;
+      float stripe=pow(max(0.,1.-abs(R.y+.26)),35.);
+      float brush=.77+.32*fibre(p*vec2(.08,1.56));
+      spec=shine*((.14+.42*lit)*metal*(window+.16-R.y*.34+stripe*.84)+pow(gloss,32.)*lit*.8+bulb*.56+rim*.28)*brush;
+      grain*=.90;
     }else{
       spec=vec3(.98,.8,.56)*lit*(.043*pow(gloss,7.)+.08*rim);
     }
@@ -120,10 +131,14 @@ export const litFragment=`#version 300 es
     ambient=mix(ambient,ambient*vec3(1.04,.84,.98),roof*.95);
     vec3 direct=mix(vec3(.78,.626,.415),vec3(.99,.638,.317),roof);
     float bounce=.125*lit;
+    // Warm fill from the front of the model catches the near actors in shade.
+    float fill=1.-smoothstep(30.,110.,abs(pos.z));
+    ambient+=vec3(.137,.109,.076)*fill*(1.-.85*lit);
     float occlusion=1.-.27*exp(-abs(548.-pos.y)*.113)*(1.-abs(N.y));
     vec3 surface=c*grain*(ambient*occlusion+direct*(lit*angle+bounce))+spec;
     if(kind==6)surface=c*1.28+.17;
-    float air=1.-exp(-max(0.,pos.z-114.)*mix(.00034,.00051,roof));
+    if(kind==8)surface+=vec3(.112,.01,.01);
+    float air=1.-exp(-max(0.,pos.z-114.)*mix(.00031,.0005,roof));
     vec3 haze=mix(vec3(1.,.878,.674),vec3(.97,.624,.525),roof);
     colour=vec4(mix(surface,haze,air),1.);
   }
@@ -180,6 +195,9 @@ export const photograph=`#version 300 es
       r=mat2(-.73737,.67549,-.67549,-.73737)*r;
     }
     vec3 c=base/weight*(1.-.079*ao);
+    // A fine highlight on the worn lip that faces the window.
+    float edge=depth(uv+vec2(-.9,.85)*pixel)-d;
+    c+=vec3(1.,.82,.55)*(.13*smoothstep(6.,78.,edge))*(1.-smoothstep(.6,2.5,blur));
     float sun=length((uv-sunSpot)*vec2(2,1));
     c+=vec3(1.,.63,.276)*exp(-sun*5.)*(.165+.185*roof);
     c*=1.095;
