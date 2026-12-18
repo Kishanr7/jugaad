@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page } from '../console'
 
 async function bench(page:Page){
   await page.goto(process.env.JUGAAD_PREVIEW!)
@@ -57,9 +57,10 @@ test('drag-turn previews before release and arrows move a whole assembly',async(
   expect((await build()).joints).toEqual(pair.joints)
 })
 
-test('a touch drag can aim a band from one end of a small piece to another',async({browser,browserName})=>{
+test('a touch drag can aim a band from one end of a small piece to another',async({browser,browserName,watchConsole})=>{
   test.skip(browserName!=='chromium','The touch driver uses CDP')
   const page=await browser.newPage({hasTouch:true,reducedMotion:'reduce',viewport:{width:844,height:390}})
+  watchConsole(page)
   try{
     const {xy,build}=await bench(page)
     const driver=await page.context().newCDPSession(page)

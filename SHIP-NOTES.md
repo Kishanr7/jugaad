@@ -51,3 +51,19 @@ Pinned Wrangler 4.176.0. Its default creation path attempted Workers and deploye
 The new remote checks share the local drag and hash assertions. They wait for the lazy canvas before reading the mission and select Share inside the success dialog because the editor has a second Share button. No existing assertions were removed. Production alone checks for the analytics POST.
 ## 6. Launch
 Daily #1 starts at midnight UTC on 18 December 2026. Moved the pinned UTC rollover test by the same day. The local end-to-end rerun passed 40 with two unchanged platform skips.
+Clean Codex worktree at 9cb5b8f passed npm ci, 219 tests and the build. The exact [launch preview](https://6d7e6d6d.jugaad-4q1.pages.dev) passed both browsers. [PR #1](https://github.com/Kishanr7/jugaad/pull/1) squash-merged as d05a8b7 with the same file tree. Deleted feat/v1 after merge.
+
+## 7. Production
+[Play Jugaad](https://jugaad.kishanr7.com/). Built from a separate clean checkout of main with the canonical site URL. Verified _headers and og.png. Gzipped size 1,847,341 bytes. The owner activated the domain and enabled Pages Web Analytics. Redeployed identical files after verifying their hashes. Production deployment 7e1ebae8 returned HTTPS 200 and the required CSP. Only hashed assets receive immutable caching.
+
+The zone injected a second beacon. The owner used a free hostname-only configuration rule to turn off the zone injection. One Pages script remains and Cloudflare accepts its POST with HTTP 204. No upgrade, DNS changes by hand or CSP exceptions. Local negative DNS caching expired and ordinary DNS resolved correctly.
+
+This [direct-upload project](https://developers.cloudflare.com/pages/get-started/direct-upload/) cannot switch to Git integration. Future releases require rebuilding clean main and deploying the files again.
+
+## 8. Live verification — passed
+Both Chromium and WebKit passed on the custom domain, including golden hashes, reference solve, share replay, malformed link handling, OG tags, daily, CSP and analytics. See [title](docs/live/title.png) and [results](docs/live/results.png).
+
+Only WebKit console errors matching the exact Beacon or Fetch 64Kb keepalive wording for the parsed hostname cloudflareinsights.com qualify. Analytics returned HTTP 204.
+Chromium ignored zero messages. WebKit ignored two identical Beacon messages. All other errors, page exceptions and failed requests remain strict.
+
+Final counts were 227 unit passes (219 plus eight), 40 local browser passes with two existing platform skips, and two live passes. All 20 local build files matched origin/main by SHA-256. All 16 live assets matched. Both HTML asset references and the CSP matched. Gzipped size remained 1,847,341 bytes. No redeploy.

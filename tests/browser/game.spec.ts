@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test'
+import {test,expect} from '../console'
 import {mkdirSync} from 'node:fs'
 import {levels,dailies} from '../../src/levels'
 import {checkGolden,placeTutorialPlank} from './reference'
@@ -81,8 +81,9 @@ test('keyboard build and landscape sandbox',async({page,browserName})=>{
   await page.keyboard.press('Space')
   expect(await page.evaluate(()=>window.qa.current())).toEqual(build)
 })
-test('touch placement on a landscape phone',async({browser,browserName})=>{
+test('touch placement on a landscape phone',async({browser,browserName,watchConsole})=>{
   const page=await browser.newPage({hasTouch:true,viewport:{width:844,height:390},deviceScaleFactor:2,reducedMotion:'reduce'})
+  watchConsole(page)
   await page.goto(process.env.JUGAAD_PREVIEW!)
   await page.getByRole('button',{name:'Play',exact:true}).tap()
   await page.screenshot({path:screens+'phone-select-'+browserName+'.png'})
