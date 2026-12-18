@@ -271,8 +271,23 @@ function payoff(f:Frame){
   audio.play('win')
   window.setTimeout(()=>sign.remove(),1900)
 }
+function fpsMeter(){
+  const output=document.createElement('span')
+  output.className='fps-meter'
+  document.body.append(output)
+  let start=performance.now(), frames=0
+  return (now:number)=>{
+    frames++
+    if(now-start<1000)return
+    output.textContent=Math.round(frames*1000/(now-start))+' FPS'
+    start=now
+    frames=0
+  }
+}
+const measureFPS=new URLSearchParams(location.search).get('fps')==='1'?fpsMeter():undefined
 function frame(now:number){
   requestAnimationFrame(frame)
+  measureFPS?.(now)
   const dt=now-last
   last=now
   if(!showing) return

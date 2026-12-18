@@ -36,3 +36,12 @@ Remaining site-checker warnings and reasons
 - no-visual — the cart is painted in the canvas.
 - container — the game root fills the display.
 - Advisory spacing and copy flags concern website conventions outside the game UI.
+## 4. Phone proxy
+Visible Chromium, Playwright Pixel 7 landscape, Radeon RX 9060 XT via D3D11, renderer backgrounding and timer throttling disabled. URL flag ?fps=1 displays the meter. Measured 20 seconds of requestAnimationFrame intervals per case after warm-up, baseline first, then CDP CPU rate 4. 1% low is 1000 divided by the mean of the slowest 1% of intervals in ms.
+
+| Scenario | Baseline avg / 1% low | 4× avg / 1% low |
+| --- | --- | --- |
+| Rasoi 10, All the tea, cheap solution repeated | 295.4 / 116.8 | 248.6 / 37.6 |
+| Sandbox, 149 falling bricks and one fixed body | 288.4 / 144.1 | 270.9 / 76.6 |
+
+Rasoi 10 led the 30 levels by total fixtures, platforms and solution pieces (9). Each average exceeds 50 FPS. Short dips remain during repeated level completions. CPU throttling on a desktop GPU cannot predict phone thermals or frame rate. On Android Chrome open /?fps=1, play each case for one minute, report sustained readings below 50 with phone model and scene, reopen a share link and try the daily.
