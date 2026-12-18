@@ -5,6 +5,6 @@ export default defineConfig(({mode})=>{
   return {
     plugins:[{name:'site-url',transformIndexHtml:html=>html.replaceAll('__SITE__',url)}],
     // The deterministic Rapier compat package embeds its WASM in one lazy chunk.
-    build:{chunkSizeWarningLimit:3500}
+    build:{chunkSizeWarningLimit:3500,license:{fileName:'licenses.txt'}}
   }
 })

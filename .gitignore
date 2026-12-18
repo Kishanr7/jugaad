@@ -3,6 +3,11 @@ dist/
 playwright-report/
 test-results/
 screenshots/
+*.mp4
+*.webm
+*.mov
+.wrangler/
+.dev.vars*
 .env*
 *.local
 *.tsbuildinfo

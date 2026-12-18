@@ -2,7 +2,7 @@
 
 Build a tea cart out of bamboo and scooter tyres, float lunch up to a balcony or ring a bell from the ground. Drag scrap into a paper diorama, connect the pieces and press **Chalo!**. The cheapest working contraption wins, with fewer parts breaking ties.
 
-The game has 24 parts, 30 campaign puzzles across Gali, Chhat and Rasoi, 30 rotating dailies and a free-build sandbox. Progress stays in local storage. Shared builds travel in the URL fragment. The site runs as static files without a backend, accounts or tracking.
+The game has 24 parts, 30 campaign puzzles across Gali, Chhat and Rasoi, 30 rotating dailies and a free-build sandbox. Progress stays in local storage. Shared builds travel in the URL fragment. The static site has no user accounts. Cloudflare Web Analytics measures visits without setting cookies.
 
 ## Gameplay GIF
 

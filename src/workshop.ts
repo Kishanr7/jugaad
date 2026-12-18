@@ -137,5 +137,11 @@ export function updatePrice(l:Level,total:number){
   if(meter.title===label)return
   meter.title=label
   meter.classList.toggle('over',total>l.budget)
-  meter.innerHTML='₹'+total+(l.goal?`<span> / ₹${l.budget}</span><i style="--cost:${Math.min(total/l.budget,1)*100}%"></i>`:'')
+  meter.textContent='₹'+total
+  if(l.goal){
+    const limit=document.createElement('span'),bar=document.createElement('i')
+    limit.textContent=' / ₹'+l.budget
+    bar.style.setProperty('--cost',Math.min(total/l.budget,1)*100+'%')
+    meter.append(limit,bar)
+  }
 }

@@ -1,4 +1,5 @@
 import { Application, Container, Graphics, Sprite, Texture } from 'pixi.js'
+import 'pixi.js/unsafe-eval'
 import { background, partArt, supportArt } from './art'
 import { platformFace } from './art/support'
 import { anchor, localAnchor, PARTS } from './parts'
