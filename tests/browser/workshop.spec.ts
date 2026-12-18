@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test'
+import {test,expect} from '../console'
 
 test('rewind and slow motion revisit the run without another attempt',async({page})=>{
   await page.goto(process.env.JUGAAD_PREVIEW!)

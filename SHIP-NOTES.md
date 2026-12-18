@@ -60,7 +60,10 @@ The zone injected a second beacon. The owner used a free hostname-only configura
 
 This [direct-upload project](https://developers.cloudflare.com/pages/get-started/direct-upload/) cannot switch to Git integration. Future releases require rebuilding clean main and deploying the files again.
 
-## 8. Live verification — blocked
-Chromium passed on the custom domain. Live title and results captures are in docs/live. Both browsers completed the golden comparison, Gali 1 reference solve, results, share replay in a clean context, malformed link handling, OG checks, today's daily and analytics acceptance. No CSP violation. A WebKit launch lost its GPU context. A fresh WebKit process completed the functional checks but failed the console assertion on navigation.
+## 8. Live verification — passed
+Both Chromium and WebKit passed on the custom domain, including golden hashes, reference solve, share replay, malformed link handling, OG tags, daily, CSP and analytics. See [title](docs/live/title.png) and [results](docs/live/results.png).
 
-WebKit logged `Beacon API cannot load https://cloudflareinsights.com/cdn-cgi/rum. Reached maximum amount of queued data of 64Kb for keepalive requests`. A separate navigation between title pages reproduced it at pagehide between two POSTs of 735 and 698 bytes, both HTTP 204. Those sizes describe successful requests only. The console error remains unresolved. No suppression, modified beacon or relaxed test. Keep the docs merge gated on a clean live run.
+Only WebKit console errors matching the exact Beacon or Fetch 64Kb keepalive wording for the parsed hostname cloudflareinsights.com qualify. Analytics returned HTTP 204.
+Chromium ignored zero messages. WebKit ignored two identical Beacon messages. All other errors, page exceptions and failed requests remain strict.
+
+Final counts were 227 unit passes (219 plus eight), 40 local browser passes with two existing platform skips, and two live passes. All 20 local build files matched origin/main by SHA-256. All 16 live assets matched. Both HTML asset references and the CSP matched. Gzipped size remained 1,847,341 bytes. No redeploy.

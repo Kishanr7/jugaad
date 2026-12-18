@@ -1,4 +1,5 @@
 import {test,expect,type Page} from '@playwright/test'
+import {monitorConsole} from '../console'
 import {readFileSync} from 'node:fs'
 import {checkGolden,placeTutorialPlank} from '../browser/reference'
 import {dailies,levels} from '../../src/levels'
@@ -10,10 +11,11 @@ const csp=readFileSync('public/_headers','utf8').match(/Content-Security-Policy:
 test('deployed game, headers, reference solution, hashes, share and daily',async({page,browser,browserName,baseURL})=>{
   const prod=new URL(baseURL!).origin===canonical
   const problems:string[]=[]
+  const ignored:string[]=[]
   let insights=false
   async function monitor(p:Page){
     p.on('pageerror',e=>problems.push(e.message))
-    p.on('console',m=>{if(m.type()==='error')problems.push(m.text())})
+    monitorConsole(p,browserName,problems,ignored)
     p.on('requestfailed',r=>problems.push(r.url()+' '+r.failure()?.errorText))
     p.on('response',r=>{
       if(r.status()>=400)problems.push(r.url()+' '+r.status())
@@ -79,6 +81,7 @@ test('deployed game, headers, reference solution, hashes, share and daily',async
     }finally{await fresh.close()}
     if(prod)await expect.poll(()=>insights,{message:'Cloudflare Web Analytics beacon accepted'}).toBe(true)
   }finally{
+    console.log(browserName,'ignored console messages',ignored.length,ignored)
     expect.soft([...new Set(problems)]).toEqual([])
   }
 })

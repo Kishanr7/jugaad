@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from '../console'
 
 test('campaign hints, Parts and the board trace leave the build and budget alone',async({page})=>{
   await page.goto(process.env.JUGAAD_PREVIEW!)
@@ -81,9 +81,10 @@ test('the parts explain their uses on hover, focus and the stage',async({page})=
   await expect(tip).toContainText('Span a gap')
   expect(await page.evaluate(()=>window.qa.current().parts.length)).toBe(0)
 })
-test('a long touch explains a piece without spending money',async({browser,browserName})=>{
+test('a long touch explains a piece without spending money',async({browser,browserName,watchConsole})=>{
   test.skip(browserName!=='chromium','CDP is needed to hold a finger down')
   const page=await browser.newPage({hasTouch:true,viewport:{width:844,height:390}})
+  watchConsole(page)
   try{
     await page.goto(process.env.JUGAAD_PREVIEW!)
     await page.evaluate(()=>window.qa.load('gali1'))
