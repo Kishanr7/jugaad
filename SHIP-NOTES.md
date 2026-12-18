@@ -45,3 +45,7 @@ Visible Chromium, Playwright Pixel 7 landscape, Radeon RX 9060 XT via D3D11, ren
 | Sandbox, 149 falling bricks and one fixed body | 288.4 / 144.1 | 270.9 / 76.6 |
 
 Rasoi 10 led the 30 levels by total fixtures, platforms and solution pieces (9). Each average exceeds 50 FPS. Short dips remain during repeated level completions. CPU throttling on a desktop GPU cannot predict phone thermals or frame rate. On Android Chrome open /?fps=1, play each case for one minute, report sustained readings below 50 with phone model and scene, reopen a share link and try the daily.
+## 5. Pages preview
+Pinned Wrangler 4.176.0. Its default creation path attempted Workers and deployed nothing. Created the direct-upload Pages project using its Pages-only creation option. No repository connection. The preview at https://967d9a08.jugaad-4q1.pages.dev passed Chromium and WebKit after initial TLS provisioning. Both verified the exact CSP, title, Gali 1 solved by hand, results, golden hashes, fresh-context share replay, bad link, absolute OG tags, PNG response and today's daily. No CSP violations, console errors or failed requests. Gzipped build 1,847,341 bytes.
+
+The new remote checks share the local drag and hash assertions. They wait for the lazy canvas before reading the mission and select Share inside the success dialog because the editor has a second Share button. No existing assertions were removed. Production alone checks for the analytics POST.
