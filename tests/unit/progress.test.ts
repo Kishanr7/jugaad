@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { dailyFor, dailyText, dayNumber, empty, load, sandbox, score, win } from '../../src/progress'
 import { decode, encode, legal } from '../../src/links'
 import { cost } from '../../src/parts'
@@ -52,4 +52,31 @@ test('replay round-trip, sandbox wind, missing levels and rejected overspend',as
   expect((await decode(await encode(sandbox,b,true),[sandbox],sandbox)).wind).toBe(true)
   await expect(decode(hash,[{...level,budget:1}],sandbox)).rejects.toThrow()
   await expect(decode('#c=zxxx',[level],sandbox)).rejects.toThrow()
+})
+test('plain base64url fallback retains version 1 and rejects oversized or invalid data',async()=>{
+  vi.stubGlobal('CompressionStream',undefined)
+  try{
+    const hash=await encode(sandbox,b,true)
+    expect(hash).toMatch(/^#c=u[\w-]+$/)
+    expect((await decode(hash,[sandbox],sandbox)).wind).toBe(true)
+    const raw=JSON.parse(Buffer.from(hash.slice(4),'base64url').toString())
+    expect(raw.v).toBe(1)
+    const read=(value:string)=>decode('#c=u'+Buffer.from(value).toString('base64url'),[sandbox],sandbox)
+    await expect(read(JSON.stringify(raw).padEnd(64001))).rejects.toThrow()
+    await expect(read(JSON.stringify({...raw,v:null}))).rejects.toThrow()
+    await expect(read(JSON.stringify({...raw,j:[[]]}))).rejects.toThrow()
+  } finally {vi.unstubAllGlobals()}
+})
+test('reject an expanded compressed payload exceeding the plain limit',async()=>{
+  const raw=JSON.stringify({v:1,l:'sandbox',w:0,p:[],j:[]}).padEnd(64001)
+  const {deflateRawSync}=await import('node:zlib')
+  await expect(decode('#c=z'+deflateRawSync(raw).toString('base64url'),[],sandbox)).rejects.toThrow()
+})
+test('a shared goat cannot be joined, even in an older replay or as a fixture',async()=>{
+  const goat={...b.parts[0],kind:'goat' as const}
+  const hash=await encode(sandbox,{...b,parts:[goat,b.parts[1]]})
+  await expect(decode(hash,[sandbox],sandbox)).rejects.toThrow()
+  await expect(decode(hash,[],sandbox)).rejects.toThrow()
+  const fixed={...sandbox,fixtures:[goat]}
+  await expect(decode(await encode(fixed,{...b,parts:[b.parts[1]]}),[fixed],sandbox)).rejects.toThrow()
 })

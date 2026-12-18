@@ -2,6 +2,7 @@ import { cost, JOINTS, PARTS } from './parts'
 import type { Anchor, Build, JointKind, Kind, Level } from './types'
 
 export const VERSION = 1
+const maxBytes=64000
 const kinds = Object.keys(PARTS) as Kind[]
 const joints = Object.keys(JOINTS) as JointKind[]
 type Wire = {
@@ -20,7 +21,7 @@ async function transform(bytes: Uint8Array<ArrayBuffer>, stream: CompressionStre
   while (true) {
     const {done,value}=await reader.read()
     if(done) break
-    if((size+=value.length)>64000){ await reader.cancel(); invalid() }
+    if((size+=value.length)>maxBytes){ await reader.cancel(); invalid() }
     chunks.push(value)
   }
   return new Uint8Array(await new Blob(chunks).arrayBuffer())
@@ -47,19 +48,28 @@ export async function decode(hash:string, all:Level[], sandbox:Level) {
   if(hash.length>88000 || !/^#c=[zu][a-zA-Z0-9_-]+$/.test(hash)) invalid()
   let bytes=Uint8Array.from(atob(hash.slice(4).replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
   if(hash[3]==='z') bytes=await transform(bytes,new DecompressionStream('deflate-raw'))
-  const data:Wire=JSON.parse(new TextDecoder().decode(bytes))
+  if(bytes.length>maxBytes) invalid()
+  const data:Wire=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))
+  if(!data||!Number.isSafeInteger(data.v)||data.v<1||typeof data.l!=='string'||!inRange(data.w,1))invalid()
   const found=all.find(l=>l.id===data.l)
   const level=found || sandbox
   const stale=!found || data.v!==VERSION
   if(!Array.isArray(data.p)||!Array.isArray(data.j)||data.p.length+level.fixtures.length>=150||data.j.length>280) invalid()
   const ids=new Set(level.fixtures.map(p=>p.id))
-  const parts=data.p.map(([id,k,x,y,rot,f])=>{
+  const goats=new Set(level.fixtures.filter(p=>p.kind==='goat').map(p=>p.id))
+  const parts=data.p.map(row=>{
+    if(!Array.isArray(row)||row.length!==6)invalid()
+    const [id,k,x,y,rot,f]=row
     if(!safeId(id)||ids.has(id)||!inRange(k,kinds.length-1)||!inRange(rot,23)||!inRange(f,1)
       ||!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>1200||y<0||y>550) invalid()
     ids.add(id)
+    if(kinds[k]==='goat')goats.add(id)
     return {id,kind:kinds[k],x,y,rot,flip:!!f}
   })
-  const build:Build={parts,joints:data.j.flatMap(([a,i,b,j,k])=>{
+  const build:Build={parts,joints:data.j.flatMap(row=>{
+    if(!Array.isArray(row)||row.length!==5)invalid()
+    const [a,i,b,j,k]=row
+    if(goats.has(a)||goats.has(b))invalid()
     if(!found && (!ids.has(a)||!ids.has(b))) return []
     if(!ids.has(a)||!ids.has(b)||a===b||!inRange(i,4)||!inRange(j,4)||!inRange(k,joints.length-1)) invalid()
     return [{a,ai:i as Anchor,b,bi:j as Anchor,kind:joints[k]}]
