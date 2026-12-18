@@ -49,3 +49,5 @@ Rasoi 10 led the 30 levels by total fixtures, platforms and solution pieces (9).
 Pinned Wrangler 4.176.0. Its default creation path attempted Workers and deployed nothing. Created the direct-upload Pages project using its Pages-only creation option. No repository connection. The preview at https://967d9a08.jugaad-4q1.pages.dev passed Chromium and WebKit after initial TLS provisioning. Both verified the exact CSP, title, Gali 1 solved by hand, results, golden hashes, fresh-context share replay, bad link, absolute OG tags, PNG response and today's daily. No CSP violations, console errors or failed requests. Gzipped build 1,847,341 bytes.
 
 The new remote checks share the local drag and hash assertions. They wait for the lazy canvas before reading the mission and select Share inside the success dialog because the editor has a second Share button. No existing assertions were removed. Production alone checks for the analytics POST.
+## 6. Launch
+Daily #1 starts at midnight UTC on 18 December 2026. Moved the pinned UTC rollover test by the same day. The local end-to-end rerun passed 40 with two unchanged platform skips.

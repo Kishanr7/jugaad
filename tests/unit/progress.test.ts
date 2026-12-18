@@ -12,8 +12,8 @@ test('prices include joints, caps and stock are enforced',()=>{
   expect(legal({...level,stock:{brick:1}},b)).toBe(false)
 })
 test('UTC rotation, streak and spoiler-free text',()=>{
-  expect(dayNumber(Date.parse('2026-12-17T23:59:59Z'))).toBe(1)
-  expect(dayNumber(Date.parse('2026-12-18T00:00:00Z'))).toBe(2)
+  expect(dayNumber(Date.parse('2026-12-18T23:59:59Z'))).toBe(1)
+  expect(dayNumber(Date.parse('2026-12-19T00:00:00Z'))).toBe(2)
   expect(dailyFor([level,sandbox],15)).toBe(level)
   const book=load()
   for(const n of [1,2,2]) win(book,'d',score(level,b),n)

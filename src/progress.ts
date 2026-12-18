@@ -1,7 +1,7 @@
 import { cost, PARTS } from './parts'
 import type { Build, Kind, Level } from './types'
 
-export const DAILY_EPOCH = '2026-12-17T00:00:00Z'
+export const DAILY_EPOCH = '2026-12-18T00:00:00Z'
 export const site = (import.meta.env.VITE_SITE_URL || 'https://jugaad.kishanr7.com').replace(/\/+$/, '')
 export const empty = (): Build => ({parts:[], joints:[]})
 export const dayNumber = (now = Date.now()) => 1 + Math.floor((now - Date.parse(DAILY_EPOCH)) / 86400000)
