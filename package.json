@@ -13,6 +13,7 @@
     "build": "tsc --noEmit && vite build && node scripts/size.mjs",
     "preview": "vite preview",
     "test:e2e": "playwright test",
+    "test:live": "playwright test --config playwright.live.config.ts",
     "og": "node scripts/og.mjs"
   },
   "dependencies": {

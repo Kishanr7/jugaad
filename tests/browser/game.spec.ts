@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test'
 import {mkdirSync} from 'node:fs'
 import {levels,dailies} from '../../src/levels'
-import {GOLDEN} from '../../src/sim/golden'
+import {checkGolden,placeTutorialPlank} from './reference'
 import type {Build} from '../../src/types'
 
 declare global {
@@ -24,7 +24,7 @@ test.beforeEach(async({page})=>{
 })
 
 test('golden hashes after 600 steps',async({page})=>{
-  expect(await page.evaluate(()=>window.qa.hashes())).toEqual(GOLDEN)
+  await checkGolden(page)
 })
 test('load level one, run its reference solution and save the bill',async({page})=>{
   await page.evaluate(()=>window.qa.load('gali1','cheap'))
@@ -53,12 +53,7 @@ test('build the tutorial by hand, undo, redo and replay its link',async({page,br
   const board=page.locator('#stage>canvas')
   await expect(board).toBeVisible()
   await page.screenshot({path:screens+'tutorial-'+browserName+'.png'})
-  const r=(await board.boundingBox())!,p=levels[0].solutions.cheap.parts[0]
-  const card=(await page.getByRole('button',{name:/Plank,/}).boundingBox())!
-  await page.mouse.move(card.x+card.width/2,card.y+card.height/2)
-  await page.mouse.down()
-  await page.mouse.move(r.x+r.width*p.x/1200,r.y+r.height*p.y/600,{steps:12})
-  await page.mouse.up()
+  await placeTutorialPlank(page)
   expect((await page.evaluate(()=>window.qa.current())).joints[0]?.kind).toBe('nail')
   await page.getByRole('button',{name:'Undo'}).click()
   expect((await page.evaluate(()=>window.qa.current())).parts).toHaveLength(0)
