@@ -1,0 +1,388 @@
+[
+  {
+    "id": "chhat1",
+    "world": "Chhat",
+    "title": "High notes",
+    "task": "Ring the bell with the marble.",
+    "budget": 89,
+    "stock": {"balloon":2,"fan":1,"bucket":1,"umbrella":1},
+    "silly": "umbrella",
+    "power": true,
+    "limit": 480,
+    "platforms": [
+      {"id":"shelf1","x":288,"y":182,"w":192,"h":22},
+      {"id":"shelf2","x":860,"y":320,"w":294,"h":22},
+      {"id":"shelf3","x":998,"y":157,"w":160,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"marble","x":464,"y":334,"rot":0}
+    ],
+    "goal": {"kind":"bell","target":"cargo","x":464,"y":106,"w":78,"h":80},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":464,"y":486,"rot":18}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":464,"y":279,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4}
+        ]
+      }
+    }
+  },
+  {
+    "id": "chhat2",
+    "world": "Chhat",
+    "title": "Kite post",
+    "task": "Swing the tiffin across the gap.",
+    "budget": 96,
+    "stock": {"bamboo":1,"plank":1,"balloon":1,"fan":1,"cooker":1},
+    "silly": "cooker",
+    "power": true,
+    "limit": 480,
+    "platforms": [
+      {"id":"shelf1","x":218,"y":439,"w":226,"h":22},
+      {"id":"shelf2","x":978,"y":356,"w":278,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"tiffin","x":313,"y":199,"rot":0},
+      {"id":"post1","kind":"brick","x":606,"y":90,"rot":0,"fixed":true},
+      {"id":"post2","kind":"crate","x":168,"y":282,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"deliver","target":"cargo","x":842,"y":302,"w":138,"h":154},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":168,"y":198,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"p1","ai":4,"b":"post2","bi":3},
+          {"kind":"rope","a":"cargo","ai":3,"b":"post1","bi":4}
+        ]
+      },
+      "cheap": {
+        "parts": [],
+        "joints": [
+          {"kind":"rope","a":"cargo","ai":3,"b":"post1","bi":4}
+        ]
+      }
+    }
+  },
+  {
+    "id": "chhat3",
+    "world": "Chhat",
+    "title": "Rain check",
+    "task": "Catch the marble in the bucket for 3 seconds.",
+    "budget": 92,
+    "stock": {"brick":2,"bamboo":1,"plank":1,"umbrella":1,"mattress":1,"crate":1},
+    "silly": "umbrella",
+    "power": false,
+    "limit": 660,
+    "platforms": [
+      {"id":"shelf1","x":382,"y":194,"w":238,"h":20,"rot":2}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"marble","x":292,"y":88,"rot":0},
+      {"id":"post1","kind":"bucket","x":650,"y":512,"rot":0,"fixed":true},
+      {"id":"post2","kind":"brick","x":481,"y":250,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"hold","target":"cargo","x":650,"y":502,"w":58,"h":90,"holdSteps":180},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"mattress","x":753,"y":469,"rot":6}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"plank","x":521.778174593052,"y":257.77817459305203,"rot":21}
+        ],
+        "joints": [
+          {"kind":"nail","a":"post2","ai":2,"b":"p1","bi":3}
+        ]
+      }
+    }
+  },
+  {
+    "id": "chhat4",
+    "world": "Chhat",
+    "title": "Crosswind",
+    "task": "Sail the ladoo over the roof edge.",
+    "budget": 128,
+    "stock": {"umbrella":1,"balloon":2,"fan":2,"bucket":1,"goat":1},
+    "silly": "goat",
+    "power": true,
+    "limit": 540,
+    "platforms": [
+      {"id":"shelf1","x":254,"y":377,"w":320,"h":24},
+      {"id":"shelf2","x":910,"y":398,"w":376,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"ladoo","x":339,"y":342,"rot":0},
+      {"id":"post1","kind":"fan","x":173,"y":344,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"deliver","target":"cargo","x":550,"y":271,"w":118,"h":84},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":436,"y":450,"rot":18}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"umbrella","x":339,"y":280,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4}
+        ]
+      }
+    }
+  },
+  {
+    "id": "chhat5",
+    "world": "Chhat",
+    "title": "Night shift",
+    "task": "Park the bucket above the roof for 2 seconds.",
+    "budget": 104,
+    "stock": {"balloon":3,"fan":1,"brick":1,"bamboo":1,"cooker":1},
+    "silly": "cooker",
+    "power": true,
+    "limit": 660,
+    "platforms": [
+      {"id":"shelf1","x":366,"y":305,"w":224,"h":22},
+      {"id":"shelf2","x":896,"y":190,"w":262,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"bucket","x":601,"y":512,"rot":0},
+      {"id":"post1","kind":"brick","x":601,"y":68,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"hold","target":"cargo","x":601,"y":235,"w":134,"h":140,"holdSteps":120},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":601,"y":434,"rot":0}
+        ],
+        "joints": [
+          {"kind":"rope","a":"cargo","ai":3,"b":"p1","bi":4}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":601,"y":434,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4}
+        ]
+      }
+    }
+  },
+  {
+    "id": "chhat6",
+    "world": "Chhat",
+    "title": "Sunset special",
+    "task": "Get the tiffin across before sunset in 7 seconds.",
+    "budget": 166,
+    "stock": {"balloon":3,"fan":2,"umbrella":1,"cooker":1,"bamboo":1},
+    "silly": "cooker",
+    "power": true,
+    "limit": 420,
+    "platforms": [
+      {"id":"shelf1","x":638,"y":437,"w":282,"h":22},
+      {"id":"shelf2","x":638,"y":46,"w":812,"h":22},
+      {"id":"shelf3","x":934,"y":288,"w":220,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"tiffin","x":343,"y":516,"rot":0},
+      {"id":"post1","kind":"fan","x":249,"y":111,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"timed","target":"cargo","x":902,"y":132,"w":164,"h":176},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":343,"y":442,"rot":0},
+          {"id":"p2","kind":"balloon","x":343,"y":362,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4},
+          {"kind":"nail","a":"p1","ai":3,"b":"p2","bi":4}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":343,"y":442,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4}
+        ]
+      }
+    }
+  },
+  {
+    "id": "chhat7",
+    "world": "Chhat",
+    "title": "Windmill duty",
+    "task": "Turn the fan blade to tap the switch.",
+    "budget": 106,
+    "stock": {"fan":1,"plank":1,"bamboo":2,"umbrella":1,"balloon":1},
+    "silly": "umbrella",
+    "power": true,
+    "limit": 480,
+    "platforms": [
+      {"id":"shelf1","x":300,"y":428,"w":372,"h":22},
+      {"id":"shelf2","x":958,"y":297,"w":246,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"blade","x":641,"y":271,"rot":0},
+      {"id":"post1","kind":"brick","x":641,"y":244,"rot":0,"fixed":true},
+      {"id":"post2","kind":"crate","x":415,"y":342,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"switch","target":"cargo","x":641,"y":179,"w":68,"h":58},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":415,"y":258,"rot":0}
+        ],
+        "joints": [
+          {"kind":"hinge","a":"cargo","ai":3,"b":"post1","bi":4},
+          {"kind":"nail","a":"p1","ai":4,"b":"post2","bi":3}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":717,"y":231,"rot":0}
+        ],
+        "joints": [
+          {"kind":"hinge","a":"cargo","ai":3,"b":"post1","bi":4},
+          {"kind":"nail","a":"cargo","ai":2,"b":"p1","bi":4}
+        ]
+      }
+    }
+  },
+  {
+    "id": "chhat8",
+    "world": "Chhat",
+    "title": "The return flight",
+    "task": "Steer the balloon into the left balcony.",
+    "budget": 148,
+    "stock": {"tumbler":2,"fan":2,"tyre":1,"umbrella":1,"brick":2},
+    "silly": "umbrella",
+    "power": true,
+    "limit": 540,
+    "platforms": [
+      {"id":"shelf1","x":359,"y":473,"w":350,"h":22},
+      {"id":"shelf2","x":256,"y":234,"w":146,"h":22},
+      {"id":"shelf3","x":739,"y":152,"w":156,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"balloon","x":916,"y":111,"rot":0},
+      {"id":"post1","kind":"fan","x":997,"y":345,"rot":0,"flip":true,"fixed":true}
+    ],
+    "goal": {"kind":"deliver","target":"cargo","x":541,"y":410,"w":160,"h":173},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"tyre","x":916,"y":187,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":4,"b":"p1","bi":3}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"brick","x":916,"y":167,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":4,"b":"p1","bi":3}
+        ]
+      }
+    }
+  },
+  {
+    "id": "chhat9",
+    "world": "Chhat",
+    "title": "Tank top",
+    "task": "Launch the marble to ring the high bell.",
+    "budget": 188,
+    "stock": {"bamboo":1,"plank":1,"almirah":1,"crate":1,"brick":2,"charpai":1,"fan":1},
+    "silly": "charpai",
+    "power": true,
+    "limit": 600,
+    "platforms": [
+      {"id":"shelf1","x":320,"y":473,"w":302,"h":22},
+      {"id":"shelf2","x":953,"y":235,"w":204,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"marble","x":663,"y":331,"rot":0},
+      {"id":"post1","kind":"brick","x":575,"y":364,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"bell","target":"cargo","x":666,"y":132,"w":101,"h":82},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"bamboo","x":575,"y":364,"rot":0},
+          {"id":"p2","kind":"almirah","x":468,"y":170,"rot":0}
+        ],
+        "joints": [
+          {"kind":"hinge","a":"post1","ai":0,"b":"p1","bi":0}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"bamboo","x":575,"y":364,"rot":0},
+          {"id":"p2","kind":"brick","x":484,"y":250,"rot":0}
+        ],
+        "joints": [
+          {"kind":"hinge","a":"post1","ai":0,"b":"p1","bi":0}
+        ]
+      }
+    }
+  },
+  {
+    "id": "chhat10",
+    "world": "Chhat",
+    "title": "Cloud nine",
+    "task": "Keep lunch on the top floor for 3 seconds.",
+    "budget": 180,
+    "stock": {"balloon":3,"fan":1,"crate":1,"almirah":1,"cooker":1,"brick":2},
+    "silly": "cooker",
+    "power": true,
+    "limit": 600,
+    "platforms": [
+      {"id":"shelf1","x":615,"y":54,"w":830,"h":22},
+      {"id":"shelf2","x":715,"y":384,"w":260,"h":22},
+      {"id":"shelf3","x":267,"y":272,"w":152,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"tiffin","x":353,"y":516,"rot":0},
+      {"id":"post1","kind":"fan","x":208,"y":146,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"hold","target":"cargo","x":762,"y":151,"w":166,"h":162,"holdSteps":180},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":353,"y":442,"rot":0},
+          {"id":"p2","kind":"balloon","x":353,"y":362,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4},
+          {"kind":"nail","a":"p1","ai":3,"b":"p2","bi":4}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":353,"y":442,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4}
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,629 @@
+import './style.css'
+import './bench.css'
+import { levels, dailies } from './levels'
+import { cost, JOINTS, PARTS } from './parts'
+import { dailyFor, dailyText, dayNumber, empty, load, sandbox, save, score, site, win } from './progress'
+import { encode, decode } from './links'
+import { controls, type Change } from './input'
+import { Editor } from './editor'
+import { canRecord, recordClip } from './clip'
+import { Soundscape } from './audio'
+import { paper } from './sign'
+import { btn, icon } from './icons'
+import { Review } from './review'
+import { reaction } from './neighbours'
+import { hint, loadToy, partsGuide, sketch, updatePrice, workshop } from './workshop'
+import { inventions, trickWorked, trayLoad } from './inventions'
+import { bench, boxes, dialog, el, home, panel, root, sound, speak, stars } from './views'
+import { createRun, initPhysics } from './sim'
+import type { Build, Frame, Kind, Level, Run } from './types'
+import type { Stage } from './stage'
+import './design.css'
+
+const book=load()
+const all=[...levels,...dailies,sandbox]
+const audio=new Soundscape()
+audio.muted=book.muted
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+let stage:Stage, loading:Promise<Stage>|undefined
+function warm(){
+  return loading??=import('./stage').then(({Stage})=>new Stage().init())
+}
+let editor:Editor, level:Level, run:Run|undefined, input:AbortController|undefined
+let replay:'watch'|'stale'|undefined
+let originalFragment=''
+let wind=false, key='', today=0, stamp=0
+let pause=false, picking=false, showing=false, pending=false, finished=false
+let bill:File|undefined, snap:HTMLCanvasElement|undefined
+let recording:AbortController|undefined
+let tape:Review|undefined, slow=false
+let pauseAt=Infinity
+let trick='', trickStep=0
+let last=0,accumulator=0,nextNoise=0
+const action=(name:string)=>root.querySelector<HTMLButtonElement>(`[data-do="${name}"]`)!
+let toastId=0
+function toast(text:string){
+  const t=el('toast')
+  t.innerText=text
+  clearTimeout(toastId)
+  toastId=window.setTimeout(()=>t.innerText='',1900)
+}
+function persist(){ if(!save(book)) toast('Storage is full. Progress is in memory only.') }
+function stop(){
+  recording?.abort()
+  recording=undefined
+  run?.free()
+  tape=undefined;run=undefined; finished=false; pause=false;slow=false;pauseAt=Infinity
+  snap=bill=undefined; audio.blowing(false)
+}
+function leave(keepHash=false){
+  input?.abort()
+  stop()
+  stamp++;showing=false
+  el('toast').textContent=''
+  audio.world('Gali')
+  if(!keepHash && location.hash) history.replaceState(null,'',location.pathname+location.search)
+}
+function menu(select=false){
+  leave();picking=select
+  if(select){boxes(book,levels);void warm()}
+  else home(book)
+}
+async function wipe(action:()=>void|Promise<void>){
+  if(pending) return
+  pending=true
+  panel.close()
+  audio.play('paper')
+  const fold=el('wipe')
+  if(!motion.matches){
+    fold.className='move'
+    await new Promise(resolve=>setTimeout(resolve,145))
+  }
+  try {await action()} finally {
+    if(!motion.matches) window.setTimeout(()=>fold.className='',210)
+    pending=false
+  }
+}
+function label(l:Level) {
+  const i=levels.indexOf(l)
+  return replay?'Replay':today?`Daily #${today}`:i>=0?`${l.world} ${l.id.slice(l.world.length)}`:''
+}
+async function openLevel(l:Level,build?:Build,shared?:'watch'|'stale',breeze?:boolean){
+  leave(!!shared);picking=false
+  replay=shared
+  today=dailyFor(dailies,dayNumber())===l?dayNumber():0
+  key=today?`day${today}`:l.id
+  level=l
+  wind=!l.goal && (breeze??book.wind)
+  editor=new Editor(l,build??book.builds[key]??empty(),toast)
+  try { stage=await warm() } catch {
+    loading=undefined
+    menu()
+    dialog('WebGL is unavailable','<p>Turn on hardware acceleration in your browser to play Jugaad.</p>')
+    return
+  }
+  void initPhysics().catch(()=>toast('Physics could not load. Reload to try again.'))
+  bench(l,label(l),book)
+  root.classList.toggle('bottom',!!book.bottomTray)
+  stage.mount(el('stage'),l)
+  stage.setTrace([])
+  stage.wind=wind
+  stage.rain=!l.goal && book.rain
+  showing=true
+  input=new AbortController()
+  controls(editor,stage,update,()=>!!run||!!replay||pending,input.signal)
+  audio.world(l.world)
+  update()
+  if(replay) replayMenu()
+}
+function replayMenu(){
+  dialog('A shared jugaad',`<p>${replay==='stale'?'An older puzzle or physics version. This preview may run differently. Watch only.':level.title+' · ₹'+cost(editor.build)}</p>
+    <div class="actions">${btn('watch','Watch it run','play','red')}${replay==='stale'?'':btn('beat','Try to beat it',undefined,'yellow')}</div>`)
+}
+function update(what:Change='view'){
+  if(!showing) return
+  const e=editor, b=e.build
+  if(what!=='view' && !replay){
+    const before=book.builds[key]
+    const joined=b.joints.findIndex((j,i)=>j!==before?.joints[i] && !before?.joints.includes(j))
+    book.builds[key]=b
+    persist()
+    if(what==='drop'){
+      stage.drop(e.selected)
+      audio.play(e.part?.kind==='goat'?'bleat':e.part?.kind==='bamboo'?'clack':'thud')
+    }else if(joined<0) audio.play('tap')
+    if(joined>=0){
+      const kind=b.joints[joined].kind
+      audio.play(kind==='rope'||kind==='band'?'rope':'nail')
+      stage.burst(e.points[joined],'snap')
+    }
+  }
+  stage.sync(e,tape?.view??run?.frame())
+  const handle=el('handle'),p=e.part
+  handle.hidden=!p||!!e.draft||!!e.start||!!run||!!replay
+  if(!handle.hidden && p){
+    action('rotate').hidden=p.kind==='goat'
+    handle.querySelector<HTMLButtonElement>('[data-hand=join]')!.hidden=
+      level.id==='gali1'&&!book.best[key]&&p.kind==='plank'&&b.joints.some(j=>j.a===p.id||j.b===p.id)
+    const bounds=stage.bounds, pt=stage.screen(p), h=handle.offsetHeight, off=Math.max(30,stage.factor*PARTS[p.kind].h/2)+10
+    const y=pt.y-bounds.top
+    handle.style.left=Math.min(bounds.width-handle.offsetWidth,Math.max(0,pt.x-bounds.left-handle.offsetWidth/2))+'px'
+    handle.style.top=Math.min(bounds.height-h,Math.max(0,y<h+off?y+off:y-off-h))+'px'
+  }
+  if(!level.goal){
+    action('rain').setAttribute('aria-pressed',String(stage.rain))
+    action('wind').setAttribute('aria-pressed',String(wind))
+  }
+  el('camera').hidden=stage.zoom===1||stage.tracking
+  action('track')?.setAttribute('aria-pressed',String(stage.tracking))
+  if(level.id==='gali1'){
+    const joint=b.joints[0]
+    const price=b.parts.length===1&&b.parts[0].kind==='plank'&&b.joints.length===1
+      ? `\n₹${PARTS.plank.price} plank + ₹${JOINTS[joint.kind]} ${joint.kind} = ₹${cost(b)}` : ''
+    el('tip').textContent=run||replay||book.best[key]?'':!b.parts.length?'Drag the plank here':
+      !joint?'Touch the dots to nail it':'Joined! Press Chalo!'+price
+  }
+  if(!level.goal && !e.draft){
+    const ids=new Set(b.parts.map(p=>p.id))
+    const idea=inventions.find(m=>m.build.parts.filter(p=>ids.has(p.id)).length>=m.build.parts.length*.7)
+    trick=idea?.id??''
+    root.querySelector('.mission div')!.textContent=idea?.name??level.title
+    root.querySelector('.mission span')!.textContent=trick==='kancha-express'?'Land the tray with 4 ladoos and 3+ marbles.':
+      trick==='sky-catch'?'Catch the flying ladoo in the bucket.':
+      trick==='dabba-air'?'Tip the sweet into the bucket.':level.task
+  }
+  updatePrice(level,e.previewCost())
+  const ideas=root.querySelector<HTMLElement>('.ideas')
+  if(ideas)ideas.hidden=!!run||!!replay
+  action('undo').disabled=!e.past.length||!!replay
+  action('redo').disabled=!e.future.length||!!replay
+  for(const card of root.querySelectorAll<HTMLButtonElement>('[data-kind]')){
+    const k=card.dataset.kind as Kind
+    card.classList.toggle('chosen',p?.kind===k)
+    card.setAttribute('aria-disabled',String(!!e.canAdd(k)||!!replay))
+    card.querySelector('i')!.textContent=level.goal?'×'+(level.stock[k]!-b.parts.filter(p=>p.kind===k).length):''
+  }
+  if(motion.matches) stage.paint(0)
+}
+function reset(){
+  if(tape && level.goal) stage.setTrace(run?.frame().status==='failure'?tape.path(level.goal.target):[])
+  if(stage.tracking)stage.fit()
+  el('payoff').replaceChildren()
+  stop();panel.close()
+  root.classList.remove('running')
+  update()
+  if(replay) replayMenu()
+}
+function timer(f:Frame){
+  if(trick==='kancha-express'&&!level.goal) {
+    const {aboard,sweets,marbles}=trayLoad(f.poses)
+    const line=`${aboard?'Aboard':'Tray'} · ${sweets}/4 ladoos · ${marbles<3?marbles+'/3':marbles+' ✓'} marbles`
+    const status=root.querySelector('.mission span')!
+    if(status.textContent!==line)status.textContent=line
+  }
+  const seconds=Math.max(0,(level.limit-f.step)/60)
+  const hold=level.goal?.holdSteps
+  const label=(level.goal?`${seconds.toFixed(1)} s left`:`${(f.step/60).toFixed(1)} s`)+
+    (hold?` · Hold ${(f.held/60).toFixed(1)} / ${hold/60} s`:'')
+  const display=el('timer')
+  if(display.textContent!==label) display.textContent=label
+  if(!tape)return
+  const slider=el('scrub') as HTMLInputElement
+  const end=finished?tape.latest:level.goal?level.limit:Math.max(1,tape.latest)
+  if(Number(slider.max)!==end)slider.max=String(end)
+  if(Number(slider.min)!==tape.earliest)slider.min=String(tape.earliest)
+  slider.value=String(f.step)
+  slider.setAttribute('aria-valuetext',`${(f.step/60).toFixed(1)} seconds`)
+  slider.style.backgroundSize=100*(f.step-tape.earliest)/Math.max(1,end-tape.earliest)+'% 6px,100% 6px,100% 12px'
+}
+function playState(stopped:boolean){
+  pause=stopped;accumulator=0
+  const name=stopped?'Resume':'Pause', b=action('pause')
+  b.title=name;b.setAttribute('aria-label',name);b.innerHTML=icon(stopped?'play':'pause')
+  if(tape)audio.blowing(!stopped && (level.power || (level.powerAfter!==undefined && tape.cursor>=level.powerAfter)) && editor.items.some(p=>p.kind==='fan'))
+}
+function seek(step:number,stopped=true) {
+  if(!tape||recording)return
+  pauseAt=Infinity
+  const f=tape.seek(step)
+  if(trickStep>f.step){trickStep=0;el('payoff').replaceChildren()}
+  nextNoise=f.step
+  playState(stopped);stage.sync(editor,f);timer(f)
+}
+root.addEventListener('input',ev=>{
+  if((ev.target as HTMLElement).id==='scrub')seek(Number((ev.target as HTMLInputElement).value))
+})
+function rate(value:boolean){
+  slow=value
+  const b=action('speed')
+  b.textContent=slow?'½×':'1×'
+  b.title=slow?'Normal speed':'Slow motion'
+  b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(slow))
+}
+async function chalo(){
+  if(run||!showing||pending) return
+  panel.close()
+  const id=stamp
+  try {await initPhysics()} catch {toast('Could not start physics. Please reload.');return}
+  if(!showing||run||id!==stamp) return
+  editor.cancel();editor.selected=''
+  stage.fit()
+  stage.setTrace([])
+  run=createRun(level,editor.build,wind)
+  tape=new Review(run)
+  trickStep=0
+  if(level.goal)trick=''
+  playState(false);rate(false)
+  last=performance.now();accumulator=0;nextNoise=0
+  root.classList.add('running')
+  if(!replay){book.tries[key]=(book.tries[key]||0)+1;persist()}
+  audio.play('start')
+  timer(run.frame());update()
+}
+function payoff(f:Frame){
+  if(!trick||trickStep||!trickWorked(trick,f))return
+  trickStep=f.step
+  const sign=document.createElement('b')
+  sign.textContent=trick==='sky-catch'?'What a catch!':trick==='kancha-express'?'All aboard!':'Lunch delivered!'
+  el('payoff').replaceChildren(sign)
+  const catchPoint=f.poses.basket||f.poses.bowl||{x:841,y:286}
+  stage.burst(catchPoint,'confetti')
+  audio.play('win')
+  window.setTimeout(()=>sign.remove(),1900)
+}
+function fpsMeter(){
+  const output=document.createElement('span')
+  output.className='fps-meter'
+  document.body.append(output)
+  let start=performance.now(), frames=0
+  return (now:number)=>{
+    frames++
+    if(now-start<1000)return
+    output.textContent=Math.round(frames*1000/(now-start))+' FPS'
+    start=now
+    frames=0
+  }
+}
+const measureFPS=new URLSearchParams(location.search).get('fps')==='1'?fpsMeter():undefined
+function frame(now:number){
+  requestAnimationFrame(frame)
+  measureFPS?.(now)
+  const dt=now-last
+  last=now
+  if(!showing) return
+  if(recording) return
+  if(run && tape && !pause && !panel.open){
+    const quantum=slow?1000/30:1000/60
+    accumulator=Math.min(accumulator+Math.max(0,dt),quantum*4)
+    let f=tape.view
+    const before=f.step
+    while(accumulator>=quantum-.0001 && f.status==='running' && f.step<pauseAt){
+      accumulator-=quantum
+      f=tape.next()
+      if(trick)payoff(f)
+      for(const impact of f.impacts){
+        if(impact.sound==='clack'||impact.sound==='thud'){
+          if(f.step<nextNoise)continue
+          nextNoise=f.step+5; stage.burst(impact,'dust')
+        }
+        audio.impact(impact)
+      }
+      if(f.step===1||f.step===level.powerAfter){
+        audio.blowing((level.power||f.step===level.powerAfter)&&editor.items.some(p=>p.kind==='fan'))
+      }
+    }
+    if(f.step!==before){
+      stage.sync(editor,f)
+      if(Math.floor(f.step/4)!==Math.floor(before/4) || f.status!=='running')timer(f)
+      if(!finished && level.goal && ((before<30 && f.step>=30) || (before<130 && f.step>=130))) snap=stage.snapshot()
+      if(f.step>=pauseAt){
+        pauseAt=Infinity;playState(true);timer(f)
+      }else if(f.status!=='running'){
+        playState(true)
+        if(!finished)finish(f)
+      }
+    }
+  }
+  stage.paint(dt,run?undefined:editor)
+}
+let newBest=false
+function finish(f:Frame){
+  const ok=f.status==='success',id=stamp
+  finished=true;audio.blowing(false)
+  timer(f)
+  audio.play(ok?'win':'lose')
+  newBest=false
+  if(ok&&!replay){
+    const hadRecord=!!book.best[key]
+    newBest=win(book,key,score(level,editor.build),today,editor.build) && hadRecord
+    persist()
+  }
+  if(ok) stage.burst(level.goal!,'confetti')
+  const snapshot=snap||stage.snapshot()
+  void import('./bill').then(m=>m.drawBill(level,editor.build,snapshot,ok)).then(file=>{
+    if(stamp!==id||run?.frame()!==f)return
+    bill=file
+    const b=panel.querySelector<HTMLButtonElement>('[data-do=bill]')
+    if(b) b.disabled=false
+  }).catch(()=>toast('Could not print the bill.'))
+  window.setTimeout(()=>{if(stamp===id&&run?.frame()===f&&tape?.view===f&&!panel.open&&!recording)results(f)},motion.matches?0:ok?1250:580)
+}
+function results(f:Frame){
+  const ok=f.status==='success', s=score(level,editor.build)
+  const tries=book.tries[key]||0
+  const highlight=!ok && level.goal?tape?.highlight(level.goal):undefined
+  const held=highlight?.held
+  const miss=held&&level.goal?.holdSteps
+    ? `Held for ${(Math.floor(held/6)/10).toFixed(1)} s. Aim for ${level.goal.holdSteps/60} s.`
+    : f.reason
+  dialog('',`<div id="report">
+    ${ok?stars(s.stars):''}
+    <p>${newBest?'<strong>New best!</strong> ':''}₹${s.rupees} · ${s.count} ${s.count===1?'part':'parts'}${replay?'':` · ${tries} ${tries===1?'try':'tries'}`}</p>
+    ${!ok?`<p>${miss}</p>`:`<p>${s.champion?'<strong>Jugaad champion</strong>':`Three stars at ₹${cost(level.solutions.cheap)}`}${s.badge?' · ✦ Pure Jugaad':''}</p>`}
+    ${ok&&today&&!replay?`<p>Daily streak · ${book.streak}</p>`:''}
+    </div><div class="actions">
+    ${btn('reset',replay?'Replay':'Tweak','reset','yellow')}
+    ${highlight && highlight.step>0?btn('miss','See miss','rewind'):btn('rewind','Review','rewind')}
+    ${!ok&&!replay?btn('retry-hint',today?'Guide':'Hint','bulb','yellow'):''}
+    ${ok&&levels.includes(level)&&!replay?btn('next',level===levels.at(-1)?'Levels':'Next','next','red'):''}
+    ${replay==='watch'?btn('beat','Try to beat it','play','red'):''}
+    ${ok&&today&&!replay?btn('daily-share','Share score','share','green'):btn('share','Share link','link')}
+    ${btn('bill','Bill PNG')}${canRecord?btn('clip','Save clip'):''}
+    </div>`,'result')
+  el('panel-title').innerHTML=`<span class="stamp">${ok?'JUGAAD!':'TRY AGAIN'}</span>`
+  el('report').prepend(speak(level,reaction(level,ok,tries)))
+  panel.querySelector<HTMLButtonElement>('[data-do=bill]')!.disabled=!bill
+}
+function options(){
+  const best=book.best[key]
+  const power=level.power?'Fan power on':level.powerAfter?`Power after ${level.powerAfter/60} s`:'Fan power off'
+  dialog(level.title,`<p>${level.task} ${level.goal?`${level.limit/60} s · ${power}`:''}</p>
+    ${best?`<p>Best ₹${best.rupees} · ${best.count} parts ${stars(best.stars)} ${best.badge?'✦ Pure Jugaad':''}</p>`:''}
+    ${today?`<p>Daily streak · ${book.lastDaily>=today-1?book.streak:0}</p>`:''}
+    <div class="actions">${btn('help','How to play','help','yellow')}${!run&&!replay?btn('parts','Parts & joints'):''}${sound(book)}
+    ${btn('share','Share link','share')}
+    ${!run&&!replay&&book.winners[key]?btn('restore','Restore best','rewind','yellow'):''}
+    ${matchMedia('(min-aspect-ratio:19/10) and (min-height:310px) and (max-height:540px)').matches?btn('tray-side',book.bottomTray?'Move tray right':'Move tray down'):''}
+    ${!run&&!replay?btn('clear','Clear build','trash'):''}
+    ${run && !level.goal && canRecord?btn('clip','Save clip'):''}
+    ${btn('back','Leave level','back')}${btn('close','Resume','play','green')}</div>`)
+}
+function help(){
+  dialog('How to play',`${level.goal?`<p><strong>${level.task}</strong> Look for the piece with yellow rays and the green target. Tap the bulb for a first move.</p>`:''}
+    <p>Hover over a part or press and hold it to learn what it does. Drag it onto the stage to use it.</p>
+    <p>Match two dots to nail them for ₹2. Tap two dots apart to tie a ₹3 rope.</p>
+    <p>Tap a joint to cycle nail → hinge ₹4 → rope → band ₹5. Drag to move a build. Use Join to connect dots, or untie a joint. Pinch to zoom and pan.</p>
+    <p>Tab to a part and press Enter. Arrows move it, Shift makes small steps. R rotates, F flips, X selects the next piece. Space runs or resets.</p>
+    <p>J picks an anchor. Use arrows and Enter to connect it. K cycles joints. Ctrl+Z undoes.</p>
+    <p>${editor.part?PARTS[editor.part.kind].line:'The cheapest fix wins. Spend less and use fewer pieces to break ties.'}</p>
+    <div class="actions">${btn('close','Got it','play','yellow')}</div>`)
+}
+async function shareText(daily=false) {
+  const text=daily?dailyText(today,editor.build,book.tries[key])
+    :site+'/'+(replay==='stale'?originalFragment:await encode(level,editor.build,wind))
+  try {
+    if(navigator.share) await navigator.share(daily?{text}:{url:text})
+    else {
+      await navigator.clipboard.writeText(text)
+      panel.close()
+      toast(daily?'Score copied':'Link copied')
+    }
+  } catch (err) {
+    if((err as Error).name==='AbortError')return
+    dialog('Copy to share','<p><textarea aria-label="Copy to share" readonly></textarea></p>')
+    const input=panel.querySelector('textarea')!
+    input.value=text;input.select()
+  }
+}
+async function sendBill(){
+  if(!bill)return
+  const files=[bill]
+  if(navigator.canShare?.({files})){
+    try {await navigator.share({files});return} catch(err){if((err as Error).name==='AbortError') return}
+  }
+  download(bill)
+}
+function download(file:File){
+  const a=document.createElement('a')
+  a.download=file.name;a.href=URL.createObjectURL(file);a.click()
+  window.setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+async function clip(){
+  if(!run||recording||!canRecord)return
+  const preview=createRun(level,editor.build,wind)
+  const token=recording=new AbortController()
+  panel.close()
+  stage.fit()
+  el('timer').textContent='Recording a replay…'
+  try{
+    const file=await recordClip(stage.canvas,steps=>{
+      for(let i=0;i<steps && preview.frame().status==='running';i++)preview.step()
+      const f=preview.frame()
+      stage.sync(editor,f);stage.paint(0)
+      return f
+    },token.signal)
+    if(file)download(file)
+  }catch{toast('Clip recording is unavailable.')}
+  finally{
+    preview.free()
+    if(!token.signal.aborted && run){
+      recording=undefined;timer(tape?.view??run.frame());update()
+      if(finished)results(run.frame())
+    }
+  }
+}
+let joke=0
+function parade(){
+  const mascot=root.querySelector<HTMLElement>('.mascot')!
+  if(mascot.querySelector('q'))return
+  const q=document.createElement('q')
+  const lines=['Is that my lunch?','Will push for coriander.','I asked for a light lunch.','Two wheels, three meals!']
+  q.textContent=lines[joke++%lines.length]
+  mascot.append(q)
+  audio.play('bleat')
+  window.setTimeout(()=>q.remove(),2400)
+  if(motion.matches)return
+  el('set').dispatchEvent(new Event('roll'))
+}
+async function handle(name:string){
+  if(pending || (recording && name!=='reset' && name!=='back'))return
+  audio.play('tap')
+  switch(name){
+    case 'parade':parade();return
+    case 'play':return wipe(()=>menu(true))
+    case 'daily':return wipe(()=>openLevel(dailyFor(dailies,dayNumber())))
+    case 'sandbox':return wipe(()=>openLevel(sandbox))
+    case 'next':return wipe(()=>{
+      const next=levels[levels.indexOf(level)+1]
+      if(next)return openLevel(next)
+      menu(true)
+    })
+    case 'back':return wipe(()=>menu(!picking && showing && levels.includes(level) && !replay))
+    case 'close':panel.close();return
+    case 'help':help();return
+    case 'about':dialog('About Jugaad',`<p>Jugaad means finding a clever fix with whatever you have to hand. It might be a bit of string, a spare wheel and an idea that makes the neighbours stop to watch.</p><p>By Kishan · made with GPT-6.3 Astra in Codex.</p><p>Paper art and sound made in code with PixiJS, Rapier 2D and Web Audio.</p><p>Progress stays in this browser. Cloudflare Web Analytics measures visits without setting cookies.</p><p><a href="/licenses.txt" target="_blank" rel="noopener">Software licences</a> · <a href="https://github.com/Kishanr7/jugaad/issues" target="_blank" rel="noopener noreferrer">Leave feedback on GitHub</a></p>`);return
+    case 'sound':
+      book.muted=!book.muted;audio.mute(book.muted);persist()
+      for(const b of document.querySelectorAll('[data-do=sound]'))b.outerHTML=sound(book)
+      return
+    case 'menu':if(run&&finished)results(run.frame());else options();return
+    case 'share':return shareText()
+    case 'daily-share':return shareText(true)
+    case 'bill':return sendBill()
+    case 'clip':return clip()
+    case 'fit':stage.fit();update();return
+    case 'track':
+      if(stage.tracking)stage.fit()
+      else stage.follow(pause)
+      update();return
+    case 'tray-side':
+      book.bottomTray=!book.bottomTray
+      root.classList.toggle('bottom',book.bottomTray)
+      persist();panel.close();stage.resize();update();return
+    case 'reset':reset();return
+    case 'retry-hint':
+      if(level.goal&&!replay){
+        reset()
+        hint(level,'hint',stage.tracing)
+      }
+      return
+    case 'miss':{
+      if(!level.goal||!tape||!finished)return
+      const moment=tape.highlight(level.goal).step
+      panel.close();rate(true);seek(moment-75,false)
+      pauseAt=moment+30
+      return
+    }
+    case 'rewind':panel.close();seek(0,false);return
+    case 'pause':
+      if(tape?.view.status!=='running')seek(0,false)
+      else {playState(!pause);if(tape)timer(tape.view)}
+      return
+    case 'speed':rate(!slow);return
+    case 'run':if(replay)replayMenu();else await chalo();return
+    case 'watch':await chalo();return
+    case 'beat':
+      panel.close()
+      return openLevel(level,editor.build,undefined,wind)
+  }
+  if(name.startsWith('level-')) return wipe(()=>openLevel(levels.find(l=>l.id===name.slice(6))!))
+  if(!showing||run||replay)return
+  if(name.startsWith('toy-')){
+    const b=loadToy(name.slice(4))
+    if(b && !level.goal && editor.commit(b)){
+      editor.selected='';stage.fit();panel.close()
+      if(wind)toast('Wind is on. Turn it off for the original trick.')
+      update('edit')
+    }
+    return
+  }
+  switch(name){
+    case 'ideas':workshop();return
+    case 'hint':case 'more-hint':case 'sketch':if(level.goal)hint(level,name,stage.tracing);return
+    case 'trace':
+      if(!levels.includes(level))return
+      stage.setPlan(level,stage.tracing?undefined:sketch(level))
+      el('tracing').hidden=!stage.tracing
+      panel.close();update();return
+    case 'parts':partsGuide(level);return
+    case 'wind':stage.wind=wind=book.wind=!wind;persist();update();toast(wind?'Wind blowing right':'Wind off');return
+    case 'rain':stage.rain=book.rain=!stage.rain;persist();update();return
+    case 'rotate':return // handled by the drag handle
+    case 'flip':case 'delete':editor.modify(name);break
+    case 'undo':case 'redo':editor.undo(name==='redo');break
+    case 'restore':
+      if(!book.winners[key] || !editor.commit(structuredClone(book.winners[key])))return
+      editor.selected='';stage.fit();stage.setTrace([]);panel.close();break
+    case 'clear':editor.selected='';editor.commit(empty());panel.close();break
+    default:return
+  }
+  update('edit')
+}
+
+window.addEventListener('pointerdown',()=>audio.unlock(),{capture:true})
+window.addEventListener('keydown',ev=>{
+  audio.unlock()
+  if(ev.code==='Space'&&showing&&!panel.open&&!ev.repeat){
+    ev.preventDefault()
+    void handle(run?'reset':'run')
+  }
+})
+document.addEventListener('click',ev=>{
+  const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-do]')
+  if(b) void handle(b.dataset.do!)
+})
+window.addEventListener('resize',()=>{if(showing){stage.resize();update()}})
+async function shared(){
+  if(!location.hash.startsWith('#c='))return
+  try {
+    const fragment=location.hash
+    const data=await decode(fragment,all,sandbox)
+    if(location.hash!==fragment)return
+    originalFragment=fragment
+    await openLevel(data.level,data.build,data.stale?'stale':'watch',data.wind)
+  } catch {toast('This shared build cannot be opened.')}
+}
+window.addEventListener('hashchange',()=>void shared())
+paper()
+home(book)
+audio.world('Gali')
+requestAnimationFrame(frame)
+void shared()
+
+if(import.meta.hot){
+  // A live art or code update should put the player back at their workbench.
+  const saved=sessionStorage.getItem('dev:bench')
+  sessionStorage.removeItem('dev:bench')
+  const resume=all.find(l=>l.id===saved)
+  if(!location.hash && resume) void openLevel(resume)
+  else if(!location.hash && saved==='levels')menu(true)
+  import.meta.hot.on('vite:beforeFullReload',()=>{
+    if(!replay)sessionStorage.setItem('dev:bench',showing?level.id:picking?'levels':'')
+  })
+}
+
+const hashes=async()=>{await initPhysics();return (await import('./sim/golden')).checkHashes()}
+if(import.meta.env.MODE==='e2e'){
+  Object.assign(window,{qa:{
+    hashes,
+    load:async(id:string,solution?:'obvious'|'cheap')=>{
+      panel.close()
+      const l=all.find(l=>l.id===id)!
+      await openLevel(l,solution?l.solutions[solution]:empty())
+      await initPhysics()
+      stage.paint(0)
+    },
+    at:(steps:number)=>{
+      stop();pause=true
+      run=createRun(level,editor.build,wind)
+      for(let i=0;i<steps;i++)run.step()
+      root.classList.add('running')
+      timer(run.frame());update();stage.paint(0)
+      return run.frame().status
+    },
+    current:()=>editor.build,
+    link:()=>encode(level,editor.build,wind)
+  }})
+}else{
+  Object.defineProperty(window,'qa',{value:Object.freeze({hashes})})
+}

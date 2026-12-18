@@ -1,0 +1,146 @@
+import {background, partArt, puppet} from './art'
+import {canLight,diorama} from './models/sets'
+import {logo} from './sign'
+import {btn,tool,icon} from './icons'
+import type {Kind,Level,WorldName} from './types'
+import type {RecordBook} from './progress'
+import {PARTS} from './parts'
+import {pieceTip} from './guide'
+
+export const root=document.querySelector<HTMLElement>('#root')!
+export const panel=document.querySelector('dialog')!
+export const el=(id:string)=>document.getElementById(id)!
+const themes:WorldName[]=['Gali','Chhat','Rasoi']
+export function copy(cv:HTMLCanvasElement,style=''){
+  const out=document.createElement('canvas')
+  out.className=style;out.width=cv.width;out.height=cv.height
+  out.getContext('2d')!.drawImage(cv,0,0)
+  return out
+}
+function worldArt(target:HTMLElement,world:WorldName) {
+  if(canLight()){
+    target.append(copy(diorama(world,{width:960,focus:260,aperture:4})))
+    return
+  }
+  const canvas=copy(background(world,'far'))
+  canvas.getContext('2d')!.drawImage(background(world,'near'),0,0)
+  target.append(canvas)
+}
+export const sound=(book:RecordBook)=>tool('sound',book.muted?'Turn sound on':'Mute sound',book.muted?'mute':'sound')
+export function stars(n:number) {
+  return `<span class="stars" aria-label="${n} of 3 stars">${'★'.repeat(n)}<i>${'☆'.repeat(3-n)}</i></span>`
+}
+export function home(book:RecordBook) {
+  root.className='home'
+  root.innerHTML=`<div id="set"></div>
+    <div class="corners">${tool('about','About','info')}${sound(book)}</div>
+    <div class="lettering">
+      <div class="devanagari" lang="hi" aria-hidden="true">जुगाड़</div>
+      <h1 aria-label="Jugaad"></h1>
+      <nav aria-label="Main menu">${btn('play','Play','play','yellow hero')}
+      <div>${btn('daily','Daily Jugaad','daily')}${btn('sandbox','Sandbox','sandbox')}</div></nav>
+    </div>
+    <button class="invention" data-do="parade" aria-label="Roll the lunch cart"></button>
+    <button class="mascot" data-do="parade" aria-label="Say hello to the goat"></button>`
+  root.querySelector('h1')!.append(logo())
+  const set=el('set')
+  if(!canLight()){
+    worldArt(set,'Gali')
+    return
+  }
+  const width=Math.min(1920,Math.max(1200,Math.round(innerWidth*devicePixelRatio/2)*2))
+  const shoot=(time=0,roll=0)=>diorama('Gali',{width,time,roll,focus:-22,aperture:15},undefined,true)
+  set.append(shoot())
+  const calm=matchMedia('(prefers-reduced-motion: reduce)')
+  set.addEventListener('roll',()=>{
+    if(calm.matches)return
+    const start=performance.now()
+    const animate=(now:number)=>{
+      if(!set.isConnected)return
+      const t=Math.min(1,(now-start)/2100)
+      shoot(t*6,-80*Math.sin(t*Math.PI)**2)
+      if(t<1)requestAnimationFrame(animate)
+    }
+    requestAnimationFrame(animate)
+  })
+}
+export function boxes(book:RecordBook,levels:Level[]) {
+  root.className='pick'
+  const next=levels.find(l=>!book.best[l.id])??levels.find(l=>book.best[l.id].stars<3)
+  const total=levels.reduce((n,l)=>n+(book.best[l.id]?.stars||0),0)
+  root.innerHTML=`<header>${tool('back','Home','back')}<h1>${next?'Pick a level':'All stars!'} <span class="tally" aria-label="${total} out of ${levels.length*3} stars">★ ${total}/${levels.length*3}</span></h1>${sound(book)}</header>
+  <div class="worlds">${themes.map((w,i)=>`<section class="box ${w}">
+    <div class="scene" id="scene${i}"><h2>${w}<span>${['Market street','Kite rooftops','Home kitchen'][i]}</span></h2></div>
+    <div class="numbers">${levels.filter(l=>l.world===w).map((l,j)=>{
+      const score=book.best[l.id]
+      return `<button data-do="level-${l.id}" class="cut${l===next?' yellow upcoming':''}" aria-label="${w} ${j+1}, ${l.title}, ${score?.stars||0} stars">${j+1}${score?.badge?'<b aria-label="Pure Jugaad">✦</b>':''}${stars(score?.stars||0)}</button>`
+    }).join('')}</div></section>`).join('')}</div>`
+  themes.forEach((w,i)=>worldArt(el('scene'+i),w))
+  root.querySelectorAll<HTMLButtonElement>('.numbers button').forEach((button,index)=>{
+    const l=levels[index],scene=button.closest('.box')!.querySelector('.scene')!
+    const score=book.best[l.id]
+    const show=()=>{
+      const label=document.createElement('div')
+      const item=l.fixtures.find(p=>p.id===l.goal?.target)
+      label.className='ticket'
+      if(item)label.append(copy(partArt(item.kind)))
+      const words=document.createElement('div')
+      words.innerHTML=`<strong>${l.title}</strong><span>${score?'Best ₹'+score.rupees:'Budget ₹'+l.budget}</span>`
+      label.append(words)
+      scene.querySelector('.ticket')?.remove()
+      scene.append(label)
+    }
+    const hide=()=>scene.querySelector('.ticket')?.remove()
+    button.addEventListener('pointerenter',ev=>{if(ev.pointerType==='mouse')show()})
+    button.addEventListener('focus',show)
+    button.addEventListener('pointerleave',hide)
+    button.addEventListener('blur',hide)
+  })
+}
+export function bench(l:Level,label:string,book:RecordBook){
+  root.className='bench '+l.world
+  root.innerHTML=`<header class="hud">
+    ${tool('back','Back','back')}
+    <div class="mission${l.goal?' objective':''}"><div><b>${label}</b> ${l.title}${l.goal?`<small>${l.limit/60} s</small>`:''}</div><span>${l.task}</span></div>
+    <div id="payoff" role="status"></div>
+    ${!l.goal ? btn('ideas','Ideas','bulb','yellow ideas') : btn('hint',l.id.startsWith('daily')?'Guide':'Hint','bulb','yellow ideas')}
+    ${l.goal&&!l.id.startsWith('daily')?`<div id="tracing" hidden>${btn('trace','Hide trace','close')}</div>`:''}
+    ${l.goal?tool('track','Follow cargo','track','follow'):''}
+    <div id="money" aria-label="Cost and budget"></div>
+    <div class="edits">${tool('undo','Undo','undo')}${tool('redo','Redo','redo')}</div>
+    <div class="optional">${tool('share','Share link','share')}${sound(book)}</div>
+    ${tool('menu','Options','more')}
+    </header>
+    <div id="desk"><div id="stage">
+      <div class="tips" id="tip"></div>
+      <div id="handle">${tool('rotate','Rotate 15°','rotate','yellow')}${tool('flip','Flip','flip')}${tool('delete','Delete','trash','red')}</div>
+      <div id="camera">${tool('fit','Reset zoom','fit')}</div>
+      ${!l.goal?`<div class="weather">${tool('wind','Wind','wind')}${tool('rain','Rain','rain')}</div>`:''}
+    </div></div>
+    <footer>
+      <div id="tray" aria-label="Scrap tray">${(Object.keys(l.stock) as Kind[]).map(k=>`<button class="part" data-kind="${k}" aria-description="${pieceTip(k,l)}" aria-label="${PARTS[k].name}, ₹${PARTS[k].price}"><strong>₹${PARTS[k].price}</strong><i></i><span>${PARTS[k].name}</span></button>`).join('')}</div>
+      <div id="transport">
+        ${tool('rewind','Rewind','rewind')}${tool('pause','Pause','pause','yellow')}
+        <div class="spool"><div id="timer" role="timer"></div>
+          <input type="range" id="scrub" aria-label="Review run" min="0" max="1" value="0" step="1">
+        </div>
+        ${btn('speed','1×',undefined,'speed')}
+      </div>
+      ${btn('run','Chalo!','play','red go')}${btn('reset','Reset','reset','yellow go')}
+    </footer>
+    <div class="landscape">${icon('rotate')}<b>Turn your phone sideways to play</b>${tool('back','Back','back')}</div>`
+  for(const card of root.querySelectorAll<HTMLButtonElement>('[data-kind]'))
+    card.prepend(copy(partArt(card.dataset.kind as Kind)))
+}
+export function speak(level:Level,text:string) {
+  const aside=document.createElement('aside')
+  aside.innerHTML=`<q>${text}</q>`
+  aside.append(copy(puppet(level.world)))
+  return aside
+}
+export function dialog(title:string,body:string,style='') {
+  panel.className=style
+  panel.innerHTML=`<header><h2 id="panel-title">${title}</h2>${tool('close','Close','close')}</header>${body}`
+  if(!panel.open) panel.showModal()
+  panel.scrollTop=0
+}

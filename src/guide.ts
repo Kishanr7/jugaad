@@ -1,0 +1,57 @@
+import { JOINTS, PARTS } from './parts'
+import type {Level, Kind, JointKind} from './types'
+
+export const use:Record<Kind,string>={
+  bamboo:'A long, light beam. Nail one end to a support for a bridge, or hinge the middle for a seesaw.',
+  plank:'A sturdy board. Span a gap with it or put wheels on its ends to build a cart.',
+  brick:'A small, heavy block. Use it as a stop or drop it onto a seesaw to launch the other end.',
+  crate:'A wide box. Prop up a ramp, block a rolling ball or use it as a counterweight.',
+  wheel:'A large, light wheel. Line up its centre with a beam end, then tap the nail once to make a hinge.',
+  tyre:'A rubber wheel with extra bounce. Hinge the centre to a cart so it can roll over bumps.',
+  roller:'A rolling pin. Slide it underneath a load, or nail one end to make a short ramp.',
+  marble:'A glass marble. It rolls downhill and can ring a bell or press a switch on contact.',
+  fan:'Blows straight ahead in a widening cone. Move it closer for a stronger push. Flip it to reverse the air.',
+  cooker:'Kicks upward after half a second, then every 3 seconds. Rotate it to point the thrust sideways.',
+  balloon:'Lifts about 2 kg. Attach it above a load. A stove directly below raises the lift to 3.5 kg.',
+  umbrella:'Slows a fall and catches a breeze. Attach it to cargo and aim a fan at the canopy.',
+  bucket:'An open container. Catch a falling piece inside, or tip it to drop the contents.',
+  mattress:'A very bouncy pad. Put it under a falling part and tilt it to aim the rebound.',
+  goat:'A toy goat that drives along the floor. Put it behind a load to push. Flip it to drive left.',
+  ladoo:'A round sweet. Give it a downhill ramp to roll on or a backstop to keep it in place.',
+  tiffin:'A lunch box. Hang it from a rope to swing it, or attach a balloon to lift it.',
+  chai:'A cup of tea. On upright deliveries, tipping past 35° spills it. Use a wide base.',
+  almirah:'A 15 kg cupboard. Put it on wheels to move it, or use its weight to tip a lever.',
+  charpai:'A woven cot that bounces. Tilt the bed to send a falling object in a new direction.',
+  tumbler:'A smooth steel cup. It slides easily. Push it with a fan or let it slide down a slope.',
+  engine:'Drives a wheel through a hinge. Join a wheel centre to an engine end, then tap the nail once. Flip to reverse.',
+  blade:'A windmill blade. Add a hinge so it can pivot, then aim a fan at it to make it spin.',
+  stove:'Warms balloons directly above it, increasing their lift. Keep the balloon over the stove as it rises.'
+}
+export const joints:Record<JointKind,string>={
+  nail:'Locks the pieces together. Tap once to turn it into a hinge.',
+  hinge:'Lets two parts rotate around this pin. Use it for wheels or seesaws.',
+  rope:'Limits how far the ends can move apart. Hang a load to let it swing.',
+  band:'Stretches between the ends and pulls them together. Use it to launch a load.'
+}
+export function pieceTip(kind:Kind,l:Level){
+  if(kind!=='fan')return use[kind]
+  if(l.power)return use.fan
+  if(l.powerAfter)return `Power comes on after ${l.powerAfter/60} s. ${use.fan}`
+  return 'No fan power in this puzzle. The fan still has weight, but it cannot blow.'
+}
+export function jointName(kind:JointKind){
+  return (kind==='band'?'Rubber band':kind[0].toUpperCase()+kind.slice(1))+' · ₹'+JOINTS[kind]
+}
+export function objective(l:Level){
+  const g=l.goal
+  if(!g)return 'Try any combination of parts. Press Chalo! to set them moving.'
+  const item=l.fixtures.find(f=>f.id===g.target)!
+  const name=item.kind==='marble'?'marble':PARTS[item.kind].name.toLowerCase()
+  switch(g.kind){
+    case 'hold':return `Keep the centre of the ${name} inside the green box for ${g.holdSteps!/60} seconds in a row. Leaving the box restarts the count.`
+    case 'carry':return 'Get the centre of the cup into the green box. Keep it within 35° of upright the whole way.'
+    case 'bell':return `Make the ${name} touch the green bell zone. One touch is enough.`
+    case 'switch':return `Touch the green switch zone with the ${name}. It does not need to stop there.`
+    default:return `Get the centre of the ${name} inside the green box before time runs out. It can keep moving.`
+  }
+}

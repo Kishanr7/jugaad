@@ -1,0 +1,21 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+screenshots/
+*.mp4
+*.webm
+*.mov
+.wrangler/
+.dev.vars*
+.env*
+*.local
+*.tsbuildinfo
+.DS_Store
+debug.log
+.e2e/
+# Local Impeccable installation and machine-specific hook wiring
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.agents/skills/impeccable/
+.codex/hooks.json

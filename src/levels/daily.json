@@ -1,0 +1,1113 @@
+[
+  {
+    "id": "daily1",
+    "world": "Gali",
+    "title": "The toll booth",
+    "task": "Get the ladoo to the toll switch.",
+    "budget": 92,
+    "stock": {"brick":3,"roller":1,"plank":1,"mattress":1,"bamboo":1,"goat":1},
+    "silly": "goat",
+    "power": false,
+    "limit": 480,
+    "platforms": [
+      {"id":"shelf1","x":407,"y":453,"w":384,"h":22},
+      {"id":"shelf2","x":824,"y":264,"w":260,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"ladoo","x":373,"y":132,"rot":0},
+      {"id":"post1","kind":"brick","x":303,"y":259,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"switch","target":"cargo","x":603,"y":356,"w":102,"h":108},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"plank","x":413.9422863405995,"y":304,"rot":2}
+        ],
+        "joints": [
+          {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"bamboo","x":429.5307436087194,"y":313,"rot":2}
+        ],
+        "joints": [
+          {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily2",
+    "world": "Chhat",
+    "title": "Roof patrol",
+    "task": "Keep the tyre on the roof for 2 seconds.",
+    "budget": 92,
+    "stock": {"crate":2,"brick":3,"mattress":1,"roller":1,"bucket":1},
+    "silly": "bucket",
+    "power": false,
+    "limit": 600,
+    "platforms": [
+      {"id":"shelf1","x":799,"y":209,"w":370,"h":20,"rot":22},
+      {"id":"shelf2","x":438,"y":348,"w":360,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"tyre","x":929,"y":74,"rot":0}
+    ],
+    "goal": {"kind":"hold","target":"cargo","x":442,"y":291,"w":154,"h":113,"holdSteps":120},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"mattress","x":320,"y":314,"rot":0}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"brick","x":320,"y":321,"rot":0}
+        ],
+        "joints": []
+      }
+    }
+  },
+  {
+    "id": "daily3",
+    "world": "Rasoi",
+    "title": "Half-time whistle",
+    "task": "Get the cooker to the counter in 3 seconds.",
+    "budget": 121,
+    "stock": {"fan":2,"marble":2,"brick":2,"balloon":1,"umbrella":1},
+    "silly": "umbrella",
+    "power": true,
+    "limit": 180,
+    "platforms": [
+      {"id":"shelf1","x":578,"y":224,"w":380,"h":22},
+      {"id":"shelf2","x":378,"y":334,"w":246,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"cooker","x":297,"y":480,"rot":6}
+    ],
+    "goal": {"kind":"timed","target":"cargo","x":878,"y":476,"w":160,"h":145},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":154,"y":506,"rot":0}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"marble","x":297,"y":535,"rot":0}
+        ],
+        "joints": [
+          {"kind":"hinge","a":"cargo","ai":2,"b":"p1","bi":3}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily4",
+    "world": "Gali",
+    "title": "Chai on credit",
+    "task": "Hold the chai at the window for 3 seconds.",
+    "budget": 89,
+    "stock": {"plank":1,"bamboo":2,"roller":1,"fan":1,"goat":1},
+    "silly": "goat",
+    "power": true,
+    "limit": 480,
+    "platforms": [
+      {"id":"shelf1","x":888,"y":410,"w":242,"h":22},
+      {"id":"shelf2","x":318,"y":338,"w":214,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"chai","x":729,"y":120,"rot":0},
+      {"id":"post1","kind":"crate","x":600,"y":289,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"hold","target":"cargo","x":729,"y":248,"w":136,"h":99,"holdSteps":180},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"plank","x":732,"y":289,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"bamboo","x":750,"y":289,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily5",
+    "world": "Chhat",
+    "title": "Morning breeze",
+    "task": "Keep the bucket in mid-air for 2 seconds.",
+    "budget": 111,
+    "stock": {"balloon":2,"fan":1,"umbrella":1,"brick":2,"plank":1},
+    "silly": "umbrella",
+    "power": true,
+    "limit": 720,
+    "platforms": [
+      {"id":"shelf1","x":279,"y":236,"w":150,"h":22},
+      {"id":"shelf2","x":874,"y":306,"w":336,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"bucket","x":445,"y":227,"rot":0}
+    ],
+    "goal": {"kind":"hold","target":"cargo","x":445,"y":182,"w":138,"h":166,"holdSteps":120},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":445,"y":512,"rot":18}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":445,"y":149,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily6",
+    "world": "Rasoi",
+    "title": "Pickle delivery",
+    "task": "Lower the balloon onto the kitchen switch.",
+    "budget": 68,
+    "stock": {"brick":2,"crate":1,"roller":1,"tyre":1,"bucket":1},
+    "silly": "bucket",
+    "power": false,
+    "limit": 420,
+    "platforms": [
+      {"id":"shelf1","x":572,"y":359,"w":290,"h":22},
+      {"id":"shelf2","x":337,"y":240,"w":222,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"balloon","x":847,"y":156,"rot":0}
+    ],
+    "goal": {"kind":"switch","target":"cargo","x":848,"y":422,"w":86,"h":72},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"tyre","x":847,"y":232,"rot":0}
+        ],
+        "joints": [
+          {"kind":"rope","a":"cargo","ai":4,"b":"p1","bi":3}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"brick","x":847,"y":212,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":4,"b":"p1","bi":3}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily7",
+    "world": "Gali",
+    "title": "A tight turn",
+    "task": "Swing the wheel to the repair shop.",
+    "budget": 99,
+    "stock": {"fan":1,"tyre":1,"bamboo":2,"bucket":1,"goat":1},
+    "silly": "goat",
+    "power": true,
+    "limit": 540,
+    "platforms": [
+      {"id":"shelf1","x":856,"y":503,"w":336,"h":22},
+      {"id":"shelf2","x":228,"y":462,"w":242,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"wheel","x":834,"y":240,"rot":0},
+      {"id":"post1","kind":"brick","x":560,"y":101,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"deliver","target":"cargo","x":314,"y":368,"w":146,"h":132},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":988,"y":243,"rot":0,"flip":true}
+        ],
+        "joints": [
+          {"kind":"rope","a":"cargo","ai":0,"b":"post1","bi":4}
+        ]
+      },
+      "cheap": {
+        "parts": [],
+        "joints": [
+          {"kind":"rope","a":"cargo","ai":0,"b":"post1","bi":4}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily8",
+    "world": "Chhat",
+    "title": "Bell by breakfast",
+    "task": "Ring the bell with the umbrella in 4 seconds.",
+    "budget": 98,
+    "stock": {"fan":1,"balloon":2,"bamboo":1,"bucket":1,"goat":1},
+    "silly": "goat",
+    "power": true,
+    "limit": 240,
+    "platforms": [
+      {"id":"shelf1","x":322,"y":264,"w":212,"h":22},
+      {"id":"shelf2","x":827,"y":164,"w":216,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"umbrella","x":586,"y":348,"rot":0}
+    ],
+    "goal": {"kind":"bell","target":"cargo","x":586,"y":109,"w":114,"h":74},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":586,"y":512,"rot":18}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":586,"y":268,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily9",
+    "world": "Rasoi",
+    "title": "Rolling order",
+    "task": "Guide the belan to the counter.",
+    "budget": 115,
+    "stock": {"cooker":1,"roller":1,"fan":1,"umbrella":1,"plank":1},
+    "silly": "cooker",
+    "power": true,
+    "limit": 660,
+    "platforms": [
+      {"id":"shelf1","x":587,"y":318,"w":352,"h":22},
+      {"id":"shelf2","x":320,"y":188,"w":242,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"roller","x":806,"y":510,"rot":0}
+    ],
+    "goal": {"kind":"deliver","target":"cargo","x":266,"y":494,"w":125,"h":110},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"cooker","x":895,"y":510,"rot":18}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":2,"b":"p1","bi":3}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":976,"y":506,"rot":0,"flip":true}
+        ],
+        "joints": []
+      }
+    }
+  },
+  {
+    "id": "daily10",
+    "world": "Gali",
+    "title": "Last bus",
+    "task": "Help the tiffin catch the bus in 6 seconds.",
+    "budget": 103,
+    "stock": {"bamboo":2,"fan":1,"brick":2,"plank":1,"cooker":1},
+    "silly": "cooker",
+    "power": true,
+    "limit": 360,
+    "platforms": [
+      {"id":"shelf1","x":330,"y":304,"w":214,"h":22},
+      {"id":"shelf2","x":797,"y":294,"w":264,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"tiffin","x":356,"y":516,"rot":0},
+      {"id":"post1","kind":"brick","x":927,"y":172,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"timed","target":"cargo","x":718,"y":461,"w":112,"h":176},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":214,"y":506,"rot":0}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [],
+        "joints": [
+          {"kind":"band","a":"cargo","ai":2,"b":"post1","bi":4}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily11",
+    "world": "Chhat",
+    "title": "The kite string",
+    "task": "Pull the crate up to the water tank.",
+    "budget": 135,
+    "stock": {"balloon":3,"fan":1,"umbrella":1,"cooker":1,"brick":2},
+    "silly": "cooker",
+    "power": true,
+    "limit": 600,
+    "platforms": [
+      {"id":"shelf1","x":286,"y":226,"w":168,"h":22},
+      {"id":"shelf2","x":921,"y":293,"w":277,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"crate","x":484,"y":510,"rot":0}
+    ],
+    "goal": {"kind":"deliver","target":"cargo","x":487,"y":181,"w":136,"h":129},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":416,"y":405,"rot":0},
+          {"id":"p2","kind":"balloon","x":552,"y":405,"rot":0}
+        ],
+        "joints": [
+          {"kind":"rope","a":"cargo","ai":1,"b":"p1","bi":4},
+          {"kind":"rope","a":"cargo","ai":2,"b":"p2","bi":4}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":484,"y":430,"rot":0},
+          {"id":"p2","kind":"balloon","x":484,"y":350,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4},
+          {"kind":"nail","a":"p1","ai":3,"b":"p2","bi":4}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily12",
+    "world": "Rasoi",
+    "title": "Tea for two",
+    "task": "Lift the chai without spilling it.",
+    "budget": 104,
+    "stock": {"balloon":2,"fan":1,"cooker":1,"plank":1,"umbrella":1},
+    "silly": "cooker",
+    "power": true,
+    "limit": 480,
+    "platforms": [
+      {"id":"shelf1","x":327,"y":276,"w":218,"h":22},
+      {"id":"shelf2","x":901,"y":201,"w":210,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"chai","x":631,"y":434,"rot":0}
+    ],
+    "goal": {"kind":"carry","target":"cargo","x":631,"y":188,"w":116,"h":104},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":631,"y":512,"rot":18}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":631,"y":366,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily13",
+    "world": "Gali",
+    "title": "The spare tyre",
+    "task": "Keep the tyre in the bay for 3 seconds.",
+    "budget": 99,
+    "stock": {"fan":1,"goat":1,"brick":3,"crate":1,"umbrella":1},
+    "silly": "goat",
+    "power": true,
+    "limit": 720,
+    "platforms": [
+      {"id":"shelf1","x":813,"y":263,"w":276,"h":22},
+      {"id":"shelf2","x":243,"y":381,"w":176,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"tyre","x":772,"y":514,"rot":0},
+      {"id":"post1","kind":"brick","x":187,"y":354,"rot":0,"fixed":true},
+      {"id":"post2","kind":"brick","x":411,"y":443,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"hold","target":"cargo","x":529,"y":481,"w":133,"h":137,"holdSteps":180},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"goat","x":884,"y":510,"rot":0,"flip":true},
+          {"id":"p2","kind":"crate","x":411,"y":499,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"post2","ai":4,"b":"p2","bi":3}
+        ]
+      },
+      "cheap": {
+        "parts": [],
+        "joints": [
+          {"kind":"band","a":"cargo","ai":1,"b":"post1","bi":2}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily14",
+    "world": "Chhat",
+    "title": "A lucky bounce",
+    "task": "Ring the high bell with the marble.",
+    "budget": 113,
+    "stock": {"fan":1,"mattress":1,"bamboo":1,"roller":1,"balloon":2,"umbrella":1},
+    "silly": "umbrella",
+    "power": true,
+    "limit": 480,
+    "platforms": [
+      {"id":"shelf1","x":418,"y":227,"w":364,"h":22,"rot":2},
+      {"id":"shelf2","x":875,"y":448,"w":254,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"marble","x":282,"y":112,"rot":0}
+    ],
+    "goal": {"kind":"bell","target":"cargo","x":742,"y":309,"w":78,"h":78},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":745,"y":512,"rot":18}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"mattress","x":650,"y":480,"rot":23}
+        ],
+        "joints": []
+      }
+    }
+  },
+  {
+    "id": "daily15",
+    "world": "Gali",
+    "title": "The last spoke",
+    "task": "Roll the wheel across the missing flagstones.",
+    "budget": 93,
+    "stock": {"bamboo":2,"plank":2,"brick":3,"charpai":1,"goat":1},
+    "silly": "goat",
+    "power": false,
+    "limit": 420,
+    "platforms": [
+      {"id":"shelf1","x":838,"y":193,"w":307,"h":20,"rot":22},
+      {"id":"shelf2","x":351,"y":282,"w":349,"h":20}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"wheel","x":923,"y":66,"rot":0},
+      {"id":"post1","kind":"brick","x":726,"y":282,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"deliver","target":"cargo","x":304,"y":211,"w":147,"h":128},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"charpai","x":600,"y":282,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"post1","ai":1,"b":"p1","bi":2}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"bamboo","x":585,"y":282,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"post1","ai":1,"b":"p1","bi":2}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily16",
+    "world": "Rasoi",
+    "title": "Steam elevator",
+    "task": "Get the cooker to the shelf in 2 seconds.",
+    "budget": 137,
+    "stock": {"stove":1,"balloon":3,"fan":1,"brick":1,"umbrella":1},
+    "silly": "stove",
+    "power": true,
+    "limit": 120,
+    "platforms": [
+      {"id":"shelf1","x":289,"y":279,"w":182,"h":22},
+      {"id":"shelf2","x":924,"y":315,"w":294,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"cooker","x":484,"y":432,"rot":0}
+    ],
+    "goal": {"kind":"timed","target":"cargo","x":484,"y":206,"w":150,"h":108},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":484,"y":360,"rot":0},
+          {"id":"p2","kind":"stove","x":484,"y":529,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":484,"y":360,"rot":0},
+          {"id":"p2","kind":"balloon","x":484,"y":280,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4},
+          {"kind":"nail","a":"p1","ai":3,"b":"p2","bi":4}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily17",
+    "world": "Chhat",
+    "title": "Clothesline",
+    "task": "Hang the crate in the air for 2 seconds.",
+    "budget": 104,
+    "stock": {"bamboo":1,"umbrella":1,"balloon":2,"crate":1,"brick":2},
+    "silly": "umbrella",
+    "power": false,
+    "limit": 660,
+    "platforms": [
+      {"id":"shelf1","x":234,"y":391,"w":202,"h":22},
+      {"id":"shelf2","x":942,"y":311,"w":254,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"crate","x":288,"y":268,"rot":0},
+      {"id":"post1","kind":"brick","x":617,"y":86,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"hold","target":"cargo","x":622,"y":468,"w":164,"h":145,"holdSteps":120},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"umbrella","x":288,"y":188,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4},
+          {"kind":"rope","a":"cargo","ai":0,"b":"post1","bi":4}
+        ]
+      },
+      "cheap": {
+        "parts": [],
+        "joints": [
+          {"kind":"rope","a":"cargo","ai":4,"b":"post1","bi":4}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily18",
+    "world": "Gali",
+    "title": "Early tea",
+    "task": "Get the chai across the lane upright.",
+    "budget": 187,
+    "stock": {"charpai":1,"goat":1,"fan":2,"brick":2,"roller":1,"plank":1},
+    "silly": "goat",
+    "power": true,
+    "limit": 780,
+    "platforms": [
+      {"id":"shelf1","x":553,"y":357,"w":234,"h":22},
+      {"id":"shelf2","x":344,"y":234,"w":255,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"chai","x":775,"y":484,"rot":0}
+    ],
+    "goal": {"kind":"carry","target":"cargo","x":391,"y":477,"w":135,"h":139},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"charpai","x":775,"y":531,"rot":0},
+          {"id":"p2","kind":"fan","x":960,"y":506,"rot":0,"flip":true},
+          {"id":"p3","kind":"fan","x":1045,"y":506,"rot":0,"flip":true}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":4,"b":"p1","bi":3}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"charpai","x":775,"y":531,"rot":0},
+          {"id":"p2","kind":"goat","x":976,"y":510,"rot":0,"flip":true}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":4,"b":"p1","bi":3}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily19",
+    "world": "Chhat",
+    "title": "Laundry day",
+    "task": "Spin the blade to ring the bell.",
+    "budget": 109,
+    "stock": {"balloon":1,"fan":1,"umbrella":1,"plank":2,"crate":1},
+    "silly": "umbrella",
+    "power": true,
+    "limit": 420,
+    "platforms": [
+      {"id":"shelf1","x":271,"y":472,"w":301,"h":22},
+      {"id":"shelf2","x":869,"y":413,"w":404,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"blade","x":440,"y":254,"rot":0},
+      {"id":"post1","kind":"brick","x":440,"y":281,"rot":0,"fixed":true},
+      {"id":"post2","kind":"crate","x":719,"y":339,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"bell","target":"cargo","x":437,"y":168,"w":81,"h":58},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":719,"y":255,"rot":0,"flip":true}
+        ],
+        "joints": [
+          {"kind":"hinge","a":"cargo","ai":4,"b":"post1","bi":3},
+          {"kind":"nail","a":"p1","ai":4,"b":"post2","bi":3}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":364,"y":214,"rot":0}
+        ],
+        "joints": [
+          {"kind":"hinge","a":"cargo","ai":4,"b":"post1","bi":3},
+          {"kind":"nail","a":"cargo","ai":1,"b":"p1","bi":4}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily20",
+    "world": "Rasoi",
+    "title": "Keep it warm",
+    "task": "Keep the tiffin in the box for 3 seconds.",
+    "budget": 120,
+    "stock": {"stove":1,"almirah":1,"crate":1,"brick":2,"bamboo":1,"charpai":1},
+    "silly": "stove",
+    "power": false,
+    "limit": 540,
+    "platforms": [
+      {"id":"shelf1","x":281,"y":335,"w":194,"h":22},
+      {"id":"shelf2","x":484,"y":194,"w":158,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"tiffin","x":719,"y":88,"rot":0}
+    ],
+    "goal": {"kind":"hold","target":"cargo","x":719,"y":468,"w":124,"h":72,"holdSteps":180},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"stove","x":719,"y":529,"rot":0}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"crate","x":719,"y":510,"rot":0}
+        ],
+        "joints": []
+      }
+    }
+  },
+  {
+    "id": "daily21",
+    "world": "Gali",
+    "title": "Milk round",
+    "task": "Get the tumbler to the cart in 4 seconds.",
+    "budget": 105,
+    "stock": {"cooker":1,"goat":1,"fan":1,"tyre":1,"bamboo":2,"marble":3},
+    "silly": "cooker",
+    "power": true,
+    "limit": 240,
+    "platforms": [
+      {"id":"shelf1","x":664,"y":238,"w":350,"h":22},
+      {"id":"shelf2","x":307,"y":356,"w":208,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"tumbler","x":324,"y":518,"rot":0}
+    ],
+    "goal": {"kind":"timed","target":"cargo","x":885,"y":481,"w":176,"h":136},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"cooker","x":272,"y":510,"rot":6}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":172,"y":506,"rot":0}
+        ],
+        "joints": []
+      }
+    }
+  },
+  {
+    "id": "daily22",
+    "world": "Chhat",
+    "title": "Seesaw sweets",
+    "task": "Flick the ladoo up to the light switch.",
+    "budget": 179,
+    "stock": {"bamboo":1,"plank":1,"almirah":1,"crate":1,"brick":3,"charpai":1},
+    "silly": "charpai",
+    "power": false,
+    "limit": 480,
+    "platforms": [
+      {"id":"shelf1","x":816,"y":462,"w":278,"h":22},
+      {"id":"shelf2","x":270,"y":268,"w":175,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"ladoo","x":488,"y":327,"rot":0},
+      {"id":"post1","kind":"brick","x":575,"y":364,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"switch","target":"cargo","x":470,"y":168,"w":115,"h":92},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"bamboo","x":575,"y":364,"rot":0},
+          {"id":"p2","kind":"almirah","x":682,"y":170,"rot":0}
+        ],
+        "joints": [
+          {"kind":"hinge","a":"post1","ai":0,"b":"p1","bi":0}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"bamboo","x":575,"y":364,"rot":0},
+          {"id":"p2","kind":"brick","x":666,"y":250,"rot":0}
+        ],
+        "joints": [
+          {"kind":"hinge","a":"post1","ai":0,"b":"p1","bi":0}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily23",
+    "world": "Rasoi",
+    "title": "The pantry shelf",
+    "task": "Catch the marble on the shelf for 3 seconds.",
+    "budget": 159,
+    "stock": {"almirah":1,"crate":2,"brick":3,"roller":1,"charpai":1},
+    "silly": "charpai",
+    "power": false,
+    "limit": 600,
+    "platforms": [
+      {"id":"shelf1","x":787,"y":225,"w":419,"h":21,"rot":22},
+      {"id":"shelf2","x":400,"y":360,"w":314,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"marble","x":931,"y":76,"rot":0}
+    ],
+    "goal": {"kind":"hold","target":"cargo","x":407,"y":309,"w":142,"h":102,"holdSteps":180},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"almirah","x":299,"y":275,"rot":0}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"brick","x":348,"y":333,"rot":0}
+        ],
+        "joints": []
+      }
+    }
+  },
+  {
+    "id": "daily24",
+    "world": "Gali",
+    "title": "The florist",
+    "task": "Park the bucket at the flower stall for 2 seconds.",
+    "budget": 159,
+    "stock": {"goat":1,"fan":2,"almirah":1,"brick":2,"crate":1,"bamboo":1},
+    "silly": "goat",
+    "power": true,
+    "limit": 720,
+    "platforms": [
+      {"id":"shelf1","x":359,"y":230,"w":218,"h":22},
+      {"id":"shelf2","x":828,"y":306,"w":260,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"bucket","x":252,"y":512,"rot":0},
+      {"id":"post1","kind":"brick","x":894,"y":433,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"hold","target":"cargo","x":785,"y":484,"w":148,"h":131,"holdSteps":120},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":107,"y":506,"rot":0},
+          {"id":"p2","kind":"crate","x":894,"y":489,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"post1","ai":4,"b":"p2","bi":3}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"goat","x":132,"y":510,"rot":0},
+          {"id":"p2","kind":"crate","x":894,"y":489,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"post1","ai":4,"b":"p2","bi":3}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily25",
+    "world": "Chhat",
+    "title": "Midnight motor",
+    "task": "Drive the engine left to press the switch.",
+    "budget": 137,
+    "stock": {"wheel":2,"tyre":2,"goat":1,"fan":1,"roller":1},
+    "silly": "goat",
+    "power": true,
+    "limit": 540,
+    "platforms": [
+      {"id":"shelf1","x":596,"y":504,"w":900,"h":22},
+      {"id":"shelf2","x":930,"y":279,"w":248,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"engine","x":883,"y":448,"rot":0,"flip":true}
+    ],
+    "goal": {"kind":"switch","target":"cargo","x":277,"y":448,"w":80,"h":76},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"tyre","x":840,"y":448,"rot":0},
+          {"id":"p2","kind":"tyre","x":926,"y":448,"rot":0}
+        ],
+        "joints": [
+          {"kind":"hinge","a":"cargo","ai":2,"b":"p1","bi":0},
+          {"kind":"hinge","a":"cargo","ai":1,"b":"p2","bi":0}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"wheel","x":840,"y":448,"rot":0},
+          {"id":"p2","kind":"wheel","x":926,"y":448,"rot":0}
+        ],
+        "joints": [
+          {"kind":"hinge","a":"cargo","ai":2,"b":"p1","bi":0},
+          {"kind":"hinge","a":"cargo","ai":1,"b":"p2","bi":0}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily26",
+    "world": "Rasoi",
+    "title": "Light the dial",
+    "task": "Lift the tumbler to the timer switch.",
+    "budget": 89,
+    "stock": {"balloon":1,"fan":1,"stove":1,"roller":1,"umbrella":1},
+    "silly": "stove",
+    "power": true,
+    "limit": 360,
+    "platforms": [
+      {"id":"shelf1","x":366,"y":336,"w":240,"h":22},
+      {"id":"shelf2","x":905,"y":188,"w":174,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"tumbler","x":693,"y":406,"rot":0}
+    ],
+    "goal": {"kind":"switch","target":"cargo","x":693,"y":103,"w":84,"h":87},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":693,"y":512,"rot":18}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":693,"y":334,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily27",
+    "world": "Gali",
+    "title": "Corner shop",
+    "task": "Swing the belan down to the shop in 4 seconds.",
+    "budget": 106,
+    "stock": {"fan":2,"goat":1,"brick":2,"umbrella":1,"plank":1},
+    "silly": "umbrella",
+    "power": true,
+    "limit": 240,
+    "platforms": [
+      {"id":"shelf1","x":923,"y":362,"w":262,"h":22},
+      {"id":"shelf2","x":233,"y":468,"w":270,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"roller","x":917,"y":184,"rot":0},
+      {"id":"post1","kind":"crate","x":551,"y":95,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"timed","target":"cargo","x":412,"y":457,"w":149,"h":114},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":1081,"y":237,"rot":0,"flip":true}
+        ],
+        "joints": [
+          {"kind":"rope","a":"cargo","ai":1,"b":"post1","bi":4}
+        ]
+      },
+      "cheap": {
+        "parts": [],
+        "joints": [
+          {"kind":"rope","a":"cargo","ai":1,"b":"post1","bi":4}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily28",
+    "world": "Chhat",
+    "title": "Sky tea",
+    "task": "Take the chai across the roof upright.",
+    "budget": 277,
+    "stock": {"bamboo":1,"plank":1,"wheel":2,"tyre":2,"fan":1,"engine":2,"goat":1},
+    "silly": "goat",
+    "power": true,
+    "limit": 600,
+    "platforms": [
+      {"id":"shelf1","x":636,"y":378,"w":948,"h":22},
+      {"id":"shelf2","x":843,"y":190,"w":252,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"chai","x":329,"y":263,"rot":0}
+    ],
+    "goal": {"kind":"carry","target":"cargo","x":874,"y":297,"w":161,"h":142},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"engine","x":329,"y":323,"rot":0},
+          {"id":"p2","kind":"tyre","x":286,"y":323,"rot":0},
+          {"id":"p3","kind":"tyre","x":372,"y":323,"rot":0},
+          {"id":"p4","kind":"fan","x":207,"y":323,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":4,"b":"p1","bi":3},
+          {"kind":"hinge","a":"p1","ai":1,"b":"p2","bi":0},
+          {"kind":"hinge","a":"p1","ai":2,"b":"p3","bi":0}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"engine","x":329,"y":323,"rot":0},
+          {"id":"p2","kind":"tyre","x":286,"y":323,"rot":0},
+          {"id":"p3","kind":"tyre","x":372,"y":323,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":4,"b":"p1","bi":3},
+          {"kind":"hinge","a":"p1","ai":1,"b":"p2","bi":0},
+          {"kind":"hinge","a":"p1","ai":2,"b":"p3","bi":0}
+        ]
+      }
+    }
+  },
+  {
+    "id": "daily29",
+    "world": "Rasoi",
+    "title": "Sugar rush",
+    "task": "Send the ladoo under the kitchen counter.",
+    "budget": 120,
+    "stock": {"fan":1,"goat":1,"umbrella":1,"bamboo":1,"roller":1,"cooker":1},
+    "silly": "cooker",
+    "power": true,
+    "limit": 480,
+    "platforms": [
+      {"id":"shelf1","x":573,"y":456,"w":264,"h":22},
+      {"id":"shelf2","x":853,"y":214,"w":270,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"ladoo","x":273,"y":528,"rot":0}
+    ],
+    "goal": {"kind":"deliver","target":"cargo","x":1017,"y":492,"w":138,"h":115},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"cooker","x":219,"y":510,"rot":6}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"fan","x":122,"y":506,"rot":0}
+        ],
+        "joints": []
+      }
+    }
+  },
+  {
+    "id": "daily30",
+    "world": "Chhat",
+    "title": "The last bell",
+    "task": "Float the tiffin across to ring the bell.",
+    "budget": 150,
+    "stock": {"balloon":3,"stove":1,"fan":2,"bamboo":1,"umbrella":1,"cooker":1},
+    "silly": "cooker",
+    "power": false,
+    "powerAfter": 90,
+    "limit": 480,
+    "platforms": [
+      {"id":"shelf1","x":556,"y":74,"w":748,"h":22},
+      {"id":"shelf2","x":682,"y":391,"w":179,"h":22},
+      {"id":"shelf3","x":307,"y":365,"w":235,"h":22}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"tiffin","x":836,"y":516,"rot":0},
+      {"id":"post1","kind":"fan","x":994,"y":184,"rot":0,"flip":true,"fixed":true}
+    ],
+    "goal": {"kind":"bell","target":"cargo","x":399,"y":194,"w":101,"h":96},
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":836,"y":442,"rot":0},
+          {"id":"p2","kind":"balloon","x":836,"y":362,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4},
+          {"kind":"nail","a":"p1","ai":3,"b":"p2","bi":4}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"p1","kind":"balloon","x":836,"y":442,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4}
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,351 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Jugaad puzzle v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,35}$"
+    },
+    "world": {
+      "enum": [
+        "Gali",
+        "Chhat",
+        "Rasoi"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task": {
+      "type": "string",
+      "minLength": 1
+    },
+    "budget": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "stock": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/definitions/kind"
+      },
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 140
+      }
+    },
+    "silly": {
+      "$ref": "#/definitions/kind"
+    },
+    "power": {
+      "type": "boolean"
+    },
+    "powerAfter": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 7200
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 7200
+    },
+    "platforms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/platform"
+      },
+      "maxItems": 140
+    },
+    "fixtures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/fixture"
+      },
+      "maxItems": 140
+    },
+    "goal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "kind": {
+          "enum": [
+            "deliver",
+            "hold",
+            "bell",
+            "switch",
+            "carry",
+            "timed"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,35}$"
+        },
+        "holdSteps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7200
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "kind",
+        "target"
+      ]
+    },
+    "solutions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "obvious": {
+          "$ref": "#/definitions/build"
+        },
+        "cheap": {
+          "$ref": "#/definitions/build"
+        }
+      },
+      "required": [
+        "obvious",
+        "cheap"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "world",
+    "title",
+    "task",
+    "budget",
+    "stock",
+    "silly",
+    "power",
+    "limit",
+    "platforms",
+    "fixtures",
+    "goal",
+    "solutions"
+  ],
+  "definitions": {
+    "kind": {
+      "enum": [
+        "bamboo",
+        "plank",
+        "brick",
+        "crate",
+        "wheel",
+        "tyre",
+        "roller",
+        "marble",
+        "fan",
+        "cooker",
+        "balloon",
+        "umbrella",
+        "bucket",
+        "mattress",
+        "goat",
+        "ladoo",
+        "tiffin",
+        "chai",
+        "almirah",
+        "charpai",
+        "tumbler",
+        "engine",
+        "blade",
+        "stove"
+      ]
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,35}$"
+        },
+        "kind": {
+          "$ref": "#/definitions/kind"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "rot": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 23
+        },
+        "flip": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "x",
+        "y",
+        "rot"
+      ]
+    },
+    "fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,35}$"
+        },
+        "kind": {
+          "$ref": "#/definitions/kind"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "rot": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 23
+        },
+        "flip": {
+          "type": "boolean"
+        },
+        "fixed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "x",
+        "y",
+        "rot"
+      ]
+    },
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "h": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,35}$"
+        },
+        "rot": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 23
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "id"
+      ]
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/part"
+          },
+          "maxItems": 140
+        },
+        "joints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/joint"
+          },
+          "maxItems": 280
+        }
+      },
+      "required": [
+        "parts",
+        "joints"
+      ]
+    },
+    "joint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "nail",
+            "hinge",
+            "rope",
+            "band"
+          ]
+        },
+        "a": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,35}$"
+        },
+        "b": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,35}$"
+        },
+        "ai": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "bi": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "kind",
+        "a",
+        "b",
+        "ai",
+        "bi"
+      ]
+    }
+  }
+}

@@ -1,0 +1,56 @@
+#piece-tip{position:absolute;z-index:9;pointer-events:none;background:var(--sheet);width:min(320px,85vw);font-size:16px;
+  padding:12px 15px;border:2px solid var(--ink);border-radius:7px 10px;box-shadow:0 3px #ce9052,0 5px var(--ink),1px 8px 14px #49231055;
+  text-align:left;line-height:1.26;animation:pop .13s ease-out}
+#piece-tip strong{font-size:19px;line-height:1.25;display:block;font-weight:950;letter-spacing:-.035em;color:#743321}
+#piece-tip canvas{width:54px;height:52px;object-fit:contain;float:right;margin:-3px -4px 1px 8px}
+#piece-tip p{margin:5px 0 0;font-weight:600}
+#piece-tip b{display:block;color:var(--green);font-weight:900;margin-top:6px}
+.running #piece-tip{display:none}
+.part,#stage>canvas{-webkit-touch-callout:none}
+.part:focus-visible{outline:3px solid #fff682;outline-offset:1px}
+.hud .objective small{font-size:16px;letter-spacing:0;white-space:nowrap;color:var(--green)}
+.hud .objective>span:before{content:'Goal';font-weight:950;color:#056052;margin-right:.42em}
+.hud .ideas{font-weight:950;font-size:17px}
+.running #tracing{display:none}
+#tracing button{padding-inline:8px;gap:4px;font-size:16px}
+#tip{white-space:pre;text-align:center;translate:none;transform:translateX(-50%) rotate(-1.5deg)}
+@media(max-width:920px){
+  #tracing svg{display:none}
+}
+.casebook,.parts-book{width:min(680px,95vw);max-height:92dvh}
+.casebook header h2,.parts-book header h2{font-size:clamp(23px,4vh,35px)}
+.casebook .brief,.casebook .advice,.parts-book article{display:flex;align-items:center;gap:14px}
+.casebook .brief{background:var(--grain),#fffae9;border:2px solid var(--ink);border-radius:7px;box-shadow:2px 3px #69340e36;padding:12px;margin:14px 0}
+.casebook .brief canvas,.parts-book article canvas{width:60px;height:64px;object-fit:contain;flex:none}
+.casebook strong,.parts-book strong{font-size:18px;font-weight:950;letter-spacing:-.03em;color:#09634d}
+.casebook .advice{padding:2px 12px}
+.casebook .advice strong{color:#8e2d12}
+.casebook .advice canvas{width:92px;height:auto;flex:none}
+.casebook p,.parts-book article p{font-size:17px;margin:3px 0 0;line-height:1.32;user-select:text}
+.casebook>canvas{width:min(88%,56vh);height:auto;margin:15px auto 3px;border:3px solid var(--ink);border-radius:5px;transform:rotate(-1deg)}
+.casebook .actions,.parts-book .actions{clear:both}
+.casebook .actions button{padding-inline:10px}
+.parts-book{display:none}
+.parts-book[open]{display:flex;flex-direction:column}
+.parts-book .manual{overflow:auto;overscroll-behavior:contain;border-block:2px dashed #77412172;background:#fff6db80;padding:0 12px}
+.parts-book article{padding:12px 0;border-bottom:1px solid #77412142}
+.parts-book article i{width:28px;height:28px;flex:none;border-radius:50%;border:4px solid var(--ink);box-shadow:0 0 0 4px white;margin-inline:16px;background:#ffbd24}
+.parts-book article i.hinge{background:#58dbca}
+.parts-book article i.rope{background:#eec07e}
+.parts-book article i.band{background:#ff7b72}
+@media(max-width:760px){
+  .hud .objective~.ideas span{display:none}
+  .hud .objective~.ideas{width:44px;padding-inline:4px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  .casebook,.parts-book{width:min(760px,95vw);padding:10px 14px}
+  .casebook .brief,.casebook .advice{margin:6px 0;padding:6px 10px;gap:9px}
+  .casebook .brief canvas,.casebook .advice canvas{width:54px;height:58px}
+  .casebook p,.parts-book article p{font-size:16px;margin:1px 0}
+  .casebook strong,.parts-book strong{font-size:16px}
+  .casebook.drawn .advice{float:left;width:52%}
+  .casebook.drawn>canvas{width:42%;max-width:67dvh;margin:6px 0 10px auto}
+  .casebook .actions,.parts-book .actions{margin-top:9px}
+  .casebook .actions button{font-size:16px;padding-inline:9px}
+  .parts-book>p{margin:6px 0}
+}
