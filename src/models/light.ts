@@ -61,17 +61,16 @@ export const litFragment=`#version 300 es
   out vec4 colour;
   uniform sampler2DShadow shadows;
   uniform sampler2D letters;
+  uniform sampler2D grainSheet;
   uniform bool shadowPass;
   uniform float roof;
   ${lens}
   float hash(vec2 p){
-    vec3 h=fract(p.xyx*.1031);
-    h+=dot(h,h.yzx+33.33);
-    return fract((h.x+h.y)*h.z);
+    return texture(grainSheet,(p+.5)/256.).r;
   }
   float fibre(vec2 p){
     vec2 i=floor(p), f=fract(p);f=f*f*(3.-2.*f);
-    return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+    return hash(i+f);
   }
   float lightAt(vec3 p,float angle){
     vec3 a=lightView(p)*.5+.5;
@@ -169,6 +168,7 @@ export const screenVertex=`#version 300 es
 export const photograph=`#version 300 es
   precision highp float;
   uniform sampler2D picture;
+  uniform sampler2D grainSheet;
   uniform highp sampler2D range;
   uniform vec2 pixel;
   uniform vec2 sunSpot;
@@ -219,7 +219,7 @@ export const photograph=`#version 300 es
     c*=1.095;
     c-=vec3(.035,.032,.024);
     c*=1.-.61*dot(uv-.5,uv-.5);
-    float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
+    float grain=texture(grainSheet,gl_FragCoord.xy/256.).r-.5;
     outColor=vec4(clamp(c,0.,1.)+grain*.033,1.);
   }
 `
