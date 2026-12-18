@@ -31,6 +31,7 @@ function warm(){
 }
 let editor:Editor, level:Level, run:Run|undefined, input:AbortController|undefined
 let replay:'watch'|'stale'|undefined
+let originalFragment=''
 let wind=false, key='', today=0, stamp=0
 let pause=false, picking=false, showing=false, pending=false, finished=false
 let bill:File|undefined, snap:HTMLCanvasElement|undefined
@@ -87,13 +88,13 @@ function label(l:Level) {
   const i=levels.indexOf(l)
   return replay?'Replay':today?`Daily #${today}`:i>=0?`${l.world} ${l.id.slice(l.world.length)}`:''
 }
-async function openLevel(l:Level,build?:Build,shared?:'watch'|'stale',breeze=false){
+async function openLevel(l:Level,build?:Build,shared?:'watch'|'stale',breeze?:boolean){
   leave(!!shared);picking=false
   replay=shared
   today=dailyFor(dailies,dayNumber())===l?dayNumber():0
   key=today?`day${today}`:l.id
   level=l
-  wind=!l.goal && (shared?breeze:book.wind)
+  wind=!l.goal && (breeze??book.wind)
   editor=new Editor(l,build??book.builds[key]??empty(),toast)
   try { stage=await warm() } catch {
     loading=undefined
@@ -383,7 +384,8 @@ function help(){
     <div class="actions">${btn('close','Got it','play','yellow')}</div>`)
 }
 async function shareText(daily=false) {
-  const text=daily?dailyText(today,editor.build,book.tries[key]):site+'/'+await encode(level,editor.build,wind)
+  const text=daily?dailyText(today,editor.build,book.tries[key])
+    :site+'/'+(replay==='stale'?originalFragment:await encode(level,editor.build,wind))
   try {
     if(navigator.share) await navigator.share(daily?{text}:{url:text})
     else {
@@ -559,7 +561,10 @@ window.addEventListener('resize',()=>{if(showing){stage.resize();update()}})
 async function shared(){
   if(!location.hash.startsWith('#c='))return
   try {
-    const data=await decode(location.hash,all,sandbox)
+    const fragment=location.hash
+    const data=await decode(fragment,all,sandbox)
+    if(location.hash!==fragment)return
+    originalFragment=fragment
     await openLevel(data.level,data.build,data.stale?'stale':'watch',data.wind)
   } catch {toast('This shared build cannot be opened.')}
 }
@@ -582,9 +587,10 @@ if(import.meta.hot){
   })
 }
 
+const hashes=async()=>{await initPhysics();return (await import('./sim/golden')).checkHashes()}
 if(import.meta.env.MODE==='e2e'){
   Object.assign(window,{qa:{
-    hashes:async()=>{await initPhysics();return (await import('./sim/golden')).checkHashes()},
+    hashes,
     load:async(id:string,solution?:'obvious'|'cheap')=>{
       panel.close()
       const l=all.find(l=>l.id===id)!
@@ -603,4 +609,6 @@ if(import.meta.env.MODE==='e2e'){
     current:()=>editor.build,
     link:()=>encode(level,editor.build,wind)
   }})
+}else{
+  Object.defineProperty(window,'qa',{value:Object.freeze({hashes})})
 }

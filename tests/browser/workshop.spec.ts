@@ -86,3 +86,19 @@ test('sandbox machines remain editable, undo restores a hand-built toy',async({p
   await page.getByRole('button',{name:'Rewind',exact:true}).click()
   await expect(page.locator('.mission span')).toContainText('Tray · 0/4 ladoos')
 })
+test('a shared sandbox keeps its wind when the player takes over',async({page})=>{
+  const fragment='#c=u'+Buffer.from(JSON.stringify({v:1,l:'sandbox',w:1,p:[],j:[]})).toString('base64url')
+  await page.goto(process.env.JUGAAD_PREVIEW!+fragment)
+  await page.getByRole('button',{name:'Try to beat it'}).click()
+  await expect(page.getByRole('button',{name:'Wind',exact:true})).toHaveAttribute('aria-pressed','true')
+})
+test('watch-only links retain the original version when shared again',async({page})=>{
+  const fragment='#c=u'+Buffer.from(JSON.stringify({v:2,l:'sandbox',w:1,p:[],j:[]})).toString('base64url')
+  await page.addInitScript(()=>Object.defineProperty(navigator,'share',{value:async(data:{url:string})=>{
+    document.body.dataset.copied=data.url
+  }}))
+  await page.goto(process.env.JUGAAD_PREVIEW!+fragment)
+  await page.getByRole('button',{name:'Watch it run'}).click()
+  await page.locator('.running [data-do=share]').click()
+  await expect(page.locator('body')).toHaveAttribute('data-copied',new RegExp(fragment+'$'))
+})
