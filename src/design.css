@@ -189,3 +189,14 @@ dialog header h2{transform:none}
   .cut,#tray .part{transition:none}
 }
 
+/* Keep the score and speech readable when a player turns the phone. */
+@media (max-width:540px){
+  .result aside{float:none;width:100%;gap:8px;margin:10px auto}
+  .result aside canvas{width:27%;height:auto}
+  .result aside q{max-width:68%;padding:8px}
+  .result .stamp{font-size:clamp(26px,9vw,40px)}
+  .result .actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .result .actions button.cut:nth-child(n){grid-column:span 1;padding:6px;gap:5px}
+  .result .actions button.cut:last-child:nth-child(odd){grid-column:1/-1}
+  .result .actions .cut svg{width:20px;height:20px}
+}
