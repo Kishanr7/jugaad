@@ -113,7 +113,7 @@ button:not(:disabled):not([aria-disabled=true]):hover{translate:none}
 }
 .scene .ticket canvas{width:16%;height:2.5em;rotate:0}
 .ticket span{color:#ffdc8d;font-size:16px}
-.numbers{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:clamp(6px,.6vw,12px);margin-top:clamp(10px,1.5vw,28px)}
+.numbers{display:grid;grid-template-columns:repeat(4,minmax(44px,1fr));gap:clamp(6px,.6vw,12px);margin-top:clamp(10px,1.5vw,28px)}
 .numbers .cut{
   flex-direction:column;gap:4px;padding:2px 0;height:clamp(54px,9vh,105px);
   border-color:#fbf9de26;color:#fff4d8;font-size:clamp(20px,2.1vw,38px);font-weight:720;

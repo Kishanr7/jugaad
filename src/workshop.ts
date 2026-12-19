@@ -2,7 +2,7 @@ import { background, partArt, platformArt, puppet } from './art'
 import { btn } from './icons'
 import { inventions } from './inventions'
 import { anchor, cost, PARTS } from './parts'
-import { clue } from './clues'
+import { clue, first } from './clues'
 import { joints, jointName, objective, pieceTip } from './guide'
 import { sandbox } from './progress'
 import { copy, dialog, panel, root } from './views'
@@ -51,44 +51,6 @@ export function workshop(){
   panel.querySelectorAll('.model').forEach((card,i)=>card.prepend(drawing(sandbox,inventions[i].build)))
 }
 export function loadToy(id:string){return inventions.find(m=>m.id===id)?.build}
-const tips:Record<string,string[]>={
-  Gali:[
-    'Lay a plank across the gap. When its left end touches the brick, look for the gold nail.',
-    'A marble that lands in the box can still roll straight out. Give it a backstop.',
-    'Give the wheel a push from behind. A little breeze or a hungry goat will do.',
-    'Join the tyre to the brick with a band. Tap the rope knot once to make it stretchy.',
-    'Nail a flat bed under the cup. Put wheels on hinges at both ends so the bed stays level. Now find a tailwind.',
-    'A balloon can carry two kilos. A tiffin weighs less than that. Join them before lunch gets cold.',
-    'An engine wants to turn. Put the centre of a wheel on each side, then tap each nail once for a hinge.',
-    'Let the tiffin swing from a high anchor. Give it something to rest against when it reaches the window.',
-    'Even a goat can shift a cupboard once it has wheels. Keep the load centred on the axle bed.',
-    'A bridge doubles as a road. Save enough rupees for something to push the crate across it.'
-  ],
-  Chhat:[
-    'The bell needs just a touch. Drop a balloon on the marble to nail them together.',
-    'Start at the tiffin and tap a dot on the high brick. A long rope makes a fine pendulum.',
-    'A slanted board can turn a fast marble down towards the bucket. Think of a bank shot.',
-    'Even a ladoo can sail. Use a canopy to catch the moving air.',
-    'Lift the bucket, then let it rest against the brick. A second balloon can be too much of a good thing.',
-    'Catch the wind near the ceiling. Launch to the left of the balcony and let the breeze bring lunch across.',
-    'A blade needs a free pivot. Tap its nail once for a hinge, then push one end.',
-    'Too much lift? Add a little ballast to the balloon and let the breeze do the rest.',
-    'Make a seesaw from bamboo. Drop a weight on the end opposite the marble.',
-    'Aim for a gentle landing against the ceiling. Give lunch room to drift into the box.'
-  ],
-  Rasoi:[
-    'A rolling pin makes a tiny ramp. Fix one end to the brick and tilt the other towards the switch.',
-    'The whistle gives you a head start. Borrow a little lift to keep climbing.',
-    'Stop the ladoo on the shelf before it rolls off the far edge.',
-    'A low, wide base steadies the chai. Flip your fan to send the cup left.',
-    'Aim the cooker whistle sideways or give the bucket a steady breeze from the right.',
-    'You have a moment before the fan starts. Put the ladoo in the flight path first.',
-    'Warm air gives a balloon extra lift. Keep it directly above a stove as it rises.',
-    'Tuck a fan behind the tumbler. Its steel base slides easily under the shelf.',
-    'Stand something springy on its end. Let the rebound do the aiming.',
-    'Build a long, low chassis. Hinge the wheels at the ends and keep the cup in the middle.'
-  ]
-}
 export function sketch(l:Level){
   return ['gali1','gali4','gali6','gali9','chhat1','chhat2','chhat3','chhat4','chhat6','chhat8','chhat10'].includes(l.id)
     ? l.solutions.cheap : l.solutions.obvious
@@ -96,7 +58,7 @@ export function sketch(l:Level){
 export function hint(l:Level,step:'hint'|'more-hint'|'sketch'='hint',tracing=false){
   const daily=l.id.startsWith('daily'),shown=step==='sketch'&&!daily
   const specific=step!=='hint'||daily
-  const tip=specific?clue(l):tips[l.world][Number(l.id.slice(l.world.length))-1]
+  const tip=specific?clue(l):first(l)
   const plan=sketch(l)
   const cargo=l.fixtures.find(f=>f.id===l.goal!.target)!
   dialog(l.title,`<div class="brief"><div class="brief-goal">

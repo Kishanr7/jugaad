@@ -1,43 +1,11 @@
-import type {Level,WorldName} from './types'
+import type {Level} from './types'
+import * as Gali from './hints/gali'
+import * as Chhat from './hints/chhat'
+import * as Rasoi from './hints/rasoi'
 
-// Each second clue describes the mechanism in the optional sketch.
-const next:Record<WorldName,string[]>={
-  Gali:[
-    'Snap the left end of the plank to the right dot on the brick. Leave the far end resting on the ledge, then press Chalo!',
-    'Place a crate on the floor just left of the green box. Leave the box open so the marble can roll inside.',
-    'Set the table fan on the floor to the left of the wheel. Point the breeze right, straight at the hub.',
-    'No new parts needed. Connect the right dot on the tyre to the left dot on the high brick. Change the rope to a band.',
-    'Join the bottom of the cup to the top of a plank. Hinge both tyres to its ends. Put a fan on the floor to the left.',
-    'Drag the balloon just above the tiffin. Its bottom dot should touch the top dot of the lid. One nail holds them together.',
-    'Place one tyre centre on each side dot of the engine. Tap both gold nails once. The two teal hinges let the motor drive.',
-    'Tie the lunch box to the bottom of the high brick. Stand the cupboard just beyond the right edge of the goal to stop the swing.',
-    'Nail the cupboard to a plank. Hinge a tyre at each end. Put the toy goat on the floor just behind the left tyre.',
-    'Nail bamboo across the gap. Hinge a wheel to each side of the crate. Place the fan behind it on the starting shelf.'
-  ],
-  Chhat:[
-    'Match the bottom dot of one balloon to the top dot of the marble. Look for a gold nail, then let the pair rise straight up.',
-    'Tap the top of the tiffin and the bottom of the high brick to make a rope. Leave space below for the tiffin to swing right.',
-    'Turn a plank three steps anticlockwise. Attach its top middle dot to the right side of the brick. The right end should point up.',
-    'Nail the bottom of an umbrella to the top of the ladoo. The fixed fan will blow both pieces to the right.',
-    'Tie one balloon to the bucket with a short rope. Let the brick stop the balloon so the bucket hangs in the box below it.',
-    'Nail one balloon to the top of the tiffin. Leave the path up to the fan clear. The breeze will do the rest.',
-    'Hinge the top of the blade to the brick above it. Fix a fan on top of the crate so it blows right at the blade.',
-    'Nail a brick under the balloon. As they sink, the fan on the right will steer them towards the green box.',
-    'Hinge the centre of a bamboo beam to the brick. Suspend the cupboard above its left end so it drops and flings the marble up.',
-    'Join one balloon directly above the tiffin. Let the ceiling stop the rise and the fan push lunch into the box.'
-  ],
-  Rasoi:[
-    'Turn the belan two steps anticlockwise. Nail its high right end to the left side of the brick, under the falling ladoo.',
-    'Tie one balloon to each side of the cooker. Keep the ropes the same length so it rises straight.',
-    'Stand a crate on the high shelf just left of the box. It will stop the ladoo from rolling past.',
-    'Nail a horizontal rolling pin beneath the cup. Set the fan on the right and flip it to blow left.',
-    'Rotate the cooker so its lid faces left. Nail the lid to the right side of the bucket. The first puff comes after half a second.',
-    'Nail a balloon above the ladoo, then another above that one. They need to reach the breeze before the fan starts.',
-    'Attach a balloon above the crate. Set a stove on the floor directly below it to give the balloon extra lift.',
-    'Stand two fans on the floor to the right of the tumbler. Flip both to blow left under the shelf.',
-    'Turn a mattress upright just past the right edge of the bucket. Leave space for the ladoo to rebound into it.',
-    'Nail a bamboo bridge to the brick. Put the cup on the engine and give each tyre a hinge. Keep the wheels level.'
-  ]
+const hints={Gali,Chhat,Rasoi}
+export function first(l:Level){
+  return hints[l.world].tips[Number(l.id.slice(l.world.length))-1]
 }
 
 const daily=[
@@ -73,5 +41,5 @@ const daily=[
   'Get lunch up into the air before the timed fan switches on.'
 ]
 export function clue(l:Level){
-  return l.id.startsWith('daily')?daily[Number(l.id.slice(5))-1]:next[l.world][Number(l.id.slice(l.world.length))-1]
+  return l.id.startsWith('daily')?daily[Number(l.id.slice(5))-1]:hints[l.world].next[Number(l.id.slice(l.world.length))-1]
 }

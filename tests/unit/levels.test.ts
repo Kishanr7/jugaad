@@ -5,7 +5,8 @@ import schema from '../../src/levels/level.schema.json'
 import { legal } from '../../src/links'
 import { anchor, cost, FLOOR, PARTS, SIN, WIDTH } from '../../src/parts'
 import { createRun, initPhysics } from '../../src/sim'
-import type { Build, Level } from '../../src/types'
+import type { Build, Level, Kind, Part, Platform } from '../../src/types'
+import { first, clue } from '../../src/clues'
 
 const puzzles = [...levels, ...dailies]
 const validate = new Ajv({ allErrors: true }).compile(schema)
@@ -25,12 +26,85 @@ function result(level: Level, build: Build) {
 test('unique puzzle ids and full world and daily rosters', () => {
   expect(new Set(puzzles.map(l => l.id)).size).toBe(puzzles.length)
   for (const name of ['Gali', 'Chhat', 'Rasoi']) {
-    expect(levels.filter(l => l.world === name).length).toBeGreaterThanOrEqual(10)
+    expect(levels.filter(l => l.world === name).map(l=>l.id)).toEqual(Array.from({length:8},(_,i)=>name.toLowerCase()+(i+1)))
   }
-  expect(dailies.length).toBeGreaterThanOrEqual(30)
+  expect(dailies.map(l=>l.id)).toEqual(Array.from({length:14},(_,i)=>'daily'+(i+1)))
 })
 
+function corners(p:Part|Platform){
+  const {w,h}='kind' in p?PARTS[p.kind]:p
+  const r=p.rot??0,c=SIN[(r+6)%24],s=SIN[r]
+  return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>({
+    x:p.x+(x*w*c-y*h*s)/2,y:p.y+(x*w*s+y*h*c)/2
+  }))
+}
+
+// Project both rectangles onto each edge normal. Touching edges are legal.
+function clear(level:Level,p:Part){
+  const a=corners(p)
+  if(a.some(q=>q.x<0||q.y<0||q.x>WIDTH||q.y>FLOOR))return false
+  return [...level.fixtures,...level.platforms].every(other=>{
+    const b=corners(other)
+    return [a,b].some(poly=>[0,1].some(i=>{
+      const dx=poly[i+1].x-poly[i].x,dy=poly[i+1].y-poly[i].y
+      const project=({x,y}:typeof a[number])=>x*dy-y*dx
+      const u=a.map(project),v=b.map(project)
+      return Math.max(...u)<=Math.min(...v)+1e-7||Math.max(...v)<=Math.min(...u)+1e-7
+    }))
+  })
+}
+
+function freeGroups(level:Level,build:Build){
+  const seen=new Set<string>(),groups:Set<string>[]=[]
+  for(const p of build.parts){
+    if(seen.has(p.id))continue
+    const group=new Set([p.id])
+    for(const id of group){
+      seen.add(id)
+      for(const j of build.joints)if(j.kind==='nail'||j.kind==='hinge'){
+        if(j.a===id)group.add(j.b)
+        if(j.b===id)group.add(j.a)
+      }
+    }
+    if(!level.fixtures.some(f=>group.has(f.id)))groups.push(group)
+  }
+  return groups
+}
+
 describe.each(puzzles)('$id · $title', level => {
+  const daily=level.id.startsWith('daily'), n=Number(level.id.match(/\d+$/)![0])
+  const {cheap,obvious}=level.solutions
+  test('introduces stock gradually and explains the new part',()=>{
+    expect(clue(level)?.trim()).toBeTruthy()
+    if(daily)return
+    expect(first(level)?.trim()).toBeTruthy()
+    if(level.id==='gali1')return
+    const stock=(l:Level)=>(Object.keys(l.stock) as Kind[]).filter(k=>l.stock[k]!>0)
+    const past=new Set(levels.filter(l=>l.world===level.world).slice(0,n-1).flatMap(stock))
+    const fresh=stock(level).filter(k=>!past.has(k))
+    expect(fresh.length).toBeLessThanOrEqual(n===1?3:1)
+    if(n>1){
+      for(const k of fresh)expect([k,PARTS[k].name].some(s=>first(level).toLowerCase().includes(s.toLowerCase())),k).toBe(true)
+      expect(obvious.parts.map(p=>p.kind)).toContain(level.silly)
+    }
+  })
+  if(level.id!=='gali1')test('every cheap part earns its place',()=>{
+    expect(cheap.parts.length).toBeGreaterThanOrEqual(daily?3:n===8?5:n>=6?4:n>=3?3:0)
+    for(const p of cheap.parts){
+      const parts=cheap.parts.filter(q=>q!==p)
+      const joints=cheap.joints.filter(j=>j.a!==p.id&&j.b!==p.id)
+      expect(result(level,{parts,joints}),p.id).toBe('failure')
+    }
+  })
+  if(!['gali1','gali2'].includes(level.id))test('free assemblies survive at least three ten-pixel shifts',()=>{
+    for(const group of freeGroups(level,cheap)){
+      const wins=[[10,0],[-10,0],[0,10],[0,-10]].filter(([dx,dy])=>{
+        const parts=cheap.parts.map(p=>group.has(p.id)?{...p,x:p.x+dx,y:p.y+dy}:p)
+        return parts.every(p=>!group.has(p.id)||clear(level,p))&&result(level,{...cheap,parts})==='success'
+      })
+      expect(wins.length,[...group].join(',')).toBeGreaterThanOrEqual(3)
+    }
+  })
   test('schema, target, badge, prices and empty build', () => {
     const valid = validate(level)
     expect(valid, JSON.stringify(validate.errors)).toBe(true)
