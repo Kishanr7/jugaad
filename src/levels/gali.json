@@ -139,7 +139,7 @@
     "id": "gali4",
     "world": "Gali",
     "title": "Moving day",
-    "task": "Keep the almirah inside the box for a full second.",
+    "task": "Keep the centre of the almirah in the box for 1 s.",
     "budget": 123,
     "stock": {"wheel":2,"tyre":2,"goat":1,"bamboo":1},
     "silly": "goat",

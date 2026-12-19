@@ -20,7 +20,7 @@ const daily=[
   "Six belans span the gap from brick to bucket. Turn just the middle nail into a hinge for the big swing.",
   "Hinge bamboo on the fixed brick. Reach the centre of the crate with a second pole. A belan on the left gives a single brick more leverage.",
   "Wheel the bamboo cart with a sideways whistle. Mount a cooker on top of the crate facing left.",
-  "Hang a balloon off each end and one above the middle. The roof fan takes care of the rest.",
+  "Give the fan three more things to push. Snap a kancha on each end of the mattress and one on top.",
   "Give the stove a low bamboo chassis and one front wheel. The goat can push from behind.",
   "Mend the gap with a plank. Put the bucket on bamboo with a back wheel. Set a fan well behind it."
 ]

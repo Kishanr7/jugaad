@@ -34,7 +34,7 @@ button:not(:disabled):not([aria-disabled=true]):hover{translate:none}
   align-items:center;background:var(--panel);color:var(--ivory)
 }
 .home #set{grid-column:2;grid-row:1;align-self:stretch;position:relative;overflow:hidden;pointer-events:none}
-.home #set canvas{position:absolute;bottom:0;left:0;width:max(200%,200dvh);height:auto;max-width:234%}
+.home #set canvas{position:absolute;bottom:0;left:0;width:max(218%,200dvh);height:auto;max-width:234%}
 .corners{position:absolute;display:flex;gap:10px;top:max(16px,env(safe-area-inset-top));right:max(2vw,env(safe-area-inset-right));z-index:2}
 .corners .square{background:#113438;border-radius:50%}
 .lettering{grid-column:1;grid-row:1;width:min(84%,54vh);margin:auto;font-size:clamp(16px,1.36vw,26px);line-height:1.36}

@@ -342,7 +342,7 @@ const art:Record<Kind,(p:Paper)=>void> = {
   cooker, balloon, umbrella, bucket, mattress, goat, ladoo, tiffin, chai,
   almirah, charpai, tumbler, engine, blade, stove
 }
-export function partArt(kind:Kind,frame=0,hero=false,world?:WorldName) {
+export function partArt(kind:Kind,frame=0,hero=false,world?:WorldName,scale=1) {
   const {w,h} = PARTS[kind]
   if(hero){
     const phase=kind==='fan'?frame%12:0
@@ -354,7 +354,8 @@ export function partArt(kind:Kind,frame=0,hero=false,world?:WorldName) {
   }
   if(world==='Gali'){
     const phase=kind==='fan'||kind==='goat'?Math.abs(Math.floor(frame))%12:0
-    return bake('gali-'+kind+phase,w+20,h+20,p=>{
+    return bake('gali-'+kind+phase+'@'+scale,(w+20)*scale,(h+20)*scale,p=>{
+      p.c.scale(scale,scale)
       p.at(10,10,()=>{
         if(kind==='goat') goat(p,phase,true)
         else if(kind==='almirah') cupboard(p)

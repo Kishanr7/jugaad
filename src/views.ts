@@ -63,7 +63,7 @@ export function home(book:RecordBook) {
     for(const p of l.platforms)c.drawImage(platformArt(p.w,p.h),p.x-p.w/2-10,p.y-p.h/2-10,p.w+20,p.h+20)
     c.restore()
   }
-  el('set').append(drawing(l,{parts:[...l.fixtures,...machine.parts],joints:machine.joints},board))
+  el('set').append(drawing(l,{parts:[...l.fixtures,...machine.parts],joints:machine.joints},board,2))
 }
 export function boxes(book:RecordBook,levels:Level[]) {
   root.className='pick'

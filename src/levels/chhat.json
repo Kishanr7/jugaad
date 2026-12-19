@@ -213,12 +213,12 @@
       },
       "obvious": {
         "parts": [
-          {"id":"a","kind":"plank","x":420,"y":307,"rot":0},
-          {"id":"b","kind":"charpai","x":603,"y":307,"rot":0},
-          {"id":"c","kind":"plank","x":786,"y":307,"rot":0}
+          {"id":"a","kind":"bamboo","x":510,"y":423,"rot":6},
+          {"id":"b","kind":"charpai","x":603,"y":315,"rot":0},
+          {"id":"c","kind":"bamboo","x":696,"y":423,"rot":6}
         ],
         "joints": [
-          {"a":"a","ai":2,"b":"b","bi":1,"kind":"nail"},
+          {"a":"a","ai":1,"b":"b","bi":1,"kind":"nail"},
           {"a":"b","ai":2,"b":"c","bi":1,"kind":"nail"}
         ]
       }

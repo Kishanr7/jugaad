@@ -1569,49 +1569,13 @@
     "parts": [
       {
         "id": "p1",
-        "kind": "balloon",
-        "x": 881,
-        "y": 209,
-        "rot": 0
-      },
-      {
-        "id": "p2",
-        "kind": "balloon",
-        "x": 962,
-        "y": 209,
-        "rot": 0
-      },
-      {
-        "id": "p3",
-        "kind": "balloon",
-        "x": 1043,
-        "y": 209,
+        "kind": "cooker",
+        "x": 445,
+        "y": 518,
         "rot": 0
       }
     ],
-    "joints": [
-      {
-        "kind": "rope",
-        "a": "p1",
-        "ai": 4,
-        "b": "cargo",
-        "bi": 1
-      },
-      {
-        "kind": "rope",
-        "a": "p2",
-        "ai": 4,
-        "b": "cargo",
-        "bi": 3
-      },
-      {
-        "kind": "rope",
-        "a": "p3",
-        "ai": 4,
-        "b": "cargo",
-        "bi": 2
-      }
-    ]
+    "joints": []
   },
   "daily13": {
     "parts": [

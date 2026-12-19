@@ -3,7 +3,7 @@ import { anchor, PARTS } from './parts'
 import type {Build,Level,Part} from './types'
 
 // A tiny working drawing from the actual pieces. Reuse all baked art at thumbnail scale.
-export function drawing(l:Level,b:Build,board?:HTMLCanvasElement){
+export function drawing(l:Level,b:Build,board?:HTMLCanvasElement,scale=1){
   const cv=board??document.createElement('canvas')
   if(!board){
     const d=Math.min(devicePixelRatio,2)
@@ -25,7 +25,7 @@ export function drawing(l:Level,b:Build,board?:HTMLCanvasElement){
   const parts=new Map<string,Part>(l.fixtures.map(p=>[p.id,p]))
   for(const p of board?b.parts:[...l.fixtures,...b.parts]){
     parts.set(p.id,p)
-    place(p,partArt(p.kind,0,false,l.world),PARTS[p.kind].w,PARTS[p.kind].h)
+    place(p,partArt(p.kind,0,false,l.world,scale),PARTS[p.kind].w,PARTS[p.kind].h)
   }
   for(const j of b.joints){
     const a=anchor(parts.get(j.a)!,j.ai),z=anchor(parts.get(j.b)!,j.bi)

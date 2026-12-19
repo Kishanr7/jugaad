@@ -1,6 +1,6 @@
 export const tips=[
-  'A balloon alone can’t lift that many mangoes. Heat it from below with the stove.',
-  'The marbles can pass a push along. Bridge the gap with bamboo and a belan or two.',
+  'One balloon needs heat from the stove. Could a second balloon save you the fuel?',
+  'A belan makes a short bridge. Bamboo reaches farther, and the marbles will help with the pushing.',
   'A tyre can lift a ladoo without rolling an inch. Make the brick the middle of a seesaw.',
   'An engine costs a bundle. Let gravity push instead and try a hinged ski up front.',
   'The high fan can blow the mattress across the kitchen. Lift it evenly into the breeze first.',
@@ -9,8 +9,8 @@ export const tips=[
   'Bridge the gap first. A fan can push a light sled if you give the back end a wheel.'
 ]
 export const next=[
-  'Set the stove on the floor directly under the crate. Snap the bottom of the balloon to the top of the crate.',
-  'Nail bamboo to the right of the brick. Add two horizontal belans end to end to finish the crossing.',
+  'Snap one balloon to each side of the crate. Keep them level so the mangoes rise straight up.',
+  'Nail a level bamboo pole to the right of the brick. Join another straight across to reach the far ledge.',
   'Hinge bamboo at its centre to the brick. Extend it left with another pole to reach the ladoo. Nail the ladoo and tyre to opposite tips.',
   'Nail bamboo under the tumbler. Hinge a tyre on the left. Tilt a belan one notch up to the right and hinge its left tip to the free end.',
   'Snap one balloon to each end of the mattress. Nail a third on top, right in the middle, to keep it balanced.',
