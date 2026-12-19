@@ -136,36 +136,36 @@
     "title": "Breakfast in bed",
     "task": "Roll the tumbler down to the box without tipping.",
     "budget": 205,
-    "stock": {"tyre":2,"bamboo":1,"balloon":1,"engine":1},
+    "stock": {"tyre":2,"bamboo":1,"balloon":1,"engine":1,"roller":1},
     "silly": "balloon",
     "power": true,
     "limit": 240,
     "fixtures": [
-      {"id":"cargo","kind":"tumbler","x":204,"y":105,"rot":0}
+      {"id":"cargo","kind":"tumbler","x":280,"y":115,"rot":0}
     ],
     "platforms": [
       {"id":"shelf1","x":395,"y":331,"w":786,"h":28,"rot":1},
       {"id":"shelf2","x":960,"y":444,"w":380,"h":22},
       {"id":"shelf3","x":1090,"y":359,"w":30,"h":148}
     ],
-    "goal": {"kind":"carry","target":"cargo","x":972,"y":346,"w":176,"h":36,"holdSteps":1},
+    "goal": {"kind":"carry","target":"cargo","x":972,"y":352,"w":176,"h":58,"holdSteps":1},
     "solutions": {
       "cheap": {
         "parts": [
-          {"id":"p1","kind":"bamboo","x":204,"y":145,"rot":0},
-          {"id":"p2","kind":"tyre","x":96,"y":145,"rot":0},
-          {"id":"p3","kind":"tyre","x":312,"y":145,"rot":0}
+          {"kind":"bamboo","id":"p1","x":280,"y":155,"rot":0},
+          {"kind":"tyre","id":"p2","x":172,"y":155,"rot":0},
+          {"kind":"roller","id":"p3","x":443.0577720984769,"y":140.24731442915632,"rot":23}
         ],
         "joints": [
           {"kind":"nail","a":"cargo","ai":4,"b":"p1","bi":3},
           {"kind":"hinge","a":"p1","ai":1,"b":"p2","bi":0},
-          {"kind":"hinge","a":"p1","ai":2,"b":"p3","bi":0}
+          {"kind":"hinge","a":"p1","ai":2,"b":"p3","bi":1}
         ]
       },
       "obvious": {
         "parts": [
-          {"kind":"engine","id":"p1","x":204,"y":169,"rot":0},
-          {"kind":"tyre","id":"p2","x":161,"y":169,"rot":0}
+          {"kind":"engine","id":"p1","x":280,"y":179,"rot":0},
+          {"kind":"tyre","id":"p2","x":237,"y":179,"rot":0}
         ],
         "joints": [
           {"kind":"nail","a":"cargo","ai":4,"b":"p1","bi":3},
