@@ -12,9 +12,9 @@ export const next=[
   'Snap one balloon to each side of the crate. Keep them level so the mangoes rise straight up.',
   'Nail a level bamboo pole to the right of the brick. Join another straight across to reach the far ledge.',
   'Hinge bamboo at its centre to the brick. Extend it left with another pole to reach the ladoo. Nail the ladoo and tyre to opposite tips.',
-  'Nail bamboo under the tumbler. Hinge a tyre on the left. Tilt a belan one notch up to the right and hinge its left tip to the free end.',
+  'Nail bamboo under the tumbler. Hinge a tyre on the left. Turn a belan 90° so it stands upright and hinge its top tip to the free end.',
   'Snap one balloon to each end of the mattress. Nail a third on top, right in the middle, to keep it balanced.',
   'Mount the tiffin on bamboo with a tyre at each end. Turn the cooker a quarter turn clockwise and nail its side to the top of the tiffin.',
-  'Tilt three bamboo poles one notch down to the left. Join them from the brick to the box. Stand a fourth pole up at the last tip to stop the ladoo.',
+  'Tilt three bamboo poles 15° down to the left. Join them from the brick to the box. Stand a fourth pole up at the last tip to stop the ladoo.',
   'Nail two poles end to end from the brick. Put the third under the chai with a tyre hinged on the left. Stand the fan at the far left edge.'
 ]

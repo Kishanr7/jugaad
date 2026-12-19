@@ -11,10 +11,10 @@ export const tips=[
 export const next=[
   'Snap the left end of the plank to the right dot on the brick. Leave the far end resting on the ledge, then press Chalo!',
   'Join the bottom of the cup to the top middle of a plank. Line up each wheel hub with an end dot. Both spin automatically.',
-  'Nail two bamboo poles out from the right dot of the brick. Tilt a third up by two clicks and hinge it to the tip. Let it drop onto the far side.',
-  'Snap a tyre centre to each side dot of the cupboard. Place the goat just behind the left tyre, facing right.',
+  'Nail two bamboo poles out from the right dot of the brick. Tilt a third up by 30° and hinge it to the tip. Let it drop onto the far side.',
+  'Nail a bamboo pole under the middle of the cupboard and a cycle wheel to its right end. Give the goat a long run-up from the far left.',
   'Join the bottom of the cup to the top of a plank. Snap both tyre centres to its ends. Put a fan low on the left.',
-  'Centre a plank on the brick and tap that nail once for a hinge. Add a plank at each end. Nail the marble to the left tip and a crate to the right.',
+  'Centre a plank on the brick and tap that nail once for a hinge. Add a plank at each end. Nail the marble to the left tip and drop a crate onto the right end.',
   'Nail two charpais end to end to the left of the brick. Join the free end to the right dot of the tiffin. Tap the rope for a band.',
   'Nail bamboo then a plank to the right of the brick. Fit a plank under the crate, a wheel at each end and a fan low behind the cart.'
 ]

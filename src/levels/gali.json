@@ -166,13 +166,13 @@
       },
       "cheap": {
         "parts": [
-          {"id":"g","kind":"goat","x":140,"y":510,"rot":0},
+          {"id":"g","kind":"goat","x":95,"y":510,"rot":0},
           {"id":"w","kind":"wheel","x":458,"y":507,"rot":0},
           {"id":"p","kind":"bamboo","x":350,"y":507,"rot":0}
         ],
         "joints": [
           {"kind":"nail","a":"cargo","ai":4,"b":"p","bi":3},
-          {"kind":"hinge","a":"p","ai":2,"b":"w","bi":0}
+          {"kind":"nail","a":"p","ai":2,"b":"w","bi":0}
         ]
       }
     }
@@ -260,14 +260,13 @@
           {"id":"p1","kind":"plank","x":600,"y":214,"rot":0},
           {"id":"p2","kind":"plank","x":420,"y":214,"rot":0},
           {"id":"p3","kind":"plank","x":780,"y":214,"rot":0},
-          {"id":"p4","kind":"crate","x":912,"y":214,"rot":0}
+          {"id":"p4","kind":"crate","x":880,"y":144,"rot":0}
         ],
         "joints": [
           {"kind":"hinge","a":"post1","ai":0,"b":"p1","bi":0},
           {"kind":"nail","a":"p1","ai":1,"b":"p2","bi":2},
           {"kind":"nail","a":"p2","ai":1,"b":"cargo","bi":2},
-          {"kind":"nail","a":"p1","ai":2,"b":"p3","bi":1},
-          {"kind":"nail","a":"p3","ai":2,"b":"p4","bi":1}
+          {"kind":"nail","a":"p1","ai":2,"b":"p3","bi":1}
         ]
       }
     }

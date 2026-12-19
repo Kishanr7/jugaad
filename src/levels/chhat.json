@@ -111,12 +111,11 @@
         "parts": [
           {"id":"beam","kind":"bamboo","x":565,"y":280,"rot":0},
           {"id":"weight","kind":"brick","x":424,"y":280,"rot":0},
-          {"id":"weight2","kind":"brick","x":358,"y":280,"rot":0}
+          {"id":"weight2","kind":"brick","x":383,"y":230,"rot":0}
         ],
         "joints": [
           {"a":"pin","ai":0,"b":"beam","bi":0,"kind":"hinge"},
           {"a":"beam","ai":1,"b":"weight","bi":2,"kind":"nail"},
-          {"a":"weight","ai":1,"b":"weight2","bi":2,"kind":"nail"},
           {"a":"beam","ai":2,"b":"cargo","bi":1,"kind":"nail"}
         ]
       },
@@ -356,7 +355,7 @@
         "joints": [
           {"a":"cargo","ai":4,"b":"p1","bi":3,"kind":"nail"},
           {"a":"p1","ai":1,"b":"p2","bi":0,"kind":"hinge"},
-          {"a":"p1","ai":2,"b":"p3","bi":0,"kind":"hinge"},
+          {"a":"p1","ai":2,"b":"p3","bi":0,"kind":"nail"},
           {"a":"cargo","ai":3,"b":"p4","bi":4,"kind":"nail"}
         ]
       },

@@ -155,7 +155,7 @@
         "parts": [
           {"kind":"bamboo","id":"p1","x":280,"y":155,"rot":0},
           {"kind":"tyre","id":"p2","x":172,"y":155,"rot":0},
-          {"kind":"roller","id":"p3","x":443.0577720984769,"y":140.24731442915632,"rot":23}
+          {"kind":"roller","id":"p3","x":388,"y":212,"rot":6}
         ],
         "joints": [
           {"kind":"nail","a":"cargo","ai":4,"b":"p1","bi":3},
@@ -345,7 +345,7 @@
           {"kind":"bamboo","id":"p2","x":812,"y":316,"rot":0},
           {"kind":"bamboo","id":"p3","x":220,"y":236,"rot":0},
           {"kind":"tyre","id":"p4","x":112,"y":236,"rot":0},
-          {"kind":"fan","id":"p5","x":52,"y":246,"rot":0}
+          {"kind":"fan","id":"p5","x":70,"y":200,"rot":0}
         ],
         "joints": [
           {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1},

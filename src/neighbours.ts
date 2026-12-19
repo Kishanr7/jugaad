@@ -19,7 +19,7 @@ const cheers={
     'That tyre beat the mechanic here.',
     'My mangoes have a better view than me.',
     'Just in time. Pull up a stool.',
-    'The whole lane heard that one.',
+    'The whole roof heard that one.',
     'Airmail by the dozen!'
   ],
   Rasoi:[

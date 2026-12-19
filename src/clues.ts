@@ -9,12 +9,12 @@ export function first(l:Level){
 }
 
 const daily=[
-  "Hinge a belan across the fixed brick. Two more belans carry lunch on the right. Two bricks pay for it on the left.",
+  "Hinge the middle of a belan to the top of the fixed brick. Two more belans carry lunch on the right. Two bricks pay for it on the left.",
   "Give the lower brick a balloon on each cheek. Put a fan on the high brick to catch them on the way up.",
-  "Two planks reach far enough for a jump. Tilt a brick one click clockwise at the tip to give the tyre a kick.",
+  "Two planks reach far enough for a jump. Tilt a brick 15° clockwise at the tip to give the tyre a kick.",
   "A brick at the short end lifts the glass marble on the long end. Let the bamboo pivot.",
   "One wheel at the left end of the plank is plenty. Give the goat a run-up from the right and turn it to face left.",
-  "Hinge bamboo on the fixed brick. A belan links the motor on the left. Add bamboo and two bricks on the right.",
+  "Hang bamboo from the bottom of the fixed brick on a hinge. A belan links the motor on the left. Add bamboo and two bricks on the right.",
   "Build out from the brick and finish with a charpai. Leave a drop onto its bouncy face.",
   "A long plank keeps both wheels clear of the step. Line the cup up with its middle.",
   "Six belans span the gap from brick to bucket. Turn just the middle nail into a hinge for the big swing.",

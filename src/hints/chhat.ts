@@ -11,10 +11,10 @@ export const tips=[
 export const next=[
   'Snap the bottom of one balloon to the top of the brick. Stack the second balloon on the first.',
   'Snap a balloon to the lid. Aim the fan right from the little shelf, above the wall.',
-  'Hinge the centre of bamboo to the left brick. Nail the right end to the loose brick and add two bricks end to end on the left.',
-  'Turn three bamboo poles one notch downhill to the right. Start at the brick’s right dot and nail the poles end to end.',
+  'Hinge the centre of bamboo to the left brick. Nail the right end to the loose brick and a brick to the left end. Drop the second brick onto that one.',
+  'Tilt three bamboo poles 15° downhill to the right. Start at the brick’s right dot and nail the poles end to end.',
   'Nail three bamboo poles end to end in a straight line across the gap. Leave both ends resting on the roofs.',
-  'Turn the cooker six notches clockwise and fix its lid to the left of the tiffin. Centre bamboo across the top of the cooker. Add three balloons, one at each end and one in the middle.',
+  'Turn the cooker 90° clockwise and fix its lid to the left of the tiffin. Centre bamboo across the top of the cooker. Add three balloons, one at each end and one in the middle.',
   'Hinge bamboo at its centre to the fixed brick. Extend both ends with bamboo and nail the crate to the right tip. Drop two loose bricks one above the other near the left tip.',
-  'Fix bamboo below the crate. Snap wheel centres to its ends and one balloon above the crate. Set the fan halfway along the runway behind the cart.'
+  'Fix bamboo below the crate. Snap wheel centres to its ends, then tap the front hinge until it turns into a nail. Add one balloon above the crate. Set the fan halfway along the runway behind the cart.'
 ]
