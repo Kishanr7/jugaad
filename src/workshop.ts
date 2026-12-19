@@ -52,8 +52,8 @@ export function workshop(){
 }
 export function loadToy(id:string){return inventions.find(m=>m.id===id)?.build}
 export function sketch(l:Level){
-  return ['gali1','gali4','gali6','gali9','chhat1','chhat2','chhat3','chhat4','chhat6','chhat8','chhat10'].includes(l.id)
-    ? l.solutions.cheap : l.solutions.obvious
+  return ['gali5','gali8','rasoi2','rasoi3','rasoi7'].includes(l.id)
+    ? l.solutions.obvious : l.solutions.cheap
 }
 export function hint(l:Level,step:'hint'|'more-hint'|'sketch'='hint',tracing=false){
   const daily=l.id.startsWith('daily'),shown=step==='sketch'&&!daily
