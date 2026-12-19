@@ -2,7 +2,7 @@
 
 Build a tea cart out of bamboo and scooter tyres, float lunch up to a balcony or ring a bell from the ground. Drag scrap into a paper diorama, connect the pieces and press **Chalo!**. The cheapest working contraption wins, with fewer parts breaking ties.
 
-The game has 24 parts, 30 campaign puzzles across Gali, Chhat and Rasoi, 30 rotating dailies and a free-build sandbox. Progress stays in local storage. Shared builds travel in the URL fragment. The static site has no user accounts. Cloudflare Web Analytics measures visits without setting cookies.
+The game has 24 parts, 24 campaign puzzles across Gali, Chhat and Rasoi, 14 rotating dailies and a free-build sandbox. Start in any world. Solve a puzzle or try it five times to open the next one in that world. Progress stays in local storage. Shared builds travel in the URL fragment. The static site has no user accounts. Cloudflare Web Analytics measures visits without setting cookies.
 
 ## Gameplay GIF
 
@@ -23,9 +23,9 @@ Read **Goal** at the top. The piece with yellow rays is your cargo. Move it to t
 
 Use **Hint** for a first move, then **Next hint** for setup advice. **Show sketch → Trace on board** puts a removable guide behind your pieces. You still place and connect everything yourself. **Parts** explains the pieces and joints for this puzzle. The daily **Guide** offers a nudge without revealing the solution.
 
-Line up two dots to nail the pieces together. Drag the assembly to move it, or drag the rotate handle to pivot it. **Join** lets you pick a rope or rubber band. Tap a joint to change its type or untie it.
+Line up two dots for a ₹2 nail. The centre of a wheel or tyre snaps with a ₹4 hinge so it can turn. Drag the assembly to move it, or drag the rotate handle to pivot it. **Join** lets you pick a rope or rubber band. Tap a joint to change its type or untie it.
 
-Press **Chalo!** and try following the cargo. Pause, scrub, rewind or play at half speed. **Review** replays a win. **See miss** revisits the closest approach, longest hold or spill. These replays use the recorded frames and cost no tries. Reset returns to the editor. **Options → Restore best** retrieves your lowest-cost successful machine. Undo gets your last edit back.
+Press **Chalo!** and try following the cargo. Pause, scrub, rewind or play at half speed. **More → Review** replays a win. **See miss** revisits the closest approach, longest hold or spill. These replays use the recorded frames and cost no tries. Reset returns to the editor. **Options → Restore best** retrieves your lowest-cost successful machine. Undo gets your last edit back.
 
 In **Sandbox → Ideas**, try catching a ladoo with a flying bucket, loading a train with falling marbles or delivering lunch by balloon. Each machine is editable. Undo after opening a machine to recover your previous build.
 
@@ -35,6 +35,7 @@ On desktop, use Tab and Enter to add a part, X to change selection, arrows to mo
 
 ```sh
 npm test
+npm run test:depth
 npm run build
 npx playwright install chromium webkit
 npm run test:e2e

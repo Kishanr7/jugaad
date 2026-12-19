@@ -1,5 +1,6 @@
 import {test, expect} from '../console'
-import {dailies} from '../../src/levels'
+import {dailies,levels} from '../../src/levels'
+import {PARTS} from '../../src/parts'
 
 test.beforeEach(async({page})=>{
   await page.goto(process.env.JUGAAD_PREVIEW!)
@@ -31,6 +32,18 @@ test('three starting keys, locked handler and next key after a win',async({page}
   await expect(dialog.locator('[data-do=bill]')).toBeHidden()
   await dialog.getByRole('button',{name:'Next'}).click()
   await expect(page.locator('.mission b')).toHaveText('Gali 2')
+  const stage=(await page.locator('#stage>canvas').boundingBox())!
+  for(const part of levels[1].solutions.cheap.parts){
+    const card=page.getByRole('button',{name:new RegExp('^'+PARTS[part.kind].name+',')})
+    const box=(await card.boundingBox())!
+    await page.mouse.move(box.x+box.width/2,box.y+box.height/2)
+    await page.mouse.down()
+    await page.mouse.move(stage.x+stage.width*part.x/1200,stage.y+stage.height*part.y/600,{steps:10})
+    await page.mouse.up()
+  }
+  expect(await page.evaluate(()=>window.qa.current().joints.map(j=>j.kind))).toEqual(['nail','hinge','hinge'])
+  await page.getByRole('button',{name:'Chalo!'}).click()
+  await expect(dialog.getByText('JUGAAD!',{exact:true})).toBeVisible({timeout:20000})
 })
 
 test('daily success opens the picker without starting Gali',async({page})=>{
