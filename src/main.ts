@@ -1,8 +1,9 @@
 import './style.css'
 import './bench.css'
 import { levels, dailies } from './levels'
-import { cost, JOINTS, PARTS } from './parts'
+import { cost, PARTS } from './parts'
 import { seconds } from './guide'
+import { coach, goalCard, GOAL_CARD_MS, guided } from './coach'
 import { dailyFor, dailyText, dayNumber, empty, load, sandbox, save, score, site, unlocked, win } from './progress'
 import { encode, decode } from './links'
 import { controls, type Change } from './input'
@@ -58,10 +59,10 @@ function stop(){
 }
 function leave(keepHash=false){
   input?.abort()
+  window.clearTimeout(goalTimer)
   stop()
   stamp++;showing=false
   el('toast').textContent=''
-  audio.world('Gali')
   if(!keepHash && location.hash) history.replaceState(null,'',location.pathname+location.search)
 }
 function menu(select=false){
@@ -112,9 +113,27 @@ async function openLevel(l:Level,build?:Build,shared?:'watch'|'stale',breeze?:bo
   showing=true
   input=new AbortController()
   controls(editor,stage,update,()=>!!run||!!replay||pending,input.signal)
-  audio.world(l.world)
   update()
+  const mission=root.querySelector<HTMLElement>('.mission[aria-controls=goal-card]')
+  mission?.addEventListener('click',showGoal,{signal:input.signal})
+  mission?.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();showGoal()}},{signal:input.signal})
+  for(const id of ['stage','tray']) el(id).addEventListener('pointerdown',hideGoal,{signal:input.signal})
   if(replay) replayMenu()
+  else showGoal()
+}
+// Puzzles after the two walkthroughs open with the goal for a few seconds, then get out of the way.
+let goalTimer=0
+function showGoal(){
+  const card=document.getElementById('goal-card')
+  if(!card||!goalCard(level)) return
+  card.hidden=false
+  window.clearTimeout(goalTimer)
+  goalTimer=window.setTimeout(hideGoal,GOAL_CARD_MS)
+}
+function hideGoal(){
+  window.clearTimeout(goalTimer)
+  const card=document.getElementById('goal-card')
+  if(card) card.hidden=true
 }
 function replayMenu(){
   dialog('A shared jugaad',`<p>${replay==='stale'?'An older puzzle or physics version. This preview may run differently. Watch only.':level.title+' · ₹'+cost(editor.build)}</p>
@@ -144,7 +163,7 @@ function update(what:Change='view'){
   if(!handle.hidden && p){
     action('rotate').hidden=p.kind==='goat'
     handle.querySelector<HTMLButtonElement>('[data-hand=join]')!.hidden=
-      level.id==='gali1'&&!book.best[key]&&p.kind==='plank'&&b.joints.some(j=>j.a===p.id||j.b===p.id)
+      guided(level)&&!book.best[key]&&b.joints.length>=level.solutions.cheap.joints.length
     const bounds=stage.bounds, pt=stage.screen(p), h=handle.offsetHeight, off=Math.max(30,stage.factor*PARTS[p.kind].h/2)+10
     const y=pt.y-bounds.top
     handle.style.left=Math.min(bounds.width-handle.offsetWidth,Math.max(0,pt.x-bounds.left-handle.offsetWidth/2))+'px'
@@ -156,13 +175,7 @@ function update(what:Change='view'){
   }
   el('camera').hidden=stage.zoom===1||stage.tracking
   action('track')?.setAttribute('aria-pressed',String(stage.tracking))
-  if(level.id==='gali1'){
-    const joint=b.joints[0]
-    const price=b.parts.length===1&&b.parts[0].kind==='plank'&&b.joints.length===1
-      ? `\n₹${PARTS.plank.price} plank + ₹${JOINTS[joint.kind]} ${joint.kind} = ₹${cost(b)}` : ''
-    el('tip').textContent=run||replay||book.best[key]?'':!b.parts.length?'Drag the plank here':
-      !joint?'Touch the dots to nail it':'Joined! Press Chalo!'+price
-  }
+  if(guided(level)) el('tip').textContent=run||replay||book.best[key]?'':coach(level,b)
   if(!level.goal && !e.draft){
     const ids=new Set(b.parts.map(p=>p.id))
     const idea=inventions.find(m=>m.build.parts.filter(p=>ids.has(p.id)).length>=m.build.parts.length*.7)
@@ -247,6 +260,7 @@ async function chalo(){
   try {await initPhysics()} catch {toast('Could not start physics. Please reload.');return}
   if(!showing||run||id!==stamp) return
   editor.cancel();editor.selected=''
+  hideGoal()
   stage.fit()
   stage.setTrace([])
   run=createRun(level,editor.build,wind)
@@ -381,7 +395,7 @@ function results(f:Frame){
     </div><div class="actions">${actions}</div>
     ${replay?'':`<button class="show-more" data-do="result-more" aria-controls="extras" aria-expanded="false">More</button>
       <div class="actions" id="extras" hidden>${ok?review:''}${files}</div>`}`,'result')
-  el('panel-title').innerHTML=`<span class="stamp">${ok?'JUGAAD!':'TRY AGAIN'}</span>`
+  el('panel-title').innerHTML=`<span class="stamp ${ok?'won':'lost'}">${ok?'JUGAAD!':'TRY AGAIN'}</span>`
   el('report').prepend(speak(level,reaction(level,ok,tries)))
   panel.querySelector<HTMLButtonElement>('[data-do=bill]')!.disabled=!bill
 }
@@ -596,7 +610,6 @@ async function shared(){
 }
 window.addEventListener('hashchange',()=>void shared())
 home(book)
-audio.world('Gali')
 requestAnimationFrame(frame)
 void shared()
 

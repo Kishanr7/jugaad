@@ -54,3 +54,14 @@
   .casebook .actions button{font-size:16px;padding-inline:9px}
   .parts-book>p{margin:6px 0}
 }
+.stamp.won{color:#237a3b}
+#goal-card{position:absolute;left:50%;top:14%;transform:translateX(-50%);z-index:3;pointer-events:none;
+  width:min(460px,88%);background:var(--sheet);border:2px solid var(--ink);border-radius:10px;box-shadow:0 4px var(--ink);
+  padding:14px 20px 16px;text-align:center;animation:goal-in .25s ease-out}
+#goal-card b{display:block;font-size:15px;font-weight:950;letter-spacing:.06em;text-transform:uppercase;color:#056052}
+#goal-card strong{display:block;font-size:clamp(20px,2.2vw,30px);line-height:1.15;font-weight:900;letter-spacing:-.03em;margin:4px 0 6px}
+#goal-card span{display:block;font-size:16px;line-height:1.35;font-weight:600}
+.running #goal-card{display:none}
+.mission[aria-controls=goal-card]{cursor:pointer}
+@keyframes goal-in{from{opacity:0;transform:translateX(-50%) translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){#goal-card{animation:none}}

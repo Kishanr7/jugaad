@@ -1,4 +1,4 @@
-import type { Impact, WorldName } from './types'
+import type { Impact } from './types'
 
 type Cue = Impact['sound'] | 'win' | 'lose' | 'tap' | 'paper' | 'start' | 'nail' | 'rope'
 export class Soundscape {
@@ -9,9 +9,6 @@ export class Soundscape {
   private strike=0
   private noise!: AudioBuffer
   private fan?: GainNode
-  private loop?: number
-  private beat = 0
-  private place?: WorldName
   muted=false
   unlock() {
     if(!window.AudioContext || this.muted) return
@@ -36,7 +33,6 @@ export class Soundscape {
         seed=seed*16807%2147483647
         samples[i]=seed/1073741824-1
       }
-      this.loop=window.setInterval(()=>this.ambient(),1000)
     }
     if(this.ctx.state==='suspended') void this.ctx.resume()
   }
@@ -45,7 +41,6 @@ export class Soundscape {
     if(!value) this.unlock()
     if(this.ctx) this.bus.gain.setTargetAtTime(value?0:.42,this.ctx.currentTime,.015)
   }
-  world(place?:WorldName) { this.place=place; this.beat=0 }
   private tone(hz:number,duration:number,volume:number,to=hz,delay=0,wave:OscillatorType='sine',attack=.006) {
     const c=this.ctx!, at=c.currentTime+delay
     const o=c.createOscillator(), g=c.createGain()
@@ -134,24 +129,6 @@ export class Soundscape {
         ;[392,494,587,784,880,1175].forEach((f,i)=>this.pluck(f,i*.096,.22))
         this.tone(784,1.05,.16,784,.48)
         this.tone(1569,.77,.08,1568,.48)
-    }
-  }
-  private ambient() {
-    if(this.muted || !this.place || document.hidden) return
-    const n=this.beat++ % 19
-    switch(this.place){
-      case 'Gali':
-        if(n%3===0) this.rustle(155,1.95,.14)
-        if(n===6) {this.rustle(3200,1.3,.045); this.tone(1290,1.15,.028,1580,0,'sine',.23)}
-        if(n===13) this.tone(349,.5,.035,322,0,'triangle',.14)
-        break
-      case 'Chhat':
-        if(n%5===2) {this.tone(1980,.17,.045,3120); this.tone(2400,.21,.033,1880,.19)}
-        if(n===10) {this.tone(660,2.8,.043); this.tone(1326,2.3,.02)}
-        break
-      case 'Rasoi':
-        this.rustle(n%2?1360:2200,.073,.081)
-        this.rustle(4700,1.96,.035)
     }
   }
 }
