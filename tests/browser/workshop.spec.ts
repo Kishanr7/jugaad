@@ -1,4 +1,5 @@
 import {test,expect} from '../console'
+import {VERSION} from '../../src/links'
 
 test('rewind and slow motion revisit the run without another attempt',async({page})=>{
   await page.goto(process.env.JUGAAD_PREVIEW!)
@@ -17,10 +18,11 @@ test('rewind and slow motion revisit the run without another attempt',async({pag
   await button('Rewind').click()
   await button('Normal speed').click()
   await expect(page.getByText('JUGAAD!',{exact:true})).toBeVisible({timeout:25000})
+  await button('More').click()
   await button('Review').click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await button('Reset').click()
-  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jugaad.1')!).tries.gali5)).toBe(1)
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jugaad.2')!).tries.gali5)).toBe(1)
   const machine=await page.evaluate(()=>window.qa.current())
   await button('Options').click()
   await button('Clear build').click()
@@ -56,7 +58,7 @@ test('a failed bridge replays the miss at half speed without charging a try',asy
   await expect(page.getByRole('dialog')).toContainText('Where to start')
   await button('Got it').click()
   await expect(button('Chalo!')).toBeVisible()
-  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jugaad.1')!).tries.gali1)).toBe(1)
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jugaad.2')!).tries.gali1)).toBe(1)
 })
 test('sandbox machines remain editable, undo restores a hand-built toy',async({page})=>{
   await page.goto(process.env.JUGAAD_PREVIEW!)
@@ -87,17 +89,19 @@ test('sandbox machines remain editable, undo restores a hand-built toy',async({p
   await expect(page.locator('.mission span')).toContainText('Tray · 0/4 ladoos')
 })
 test('a shared sandbox keeps its wind when the player takes over',async({page})=>{
-  const fragment='#c=u'+Buffer.from(JSON.stringify({v:1,l:'sandbox',w:1,p:[],j:[]})).toString('base64url')
+  const fragment='#c=u'+Buffer.from(JSON.stringify({v:VERSION,l:'sandbox',w:1,p:[],j:[]})).toString('base64url')
   await page.goto(process.env.JUGAAD_PREVIEW!+fragment)
   await page.getByRole('button',{name:'Try to beat it'}).click()
   await expect(page.getByRole('button',{name:'Wind',exact:true})).toHaveAttribute('aria-pressed','true')
 })
 test('watch-only links retain the original version when shared again',async({page})=>{
-  const fragment='#c=u'+Buffer.from(JSON.stringify({v:2,l:'sandbox',w:1,p:[],j:[]})).toString('base64url')
+  const fragment='#c=u'+Buffer.from(JSON.stringify({v:1,l:'sandbox',w:1,p:[],j:[]})).toString('base64url')
   await page.addInitScript(()=>Object.defineProperty(navigator,'share',{value:async(data:{url:string})=>{
     document.body.dataset.copied=data.url
   }}))
   await page.goto(process.env.JUGAAD_PREVIEW!+fragment)
+  await expect(page.getByRole('dialog')).toContainText('Watch only')
+  await expect(page.getByRole('button',{name:'Try to beat it'})).toHaveCount(0)
   await page.getByRole('button',{name:'Watch it run'}).click()
   await page.locator('.running [data-do=share]').click()
   await expect(page.locator('body')).toHaveAttribute('data-copied',new RegExp(fragment+'$'))

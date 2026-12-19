@@ -51,6 +51,7 @@ export class Stage {
   private streetShade=new StreetShade()
   private sprites=new Map<string,Sprite>()
   private goal?:GoalSign
+  private halo?:Sprite
   private lastIdle=0
   private icons=new Map<string,Texture>()
   private wobble=''
@@ -124,6 +125,8 @@ export class Stage {
     this.trace.clear()
     this.setPlan(l)
     this.wobble=''; this.ticks=0
+    this.halo?.destroy({texture:true,textureSource:true})
+    this.halo=undefined
     this.scenery.destroy({children:true})
     this.scenery=new Container()
     this.flattened=false;this.set=undefined
@@ -164,6 +167,21 @@ export class Stage {
     }
     this.streetShade.visible=l.world==='Gali'
     this.board.addChild(this.trace,this.streetShade,this.motion.layer,this.props,this.links,this.pins,this.scraps.layer)
+    if(cargo){
+      // Bake the marigold rim once per level. The cutout also works over the 3D camera.
+      const art=partArt(cargo.kind,0,false,l.world)
+      const {w,h}=PARTS[cargo.kind]
+      const texture=bake(w+52,h+52,c=>{
+        c.shadowColor=dotColours.chosen
+        c.shadowBlur=10*dpr
+        for(let i=0;i<4;i++)c.drawImage(art,16,16,w+20,h+20)
+        c.shadowBlur=0
+        c.globalCompositeOperation='destination-out'
+        c.drawImage(art,16,16,w+20,h+20)
+      })
+      this.halo=this.sprite(texture,w+52,h+52,cargo.x,cargo.y)
+      this.halo.visible=false
+    }
     this.dirty=true
   }
   point(p:Point):Point {
@@ -209,6 +227,15 @@ export class Stage {
       this.followStep=frame.step
     }
     this.goal?.sync(frame,this.zoom)
+    if(this.halo){
+      const pose=frame?.poses[this.target]
+      this.halo.visible=!!pose
+      if(frame&&pose){
+        this.halo.position.copyFrom(pose)
+        this.halo.rotation=pose.angle
+        this.halo.alpha=reduced.matches?.88:.85+.14*Math.sin(frame.step/14)
+      }
+    }
     const follow=this.tracking&&!reduced.matches
     const time=(this.followStep-this.followStart)/60
     // Look past the street stall and back into the lane. Moving the eye

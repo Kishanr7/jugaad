@@ -3,7 +3,7 @@ import {canLight,diorama} from './models/sets'
 import {logo} from './sign'
 import {btn,tool,icon} from './icons'
 import type {Kind,Level,WorldName} from './types'
-import type {RecordBook} from './progress'
+import {unlocked,type RecordBook} from './progress'
 import {PARTS} from './parts'
 import {pieceTip} from './guide'
 
@@ -66,13 +66,17 @@ export function home(book:RecordBook) {
 }
 export function boxes(book:RecordBook,levels:Level[]) {
   root.className='pick'
-  const next=levels.find(l=>!book.best[l.id])??levels.find(l=>book.best[l.id].stars<3)
+  const next=levels.find(l=>!book.best[l.id]&&unlocked(book,l.id))??levels.find(l=>book.best[l.id]?.stars<3)
   const total=levels.reduce((n,l)=>n+(book.best[l.id]?.stars||0),0)
   root.innerHTML=`<header>${tool('back','Home','back')}<h1>${next?'Pick a level':'All stars!'} <span class="tally" aria-label="${total} out of ${levels.length*3} stars">★ ${total}/${levels.length*3}</span></h1>${sound(book)}</header>
   <div class="worlds">${themes.map((w,i)=>`<section class="box ${w}">
     <div class="scene" id="scene${i}"><h2>${w}<span>${['Market street','Kite rooftops','Home kitchen'][i]}</span></h2></div>
     <div class="numbers">${levels.filter(l=>l.world===w).map((l,j)=>{
       const score=book.best[l.id]
+      if(!unlocked(book,l.id)){
+        const reason=`Solve ${w} ${j} or try it five times`
+        return `<button disabled data-do="level-${l.id}" class="cut" title="${reason}" aria-label="${w} ${j+1}, locked. ${reason}">${j+1}${icon('lock')}</button>`
+      }
       return `<button data-do="level-${l.id}" class="cut${l===next?' yellow upcoming':''}" aria-label="${w} ${j+1}, ${l.title}, ${score?.stars||0} stars">${j+1}${score?.badge?'<b aria-label="Pure Jugaad">✦</b>':''}${stars(score?.stars||0)}</button>`
     }).join('')}</div></section>`).join('')}</div>`
   themes.forEach((w,i)=>worldArt(el('scene'+i),w))

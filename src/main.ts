@@ -2,7 +2,7 @@ import './style.css'
 import './bench.css'
 import { levels, dailies } from './levels'
 import { cost, JOINTS, PARTS } from './parts'
-import { dailyFor, dailyText, dayNumber, empty, load, sandbox, save, score, site, win } from './progress'
+import { dailyFor, dailyText, dayNumber, empty, load, sandbox, save, score, site, unlocked, win } from './progress'
 import { encode, decode } from './links'
 import { controls, type Change } from './input'
 import { Editor } from './editor'
@@ -174,7 +174,7 @@ function update(what:Change='view'){
   }
   updatePrice(level,e.previewCost())
   const ideas=root.querySelector<HTMLElement>('.ideas')
-  if(ideas)ideas.hidden=!!run||!!replay
+  if(ideas)ideas.hidden=!!replay||!!run&&run.frame().status!=='failure'
   action('undo').disabled=!e.past.length||!!replay
   action('redo').disabled=!e.future.length||!!replay
   for(const card of root.querySelectorAll<HTMLButtonElement>('[data-kind]')){
@@ -330,6 +330,7 @@ let newBest=false
 function finish(f:Frame){
   const ok=f.status==='success',id=stamp
   finished=true;audio.blowing(false)
+  if(!ok&&!replay)action('hint').hidden=false
   timer(f)
   audio.play(ok?'win':'lose')
   newBest=false
@@ -356,20 +357,30 @@ function results(f:Frame){
   const miss=held&&level.goal?.holdSteps
     ? `Held for ${(Math.floor(held/6)/10).toFixed(1)} s. Aim for ${level.goal.holdSteps/60} s.`
     : f.reason
+  const review=highlight&&highlight.step>0?btn('miss','See miss','rewind'):btn('rewind','Review','rewind')
+  const share=btn('share','Share link','link')
+  const files=btn('bill','Bill PNG')+(canRecord?btn('clip','Save clip'):'')
+  const tweak=btn('reset','Tweak','reset',!ok||today?'yellow':'')
+  const picker=btn('levels','Levels','next',today?'':'red')
+  let actions:string
+  if(replay){
+    actions=btn('reset','Replay','reset','yellow')+review+
+      (replay==='watch'?btn('beat','Try to beat it','play','red'):'')+share+files
+  }else if(!ok){
+    actions=tweak+btn('retry-hint',today?'Guide':'Hint','bulb')+review
+  }else if(today){
+    actions=tweak+btn('daily-share','Share score','share','green')+picker
+  }else{
+    actions=(level===levels.at(-1)?picker:btn('next','Next','next','red'))+tweak+share
+  }
   dialog('',`<div id="report">
     ${ok?stars(s.stars):''}
     <p>${newBest?'<strong>New best!</strong> ':''}₹${s.rupees} · ${s.count} ${s.count===1?'part':'parts'}${replay?'':` · ${tries} ${tries===1?'try':'tries'}`}</p>
     ${!ok?`<p>${miss}</p>`:`<p>${s.champion?'<strong>Jugaad champion</strong>':`Three stars at ₹${cost(level.solutions.cheap)}`}${s.badge?' · ✦ Pure Jugaad':''}</p>`}
     ${ok&&today&&!replay?`<p>Daily streak · ${book.streak}</p>`:''}
-    </div><div class="actions">
-    ${btn('reset',replay?'Replay':'Tweak','reset','yellow')}
-    ${highlight && highlight.step>0?btn('miss','See miss','rewind'):btn('rewind','Review','rewind')}
-    ${!ok&&!replay?btn('retry-hint',today?'Guide':'Hint','bulb','yellow'):''}
-    ${ok&&levels.includes(level)&&!replay?btn('next',level===levels.at(-1)?'Levels':'Next','next','red'):''}
-    ${replay==='watch'?btn('beat','Try to beat it','play','red'):''}
-    ${ok&&today&&!replay?btn('daily-share','Share score','share','green'):btn('share','Share link','link')}
-    ${btn('bill','Bill PNG')}${canRecord?btn('clip','Save clip'):''}
-    </div>`,'result')
+    </div><div class="actions">${actions}</div>
+    ${replay?'':`<button class="show-more" data-do="result-more" aria-controls="extras" aria-expanded="false">More</button>
+      <div class="actions" id="extras" hidden>${ok?review:''}${files}</div>`}`,'result')
   el('panel-title').innerHTML=`<span class="stamp">${ok?'JUGAAD!':'TRY AGAIN'}</span>`
   el('report').prepend(speak(level,reaction(level,ok,tries)))
   panel.querySelector<HTMLButtonElement>('[data-do=bill]')!.disabled=!bill
@@ -471,6 +482,14 @@ async function handle(name:string){
   switch(name){
     case 'parade':parade();return
     case 'play':return wipe(()=>menu(true))
+    case 'levels':return wipe(()=>menu(true))
+    case 'result-more':{
+      const extras=el('extras')
+      extras.hidden=!extras.hidden
+      panel.querySelector('.show-more')!.setAttribute('aria-expanded',String(!extras.hidden))
+      if(!extras.hidden)extras.scrollIntoView({block:'nearest'})
+      return
+    }
     case 'daily':return wipe(()=>openLevel(dailyFor(dailies,dayNumber())))
     case 'sandbox':return wipe(()=>openLevel(sandbox))
     case 'next':return wipe(()=>{
@@ -501,6 +520,12 @@ async function handle(name:string){
       root.classList.toggle('bottom',book.bottomTray)
       persist();panel.close();stage.resize();update();return
     case 'reset':reset();return
+    case 'hint':
+      if(showing&&level.goal&&!replay&&(!run||run.frame().status==='failure')){
+        if(run)reset()
+        hint(level,'hint',stage.tracing)
+      }
+      return
     case 'retry-hint':
       if(level.goal&&!replay){
         reset()
@@ -526,7 +551,11 @@ async function handle(name:string){
       panel.close()
       return openLevel(level,editor.build,undefined,wind)
   }
-  if(name.startsWith('level-')) return wipe(()=>openLevel(levels.find(l=>l.id===name.slice(6))!))
+  if(name.startsWith('level-')){
+    const pick=levels.find(l=>l.id===name.slice(6))
+    if(pick&&unlocked(book,pick.id))return wipe(()=>openLevel(pick))
+    return
+  }
   if(!showing||run||replay)return
   if(name.startsWith('toy-')){
     const b=loadToy(name.slice(4))
@@ -539,7 +568,7 @@ async function handle(name:string){
   }
   switch(name){
     case 'ideas':workshop();return
-    case 'hint':case 'more-hint':case 'sketch':if(level.goal)hint(level,name,stage.tracing);return
+    case 'more-hint':case 'sketch':if(level.goal)hint(level,name,stage.tracing);return
     case 'trace':
       if(!levels.includes(level))return
       stage.setPlan(level,stage.tracing?undefined:sketch(level))
