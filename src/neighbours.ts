@@ -4,38 +4,32 @@ import type {Level} from './types'
 const cheers={
   Gali:[
     'One small plank. One giant leap for ladoos.',
-    'Quick, put the lid on!',
-    'I can finally open the shop.',
-    'That tyre beat the mechanic here.',
-    'Still hot. You get the first sip.',
-    'Lunch just knocked on my window!',
-    'How much for a ride home?',
-    'Sign here. Mind the chutney.',
+    'All that traffic and not a drop spilled!',
+    'Two sweets, one toll. Fair enough.',
     'Lovely. Can we move it two inches left?',
+    'Still hot. You get the first sip.',
+    'The whole lane heard that one.',
+    'Lunch just made the train!',
     'Next time, I’m sending the whole shop.'
   ],
   Chhat:[
     'Even the pigeons clapped.',
     'Airmail with extra pickle!',
-    'I put that bucket out for rain.',
-    'A flying ladoo! Come back for tea.',
-    'My bucket’s got a better view than me.',
-    'Just in time. Pull up a stool.',
     'Now we can see the kites!',
-    'I knew it remembered the way home.',
+    'That tyre beat the mechanic here.',
+    'My mangoes have a better view than me.',
+    'Just in time. Pull up a stool.',
     'The whole lane heard that one.',
-    'Your table on the terrace is ready.'
+    'Airmail by the dozen!'
   ],
   Rasoi:[
     'Chutney in three, two, one…',
+    'Let’s see a biscuit do that.',
+    'That glass held its breath.',
+    'How much for a ride home?',
+    'At last, some fresh air!',
     'Whistle downstairs. Doorbell upstairs.',
     'Saved you the last one.',
-    'Let’s see a biscuit do that.',
-    'At last, some fresh air!',
-    'Dry as a biscuit. Sweeter, though.',
-    'Could you lift me up to the mangoes?',
-    'That glass held its breath.',
-    'Leave the bucket. I’ll wash up.',
     'Two counters, one cup. We’re open!'
   ]
 }

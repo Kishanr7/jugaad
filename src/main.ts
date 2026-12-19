@@ -357,7 +357,7 @@ function results(f:Frame){
   const held=highlight?.held
   const miss=held&&level.goal?.holdSteps
     ? `Held for ${(Math.floor(held/6)/10).toFixed(1)} s. Aim for ${level.goal.holdSteps/60} s.`
-    : f.reason
+    : f.reason?.replace(/^Chai tipped/,()=>PARTS[level.fixtures.find(p=>p.id===level.goal!.target)!.kind].name+' tipped')
   const review=highlight&&highlight.step>0?btn('miss','See miss','rewind'):btn('rewind','Review','rewind')
   const share=btn('share','Share link','link')
   const files=btn('bill','Bill PNG')+(canRecord?btn('clip','Save clip'):'')
@@ -403,7 +403,7 @@ function options(){
 function help(){
   dialog('How to play',`${level.goal?`<p><strong>${level.task}</strong> Look for the piece with yellow rays and the green target. Tap the bulb for a first move.</p>`:''}
     <p>Hover over a part or press and hold it to learn what it does. Drag it onto the stage to use it.</p>
-    <p>Match two dots to nail them for ₹2. Tap two dots apart to tie a ₹3 rope.</p>
+    <p>Match two dots for a ₹2 nail. Wheel and tyre centres snap with a ₹4 hinge so they spin. Tap two dots apart for a ₹3 rope.</p>
     <p>Tap a joint to cycle nail → hinge ₹4 → rope → band ₹5. Drag to move a build. Use Join to connect dots, or untie a joint. Pinch to zoom and pan.</p>
     <p>Tab to a part and press Enter. Arrows move it, Shift makes small steps. R rotates, F flips, X selects the next piece. Space runs or resets.</p>
     <p>J picks an anchor. Use arrows and Enter to connect it. K cycles joints. Ctrl+Z undoes.</p>

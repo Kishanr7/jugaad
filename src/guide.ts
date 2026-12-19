@@ -52,7 +52,7 @@ export function objective(l:Level){
   const name=item.kind==='marble'?'marble':PARTS[item.kind].name.toLowerCase()
   switch(g.kind){
     case 'hold':return `Keep the centre of the ${name} inside the green box for ${g.holdSteps!/60} seconds in a row. Leaving the box restarts the count.`
-    case 'carry':return 'Get the centre of the cup into the green box. Keep it within 35° of upright the whole way.'
+    case 'carry':return `Get the centre of the ${name} into the green box. Keep it within 35° of upright the whole way.`
     case 'bell':return `Make the ${name} touch the green bell zone. One touch is enough.`
     case 'switch':return `Touch the green switch zone with the ${name}. It does not need to stop there.`
     default:return `Get the centre of the ${name} inside the green box before time runs out. It can keep moving.`
