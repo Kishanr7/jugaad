@@ -6,7 +6,7 @@ export const use:Record<Kind,string>={
   plank:'A sturdy board. Span a gap with it or put wheels on its ends to build a cart.',
   brick:'A small, heavy block. Use it as a stop or drop it onto a seesaw to launch the other end.',
   crate:'A wide box. Prop up a ramp, block a rolling ball or use it as a counterweight.',
-  wheel:'A large, light wheel. Line up its centre with a beam end, then tap the nail once to make a hinge.',
+  wheel:'A large, light wheel. Snap its centre to a beam end for a hinge that lets it spin.',
   tyre:'A rubber wheel with extra bounce. Hinge the centre to a cart so it can roll over bumps.',
   roller:'A rolling pin. Slide it underneath a load, or nail one end to make a short ramp.',
   marble:'A glass marble. It rolls downhill and can ring a bell or press a switch on contact.',
@@ -23,7 +23,7 @@ export const use:Record<Kind,string>={
   almirah:'A 15 kg cupboard. Put it on wheels to move it, or use its weight to tip a lever.',
   charpai:'A woven cot that bounces. Tilt the bed to send a falling object in a new direction.',
   tumbler:'A smooth steel cup. It slides easily. Push it with a fan or let it slide down a slope.',
-  engine:'Drives a wheel through a hinge. Join a wheel centre to an engine end, then tap the nail once. Flip to reverse.',
+  engine:'Snap a wheel centre to an engine end. The hinge lets the motor turn it. Flip to reverse.',
   blade:'A windmill blade. Add a hinge so it can pivot, then aim a fan at it to make it spin.',
   stove:'Warms balloons directly above it, increasing their lift. Keep the balloon over the stove as it rises.'
 }
