@@ -1,20 +1,20 @@
 export const tips=[
   'A single balloon can barely budge a brick. Give it a friend.',
   'Put the fan on the little shelf. Let the tiffin rise into the breeze.',
-  'Use the left brick as a crane pivot. A hinge lets the arm swing.',
-  'The tyre needs a gentle downhill run. Try bamboo for reach or a plank for a shorter section.',
-  'Build a lift below the falling crate. It needs wings wide enough to keep it level.',
+  'Make a seesaw on the left brick. The right end goes up when the left end gets heavier.',
+  'A charpai makes a springy runway for three tyres. A longer downhill road can save you the fan fare.',
+  'Make a bridge to catch the crate. A plank falls just short where bamboo can reach.',
   'A cooker whistles twice in five seconds. Turn it sideways to give lunch a push each time.',
-  'Try a brick counterweight. Give it a long arm on the other side of the pivot.',
-  'A wheel catches the breeze as well as rolling. Build a cart that can take off.'
+  'Let two bricks drop in quick succession. The crate needs a long lever to reach the bell.',
+  'Give the crate a wheel at each end. A little lift buys extra time in the air.'
 ]
 export const next=[
   'Snap the bottom of one balloon to the top of the brick. Stack the second balloon on the first.',
-  'Snap a balloon to the lid. Aim the fan right from the little shelf, above the chimney.',
-  'Join the left brick centre to the other brick’s left edge with bamboo. Tap the pivot nail once. Stack two balloons on the load and hinge the bottom balloon to it.',
+  'Snap a balloon to the lid. Aim the fan right from the little shelf, above the wall.',
+  'Hinge the centre of bamboo to the left brick. Nail the right end to the loose brick and add two bricks end to end on the left.',
   'Turn three bamboo poles one notch downhill to the right. Start at the brick’s right dot and nail the poles end to end.',
-  'Centre a horizontal bamboo pole halfway between the crate and the floor. Snap a balloon bottom to each end. Let the crate land on the pole.',
+  'Nail three bamboo poles end to end in a straight line across the gap. Leave both ends resting on the roofs.',
   'Turn the cooker six notches clockwise and fix its lid to the left of the tiffin. Centre bamboo across the top of the cooker. Add three balloons, one at each end and one in the middle.',
-  'Centre bamboo on the fixed brick and tap the nail for a hinge. Extend both ends with bamboo. Fasten the crate at the right tip and two bricks end to end at the left.',
-  'Fix bamboo below the crate. Snap wheel centres to the ends and stack two balloons on top of the crate. Set a fan near the middle of the empty runway behind the cart.'
+  'Hinge bamboo at its centre to the fixed brick. Extend both ends with bamboo and nail the crate to the right tip. Drop two loose bricks one above the other near the left tip.',
+  'Fix bamboo below the crate. Snap wheel centres to its ends and one balloon above the crate. Set the fan halfway along the runway behind the cart.'
 ]

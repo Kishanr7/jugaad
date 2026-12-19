@@ -71,6 +71,12 @@ function freeGroups(level:Level,build:Build){
   return groups
 }
 
+test.each(['Gali','Chhat','Rasoi'])('%s uses its silly parts in at least two machines', world=>{
+  const uses=levels.filter(l=>l.world===world &&
+    [l.solutions.cheap,l.solutions.obvious].some(b=>b.parts.some(p=>p.kind===l.silly)))
+  expect(uses.length).toBeGreaterThanOrEqual(2)
+})
+
 describe.each(puzzles)('$id · $title', level => {
   const daily=level.id.startsWith('daily'), n=Number(level.id.match(/\d+$/)![0])
   const {cheap,obvious}=level.solutions
@@ -85,7 +91,6 @@ describe.each(puzzles)('$id · $title', level => {
     expect(fresh.length).toBeLessThanOrEqual(n===1?3:1)
     if(n>1){
       for(const k of fresh)expect([k,PARTS[k].name].some(s=>first(level).toLowerCase().includes(s.toLowerCase())),k).toBe(true)
-      expect(obvious.parts.map(p=>p.kind)).toContain(level.silly)
     }
   })
   if(level.id!=='gali1')test('every cheap part earns its place',()=>{
@@ -109,6 +114,7 @@ describe.each(puzzles)('$id · $title', level => {
     const valid = validate(level)
     expect(valid, JSON.stringify(validate.errors)).toBe(true)
     expect(level.fixtures.some(f => f.id === level.goal!.target && !f.fixed)).toBe(true)
+    expect(['goat','cooker','mattress','charpai','umbrella','balloon']).toContain(level.silly)
     expect(level.stock[level.silly]).toBeGreaterThan(0)
     const { cheap, obvious } = level.solutions
     expect(cost(cheap)).toBeLessThan(cost(obvious))

@@ -44,8 +44,8 @@
     "title": "Chai on wheels",
     "task": "Roll the chai to the stall without tipping it.",
     "budget": 101,
-    "stock": {"plank":2,"wheel":2},
-    "silly": "wheel",
+    "stock": {"plank":2,"wheel":2,"goat":1},
+    "silly": "goat",
     "power": false,
     "limit": 600,
     "platforms": [
@@ -61,14 +61,14 @@
         "parts": [
           {"id":"p1","kind":"plank","x":342,"y":493,"rot":0},
           {"id":"p2","kind":"wheel","x":252,"y":493,"rot":0},
-          {"id":"p3","kind":"wheel","x":432,"y":493,"rot":0},
-          {"id":"p4","kind":"plank","x":342,"y":415,"rot":0}
+          {"id":"p4","kind":"plank","x":522,"y":493,"rot":0},
+          {"id":"p3","kind":"wheel","x":612,"y":493,"rot":0}
         ],
         "joints": [
           {"kind":"nail","a":"cargo","ai":4,"b":"p1","bi":3},
           {"kind":"hinge","a":"p1","ai":1,"b":"p2","bi":0},
-          {"kind":"hinge","a":"p1","ai":2,"b":"p3","bi":0},
-          {"kind":"nail","a":"cargo","ai":3,"b":"p4","bi":4}
+          {"kind":"nail","a":"p1","ai":2,"b":"p4","bi":1},
+          {"kind":"hinge","a":"p4","ai":2,"b":"p3","bi":0}
         ]
       },
       "cheap": {
@@ -89,22 +89,23 @@
     "id": "gali3",
     "world": "Gali",
     "title": "Sweet flyover",
-    "task": "Send the front ladoo across the drain with a nudge from behind.",
+    "task": "Send the front ladoo across the gap with a nudge from behind.",
     "budget": 57,
-    "stock": {"plank":3,"bamboo":2},
-    "silly": "plank",
+    "stock": {"plank":3,"bamboo":3,"goat":1},
+    "silly": "goat",
     "power": false,
     "limit": 300,
     "platforms": [
       {"id":"ramp","x":222,"y":176,"w":267,"h":22,"rot":2},
-      {"id":"bank","x":1074,"y":275,"w":222,"h":22,"rot":0},
+      {"id":"bank","x":1080,"y":295,"w":240,"h":22,"rot":0},
       {"id":"awning","x":675,"y":148,"w":500,"h":24,"rot":0},
       {"id":"pole","x":663,"y":68,"w":24,"h":136,"rot":0}
     ],
     "fixtures": [
       {"id":"cargo","kind":"ladoo","x":300,"y":160,"rot":0},
       {"id":"post1","kind":"brick","x":345,"y":275,"rot":0,"fixed":true},
-      {"id":"push","kind":"ladoo","x":150,"y":55,"rot":0}
+      {"id":"push","kind":"ladoo","x":150,"y":55,"rot":0},
+      {"id":"middle","kind":"ladoo","x":225,"y":94,"rot":0}
     ],
     "goal": {"kind":"deliver","x":1050,"y":233,"w":144,"h":112,"target":"cargo"},
     "solutions": {
@@ -122,14 +123,14 @@
       },
       "cheap": {
         "parts": [
-          {"id":"p1","kind":"plank","x":468,"y":275,"rot":0},
-          {"id":"p2","kind":"bamboo","x":666,"y":275,"rot":0},
-          {"id":"p3","kind":"plank","x":864,"y":275,"rot":0}
+          {"id":"p1","kind":"bamboo","x":486,"y":275,"rot":0},
+          {"id":"p2","kind":"bamboo","x":702,"y":275,"rot":0},
+          {"id":"p3","kind":"bamboo","x":903.5307436087194,"y":221,"rot":22}
         ],
         "joints": [
           {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1},
           {"kind":"nail","a":"p1","ai":2,"b":"p2","bi":1},
-          {"kind":"nail","a":"p2","ai":2,"b":"p3","bi":1}
+          {"kind":"hinge","a":"p2","ai":2,"b":"p3","bi":1}
         ]
       }
     }
@@ -138,24 +139,24 @@
     "id": "gali4",
     "world": "Gali",
     "title": "Moving day",
-    "task": "Keep the almirah in the doorway for ¾ second.",
+    "task": "Keep the almirah inside the box for a full second.",
     "budget": 123,
-    "stock": {"wheel":2,"tyre":2,"goat":1},
+    "stock": {"wheel":2,"tyre":2,"goat":1,"bamboo":1},
     "silly": "goat",
     "power": false,
-    "limit": 670,
+    "limit": 720,
     "platforms": [
       {"id":"step","x":622,"y":551,"w":73,"h":14,"rot":0}
     ],
     "fixtures": [
-      {"id":"cargo","kind":"almirah","x":350,"y":428,"rot":0}
+      {"id":"cargo","kind":"almirah","x":350,"y":425,"rot":0}
     ],
-    "goal": {"kind":"hold","x":722,"y":450,"w":128,"h":45,"target":"cargo","holdSteps":45},
+    "goal": {"kind":"hold","x":705,"y":450,"w":84,"h":45,"target":"cargo","holdSteps":60},
     "solutions": {
       "obvious": {
         "parts": [
-          {"id":"p1","kind":"tyre","x":301,"y":428,"rot":0},
-          {"id":"p2","kind":"tyre","x":399,"y":428,"rot":0},
+          {"id":"p1","kind":"tyre","x":301,"y":425,"rot":0},
+          {"id":"p2","kind":"tyre","x":399,"y":425,"rot":0},
           {"id":"p3","kind":"goat","x":190,"y":510,"rot":0}
         ],
         "joints": [
@@ -165,13 +166,13 @@
       },
       "cheap": {
         "parts": [
-          {"id":"p1","kind":"wheel","x":301,"y":428,"rot":0},
-          {"id":"p2","kind":"wheel","x":399,"y":428,"rot":0},
-          {"id":"p3","kind":"goat","x":190,"y":510,"rot":0}
+          {"id":"g","kind":"goat","x":140,"y":510,"rot":0},
+          {"id":"w","kind":"wheel","x":458,"y":507,"rot":0},
+          {"id":"p","kind":"bamboo","x":350,"y":507,"rot":0}
         ],
         "joints": [
-          {"kind":"hinge","a":"cargo","ai":1,"b":"p1","bi":0},
-          {"kind":"hinge","a":"cargo","ai":2,"b":"p2","bi":0}
+          {"kind":"nail","a":"cargo","ai":4,"b":"p","bi":3},
+          {"kind":"hinge","a":"p","ai":2,"b":"w","bi":0}
         ]
       }
     }
@@ -182,8 +183,8 @@
     "title": "The tea round",
     "task": "Carry the chai over the bumps. Keep it upright!",
     "budget": 152,
-    "stock": {"bamboo":1,"plank":1,"tyre":2,"fan":1},
-    "silly": "fan",
+    "stock": {"bamboo":1,"plank":1,"tyre":2,"fan":1,"wheel":1,"goat":1},
+    "silly": "goat",
     "power": true,
     "limit": 240,
     "platforms": [
@@ -192,34 +193,32 @@
       {"id":"shelf3","x":924,"y":336,"w":258,"h":24}
     ],
     "fixtures": [
-      {"id":"cargo","kind":"chai","x":332,"y":475,"rot":0}
+      {"id":"cargo","kind":"chai","x":332,"y":466,"rot":0}
     ],
     "goal": {"kind":"carry","x":984,"y":453,"w":150,"h":110,"target":"cargo"},
     "solutions": {
       "obvious": {
         "parts": [
-          {"id":"p1","kind":"plank","x":332,"y":514,"rot":0},
-          {"id":"p2","kind":"tyre","x":242,"y":514,"rot":0},
-          {"id":"p3","kind":"tyre","x":422,"y":514,"rot":0},
-          {"id":"p4","kind":"fan","x":110,"y":492,"rot":0}
+          {"id":"f","kind":"fan","x":110,"y":492,"rot":0},
+          {"id":"w","kind":"tyre","x":422,"y":505,"rot":0},
+          {"id":"p","kind":"plank","x":332,"y":505,"rot":0},
+          {"id":"v","kind":"tyre","x":242,"y":505,"rot":0}
         ],
         "joints": [
-          {"kind":"nail","a":"cargo","ai":4,"b":"p1","bi":3},
-          {"kind":"hinge","a":"p1","ai":1,"b":"p2","bi":0},
-          {"kind":"hinge","a":"p1","ai":2,"b":"p3","bi":0}
+          {"kind":"nail","a":"cargo","ai":4,"b":"p","bi":3},
+          {"kind":"hinge","a":"p","ai":2,"b":"w","bi":0},
+          {"kind":"hinge","a":"p","ai":1,"b":"v","bi":0}
         ]
       },
       "cheap": {
         "parts": [
-          {"id":"p1","kind":"bamboo","x":332,"y":511,"rot":0},
-          {"id":"p2","kind":"tyre","x":224,"y":511,"rot":0},
-          {"id":"p3","kind":"tyre","x":440,"y":511,"rot":0},
-          {"id":"p4","kind":"fan","x":110,"y":492,"rot":0}
+          {"id":"f","kind":"fan","x":110,"y":492,"rot":0},
+          {"id":"w","kind":"wheel","x":440,"y":502,"rot":0},
+          {"id":"p","kind":"bamboo","x":332,"y":502,"rot":0}
         ],
         "joints": [
-          {"kind":"nail","a":"cargo","ai":4,"b":"p1","bi":3},
-          {"kind":"hinge","a":"p1","ai":1,"b":"p2","bi":0},
-          {"kind":"hinge","a":"p1","ai":2,"b":"p3","bi":0}
+          {"kind":"nail","a":"cargo","ai":4,"b":"p","bi":3},
+          {"kind":"hinge","a":"p","ai":2,"b":"w","bi":0}
         ]
       }
     }
@@ -230,8 +229,8 @@
     "title": "Doorbell duty",
     "task": "Lift the kancha to ring the upstairs bell.",
     "budget": 101,
-    "stock": {"plank":3,"crate":2},
-    "silly": "crate",
+    "stock": {"plank":3,"crate":2,"goat":1,"wheel":2},
+    "silly": "goat",
     "power": false,
     "limit": 120,
     "platforms": [],
@@ -246,16 +245,14 @@
           {"id":"p1","kind":"plank","x":600,"y":214,"rot":0},
           {"id":"p2","kind":"plank","x":420,"y":214,"rot":0},
           {"id":"p3","kind":"plank","x":780,"y":214,"rot":0},
-          {"id":"p4","kind":"crate","x":912,"y":214,"rot":0},
-          {"id":"p5","kind":"crate","x":912,"y":134,"rot":0}
+          {"id":"drop","kind":"wheel","x":755,"y":70,"rot":0},
+          {"id":"drop2","kind":"wheel","x":665,"y":70,"rot":0}
         ],
         "joints": [
           {"kind":"hinge","a":"post1","ai":0,"b":"p1","bi":0},
           {"kind":"nail","a":"p1","ai":1,"b":"p2","bi":2},
           {"kind":"nail","a":"p2","ai":1,"b":"cargo","bi":2},
-          {"kind":"nail","a":"p1","ai":2,"b":"p3","bi":1},
-          {"kind":"nail","a":"p3","ai":2,"b":"p4","bi":1},
-          {"kind":"nail","a":"p4","ai":3,"b":"p5","bi":4}
+          {"kind":"nail","a":"p1","ai":2,"b":"p3","bi":1}
         ]
       },
       "cheap": {
@@ -279,46 +276,43 @@
     "id": "gali7",
     "world": "Gali",
     "title": "Lunch express",
-    "task": "Race the tiffin to the station in four seconds.",
-    "budget": 229,
-    "stock": {"plank":1,"engine":1,"tyre":2,"wheel":2},
-    "silly": "engine",
+    "task": "Swing the tiffin into the box in four seconds.",
+    "budget": 94,
+    "stock": {"plank":2,"bamboo":2,"charpai":2},
+    "silly": "charpai",
     "power": true,
     "limit": 240,
-    "platforms": [
-      {"id":"awning","x":710,"y":379,"w":180,"h":18,"rot":0}
-    ],
+    "platforms": [],
     "fixtures": [
-      {"id":"cargo","kind":"tiffin","x":366,"y":454,"rot":0}
+      {"id":"cargo","kind":"tiffin","x":214,"y":85,"rot":0},
+      {"id":"post1","kind":"brick","x":1065,"y":85,"rot":0,"fixed":true}
     ],
-    "goal": {"kind":"timed","x":1000,"y":457,"w":136,"h":94,"target":"cargo"},
+    "goal": {"kind":"timed","x":910,"y":295,"w":150,"h":148,"target":"cargo"},
     "solutions": {
       "obvious": {
         "parts": [
-          {"id":"p1","kind":"plank","x":366,"y":499,"rot":0},
-          {"id":"p2","kind":"engine","x":233,"y":499,"rot":0},
-          {"id":"p3","kind":"tyre","x":190,"y":499,"rot":0},
-          {"id":"p4","kind":"tyre","x":456,"y":499,"rot":0}
+          {"id":"a","kind":"charpai","x":939,"y":85,"rot":0},
+          {"id":"b","kind":"charpai","x":753,"y":85,"rot":0}
         ],
         "joints": [
-          {"kind":"nail","a":"cargo","ai":4,"b":"p1","bi":3},
-          {"kind":"nail","a":"p1","ai":1,"b":"p2","bi":2},
-          {"kind":"hinge","a":"p2","ai":1,"b":"p3","bi":0},
-          {"kind":"hinge","a":"p1","ai":2,"b":"p4","bi":0}
+          {"kind":"nail","a":"post1","ai":1,"b":"a","bi":2},
+          {"kind":"nail","a":"a","ai":1,"b":"b","bi":2},
+          {"kind":"band","a":"b","ai":1,"b":"cargo","bi":2}
         ]
       },
       "cheap": {
         "parts": [
-          {"id":"p1","kind":"plank","x":366,"y":499,"rot":0},
-          {"id":"p2","kind":"engine","x":233,"y":499,"rot":0},
-          {"id":"p3","kind":"wheel","x":190,"y":499,"rot":0},
-          {"id":"p4","kind":"wheel","x":456,"y":499,"rot":0}
+          {"id":"a","kind":"plank","x":330,"y":85,"rot":0},
+          {"id":"b","kind":"plank","x":510,"y":85,"rot":0},
+          {"id":"c","kind":"bamboo","x":708,"y":85,"rot":0},
+          {"id":"d","kind":"bamboo","x":924,"y":85,"rot":0}
         ],
         "joints": [
-          {"kind":"nail","a":"cargo","ai":4,"b":"p1","bi":3},
-          {"kind":"nail","a":"p1","ai":1,"b":"p2","bi":2},
-          {"kind":"hinge","a":"p2","ai":1,"b":"p3","bi":0},
-          {"kind":"hinge","a":"p1","ai":2,"b":"p4","bi":0}
+          {"kind":"nail","a":"post1","ai":1,"b":"d","bi":2},
+          {"kind":"nail","a":"d","ai":1,"b":"c","bi":2},
+          {"kind":"hinge","a":"c","ai":1,"b":"b","bi":2},
+          {"kind":"nail","a":"b","ai":1,"b":"a","bi":2},
+          {"kind":"nail","a":"a","ai":1,"b":"cargo","bi":2}
         ]
       }
     }
@@ -327,12 +321,12 @@
     "id": "gali8",
     "world": "Gali",
     "title": "The last mile",
-    "task": "Race the mango crate across the gap in five seconds.",
-    "budget": 176,
-    "stock": {"fan":1,"wheel":2,"tyre":2,"plank":2,"bamboo":1},
-    "silly": "fan",
+    "task": "Race the crate across the gap in seven seconds.",
+    "budget": 235,
+    "stock": {"fan":1,"wheel":2,"plank":2,"bamboo":1,"goat":1,"engine":1},
+    "silly": "goat",
     "power": true,
-    "limit": 300,
+    "limit": 420,
     "platforms": [
       {"id":"market","x":258.5,"y":312,"w":499,"h":22,"rot":0},
       {"id":"landing","x":1070,"y":312,"w":200,"h":22,"rot":0}
@@ -341,23 +335,24 @@
       {"id":"cargo","kind":"crate","x":286,"y":214,"rot":0},
       {"id":"post1","kind":"brick","x":541,"y":312,"rot":0,"fixed":true}
     ],
-    "goal": {"kind":"timed","x":1060,"y":222,"w":122,"h":114,"target":"cargo"},
+    "goal": {"kind":"timed","x":985,"y":222,"w":140,"h":114,"target":"cargo"},
     "solutions": {
       "obvious": {
         "parts": [
           {"id":"p1","kind":"bamboo","x":682,"y":312,"rot":0},
           {"id":"p2","kind":"plank","x":880,"y":312,"rot":0},
           {"id":"p3","kind":"plank","x":286,"y":265,"rot":0},
-          {"id":"p4","kind":"tyre","x":196,"y":265,"rot":0},
-          {"id":"p5","kind":"tyre","x":376,"y":265,"rot":0},
-          {"id":"p6","kind":"fan","x":92,"y":237,"rot":0}
+          {"id":"e","kind":"engine","x":472,"y":258,"rot":0},
+          {"id":"w","kind":"wheel","x":515,"y":258,"rot":0},
+          {"id":"s","kind":"wheel","x":429,"y":258,"rot":0}
         ],
         "joints": [
           {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1},
           {"kind":"nail","a":"p1","ai":2,"b":"p2","bi":1},
           {"kind":"nail","a":"cargo","ai":4,"b":"p3","bi":3},
-          {"kind":"hinge","a":"p3","ai":1,"b":"p4","bi":0},
-          {"kind":"hinge","a":"p3","ai":2,"b":"p5","bi":0}
+          {"kind":"rope","a":"p3","ai":2,"b":"e","bi":3},
+          {"kind":"hinge","a":"e","ai":2,"b":"w","bi":0},
+          {"kind":"hinge","a":"e","ai":1,"b":"s","bi":0}
         ]
       },
       "cheap": {

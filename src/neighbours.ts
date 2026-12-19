@@ -5,17 +5,17 @@ const cheers={
   Gali:[
     'One small plank. One giant leap for ladoos.',
     'All that traffic and not a drop spilled!',
-    'Two sweets, one toll. Fair enough.',
+    'Sweets in single file, please!',
     'Lovely. Can we move it two inches left?',
     'Still hot. You get the first sip.',
     'The whole lane heard that one.',
-    'Lunch just made the train!',
+    'Lunch came in on the swing shift!',
     'Next time, I’m sending the whole shop.'
   ],
   Chhat:[
     'Even the pigeons clapped.',
     'Airmail with extra pickle!',
-    'Now we can see the kites!',
+    'A light touch. With a brick.',
     'That tyre beat the mechanic here.',
     'My mangoes have a better view than me.',
     'Just in time. Pull up a stool.',
@@ -23,11 +23,11 @@ const cheers={
     'Airmail by the dozen!'
   ],
   Rasoi:[
-    'Chutney in three, two, one…',
+    'The top shelf is ripe for mangoes.',
     'Let’s see a biscuit do that.',
-    'That glass held its breath.',
+    'That ladoo deserves the spotlight.',
     'How much for a ride home?',
-    'At last, some fresh air!',
+    'That’s what I call a high bed.',
     'Whistle downstairs. Doorbell upstairs.',
     'Saved you the last one.',
     'Two counters, one cup. We’re open!'

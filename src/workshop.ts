@@ -17,7 +17,7 @@ export function workshop(){
 }
 export function loadToy(id:string){return inventions.find(m=>m.id===id)?.build}
 export function sketch(l:Level){
-  return ['gali5','gali8','rasoi2','rasoi3','rasoi7'].includes(l.id)
+  return ['gali4','gali5','gali7','rasoi2'].includes(l.id)
     ? l.solutions.obvious : l.solutions.cheap
 }
 export function hint(l:Level,step:'hint'|'more-hint'|'sketch'='hint',tracing=false,board?:HTMLCanvasElement){

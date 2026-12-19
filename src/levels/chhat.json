@@ -4,7 +4,7 @@
     "world": "Chhat",
     "title": "High notes",
     "task": "Lift the brick to ring the bell.",
-    "budget": 58,
+    "budget": 52,
     "stock": {"balloon":2,"bamboo":1},
     "silly": "balloon",
     "power": true,
@@ -48,9 +48,9 @@
     "world": "Chhat",
     "title": "Kite post",
     "task": "Fly the tiffin over the wall to the next roof.",
-    "budget": 113,
+    "budget": 107,
     "stock": {"balloon":2,"fan":1,"bamboo":1},
-    "silly": "fan",
+    "silly": "balloon",
     "power": true,
     "limit": 300,
     "platforms": [
@@ -91,49 +91,44 @@
     "id": "chhat3",
     "world": "Chhat",
     "title": "Laundry crane",
-    "task": "Swing the brick up to tap the light switch.",
-    "budget": 81,
-    "stock": {"bamboo":1,"balloon":3},
+    "task": "Swing the right brick up to tap the switch.",
+    "budget": 97,
+    "stock": {"brick":2,"bamboo":1,"balloon":2,"fan":1},
     "silly": "balloon",
     "power": true,
-    "limit": 255,
+    "limit": 180,
     "platforms": [
-      {"id":"shelf0","x":721,"y":452,"w":96,"h":24,"rot":0},
-      {"id":"shelf1","x":220,"y":420,"w":248,"h":24,"rot":0},
+      {"id":"shelf0","x":721,"y":308,"w":96,"h":24,"rot":0},
       {"id":"shelf2","x":927,"y":194,"w":200,"h":24,"rot":0}
     ],
     "fixtures": [
-      {"id":"cargo","kind":"brick","x":706,"y":424,"rot":0},
-      {"id":"pin","kind":"brick","x":457,"y":424,"rot":0,"fixed":true}
+      {"id":"cargo","kind":"brick","x":706,"y":280,"rot":0},
+      {"id":"pin","kind":"brick","x":565,"y":280,"rot":0,"fixed":true}
     ],
-    "goal": {"target":"cargo","kind":"switch","x":584,"y":210,"w":68,"h":50},
+    "goal": {"target":"cargo","kind":"switch","x":608,"y":151,"w":44,"h":50},
     "solutions": {
       "cheap": {
         "parts": [
-          {"id":"p1","kind":"bamboo","x":565,"y":424,"rot":0},
-          {"id":"p2","kind":"balloon","x":706,"y":368,"rot":0},
-          {"id":"p3","kind":"balloon","x":706,"y":288,"rot":0}
+          {"id":"beam","kind":"bamboo","x":565,"y":280,"rot":0},
+          {"id":"weight","kind":"brick","x":424,"y":280,"rot":0},
+          {"id":"weight2","kind":"brick","x":358,"y":280,"rot":0}
         ],
         "joints": [
-          {"a":"pin","ai":0,"b":"p1","bi":1,"kind":"hinge"},
-          {"a":"p1","ai":2,"b":"cargo","bi":1,"kind":"nail"},
-          {"a":"cargo","ai":3,"b":"p2","bi":4,"kind":"hinge"},
-          {"a":"p2","ai":3,"b":"p3","bi":4,"kind":"nail"}
+          {"a":"pin","ai":0,"b":"beam","bi":0,"kind":"hinge"},
+          {"a":"beam","ai":1,"b":"weight","bi":2,"kind":"nail"},
+          {"a":"weight","ai":1,"b":"weight2","bi":2,"kind":"nail"},
+          {"a":"beam","ai":2,"b":"cargo","bi":1,"kind":"nail"}
         ]
       },
       "obvious": {
         "parts": [
-          {"id":"p1","kind":"bamboo","x":565,"y":424,"rot":0},
-          {"id":"p2","kind":"balloon","x":706,"y":368,"rot":0},
-          {"id":"p3","kind":"balloon","x":706,"y":288,"rot":0},
-          {"id":"p4","kind":"balloon","x":706,"y":208,"rot":0}
+          {"id":"b1","kind":"balloon","x":706,"y":224,"rot":0},
+          {"id":"b2","kind":"balloon","x":706,"y":144,"rot":0},
+          {"id":"f","kind":"fan","x":1020,"y":345,"rot":0,"flip":true}
         ],
         "joints": [
-          {"a":"pin","ai":0,"b":"p1","bi":1,"kind":"hinge"},
-          {"a":"p1","ai":2,"b":"cargo","bi":1,"kind":"nail"},
-          {"a":"cargo","ai":3,"b":"p2","bi":4,"kind":"hinge"},
-          {"a":"p2","ai":3,"b":"p3","bi":4,"kind":"nail"},
-          {"a":"p3","ai":3,"b":"p4","bi":4,"kind":"nail"}
+          {"a":"cargo","ai":3,"b":"b1","bi":4,"kind":"nail"},
+          {"a":"b1","ai":3,"b":"b2","bi":4,"kind":"nail"}
         ]
       }
     }
@@ -143,23 +138,28 @@
     "world": "Chhat",
     "title": "Roof race",
     "task": "Roll the lower tyre onto the far roof.",
-    "budget": 70,
-    "stock": {"bamboo":3,"plank":4},
-    "silly": "plank",
+    "budget": 192,
+    "stock": {"bamboo":3,"charpai":2,"fan":2},
+    "silly": "charpai",
     "power": true,
-    "limit": 280,
+    "limit": 300,
     "platforms": [
       {"id":"shelf0","x":108,"y":190,"w":185,"h":20,"rot":0},
       {"id":"shelf1","x":1044,"y":365,"w":300,"h":24,"rot":0}
     ],
-    "fixtures": [{"id":"cargo","kind":"tyre","x":290,"y":130,"rot":0},{"id":"pin","kind":"brick","x":175,"y":164,"rot":0,"fixed":true},{"id":"push","kind":"tyre","x":260,"y":55,"rot":0}],
+    "fixtures": [
+      {"id":"cargo","kind":"tyre","x":290,"y":117,"rot":0},
+      {"id":"pin","kind":"brick","x":191,"y":164,"rot":0,"fixed":true},
+      {"id":"push","kind":"tyre","x":250,"y":45,"rot":0},
+      {"id":"boost","kind":"tyre","x":176,"y":45,"rot":0}
+    ],
     "goal": {"target":"cargo","kind":"deliver","x":995,"y":305,"w":170,"h":82},
     "solutions": {
       "cheap": {
         "parts": [
-          {"id":"p1","kind":"bamboo","x":312.31998923921935,"y":191.95245687107223,"rot":1},
-          {"id":"p2","kind":"bamboo","x":520.9599677176581,"y":247.8573706132167,"rot":1},
-          {"id":"p3","kind":"bamboo","x":729.5999461960968,"y":303.76228435536115,"rot":1}
+          {"id":"p1","kind":"bamboo","x":328.31998923921935,"y":191.95245687107223,"rot":1},
+          {"id":"p2","kind":"bamboo","x":536.9599677176581,"y":247.8573706132167,"rot":1},
+          {"id":"p3","kind":"bamboo","x":745.5999461960968,"y":303.76228435536115,"rot":1}
         ],
         "joints": [
           {"a":"pin","ai":2,"b":"p1","bi":1,"kind":"nail"},
@@ -169,16 +169,14 @@
       },
       "obvious": {
         "parts": [
-          {"id":"p1","kind":"plank","x":294.93332436601617,"y":187.29371405922686,"rot":1},
-          {"id":"p2","kind":"plank","x":468.7999730980485,"y":233.88114217768057,"rot":1},
-          {"id":"p3","kind":"plank","x":642.6666218300808,"y":280.4685702961343,"rot":1},
-          {"id":"p4","kind":"plank","x":816.533270562113,"y":327.0559984145881,"rot":1}
+          {"id":"launch","kind":"charpai","x":313.83110184488334,"y":188.07017119453442,"rot":1},
+          {"id":"tip","kind":"charpai","x":496.66220368976667,"y":212.14034238906885,"rot":0},
+          {"id":"fan","kind":"fan","x":40,"y":130,"rot":0},
+          {"id":"fan2","kind":"fan","x":118,"y":130,"rot":0}
         ],
         "joints": [
-          {"a":"pin","ai":2,"b":"p1","bi":1,"kind":"nail"},
-          {"a":"p1","ai":2,"b":"p2","bi":1,"kind":"nail"},
-          {"a":"p2","ai":2,"b":"p3","bi":1,"kind":"nail"},
-          {"a":"p3","ai":2,"b":"p4","bi":1,"kind":"nail"}
+          {"a":"pin","ai":2,"b":"launch","bi":1,"kind":"nail"},
+          {"a":"launch","ai":2,"b":"tip","bi":1,"kind":"nail"}
         ]
       }
     }
@@ -187,41 +185,41 @@
     "id": "chhat5",
     "world": "Chhat",
     "title": "Mango express",
-    "task": "Keep the falling crate in the high delivery bay for a second.",
-    "budget": 60,
-    "stock": {"bamboo":1,"plank":1,"balloon":2},
-    "silly": "plank",
+    "task": "Keep the falling crate inside the marked bay for a second.",
+    "budget": 71,
+    "stock": {"bamboo":3,"charpai":1,"plank":2},
+    "silly": "charpai",
     "power": true,
     "limit": 300,
     "platforms": [
-      {"id":"shelf0","x":289,"y":233,"w":250,"h":22,"rot":0},
-      {"id":"shelf1","x":900,"y":314,"w":220,"h":22,"rot":0}
+      {"id":"roofL","x":160,"y":365,"w":352,"h":30,"rot":0},
+      {"id":"roofR","x":1050,"y":365,"w":352,"h":30,"rot":0}
     ],
     "fixtures": [
-      {"id":"cargo","kind":"crate","x":603,"y":200,"rot":0}
+      {"id":"cargo","kind":"crate","x":603,"y":120,"rot":0}
     ],
-    "goal": {"target":"cargo","kind":"hold","x":603,"y":58,"w":250,"h":108,"holdSteps":60},
+    "goal": {"target":"cargo","kind":"hold","x":603,"y":280,"w":250,"h":80,"holdSteps":60},
     "solutions": {
       "cheap": {
         "parts": [
-          {"id":"bar","kind":"bamboo","x":603,"y":397,"rot":0},
-          {"id":"p2","kind":"balloon","x":495,"y":357,"rot":0},
-          {"id":"p3","kind":"balloon","x":711,"y":357,"rot":0}
+          {"id":"p1","kind":"bamboo","x":387,"y":310,"rot":0},
+          {"id":"p2","kind":"bamboo","x":603,"y":310,"rot":0},
+          {"id":"p3","kind":"bamboo","x":819,"y":310,"rot":0}
         ],
         "joints": [
-          {"a":"bar","ai":1,"b":"p2","bi":4,"kind":"nail"},
-          {"a":"bar","ai":2,"b":"p3","bi":4,"kind":"nail"}
+          {"a":"p1","ai":2,"b":"p2","bi":1,"kind":"nail"},
+          {"a":"p2","ai":2,"b":"p3","bi":1,"kind":"nail"}
         ]
       },
       "obvious": {
         "parts": [
-          {"id":"bar","kind":"plank","x":603,"y":397,"rot":0},
-          {"id":"p2","kind":"balloon","x":513,"y":357,"rot":0},
-          {"id":"p3","kind":"balloon","x":693,"y":357,"rot":0}
+          {"id":"a","kind":"plank","x":420,"y":307,"rot":0},
+          {"id":"b","kind":"charpai","x":603,"y":307,"rot":0},
+          {"id":"c","kind":"plank","x":786,"y":307,"rot":0}
         ],
         "joints": [
-          {"a":"bar","ai":1,"b":"p2","bi":4,"kind":"nail"},
-          {"a":"bar","ai":2,"b":"p3","bi":4,"kind":"nail"}
+          {"a":"a","ai":2,"b":"b","bi":1,"kind":"nail"},
+          {"a":"b","ai":2,"b":"c","bi":1,"kind":"nail"}
         ]
       }
     }
@@ -230,9 +228,9 @@
     "id": "chhat6",
     "world": "Chhat",
     "title": "Sunset special",
-    "task": "Jet the tiffin across the gap in five seconds.",
-    "budget": 146,
-    "stock": {"balloon":3,"bamboo":1,"plank":1,"cooker":1},
+    "task": "Send the tiffin across the gap in five seconds.",
+    "budget": 219,
+    "stock": {"balloon":3,"bamboo":1,"cooker":1,"fan":2},
     "silly": "cooker",
     "power": true,
     "limit": 300,
@@ -263,18 +261,16 @@
       },
       "obvious": {
         "parts": [
-          {"id":"p1","kind":"cooker","x":211,"y":467,"rot":6},
-          {"id":"p2","kind":"plank","x":211,"y":416,"rot":0},
-          {"id":"p3","kind":"balloon","x":301,"y":376,"rot":0},
-          {"id":"p4","kind":"balloon","x":121,"y":376,"rot":0},
-          {"id":"p5","kind":"balloon","x":211,"y":365,"rot":0}
+          {"id":"jet","kind":"cooker","x":211,"y":467,"rot":6},
+          {"id":"b1","kind":"balloon","x":269,"y":393,"rot":0},
+          {"id":"b2","kind":"balloon","x":269,"y":313,"rot":0},
+          {"id":"fan","kind":"fan","x":50,"y":450,"rot":1},
+          {"id":"fan2","kind":"fan","x":170,"y":375,"rot":1}
         ],
         "joints": [
-          {"a":"cargo","ai":1,"b":"p1","bi":3,"kind":"nail"},
-          {"a":"p1","ai":1,"b":"p2","bi":4,"kind":"nail"},
-          {"a":"p2","ai":2,"b":"p3","bi":4,"kind":"nail"},
-          {"a":"p2","ai":1,"b":"p4","bi":4,"kind":"nail"},
-          {"a":"p2","ai":3,"b":"p5","bi":4,"kind":"nail"}
+          {"a":"cargo","ai":1,"b":"jet","bi":3,"kind":"nail"},
+          {"a":"cargo","ai":3,"b":"b1","bi":4,"kind":"nail"},
+          {"a":"b1","ai":3,"b":"b2","bi":4,"kind":"nail"}
         ]
       }
     }
@@ -284,13 +280,13 @@
     "world": "Chhat",
     "title": "Laundry day",
     "task": "Swing the crate up to the bell.",
-    "budget": 69,
-    "stock": {"bamboo":3,"brick":3},
-    "silly": "brick",
+    "budget": 109,
+    "stock": {"bamboo":3,"brick":2,"cooker":1},
+    "silly": "cooker",
     "power": true,
     "limit": 90,
     "platforms": [
-      {"id":"shelf0","x":240,"y":140,"w":260,"h":25,"rot":0}
+      {"id":"shelf0","x":155,"y":140,"w":180,"h":25,"rot":0}
     ],
     "fixtures": [
       {"id":"cargo","kind":"crate","x":976,"y":255,"rot":0},
@@ -303,16 +299,14 @@
           {"id":"p1","kind":"bamboo","x":610,"y":255,"rot":0},
           {"id":"p2","kind":"bamboo","x":826,"y":255,"rot":0},
           {"id":"p3","kind":"bamboo","x":394,"y":255,"rot":0},
-          {"id":"p4","kind":"brick","x":253,"y":255,"rot":0},
-          {"id":"p5","kind":"brick","x":187,"y":255,"rot":0}
+          {"id":"p4","kind":"brick","x":340,"y":165,"rot":0},
+          {"id":"p5","kind":"brick","x":340,"y":110,"rot":0}
         ],
         "joints": [
           {"a":"hub","ai":0,"b":"p1","bi":0,"kind":"hinge"},
           {"a":"p1","ai":2,"b":"p2","bi":1,"kind":"nail"},
           {"a":"p2","ai":2,"b":"cargo","bi":1,"kind":"nail"},
-          {"a":"p1","ai":1,"b":"p3","bi":2,"kind":"nail"},
-          {"a":"p3","ai":1,"b":"p4","bi":2,"kind":"nail"},
-          {"a":"p4","ai":1,"b":"p5","bi":2,"kind":"nail"}
+          {"a":"p1","ai":1,"b":"p3","bi":2,"kind":"nail"}
         ]
       },
       "obvious": {
@@ -320,18 +314,14 @@
           {"id":"p1","kind":"bamboo","x":610,"y":255,"rot":0},
           {"id":"p2","kind":"bamboo","x":826,"y":255,"rot":0},
           {"id":"p3","kind":"bamboo","x":394,"y":255,"rot":0},
-          {"id":"p4","kind":"brick","x":253,"y":255,"rot":0},
-          {"id":"p5","kind":"brick","x":187,"y":255,"rot":0},
-          {"id":"p6","kind":"brick","x":121,"y":255,"rot":0}
+          {"id":"p4","kind":"cooker","x":246,"y":255,"rot":12}
         ],
         "joints": [
           {"a":"hub","ai":0,"b":"p1","bi":0,"kind":"hinge"},
           {"a":"p1","ai":2,"b":"p2","bi":1,"kind":"nail"},
           {"a":"p2","ai":2,"b":"cargo","bi":1,"kind":"nail"},
           {"a":"p1","ai":1,"b":"p3","bi":2,"kind":"nail"},
-          {"a":"p3","ai":1,"b":"p4","bi":2,"kind":"nail"},
-          {"a":"p4","ai":1,"b":"p5","bi":2,"kind":"nail"},
-          {"a":"p5","ai":1,"b":"p6","bi":2,"kind":"nail"}
+          {"a":"p3","ai":1,"b":"p4","bi":1,"kind":"nail"}
         ]
       }
     }
@@ -340,9 +330,9 @@
     "id": "chhat8",
     "world": "Chhat",
     "title": "The great mango jump",
-    "task": "Fly the mango crate through the sky gate in two seconds.",
-    "budget": 175,
-    "stock": {"wheel":2,"bamboo":1,"plank":1,"fan":1,"balloon":2},
+    "task": "Get the crate through the marked gate in two seconds.",
+    "budget": 202,
+    "stock": {"wheel":2,"bamboo":1,"fan":2,"balloon":1,"cooker":1},
     "silly": "balloon",
     "power": true,
     "limit": 120,
@@ -353,7 +343,7 @@
     "fixtures": [
       {"id":"cargo","kind":"crate","x":336,"y":221,"rot":0}
     ],
-    "goal": {"target":"cargo","kind":"timed","x":861,"y":144,"w":202,"h":136},
+    "goal": {"target":"cargo","kind":"timed","x":825,"y":270,"w":96,"h":80},
     "solutions": {
       "cheap": {
         "parts": [
@@ -361,32 +351,25 @@
           {"id":"p2","kind":"wheel","x":228,"y":269,"rot":0},
           {"id":"p3","kind":"wheel","x":444,"y":269,"rot":0},
           {"id":"p4","kind":"balloon","x":336,"y":141,"rot":0},
-          {"id":"p5","kind":"balloon","x":336,"y":61,"rot":0},
           {"id":"fan1","kind":"fan","x":125,"y":233,"rot":0}
         ],
         "joints": [
           {"a":"cargo","ai":4,"b":"p1","bi":3,"kind":"nail"},
           {"a":"p1","ai":1,"b":"p2","bi":0,"kind":"hinge"},
           {"a":"p1","ai":2,"b":"p3","bi":0,"kind":"hinge"},
-          {"a":"cargo","ai":3,"b":"p4","bi":4,"kind":"nail"},
-          {"a":"p4","ai":3,"b":"p5","bi":4,"kind":"nail"}
+          {"a":"cargo","ai":3,"b":"p4","bi":4,"kind":"nail"}
         ]
       },
       "obvious": {
         "parts": [
-          {"id":"p1","kind":"plank","x":336,"y":272,"rot":0},
-          {"id":"p2","kind":"wheel","x":246,"y":272,"rot":0},
-          {"id":"p3","kind":"wheel","x":426,"y":272,"rot":0},
-          {"id":"p4","kind":"balloon","x":336,"y":141,"rot":0},
-          {"id":"p5","kind":"balloon","x":336,"y":61,"rot":0},
-          {"id":"fan1","kind":"fan","x":125,"y":233,"rot":0}
+          {"id":"jet","kind":"cooker","x":262,"y":221,"rot":6},
+          {"id":"b1","kind":"balloon","x":336,"y":141,"rot":0},
+          {"id":"fan","kind":"fan","x":50,"y":283,"rot":0},
+          {"id":"fan2","kind":"fan","x":130,"y":185,"rot":2}
         ],
         "joints": [
-          {"a":"cargo","ai":4,"b":"p1","bi":3,"kind":"nail"},
-          {"a":"p1","ai":1,"b":"p2","bi":0,"kind":"hinge"},
-          {"a":"p1","ai":2,"b":"p3","bi":0,"kind":"hinge"},
-          {"a":"cargo","ai":3,"b":"p4","bi":4,"kind":"nail"},
-          {"a":"p4","ai":3,"b":"p5","bi":4,"kind":"nail"}
+          {"a":"cargo","ai":1,"b":"jet","bi":3,"kind":"nail"},
+          {"a":"cargo","ai":3,"b":"b1","bi":4,"kind":"nail"}
         ]
       }
     }

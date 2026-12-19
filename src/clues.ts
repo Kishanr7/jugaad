@@ -9,20 +9,20 @@ export function first(l:Level){
 }
 
 const daily=[
-  "Hinge a belan across the brick and hang the cupboard on the short end. The tin rides high on the long end.",
-  "Give the brick a balloon on each cheek. A short puff above the parapet will set it drifting.",
+  "Hinge a belan across the fixed brick. Two more belans carry lunch on the right. Two bricks pay for it on the left.",
+  "Give the lower brick a balloon on each cheek. Put a fan on the high brick to catch them on the way up.",
   "Start a wooden road at the brick. The tyre needs a smooth run all the way to the far kerb.",
   "A brick at the short end lifts the glass marble on the long end. Let the bamboo pivot.",
-  "Flip the motor before you drop it under the marble. Both wheel centres go on the motor itself.",
-  "Two balloons on a motor need a little help. Put the flame right below one of them.",
+  "One wheel at the left end of the plank is plenty. Give the goat a run-up from the right and turn it to face left.",
+  "Hinge bamboo on the fixed brick. A belan links the motor on the left. Add bamboo and two bricks on the right.",
   "Build out from the brick and finish with a charpai. Leave a drop onto its bouncy face.",
   "A long plank keeps both wheels clear of the step. Line the cup up with its middle.",
   "Six belans span the gap from brick to bucket. Turn just the middle nail into a hinge for the big swing.",
-  "Sit the chest on bamboo. Balance a balloon on each end for a level ride.",
+  "Hinge bamboo on the fixed brick. Join the crate at its centre with a second pole. Two bricks pull down on the left.",
   "Wheel the bamboo cart with a sideways whistle. Mount a cooker on top of the crate facing left.",
   "Hang a balloon off each end and one above the middle. The roof fan takes care of the rest.",
-  "Give the stove a low bamboo chassis. The goat should nudge the back wheel.",
-  "Mend the gap with a plank. Let the engine share a single wheel with the back end of the bamboo."
+  "Give the stove a low bamboo chassis and one front wheel. The goat can push from behind.",
+  "Mend the gap with a plank. Put the bucket on bamboo with a back wheel. Set a fan well behind it."
 ]
 export function clue(l:Level){
   return l.id.startsWith('daily')?daily[Number(l.id.slice(5))-1]:hints[l.world].next[Number(l.id.slice(l.world.length))-1]
