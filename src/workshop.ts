@@ -5,7 +5,7 @@ import { inventions } from './inventions'
 import { cost, PARTS } from './parts'
 import { clue, first } from './clues'
 import { joints, jointName, objective, pieceTip, seconds } from './guide'
-import { bands, sandbox } from './progress'
+import { bands, sandbox, starsAt } from './progress'
 import { copy, dialog, panel, root } from './views'
 import type {Level,Kind,JointKind} from './types'
 
@@ -59,10 +59,11 @@ export function partsGuide(l:Level){
   kinds.forEach((k,i)=>rows[i].prepend(copy(partArt(k))))
 }
 
-export function updatePrice(l:Level,total:number){
+export function updatePrice(l:Level,total:number,sketched=false){
   const meter=root.querySelector<HTMLElement>('#money')!
-  const {three,two}=bands(l)
-  const label=`₹${total}${l.goal?` / ₹${l.budget} · ★★★ at ₹${three} or less, ★★ at ₹${two} or less`:''}`
+  const prices=bands(l), {three,two}=prices
+  const label=`₹${total}${l.goal?` / ₹${l.budget} · ★★★ at ₹${three} or less, ★★ at ₹${two} or less`:''}`+
+    (sketched?' · Hint used, up to ★★ this visit':'')
   if(meter.title===label)return
   meter.title=label
   meter.classList.toggle('over',total>l.budget)
@@ -79,7 +80,7 @@ export function updatePrice(l:Level,total:number){
       tick.style.setProperty('--at',price/l.budget*100+'%')
       bar.append(tick)
     }
-    const now=total>l.budget?0:total<=three?3:total<=two?2:1
+    const now=total>l.budget?0:starsAt(total,prices,sketched)
     rating.textContent=total?'★'.repeat(now)+'☆'.repeat(3-now):`★★★ ≤ ₹${three}`
     rating.dataset.stars=total?String(now):'target'
     rating.setAttribute('role','img')

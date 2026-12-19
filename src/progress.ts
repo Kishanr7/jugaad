@@ -61,14 +61,19 @@ export function bands(level: Level) {
   const three = cost(level.solutions.cheap)
   return {three, two:Math.max(Math.floor(three*3/2), cost(level.solutions.obvious))}
 }
+export function starsAt(rupees:number, {three,two}:ReturnType<typeof bands>, sketched:boolean) {
+  return rupees<=three && !sketched ? 3 : rupees<=two ? 2 : 1
+}
 export function score(level: Level, b: Build, sketched = false): Score {
-  const rupees = cost(b), {three, two} = bands(level)
-  const stars = rupees<=three && !sketched ? 3 : rupees<=two ? 2 : 1
-  return {rupees, count:b.parts.length, stars, badge:b.parts.some(p=>p.kind===level.silly), champion:rupees<three && !sketched}
+  const rupees = cost(b), prices = bands(level)
+  const stars = starsAt(rupees,prices,sketched)
+  return {rupees, count:b.parts.length, stars, badge:b.parts.some(p=>p.kind===level.silly), champion:rupees<prices.three && !sketched}
 }
 export function win(book:RecordBook, id:string, result:Score, day?:number, build?:Build) {
   const prev=book.best[id]
-  const better = !prev || result.rupees<prev.rupees || (result.rupees===prev.rupees && result.count<prev.count)
+  // The same fix can earn a third star on a later, unassisted visit.
+  const better = !prev || result.rupees<prev.rupees || (result.rupees===prev.rupees &&
+    (result.stars>prev.stars || (result.stars===prev.stars && result.count<prev.count)))
   book.best[id]={...(better ? result : prev), badge:result.badge || !!prev?.badge}
   if(build && (better || (!book.winners[id] && result.rupees===prev?.rupees && result.count===prev?.count))){
     book.winners[id]=structuredClone(build)

@@ -202,7 +202,7 @@ function update(what:Change='view'){
       trick==='sky-catch'?'Catch the flying ladoo in the bucket.':
       trick==='dabba-air'?'Tip the sweet into the bucket.':level.task
   }
-  updatePrice(level,e.previewCost())
+  updatePrice(level,e.previewCost(),!replay&&sketched.has(key))
   const ideas=root.querySelector<HTMLElement>('.ideas')
   if(ideas)ideas.hidden=!!replay||!!run&&run.frame().status!=='failure'
   action('undo').disabled=!e.past.length||!!replay
@@ -609,6 +609,7 @@ async function handle(name:string){
     case 'ideas':workshop();return
     case 'more-hint':case 'sketch':
       if(level.goal&&!today)sketched.add(key)
+      updatePrice(level,editor.previewCost(),sketched.has(key))
       if(level.goal)hint(level,name,stage.tracing,name==='sketch'?stage.sketchBoard(editor):undefined)
       return
     case 'trace':
