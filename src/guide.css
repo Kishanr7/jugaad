@@ -65,3 +65,4 @@
 .mission[aria-controls=goal-card]{cursor:pointer}
 @keyframes goal-in{from{opacity:0;transform:translateX(-50%) translateY(-8px)}}
 @media(prefers-reduced-motion:reduce){#goal-card{animation:none}}
+#stage:has(#handle:not([hidden])) .tips{top:7%}
