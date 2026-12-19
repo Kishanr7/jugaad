@@ -1,11 +1,14 @@
-import {background, partArt, puppet} from './art'
+import { drawing } from './drawing'
+import { levels } from './levels'
+import {background, partArt, platformArt, puppet} from './art'
 import {canLight,diorama} from './models/sets'
 import {logo} from './sign'
 import {btn,tool,icon} from './icons'
 import type {Kind,Level,WorldName} from './types'
-import type {RecordBook} from './progress'
+import {bands,unlocked,type RecordBook} from './progress'
 import {PARTS} from './parts'
-import {pieceTip} from './guide'
+import {objective,pieceTip,seconds} from './guide'
+import {goalCard} from './coach'
 
 export const root=document.querySelector<HTMLElement>('#root')!
 export const panel=document.querySelector('dialog')!
@@ -19,7 +22,7 @@ export function copy(cv:HTMLCanvasElement,style=''){
 }
 function worldArt(target:HTMLElement,world:WorldName) {
   if(canLight()){
-    target.append(copy(diorama(world,{width:960,focus:260,aperture:4})))
+    target.append(copy(diorama(world,{width:960,focus:260,aperture:0})))
     return
   }
   const canvas=copy(background(world,'far'))
@@ -28,7 +31,7 @@ function worldArt(target:HTMLElement,world:WorldName) {
 }
 export const sound=(book:RecordBook)=>tool('sound',book.muted?'Turn sound on':'Mute sound',book.muted?'mute':'sound')
 export function stars(n:number) {
-  return `<span class="stars" aria-label="${n} of 3 stars">${'★'.repeat(n)}<i>${'☆'.repeat(3-n)}</i></span>`
+  return `<span class="stars" role="img" aria-label="${n} of 3 stars">${'★'.repeat(n)}<i>${'☆'.repeat(3-n)}</i></span>`
 }
 export function home(book:RecordBook) {
   root.className='home'
@@ -37,42 +40,45 @@ export function home(book:RecordBook) {
     <div class="lettering">
       <div class="devanagari" lang="hi" aria-hidden="true">जुगाड़</div>
       <h1 aria-label="Jugaad"></h1>
+      <p>Fix everyday problems with scrap. Build a contraption, press Chalo!, and let real physics decide.</p>
+      <ol>
+        <li>${icon('sandbox')}Drag scrap onto the board.</li>
+        <li>${icon('link')}Put two dots together to join them.</li>
+        <li>${icon('play')}Press Chalo! and watch.</li>
+      </ol>
       <nav aria-label="Main menu">${btn('play','Play','play','yellow hero')}
       <div>${btn('daily','Daily Jugaad','daily')}${btn('sandbox','Sandbox','sandbox')}</div></nav>
-    </div>
-    <button class="invention" data-do="parade" aria-label="Roll the lunch cart"></button>
-    <button class="mascot" data-do="parade" aria-label="Say hello to the goat"></button>`
+    </div>`
   root.querySelector('h1')!.append(logo())
-  const set=el('set')
-  if(!canLight()){
-    worldArt(set,'Gali')
-    return
+  // Frame the cart and its driver as they appear before the very first step.
+  const l=levels.find(l=>l.id==='gali2')!
+  const machine=l.solutions.cheap
+  const board=document.createElement('canvas')
+  board.width=1920;board.height=960
+  const c=board.getContext('2d')!
+  if(canLight())c.drawImage(diorama(l.world,{width:board.width,focus:102,aperture:0},l),0,0)
+  else{
+    for(const layer of ['back','middle','near'] as const)c.drawImage(background(l.world,layer),0,0,board.width,board.height)
+    c.fillStyle='rgba(36,51,50,.3)';c.fillRect(0,0,board.width,board.height)
+    c.save();c.scale(board.width/1200,board.height/600)
+    for(const p of l.platforms)c.drawImage(platformArt(p.w,p.h),p.x-p.w/2-10,p.y-p.h/2-10,p.w+20,p.h+20)
+    c.restore()
   }
-  const width=Math.min(1920,Math.max(1200,Math.round(innerWidth*devicePixelRatio/2)*2))
-  const shoot=(time=0,roll=0)=>diorama('Gali',{width,time,roll,focus:-22,aperture:15},undefined,true)
-  set.append(shoot())
-  const calm=matchMedia('(prefers-reduced-motion: reduce)')
-  set.addEventListener('roll',()=>{
-    if(calm.matches)return
-    const start=performance.now()
-    const animate=(now:number)=>{
-      if(!set.isConnected)return
-      const t=Math.min(1,(now-start)/2100)
-      shoot(t*6,-80*Math.sin(t*Math.PI)**2)
-      if(t<1)requestAnimationFrame(animate)
-    }
-    requestAnimationFrame(animate)
-  })
+  el('set').append(drawing(l,{parts:[...l.fixtures,...machine.parts],joints:machine.joints},board,2))
 }
 export function boxes(book:RecordBook,levels:Level[]) {
   root.className='pick'
-  const next=levels.find(l=>!book.best[l.id])??levels.find(l=>book.best[l.id].stars<3)
+  const next=levels.find(l=>!book.best[l.id]&&unlocked(book,l.id))??levels.find(l=>book.best[l.id]?.stars<3)
   const total=levels.reduce((n,l)=>n+(book.best[l.id]?.stars||0),0)
   root.innerHTML=`<header>${tool('back','Home','back')}<h1>${next?'Pick a level':'All stars!'} <span class="tally" aria-label="${total} out of ${levels.length*3} stars">★ ${total}/${levels.length*3}</span></h1>${sound(book)}</header>
   <div class="worlds">${themes.map((w,i)=>`<section class="box ${w}">
     <div class="scene" id="scene${i}"><h2>${w}<span>${['Market street','Kite rooftops','Home kitchen'][i]}</span></h2></div>
     <div class="numbers">${levels.filter(l=>l.world===w).map((l,j)=>{
       const score=book.best[l.id]
+      if(!unlocked(book,l.id)){
+        const reason=`Solve ${w} ${j} or try it five times`
+        return `<button disabled data-do="level-${l.id}" class="cut" title="${reason}" aria-label="${w} ${j+1}, locked. ${reason}">${j+1}${icon('lock')}</button>`
+      }
       return `<button data-do="level-${l.id}" class="cut${l===next?' yellow upcoming':''}" aria-label="${w} ${j+1}, ${l.title}, ${score?.stars||0} stars">${j+1}${score?.badge?'<b aria-label="Pure Jugaad">✦</b>':''}${stars(score?.stars||0)}</button>`
     }).join('')}</div></section>`).join('')}</div>`
   themes.forEach((w,i)=>worldArt(el('scene'+i),w))
@@ -101,7 +107,7 @@ export function bench(l:Level,label:string,book:RecordBook){
   root.className='bench '+l.world
   root.innerHTML=`<header class="hud">
     ${tool('back','Back','back')}
-    <div class="mission${l.goal?' objective':''}"><div><b>${label}</b> ${l.title}${l.goal?`<small>${l.limit/60} s</small>`:''}</div><span>${l.task}</span></div>
+    <div class="mission${l.goal?' objective':''}"${goalCard(l)?' role="button" tabindex="0" aria-controls="goal-card" title="Show the goal"':''}><div><b>${label}</b> ${l.title}${l.goal?`<small>${seconds(l.limit)} s</small>`:''}</div><span>${l.task}</span></div>
     <div id="payoff" role="status"></div>
     ${!l.goal ? btn('ideas','Ideas','bulb','yellow ideas') : btn('hint',l.id.startsWith('daily')?'Guide':'Hint','bulb','yellow ideas')}
     ${l.goal&&!l.id.startsWith('daily')?`<div id="tracing" hidden>${btn('trace','Hide trace','close')}</div>`:''}
@@ -113,12 +119,13 @@ export function bench(l:Level,label:string,book:RecordBook){
     </header>
     <div id="desk"><div id="stage">
       <div class="tips" id="tip"></div>
+      ${goalCard(l)?`<div id="goal-card" role="status" hidden><b>Goal</b><strong>${l.task}</strong><span>${objective(l)}</span><em>★★★ at ₹${bands(l).three} or less</em></div>`:''}
       <div id="handle">${tool('rotate','Rotate 15°','rotate','yellow')}${tool('flip','Flip','flip')}${tool('delete','Delete','trash','red')}</div>
       <div id="camera">${tool('fit','Reset zoom','fit')}</div>
       ${!l.goal?`<div class="weather">${tool('wind','Wind','wind')}${tool('rain','Rain','rain')}</div>`:''}
     </div></div>
     <footer>
-      <div id="tray" aria-label="Scrap tray">${(Object.keys(l.stock) as Kind[]).map(k=>`<button class="part" data-kind="${k}" aria-description="${pieceTip(k,l)}" aria-label="${PARTS[k].name}, ₹${PARTS[k].price}"><strong>₹${PARTS[k].price}</strong><i></i><span>${PARTS[k].name}</span></button>`).join('')}</div>
+      <div id="tray" aria-label="Scrap tray">${(Object.keys(l.stock) as Kind[]).map(k=>`<button class="part${k===l.silly&&l.goal?' silly':''}" data-kind="${k}" aria-description="${pieceTip(k,l)}${k===l.silly&&l.goal?' Use it in a win for Pure Jugaad.':''}" aria-label="${PARTS[k].name}, ₹${PARTS[k].price}"${k===l.silly&&l.goal?' title="Use it in a win for ✦ Pure Jugaad"':''}><strong>₹${PARTS[k].price}</strong><i></i><span>${PARTS[k].name}${k===l.silly&&l.goal?' <b class="badge-mark" aria-hidden="true">✦</b>':''}</span></button>`).join('')}</div>
       <div id="transport">
         ${tool('rewind','Rewind','rewind')}${tool('pause','Pause','pause','yellow')}
         <div class="spool"><div id="timer" role="timer"></div>

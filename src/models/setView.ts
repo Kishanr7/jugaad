@@ -37,7 +37,7 @@ export class SetView {
       x,y,zoom,shift,rise,time:frame?frame.step/60:time,width,players,orbit,
       focalLength:800+sweep*(street?48:30),
       focus:players?(street?28+235*Math.exp(-(((time-.95)*3.4)**2)):54):zoom===1?102:Math.min(300,time*130),
-      aperture:players?(street?9.3+3.6*sweep:8.2-3.7*sweep):zoom===1?5.6:5.1
+      aperture:0
     },this.level)
     const source=this.sprite.texture.source
     if(source.width!==canvas.width)source.resize(canvas.width,canvas.height)

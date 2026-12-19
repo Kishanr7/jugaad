@@ -31,6 +31,7 @@ test('load level one, run its reference solution and save the bill',async({page}
   await page.getByRole('button',{name:'Chalo!'}).click()
   await expect(page.getByText('JUGAAD!',{exact:true})).toBeVisible({timeout:18000})
   await page.screenshot({path:screens+'success-'+test.info().project.name+'.png'})
+  await page.getByRole('button',{name:'More',exact:true}).click()
   const download=page.waitForEvent('download',{timeout:4000})
   await page.getByRole('button',{name:'Bill PNG'}).click()
   expect((await download).suggestedFilename()).toBe('jugaad-gali1.png')

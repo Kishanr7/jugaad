@@ -1,7 +1,7 @@
 import { cost, JOINTS, PARTS } from './parts'
 import type { Anchor, Build, JointKind, Kind, Level } from './types'
 
-export const VERSION = 1
+export const VERSION = 2
 const maxBytes=64000
 const kinds = Object.keys(PARTS) as Kind[]
 const joints = Object.keys(JOINTS) as JointKind[]
@@ -70,7 +70,7 @@ export async function decode(hash:string, all:Level[], sandbox:Level) {
     if(!Array.isArray(row)||row.length!==5)invalid()
     const [a,i,b,j,k]=row
     if(goats.has(a)||goats.has(b))invalid()
-    if(!found && (!ids.has(a)||!ids.has(b))) return []
+    if(stale && (!ids.has(a)||!ids.has(b))) return []
     if(!ids.has(a)||!ids.has(b)||a===b||!inRange(i,4)||!inRange(j,4)||!inRange(k,joints.length-1)) invalid()
     return [{a,ai:i as Anchor,b,bi:j as Anchor,kind:joints[k]}]
   })}

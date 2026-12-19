@@ -1,5 +1,5 @@
 #piece-tip{position:absolute;z-index:9;pointer-events:none;background:var(--sheet);width:min(320px,85vw);font-size:16px;
-  padding:12px 15px;border:2px solid var(--ink);border-radius:7px 10px;box-shadow:0 3px #ce9052,0 5px var(--ink),1px 8px 14px #49231055;
+  padding:12px 15px;border:2px solid var(--ink);border-radius:7px 10px;box-shadow:0 3px var(--ink);
   text-align:left;line-height:1.26;animation:pop .13s ease-out}
 #piece-tip strong{font-size:19px;line-height:1.25;display:block;font-weight:950;letter-spacing:-.035em;color:#743321}
 #piece-tip canvas{width:54px;height:52px;object-fit:contain;float:right;margin:-3px -4px 1px 8px}
@@ -13,21 +13,21 @@
 .hud .ideas{font-weight:950;font-size:17px}
 .running #tracing{display:none}
 #tracing button{padding-inline:8px;gap:4px;font-size:16px}
-#tip{white-space:pre;text-align:center;translate:none;transform:translateX(-50%) rotate(-1.5deg)}
+#tip{white-space:pre;text-align:center;translate:none;transform:translateX(-50%)}
 @media(max-width:920px){
   #tracing svg{display:none}
 }
 .casebook,.parts-book{width:min(680px,95vw);max-height:92dvh}
 .casebook header h2,.parts-book header h2{font-size:clamp(23px,4vh,35px)}
 .casebook .brief,.casebook .advice,.parts-book article{display:flex;align-items:center;gap:14px}
-.casebook .brief{background:var(--grain),#fffae9;border:2px solid var(--ink);border-radius:7px;box-shadow:2px 3px #69340e36;padding:12px;margin:14px 0}
+.casebook .brief{background:#fffae9;border:2px solid var(--ink);border-radius:7px;box-shadow:0 3px var(--ink);padding:12px;margin:14px 0}
 .casebook .brief canvas,.parts-book article canvas{width:60px;height:64px;object-fit:contain;flex:none}
 .casebook strong,.parts-book strong{font-size:18px;font-weight:950;letter-spacing:-.03em;color:#09634d}
 .casebook .advice{padding:2px 12px}
 .casebook .advice strong{color:#8e2d12}
 .casebook .advice canvas{width:92px;height:auto;flex:none}
 .casebook p,.parts-book article p{font-size:17px;margin:3px 0 0;line-height:1.32;user-select:text}
-.casebook>canvas{width:min(88%,56vh);height:auto;margin:15px auto 3px;border:3px solid var(--ink);border-radius:5px;transform:rotate(-1deg)}
+.casebook>canvas{width:min(88%,56vh);height:auto;margin:15px auto 3px;border:3px solid var(--ink);border-radius:5px;transform:none}
 .casebook .actions,.parts-book .actions{clear:both}
 .casebook .actions button{padding-inline:10px}
 .parts-book{display:none}
@@ -54,3 +54,37 @@
   .casebook .actions button{font-size:16px;padding-inline:9px}
   .parts-book>p{margin:6px 0}
 }
+.stamp.won{color:#237a3b}
+#goal-card{position:absolute;left:50%;top:4%;transform:translateX(-50%);z-index:3;pointer-events:none;
+  width:min(460px,88%);background:var(--sheet);border:2px solid var(--ink);border-radius:10px;box-shadow:0 4px var(--ink);
+  padding:12px 18px 14px;text-align:center;animation:goal-in .25s ease-out}
+#goal-card b{display:block;font-size:15px;font-weight:950;letter-spacing:.06em;text-transform:uppercase;color:#056052}
+#goal-card strong{display:block;font-size:clamp(20px,2.2vw,30px);line-height:1.15;font-weight:900;letter-spacing:-.03em;margin:4px 0 6px}
+#goal-card span{display:block;font-size:16px;line-height:1.35;font-weight:600}
+.running #goal-card{display:none}
+.mission[aria-controls=goal-card]{cursor:pointer}
+@keyframes goal-in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){#goal-card{animation:none}}
+#stage:has(#handle:not([hidden])) .tips{top:7%}
+#money i{position:relative}
+#money i b{position:absolute;top:-3px;bottom:-3px;width:2px;left:var(--at);background:#ffd36b;border-radius:1px}
+#money i b.two{background:#d9c08a}
+#money em{font-style:normal;font-size:max(14px,.55em);letter-spacing:.04em;margin-left:.45em;color:#ffd36b;vertical-align:middle}
+#money em[data-stars=target]{color:#cfdfd7;letter-spacing:0}
+#money em[data-stars="1"],#money em[data-stars="0"]{color:#cfdfd7}
+#goal-card[data-spot=low]{top:auto;bottom:4%}
+#goal-card[data-spot=left],#goal-card[data-spot=right]{top:50%;transform:translateY(-50%);width:min(300px,40%)}
+#goal-card[data-spot=left]{left:3%}
+#goal-card[data-spot=right]{left:auto;right:3%}
+@media(max-height:520px){#goal-card{padding:7px 12px 8px}#goal-card span{display:none}#goal-card strong{font-size:18px;margin:2px 0}#goal-card em{margin-top:2px}}
+#goal-card em{display:block;font-style:normal;font-weight:800;font-size:15px;color:#7a5410;margin-top:6px}
+.result .stars b{display:inline-block;font-weight:inherit}
+.result .stars b.off{color:#986f4b;-webkit-text-stroke:0}
+.result .stars.pop b.on{animation:star-pop .34s cubic-bezier(.2,1.7,.4,1) .25s both}
+.result .stars.pop b.on:nth-child(2){animation-delay:.53s}
+.result .stars.pop b.on:nth-child(3){animation-delay:.81s}
+@keyframes star-pop{from{transform:scale(0) rotate(-40deg);opacity:0}}
+.world-done{font-weight:950;font-size:clamp(18px,2.4vh,24px);color:#237a3b;margin:0 0 4px}
+@media(prefers-reduced-motion:reduce){.result .stars.pop b.on{animation:none}}
+.part .badge-mark{color:#b4630f;font-weight:900}
+.casebook .cap{margin:4px 0 0;font-size:15px;font-weight:700;color:#7a5410}

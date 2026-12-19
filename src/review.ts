@@ -43,6 +43,19 @@ export class Review {
     }
     return best
   }
+  // How far the cargo got: its starting gap to the goal box and the smallest gap it reached.
+  progress(goal:Goal){
+    const gap=(p:{x:number,y:number})=>Math.hypot(Math.max(0,Math.abs(p.x-goal.x)-goal.w/2),Math.max(0,Math.abs(p.y-goal.y)-goal.h/2))
+    const first=this.frames[this.earliest%this.capacity].poses[goal.target]
+    if(!first)return
+    const start=gap(first)
+    let best=start
+    for(let i=this.earliest;i<=this.latest;i++){
+      const p=this.frames[i%this.capacity].poses[goal.target]
+      if(p)best=Math.min(best,gap(p))
+    }
+    return {start,best}
+  }
   path(id:string){
     const points:Point[]=[]
     const stride=Math.max(1,Math.ceil((this.latest-this.earliest)/28))

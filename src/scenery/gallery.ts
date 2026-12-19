@@ -119,7 +119,6 @@ function column() {
 
 function foot() {
   return bake('gallery cast foot',190,102,p=>{
-    p.c.filter='blur(2px)'
     p.path('M99 18L169 13L78 97L4 90L55 66Z','#33163783')
     p.path('M140 12L182 9L91 83L44 79Z','#2f193b67')
     p.at(136,19,()=>p.glow(0,0,19,'#21122cec'),0,2.6,1)

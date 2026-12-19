@@ -11,6 +11,13 @@ export class Model {
   data=new Float32Array(stride*32768)
   size=0
   actorStart=0
+  // Apply once to scenery before the board, platforms and actors are built.
+  recede(){
+    for(let i=3;i<this.size;i+=stride){
+      const grey=.21*this.data[i]+.72*this.data[i+1]+.07*this.data[i+2]
+      for(let channel=i;channel<i+3;channel++)this.data[channel]=.72*(.7*this.data[channel]+.3*grey)
+    }
+  }
   readonly parts=new Map<string,[number,number]>()
   part(name:string,fn:()=>void){
     const start=this.size/stride

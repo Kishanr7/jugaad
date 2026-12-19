@@ -47,17 +47,6 @@ function studio(canvas:HTMLCanvasElement){
     return t
   }
   const shadow=buffer(0,true),label=buffer(1,true),picture=buffer(2,true),range=buffer(3,false)
-  // One repeatable grain sheet serves both world surfaces and film.
-  buffer(4,true)
-  const grain=new Uint8Array(256*256)
-  let seed=213
-  for(let i=0;i<grain.length;i++){
-    seed=Math.imul(1664525,seed)+1013904223|0
-    grain[i]=seed>>>24
-  }
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT)
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,256,256,0,gl.RED,gl.UNSIGNED_BYTE,grain)
   function allocate(unit:number,tex:WebGLTexture|null,w:number,h:number,depth=true){
     gl.activeTexture(gl.TEXTURE0+unit)
     gl.bindTexture(gl.TEXTURE_2D,tex)
@@ -80,13 +69,11 @@ function studio(canvas:HTMLCanvasElement){
   model.use()
   const m=model.uniform,s=film.uniform
   gl.uniform1i(m('shadows'),0);gl.uniform1i(m('letters'),1)
-  gl.uniform1i(m('grainSheet'),4)
   film.use()
   gl.uniform1i(s('picture'),2);gl.uniform1i(s('range'),3)
-  gl.uniform1i(s('grainSheet'),4)
   let current='', count=0,actor=0,parts=new Map<string,[number,number]>(), moving=false
   function shoot(key:string,make:()=>Model,roof:boolean,opts:Shot={}){
-    const {x=0,y=0,zoom=1,shift=0,rise=0,time=0,width=1440,aperture=5.4,focus=68}=opts
+    const {x=0,y=0,zoom=1,shift=0,rise=0,time=0,width=1440,aperture=0,focus=68}=opts
     const height=width/2,f=(opts.focalLength??800)/zoom
     const ex=(600-x)/zoom+shift,ey=(300-y)/zoom-rise-95/zoom
     gl.enable(gl.DEPTH_TEST)
@@ -167,12 +154,8 @@ function studio(canvas:HTMLCanvasElement){
     gl.bindFramebuffer(gl.FRAMEBUFFER,null)
     gl.disable(gl.DEPTH_TEST)
     film.use()
-    gl.uniform2f(s('pixel'),1/width,1/height)
     gl.uniform2f(s('sunSpot'),sx,sy)
     gl.uniform1i(s('cutout'),+(key==='stall'))
-    gl.uniform1f(s('aperture'),aperture*width/1440)
-    gl.uniform1f(s('focus'),f+focus)
-    gl.uniform1f(s('lens'),800*width/1440)
     gl.uniform1f(s('roof'),+roof)
     gl.drawArrays(gl.TRIANGLES,0,3)
     return canvas
