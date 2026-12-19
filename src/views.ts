@@ -1,4 +1,6 @@
-import {background, partArt, puppet} from './art'
+import { drawing } from './drawing'
+import { levels } from './levels'
+import {background, partArt, platformArt, puppet} from './art'
 import {canLight,diorama} from './models/sets'
 import {logo} from './sign'
 import {btn,tool,icon} from './icons'
@@ -37,32 +39,31 @@ export function home(book:RecordBook) {
     <div class="lettering">
       <div class="devanagari" lang="hi" aria-hidden="true">जुगाड़</div>
       <h1 aria-label="Jugaad"></h1>
+      <p>Fix everyday problems with scrap. Build a contraption, press Chalo!, and let real physics decide.</p>
+      <ol>
+        <li>${icon('sandbox')}Drag scrap onto the board.</li>
+        <li>${icon('link')}Put two dots together to join them.</li>
+        <li>${icon('play')}Press Chalo! and watch.</li>
+      </ol>
       <nav aria-label="Main menu">${btn('play','Play','play','yellow hero')}
       <div>${btn('daily','Daily Jugaad','daily')}${btn('sandbox','Sandbox','sandbox')}</div></nav>
-    </div>
-    <button class="invention" data-do="parade" aria-label="Roll the lunch cart"></button>
-    <button class="mascot" data-do="parade" aria-label="Say hello to the goat"></button>`
+    </div>`
   root.querySelector('h1')!.append(logo())
-  const set=el('set')
-  if(!canLight()){
-    worldArt(set,'Gali')
-    return
+  // Frame the cart and its driver as they appear before the very first step.
+  const l=levels.find(l=>l.id==='gali2')!
+  const machine=l.solutions.cheap
+  const board=document.createElement('canvas')
+  board.width=1920;board.height=960
+  const c=board.getContext('2d')!
+  if(canLight())c.drawImage(diorama(l.world,{width:board.width,focus:102,aperture:0},l),0,0)
+  else{
+    for(const layer of ['back','middle','near'] as const)c.drawImage(background(l.world,layer),0,0,board.width,board.height)
+    c.fillStyle='rgba(36,51,50,.3)';c.fillRect(0,0,board.width,board.height)
+    c.save();c.scale(board.width/1200,board.height/600)
+    for(const p of l.platforms)c.drawImage(platformArt(p.w,p.h),p.x-p.w/2-10,p.y-p.h/2-10,p.w+20,p.h+20)
+    c.restore()
   }
-  const width=Math.min(1920,Math.max(1200,Math.round(innerWidth*devicePixelRatio/2)*2))
-  const shoot=(time=0,roll=0)=>diorama('Gali',{width,time,roll,focus:-22,aperture:0},undefined,true)
-  set.append(shoot())
-  const calm=matchMedia('(prefers-reduced-motion: reduce)')
-  set.addEventListener('roll',()=>{
-    if(calm.matches)return
-    const start=performance.now()
-    const animate=(now:number)=>{
-      if(!set.isConnected)return
-      const t=Math.min(1,(now-start)/2100)
-      shoot(t*6,-80*Math.sin(t*Math.PI)**2)
-      if(t<1)requestAnimationFrame(animate)
-    }
-    requestAnimationFrame(animate)
-  })
+  el('set').append(drawing(l,{parts:[...l.fixtures,...machine.parts],joints:machine.joints},board))
 }
 export function boxes(book:RecordBook,levels:Level[]) {
   root.className='pick'

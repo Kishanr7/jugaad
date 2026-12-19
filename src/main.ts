@@ -463,24 +463,10 @@ async function clip(){
     }
   }
 }
-let joke=0
-function parade(){
-  const mascot=root.querySelector<HTMLElement>('.mascot')!
-  if(mascot.querySelector('q'))return
-  const q=document.createElement('q')
-  const lines=['Is that my lunch?','Will push for coriander.','I asked for a light lunch.','Two wheels, three meals!']
-  q.textContent=lines[joke++%lines.length]
-  mascot.append(q)
-  audio.play('bleat')
-  window.setTimeout(()=>q.remove(),2400)
-  if(motion.matches)return
-  el('set').dispatchEvent(new Event('roll'))
-}
 async function handle(name:string){
   if(pending || (recording && name!=='reset' && name!=='back'))return
   audio.play('tap')
   switch(name){
-    case 'parade':parade();return
     case 'play':return wipe(()=>menu(true))
     case 'levels':return wipe(()=>menu(true))
     case 'result-more':{

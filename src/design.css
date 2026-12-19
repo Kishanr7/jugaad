@@ -29,15 +29,15 @@ button:not(:disabled):not([aria-disabled=true]):hover{translate:none}
   .cut:not(:disabled):hover,#tray .part:not([aria-disabled=true]):hover{filter:brightness(1.09);scale:1.025}
   .home nav div .cut:hover{color:#ffd376}
 }
-.home #set{position:absolute;inset:0}
-.home #set canvas{width:100%;height:100%;object-fit:cover;object-position:88% 95%}
-.corners{position:absolute;display:flex;gap:10px;top:max(20px,env(safe-area-inset-top));right:max(2.2vw,env(safe-area-inset-right));z-index:2}
-.corners .square{background:#113438;border-radius:50%}
-.lettering{
-  background:var(--panel);padding:14px;border-radius:8px;
-  position:absolute;top:49%;left:5%;width:min(42vw,83vh);translate:0 -50%;
-  text-align:center;color:var(--ivory)
+#root.home{
+  display:grid;grid-template-columns:clamp(370px,40vw,44vw) 1fr;
+  align-items:center;background:var(--panel);color:var(--ivory)
 }
+.home #set{grid-column:2;grid-row:1;align-self:stretch;position:relative;overflow:hidden;pointer-events:none}
+.home #set canvas{position:absolute;bottom:0;left:0;width:max(200%,200dvh);height:auto;max-width:234%}
+.corners{position:absolute;display:flex;gap:10px;top:max(16px,env(safe-area-inset-top));right:max(2vw,env(safe-area-inset-right));z-index:2}
+.corners .square{background:#113438;border-radius:50%}
+.lettering{grid-column:1;grid-row:1;width:min(84%,54vh);margin:auto;font-size:clamp(16px,1.36vw,26px);line-height:1.36}
 .devanagari{
   font:750 clamp(21px,2.45vw,54px)/1.4 'Nirmala UI',system-ui,sans-serif;
   color:#ffca63;text-shadow:none;display:flex;justify-content:center;gap:.6em;align-items:center
@@ -47,41 +47,37 @@ button:not(:disabled):not([aria-disabled=true]):hover{translate:none}
   clip-path:polygon(0 50%,91% 40%,95% 0,100% 50%,95% 100%,91% 60%)
 }
 .devanagari:after{scale:-1 1}
-.home h1 canvas{width:100%;margin-top:1.1%}
-.home nav,.home nav>div{display:flex;align-items:center;justify-content:center}
-.home nav{margin-top:9%;flex-direction:column;gap:clamp(14px,3.4vh,38px)}
-.home nav .hero{
-  --depth:4px;--lip:#aa541c;min-height:clamp(56px,8.8vh,98px);width:54%;font-size:clamp(25px,2.4vw,52px);
-  color:#37280e;gap:.48em;font-weight:850;letter-spacing:-.03em;border-radius:12px;
-  box-shadow:0 3px var(--ink);
-  background:var(--yellow)
-}
+.home h1 canvas{width:100%;margin-top:1%}
+.home p{margin:5% 0;text-wrap:balance;text-align:center}
+.home ol{margin:0 0 6%;padding:4% 0;list-style:none;counter-reset:step;border-block:2px solid #426061}
+.home li{display:flex;align-items:center;gap:.6em;counter-increment:step}
+.home li+li{margin-top:.6em}
+.home li:before{content:counter(step);background:var(--yellow);color:var(--ink);font-weight:800;flex:none;width:1.52em;line-height:1.52;text-align:center;border-radius:50%}
+.home li svg{width:1.3em;height:1.3em;color:#8fddd2}
+.home nav>div{display:flex;align-items:center;justify-content:center;margin-top:4%}
+.home nav .hero{width:100%;font-size:clamp(24px,3.5vh,44px);min-height:2.15em;--depth:4px}
 .home nav .hero svg{width:.76em;height:.76em}
-.home nav div .cut{font-size:clamp(16px,1.35vw,28px);background:none;border:none;box-shadow:none;color:#fff2d6;padding:0 .98em;gap:.48em}
+.home nav div .cut{font-size:1em;background:none;border:none;box-shadow:none;color:#fff2d6;padding:0 .66em;gap:.4em}
 .home nav div .cut svg{height:1.18em;width:1.18em;stroke-width:2;color:#ffcd72}
 .home nav div button+button:before{content:'';height:1.15em;left:0;position:absolute;border-left:1px solid #ffe2a963}
-.invention,.mascot{position:absolute;bottom:4%;right:21%;width:29%;height:64%}
-.mascot{right:7%;width:14%;height:30%}
-.mascot q{position:absolute;bottom:98%;right:4%;width:max-content;max-width:min(66vw,290px);padding:12px 16px;background:var(--sheet);border-radius:10px 10px 2px 10px;font-size:clamp(16px,1.25vw,24px);box-shadow:0 3px var(--ink);animation:pop .16s ease-out}
-@media(max-aspect-ratio:3/2){
-  .home #set canvas{object-position:89% 100%}
-  .lettering{left:3%;width:43vw;top:40%}
-  .home nav div .cut{padding-inline:.7em}
+@media(orientation:portrait){
+  #root.home{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .home #set{grid-column:1;grid-row:2}
+  .lettering{width:min(88%,55vh);margin:16px auto 4px}
+  .home h1{width:89%;margin:auto}
+  .devanagari{font-size:22px}
+  .corners{inset:10px 10px auto;justify-content:space-between}
 }
-@media(max-aspect-ratio:6/5){
-  .home #set canvas{height:min(68dvh,118vw);position:absolute;bottom:0;object-position:85.7% bottom}
-  .lettering{width:min(78vw,53vh);top:clamp(48px,9vh,11vh);left:50%;translate:-50% 0}
-  .devanagari{font-size:clamp(18px,3vh,30px)}
-  .home nav{margin-top:5%;gap:1.5vh}
-  .home nav div .cut{padding-inline:.7em}
-  .corners{inset:12px 12px auto;justify-content:space-between}
-  .mascot{right:3%;width:28%;height:24%}
-  .invention{width:56%;right:31%;height:37%}
-}
-@media(max-height:540px) and (orientation:landscape){
-  .home nav{gap:12px;margin-top:6%}
-  .home nav div .cut{font-size:16px;padding-inline:.64em}
-  .corners{top:10px}
+@media(max-height:680px) and (orientation:landscape),(max-height:730px) and (orientation:portrait){
+  .lettering{width:min(93%,440px);font-size:16px}
+  .devanagari{font-size:16px}
+  .home h1{width:min(70%,58vh);margin:auto}
+  .home p{margin:2% 0;line-height:1.2}
+  .home ol{padding:2% 0;margin:0 0 3%}
+  .home li+li{margin-top:4px}
+  .home nav .hero{min-height:44px}
+  .home nav>div{margin-top:6px}
+  .corners{top:8px}
 }
 
 /* Three views across the neighbourhood, with a row of keys under each. */
