@@ -2,6 +2,7 @@ import './style.css'
 import './bench.css'
 import { levels, dailies } from './levels'
 import { cost, JOINTS, PARTS } from './parts'
+import { seconds } from './guide'
 import { dailyFor, dailyText, dayNumber, empty, load, sandbox, save, score, site, unlocked, win } from './progress'
 import { encode, decode } from './links'
 import { controls, type Change } from './input'
@@ -388,7 +389,7 @@ function results(f:Frame){
 function options(){
   const best=book.best[key]
   const power=level.power?'Fan power on':level.powerAfter?`Power after ${level.powerAfter/60} s`:'Fan power off'
-  dialog(level.title,`<p>${level.task} ${level.goal?`${level.limit/60} s · ${power}`:''}</p>
+  dialog(level.title,`<p>${level.task} ${level.goal?`${seconds(level.limit)} s · ${power}`:''}</p>
     ${best?`<p>Best ₹${best.rupees} · ${best.count} parts ${stars(best.stars)} ${best.badge?'✦ Pure Jugaad':''}</p>`:''}
     ${today?`<p>Daily streak · ${book.lastDaily>=today-1?book.streak:0}</p>`:''}
     <div class="actions">${btn('help','How to play','help','yellow')}${!run&&!replay?btn('parts','Parts & joints'):''}${sound(book)}
@@ -520,15 +521,9 @@ async function handle(name:string){
       root.classList.toggle('bottom',book.bottomTray)
       persist();panel.close();stage.resize();update();return
     case 'reset':reset();return
-    case 'hint':
+    case 'retry-hint':case 'hint':
       if(showing&&level.goal&&!replay&&(!run||run.frame().status==='failure')){
         if(run)reset()
-        hint(level,'hint',stage.tracing)
-      }
-      return
-    case 'retry-hint':
-      if(level.goal&&!replay){
-        reset()
         hint(level,'hint',stage.tracing)
       }
       return

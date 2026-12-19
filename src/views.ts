@@ -5,7 +5,7 @@ import {btn,tool,icon} from './icons'
 import type {Kind,Level,WorldName} from './types'
 import {unlocked,type RecordBook} from './progress'
 import {PARTS} from './parts'
-import {pieceTip} from './guide'
+import {pieceTip,seconds} from './guide'
 
 export const root=document.querySelector<HTMLElement>('#root')!
 export const panel=document.querySelector('dialog')!
@@ -105,7 +105,7 @@ export function bench(l:Level,label:string,book:RecordBook){
   root.className='bench '+l.world
   root.innerHTML=`<header class="hud">
     ${tool('back','Back','back')}
-    <div class="mission${l.goal?' objective':''}"><div><b>${label}</b> ${l.title}${l.goal?`<small>${l.limit/60} s</small>`:''}</div><span>${l.task}</span></div>
+    <div class="mission${l.goal?' objective':''}"><div><b>${label}</b> ${l.title}${l.goal?`<small>${seconds(l.limit)} s</small>`:''}</div><span>${l.task}</span></div>
     <div id="payoff" role="status"></div>
     ${!l.goal ? btn('ideas','Ideas','bulb','yellow ideas') : btn('hint',l.id.startsWith('daily')?'Guide':'Hint','bulb','yellow ideas')}
     ${l.goal&&!l.id.startsWith('daily')?`<div id="tracing" hidden>${btn('trace','Hide trace','close')}</div>`:''}

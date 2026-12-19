@@ -1,4 +1,4 @@
-import {jointName,joints,objective,pieceTip} from './guide'
+import {jointName,joints,objective,pieceTip,seconds} from './guide'
 import type {Editor} from './editor'
 import type {Stage} from './stage'
 import { PARTS, JOINTS } from './parts'
@@ -65,7 +65,7 @@ export function inspector(e:Editor,stage:Stage,signal:AbortSignal,active:()=>boo
       return {id:'part-'+p.id,heading:info.name,kind:p.kind,tag,anchor,detail:p.id===goal?.target?objective(l):pieceTip(p.kind,l)}
     }
     if(goal && Math.abs(point.x-goal.x)<=goal.w/2 && Math.abs(point.y-goal.y)<=goal.h/2){
-      return {id:'goal',heading:'Goal · '+(l.limit/60)+' s',detail:objective(l),anchor}
+      return {id:'goal',heading:'Goal · '+(seconds(l.limit))+' s',detail:objective(l),anchor}
     }
   }
   function inspect(ev:PointerEvent,touch=false){

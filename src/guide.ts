@@ -1,6 +1,9 @@
 import { JOINTS, PARTS } from './parts'
 import type {Level, Kind, JointKind} from './types'
 
+// A puzzle can end on any physics step. Keep repeating decimals out of the HUD.
+export const seconds=(steps:number)=>Number((steps/60).toFixed(2))
+
 export const use:Record<Kind,string>={
   bamboo:'A long, light beam. Nail one end to a support for a bridge, or hinge the middle for a seesaw.',
   plank:'A sturdy board. Span a gap with it or put wheels on its ends to build a cart.',

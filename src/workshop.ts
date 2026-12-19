@@ -3,7 +3,7 @@ import { btn } from './icons'
 import { inventions } from './inventions'
 import { anchor, cost, PARTS } from './parts'
 import { clue, first } from './clues'
-import { joints, jointName, objective, pieceTip } from './guide'
+import { joints, jointName, objective, pieceTip, seconds } from './guide'
 import { sandbox } from './progress'
 import { copy, dialog, panel, root } from './views'
 import type {Build,Level,Part,Kind,JointKind} from './types'
@@ -62,7 +62,7 @@ export function hint(l:Level,step:'hint'|'more-hint'|'sketch'='hint',tracing=fal
   const plan=sketch(l)
   const cargo=l.fixtures.find(f=>f.id===l.goal!.target)!
   dialog(l.title,`<div class="brief"><div class="brief-goal">
-    <strong>Goal · ${l.limit/60} s · ₹${l.budget} budget</strong>
+    <strong>Goal · ${seconds(l.limit)} s · ₹${l.budget} budget</strong>
     <p>${objective(l)}</p></div></div>
     <div class="advice"><div><strong>${shown?'One way to build it · ₹'+cost(plan):specific&&!daily?'How to set it up':'Where to start'}</strong>
     <p>${tip}</p></div></div>

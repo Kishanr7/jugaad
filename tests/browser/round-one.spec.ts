@@ -20,7 +20,7 @@ test('three starting keys, locked handler and next key after a win',async({page}
   // A forged click must not bypass the action handler either.
   await locked.evaluate(el=>{
     el.removeAttribute('disabled')
-    el.click()
+    if(el instanceof HTMLButtonElement)el.click()
   })
   await page.getByRole('button',{name:/Gali 1,/}).click()
   await expect(page.locator('.mission b')).toHaveText('Gali 1')
