@@ -89,19 +89,22 @@
     "id": "gali3",
     "world": "Gali",
     "title": "Sweet flyover",
-    "task": "Get the ladoo across the open drain.",
+    "task": "Send the front ladoo across the drain with a nudge from behind.",
     "budget": 57,
     "stock": {"plank":3,"bamboo":2},
     "silly": "plank",
     "power": false,
-    "limit": 310,
+    "limit": 300,
     "platforms": [
       {"id":"ramp","x":222,"y":176,"w":267,"h":22,"rot":2},
-      {"id":"bank","x":1074,"y":275,"w":222,"h":22,"rot":0}
+      {"id":"bank","x":1074,"y":275,"w":222,"h":22,"rot":0},
+      {"id":"awning","x":675,"y":148,"w":500,"h":24,"rot":0},
+      {"id":"pole","x":663,"y":68,"w":24,"h":136,"rot":0}
     ],
     "fixtures": [
-      {"id":"cargo","kind":"ladoo","x":150,"y":55,"rot":0},
-      {"id":"post1","kind":"brick","x":345,"y":275,"rot":0,"fixed":true}
+      {"id":"cargo","kind":"ladoo","x":300,"y":160,"rot":0},
+      {"id":"post1","kind":"brick","x":345,"y":275,"rot":0,"fixed":true},
+      {"id":"push","kind":"ladoo","x":150,"y":55,"rot":0}
     ],
     "goal": {"kind":"deliver","x":1050,"y":233,"w":144,"h":112,"target":"cargo"},
     "solutions": {

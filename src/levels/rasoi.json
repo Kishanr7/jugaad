@@ -48,10 +48,7 @@
     "silly": "roller",
     "power": false,
     "limit": 420,
-    "fixtures": [
-      {"id":"cargo","kind":"ladoo","x":75,"y":106,"rot":0},
-      {"id":"post1","kind":"brick","x":340,"y":250,"rot":0,"fixed":true}
-    ],
+    "fixtures": [{"id":"cargo","kind":"ladoo","x":75,"y":106,"rot":0},{"id":"post1","kind":"brick","x":340,"y":250,"rot":0,"fixed":true},{"id":"push","kind":"marble","x":45,"y":45,"rot":0}],
     "platforms": [
       {"id":"shelf1","x":170,"y":209.8,"w":300,"h":20,"rot":1},
       {"id":"shelf2","x":983,"y":258,"w":322,"h":22}
@@ -278,16 +275,13 @@
     "id": "rasoi7",
     "world": "Rasoi",
     "title": "The last ladoo",
-    "task": "Catch the last ladoo above the floor drain. Hold for a second.",
+    "task": "Catch the lower ladoo above the drain. Hold for a second.",
     "budget": 85,
     "stock": {"roller":4,"bamboo":4},
     "silly": "roller",
     "power": false,
     "limit": 315,
-    "fixtures": [
-      {"id":"cargo","kind":"ladoo","x":990,"y":65,"rot":0},
-      {"id":"post1","kind":"brick","x":1128,"y":166,"rot":0,"fixed":true}
-    ],
+    "fixtures": [{"id":"cargo","kind":"ladoo","x":880,"y":130,"rot":0},{"id":"post1","kind":"brick","x":1128,"y":166,"rot":0,"fixed":true},{"id":"push","kind":"ladoo","x":990,"y":65,"rot":0}],
     "platforms": [
       {"id":"shelf1","x":117,"y":272,"w":194,"h":22},
       {"id":"shelf2","x":1080,"y":437,"w":172,"h":22}

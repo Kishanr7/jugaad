@@ -142,7 +142,7 @@
     "id": "chhat4",
     "world": "Chhat",
     "title": "Roof race",
-    "task": "Roll the runaway tyre onto the far roof.",
+    "task": "Roll the lower tyre onto the far roof.",
     "budget": 70,
     "stock": {"bamboo":3,"plank":4},
     "silly": "plank",
@@ -152,10 +152,7 @@
       {"id":"shelf0","x":108,"y":190,"w":185,"h":20,"rot":0},
       {"id":"shelf1","x":1044,"y":365,"w":300,"h":24,"rot":0}
     ],
-    "fixtures": [
-      {"id":"cargo","kind":"tyre","x":270,"y":90,"rot":0},
-      {"id":"pin","kind":"brick","x":175,"y":164,"rot":0,"fixed":true}
-    ],
+    "fixtures": [{"id":"cargo","kind":"tyre","x":290,"y":130,"rot":0},{"id":"pin","kind":"brick","x":175,"y":164,"rot":0,"fixed":true},{"id":"push","kind":"tyre","x":260,"y":55,"rot":0}],
     "goal": {"target":"cargo","kind":"deliver","x":995,"y":305,"w":170,"h":82},
     "solutions": {
       "cheap": {
