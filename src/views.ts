@@ -5,7 +5,7 @@ import {canLight,diorama} from './models/sets'
 import {logo} from './sign'
 import {btn,tool,icon} from './icons'
 import type {Kind,Level,WorldName} from './types'
-import {unlocked,type RecordBook} from './progress'
+import {bands,unlocked,type RecordBook} from './progress'
 import {PARTS} from './parts'
 import {objective,pieceTip,seconds} from './guide'
 import {goalCard} from './coach'
@@ -31,7 +31,7 @@ function worldArt(target:HTMLElement,world:WorldName) {
 }
 export const sound=(book:RecordBook)=>tool('sound',book.muted?'Turn sound on':'Mute sound',book.muted?'mute':'sound')
 export function stars(n:number) {
-  return `<span class="stars" aria-label="${n} of 3 stars">${'★'.repeat(n)}<i>${'☆'.repeat(3-n)}</i></span>`
+  return `<span class="stars" role="img" aria-label="${n} of 3 stars">${'★'.repeat(n)}<i>${'☆'.repeat(3-n)}</i></span>`
 }
 export function home(book:RecordBook) {
   root.className='home'
@@ -119,13 +119,13 @@ export function bench(l:Level,label:string,book:RecordBook){
     </header>
     <div id="desk"><div id="stage">
       <div class="tips" id="tip"></div>
-      ${goalCard(l)?`<div id="goal-card" role="status" hidden><b>Goal</b><strong>${l.task}</strong><span>${objective(l)}</span></div>`:''}
+      ${goalCard(l)?`<div id="goal-card" role="status" hidden><b>Goal</b><strong>${l.task}</strong><span>${objective(l)}</span><em>★★★ at ₹${bands(l).three} or less</em></div>`:''}
       <div id="handle">${tool('rotate','Rotate 15°','rotate','yellow')}${tool('flip','Flip','flip')}${tool('delete','Delete','trash','red')}</div>
       <div id="camera">${tool('fit','Reset zoom','fit')}</div>
       ${!l.goal?`<div class="weather">${tool('wind','Wind','wind')}${tool('rain','Rain','rain')}</div>`:''}
     </div></div>
     <footer>
-      <div id="tray" aria-label="Scrap tray">${(Object.keys(l.stock) as Kind[]).map(k=>`<button class="part" data-kind="${k}" aria-description="${pieceTip(k,l)}" aria-label="${PARTS[k].name}, ₹${PARTS[k].price}"><strong>₹${PARTS[k].price}</strong><i></i><span>${PARTS[k].name}</span></button>`).join('')}</div>
+      <div id="tray" aria-label="Scrap tray">${(Object.keys(l.stock) as Kind[]).map(k=>`<button class="part${k===l.silly&&l.goal?' silly':''}" data-kind="${k}" aria-description="${pieceTip(k,l)}${k===l.silly&&l.goal?' Use it in a win for Pure Jugaad.':''}" aria-label="${PARTS[k].name}, ₹${PARTS[k].price}"${k===l.silly&&l.goal?' title="Use it in a win for ✦ Pure Jugaad"':''}><strong>₹${PARTS[k].price}</strong><i></i><span>${PARTS[k].name}${k===l.silly&&l.goal?' <b class="badge-mark" aria-hidden="true">✦</b>':''}</span></button>`).join('')}</div>
       <div id="transport">
         ${tool('rewind','Rewind','rewind')}${tool('pause','Pause','pause','yellow')}
         <div class="spool"><div id="timer" role="timer"></div>

@@ -4,7 +4,9 @@ import { levels, dailies } from './levels'
 import { cost, PARTS } from './parts'
 import { seconds } from './guide'
 import { coach, goalCard, GOAL_CARD_MS, guided } from './coach'
-import { dailyFor, dailyText, dayNumber, empty, load, sandbox, save, score, site, unlocked, win } from './progress'
+import { pacer } from './pace'
+import { missLine, winLine } from './verdict'
+import { bands, dailyFor, dailyText, dayNumber, empty, load, sandbox, save, score, site, unlocked, win } from './progress'
 import { encode, decode } from './links'
 import { controls, type Change } from './input'
 import { Editor } from './editor'
@@ -40,6 +42,8 @@ let recording:AbortController|undefined
 let tape:Review|undefined, slow=false
 let pauseAt=Infinity
 let trick='', trickStep=0
+// Lost runs skip ahead once nothing on the board moves. The physics still runs every step to the end.
+let pace:ReturnType<typeof pacer>|undefined, fast=false
 let last=0,accumulator=0,nextNoise=0
 const action=(name:string)=>root.querySelector<HTMLButtonElement>(`[data-do="${name}"]`)!
 let toastId=0
@@ -127,8 +131,21 @@ function showGoal(){
   const card=document.getElementById('goal-card')
   if(!card||!goalCard(level)) return
   card.hidden=false
+  placeGoalCard(card)
   window.clearTimeout(goalTimer)
   goalTimer=window.setTimeout(hideGoal,GOAL_CARD_MS)
+}
+// Try the top, the bottom, then either side, and keep the first spot that leaves the goal box in view.
+function placeGoalCard(card:HTMLElement){
+  const g=level.goal
+  if(!g)return
+  const a=stage.screen({x:g.x-g.w/2,y:g.y-g.h/2}), b=stage.screen({x:g.x+g.w/2,y:g.y+g.h/2}), gap=6
+  for(const spot of ['top','low','left','right']){
+    card.dataset.spot=spot
+    const r=card.getBoundingClientRect()
+    if(r.right+gap<a.x||r.left-gap>b.x||r.bottom+gap<a.y||r.top-gap>b.y)return
+  }
+  card.dataset.spot='low'
 }
 function hideGoal(){
   window.clearTimeout(goalTimer)
@@ -240,7 +257,7 @@ function seek(step:number,stopped=true) {
   pauseAt=Infinity
   const f=tape.seek(step)
   if(trickStep>f.step){trickStep=0;el('payoff').replaceChildren()}
-  nextNoise=f.step
+  nextNoise=f.step;pace=run?pacer(level,editor.build):undefined;fast=false
   playState(stopped);stage.sync(editor,f);timer(f)
 }
 root.addEventListener('input',ev=>{
@@ -265,7 +282,7 @@ async function chalo(){
   stage.setTrace([])
   run=createRun(level,editor.build,wind)
   tape=new Review(run)
-  trickStep=0
+  trickStep=0;pace=pacer(level,editor.build);fast=false
   if(level.goal)trick=''
   playState(false);rate(false)
   last=performance.now();accumulator=0;nextNoise=0
@@ -309,13 +326,15 @@ function frame(now:number){
   if(run && tape && !pause && !panel.open){
     const quantum=slow?1000/30:1000/60
     accumulator=Math.min(accumulator+Math.max(0,dt),quantum*4)
+    if(fast)accumulator=Math.max(accumulator,quantum*30)
     let f=tape.view
     const before=f.step
     while(accumulator>=quantum-.0001 && f.status==='running' && f.step<pauseAt){
       accumulator-=quantum
       f=tape.next()
       if(trick)payoff(f)
-      for(const impact of f.impacts){
+      if(!fast && pace && f.step>=tape.latest && pace(f)){fast=true;toast('Nothing is moving. Skipping to the end.')}
+      if(!fast)for(const impact of f.impacts){
         if(impact.sound==='clack'||impact.sound==='thud'){
           if(f.step<nextNoise)continue
           nextNoise=f.step+5; stage.burst(impact,'dust')
@@ -340,17 +359,27 @@ function frame(now:number){
   }
   stage.paint(dt,run?undefined:editor)
 }
-let newBest=false
+let newBest=false, worldDone=false
+// Puzzles where the specific hint or the sketch was opened during this visit. Wins there count for two stars at most.
+const sketched=new Set<string>()
+// Set when a run has just ended, so reopening the result card doesn't replay the star pop.
+let celebrate=false
+// Tries it took to win each daily, so a later share doesn't count runs made after the win.
+const winTries:Record<string,number>={}
 function finish(f:Frame){
   const ok=f.status==='success',id=stamp
   finished=true;audio.blowing(false)
   if(!ok&&!replay)action('hint').hidden=false
   timer(f)
   audio.play(ok?'win':'lose')
-  newBest=false
+  newBest=false;worldDone=false;celebrate=true
+  if(ok)el('toast').textContent=''
   if(ok&&!replay){
     const hadRecord=!!book.best[key]
-    newBest=win(book,key,score(level,editor.build),today,editor.build) && hadRecord
+    newBest=win(book,key,score(level,editor.build,sketched.has(key)),today,editor.build) && hadRecord
+    if(today&&!(key in winTries))winTries[key]=book.tries[key]||0
+    worldDone=!hadRecord&&!today&&levels.filter(l=>l.world===level.world).every(l=>book.best[l.id])
+    if(!book.muted)navigator.vibrate?.([30,50,70])
     persist()
   }
   if(ok) stage.burst(level.goal!,'confetti')
@@ -363,14 +392,25 @@ function finish(f:Frame){
   }).catch(()=>toast('Could not print the bill.'))
   window.setTimeout(()=>{if(stamp===id&&run?.frame()===f&&tape?.view===f&&!panel.open&&!recording)results(f)},motion.matches?0:ok?1250:580)
 }
+function popStars(n:number,animate:boolean){
+  return `<span class="stars${animate?' pop':''}" role="img" aria-label="${n} of 3 stars">${[0,1,2].map(i=>`<b class="${i<n?'on':'off'}">${i<n?'★':'☆'}</b>`).join('')}</span>`
+}
+function cargoName(){
+  const kind=level.fixtures.find(p=>p.id===level.goal?.target)?.kind
+  return kind==='marble'?'marble':kind?PARTS[kind].name.toLowerCase():'cargo'
+}
+function progressLine(f:Frame){
+  if(!level.goal||!tape||/tipped/.test(f.reason??''))return
+  return missLine(tape.progress(level.goal),cargoName())
+}
 function results(f:Frame){
-  const ok=f.status==='success', s=score(level,editor.build)
+  const ok=f.status==='success', s=score(level,editor.build,!replay&&sketched.has(key))
   const tries=book.tries[key]||0
   const highlight=!ok && level.goal?tape?.highlight(level.goal):undefined
   const held=highlight?.held
   const miss=held&&level.goal?.holdSteps
     ? `Held for ${(Math.floor(held/6)/10).toFixed(1)} s. Aim for ${level.goal.holdSteps/60} s.`
-    : f.reason?.replace(/^Chai tipped/,()=>PARTS[level.fixtures.find(p=>p.id===level.goal!.target)!.kind].name+' tipped')
+    : progressLine(f)??f.reason?.replace(/^Chai tipped/,()=>PARTS[level.fixtures.find(p=>p.id===level.goal!.target)!.kind].name+' tipped')
   const review=highlight&&highlight.step>0?btn('miss','See miss','rewind'):btn('rewind','Review','rewind')
   const share=btn('share','Share link','link')
   const files=btn('bill','Bill PNG')+(canRecord?btn('clip','Save clip'):'')
@@ -388,22 +428,27 @@ function results(f:Frame){
     actions=(level===levels.at(-1)?picker:btn('next','Next','next','red'))+tweak+share
   }
   dialog('',`<div id="report">
-    ${ok?stars(s.stars):''}
+    ${worldDone?`<p class="world-done">${level.world} complete! All ${levels.filter(l=>l.world===level.world).length} puzzles solved.</p>`:''}
+    ${ok?popStars(s.stars,celebrate):''}
     <p>${newBest?'<strong>New best!</strong> ':''}₹${s.rupees} · ${s.count} ${s.count===1?'part':'parts'}${replay?'':` · ${tries} ${tries===1?'try':'tries'}`}</p>
-    ${!ok?`<p>${miss}</p>`:`<p>${s.champion?'<strong>Jugaad champion</strong>':`Three stars at ₹${cost(level.solutions.cheap)}`}${s.badge?' · ✦ Pure Jugaad':''}</p>`}
+    ${!ok?`<p>${miss}</p>`:`<p>${winLine(s,bands(level).three,level.silly?PARTS[level.silly].name.toLowerCase():'',!!today)}</p>`}
     ${ok&&today&&!replay?`<p>Daily streak · ${book.streak}</p>`:''}
     </div><div class="actions">${actions}</div>
     ${replay?'':`<button class="show-more" data-do="result-more" aria-controls="extras" aria-expanded="false">More</button>
       <div class="actions" id="extras" hidden>${ok?review:''}${files}</div>`}`,'result')
   el('panel-title').innerHTML=`<span class="stamp ${ok?'won':'lost'}">${ok?'JUGAAD!':'TRY AGAIN'}</span>`
   el('report').prepend(speak(level,reaction(level,ok,tries)))
+  // Enter or Space after a run should mean the next sensible step, not closing the box.
+  ;(panel.querySelector<HTMLButtonElement>('[data-do=daily-share]')??panel.querySelector<HTMLButtonElement>('.actions button'))?.focus()
+  if(ok&&celebrate)audio.stars(s.stars)
+  celebrate=false
   panel.querySelector<HTMLButtonElement>('[data-do=bill]')!.disabled=!bill
 }
 function options(){
   const best=book.best[key]
   const power=level.power?'Fan power on':level.powerAfter?`Power after ${level.powerAfter/60} s`:'Fan power off'
   dialog(level.title,`<p>${level.task} ${level.goal?`${seconds(level.limit)} s · ${power}`:''}</p>
-    ${best?`<p>Best ₹${best.rupees} · ${best.count} parts ${stars(best.stars)} ${best.badge?'✦ Pure Jugaad':''}</p>`:''}
+    ${best?`<p>Best ₹${best.rupees} · ${best.count} ${best.count===1?"part":"parts"} ${stars(best.stars)} ${best.badge?'✦ Pure Jugaad':''}</p>`:''}
     ${today?`<p>Daily streak · ${book.lastDaily>=today-1?book.streak:0}</p>`:''}
     <div class="actions">${btn('help','How to play','help','yellow')}${!run&&!replay?btn('parts','Parts & joints'):''}${sound(book)}
     ${btn('share','Share link','share')}
@@ -424,7 +469,7 @@ function help(){
     <div class="actions">${btn('close','Got it','play','yellow')}</div>`)
 }
 async function shareText(daily=false) {
-  const text=daily?dailyText(today,editor.build,book.tries[key])
+  const text=daily?dailyText(today,editor.build,winTries[key]??book.tries[key])
     :site+'/'+(replay==='stale'?originalFragment:await encode(level,editor.build,wind))
   try {
     if(navigator.share) await navigator.share(daily?{text}:{url:text})
@@ -563,6 +608,7 @@ async function handle(name:string){
   switch(name){
     case 'ideas':workshop();return
     case 'more-hint':case 'sketch':
+      if(level.goal&&!today)sketched.add(key)
       if(level.goal)hint(level,name,stage.tracing,name==='sketch'?stage.sketchBoard(editor):undefined)
       return
     case 'trace':

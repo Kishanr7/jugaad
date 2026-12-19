@@ -89,6 +89,11 @@ export class Soundscape {
     this.tone(hz*2.004,.28,level*.37,hz*2,delay)
     this.tone(hz*3.014,.14,level*.12,hz*3,delay)
   }
+  // One rising pluck per star, timed with the stars popping in on the result card.
+  stars(count:number) {
+    if(!this.ctx || this.muted) return
+    for(let i=0;i<count;i++) this.pluck(659*Math.pow(2,i*4/12),.25+i*.28,.2)
+  }
   play(cue:Cue) {
     if(!this.ctx || this.muted) return
     switch(cue){

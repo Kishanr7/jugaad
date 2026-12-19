@@ -55,10 +55,16 @@ export function save(book: RecordBook) {
   try { localStorage.setItem(saveKey, JSON.stringify(book)); return true }
   catch { return false }
 }
-export function score(level: Level, b: Build): Score {
-  const rupees = cost(b), cheapest = cost(level.solutions.cheap)
-  return {rupees, count:b.parts.length, stars:rupees<=cheapest ? 3 : rupees*2<=cheapest*3 ? 2 : 1,
-    badge:b.parts.some(p=>p.kind===level.silly), champion:rupees<cheapest}
+// Three stars for matching the cheapest known fix. Two stars for anything up to the natural first
+// fix or one and a half times the cheapest, whichever is higher, so solving it the obvious way still earns two.
+export function bands(level: Level) {
+  const three = cost(level.solutions.cheap)
+  return {three, two:Math.max(Math.floor(three*3/2), cost(level.solutions.obvious))}
+}
+export function score(level: Level, b: Build, sketched = false): Score {
+  const rupees = cost(b), {three, two} = bands(level)
+  const stars = rupees<=three && !sketched ? 3 : rupees<=two ? 2 : 1
+  return {rupees, count:b.parts.length, stars, badge:b.parts.some(p=>p.kind===level.silly), champion:rupees<three && !sketched}
 }
 export function win(book:RecordBook, id:string, result:Score, day?:number, build?:Build) {
   const prev=book.best[id]

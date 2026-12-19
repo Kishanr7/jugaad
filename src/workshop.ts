@@ -5,7 +5,7 @@ import { inventions } from './inventions'
 import { cost, PARTS } from './parts'
 import { clue, first } from './clues'
 import { joints, jointName, objective, pieceTip, seconds } from './guide'
-import { sandbox } from './progress'
+import { bands, sandbox } from './progress'
 import { copy, dialog, panel, root } from './views'
 import type {Level,Kind,JointKind} from './types'
 
@@ -31,6 +31,7 @@ export function hint(l:Level,step:'hint'|'more-hint'|'sketch'='hint',tracing=fal
     <p>${objective(l)}</p></div></div>
     <div class="advice"><div><strong>${shown?'One way to build it · ₹'+cost(plan):specific&&!daily?'How to set it up':'Where to start'}</strong>
     <p>${tip}</p></div></div>
+    ${daily?'':`<p class="cap">${specific?'With this hint, this puzzle can earn up to ★★ on this visit.':'The next hint and the sketch cap this puzzle at ★★ on this visit.'}</p>`}
     <div class="actions">${!specific?btn('more-hint','Next hint','bulb','yellow'):''}
     ${daily?'':shown?btn('trace',tracing?'Hide trace':'Trace on board','bulb','yellow'):btn('sketch','Show sketch')}
     ${btn('parts','Parts')}${btn('close','Got it','play','green')}</div>`,'casebook'+(shown?' drawn':''))
@@ -60,15 +61,29 @@ export function partsGuide(l:Level){
 
 export function updatePrice(l:Level,total:number){
   const meter=root.querySelector<HTMLElement>('#money')!
-  const label=`₹${total}${l.goal?` / ₹${l.budget}`:''}`
+  const {three,two}=bands(l)
+  const label=`₹${total}${l.goal?` / ₹${l.budget} · ★★★ at ₹${three} or less, ★★ at ₹${two} or less`:''}`
   if(meter.title===label)return
   meter.title=label
   meter.classList.toggle('over',total>l.budget)
   meter.textContent='₹'+total
   if(l.goal){
-    const limit=document.createElement('span'),bar=document.createElement('i')
+    const limit=document.createElement('span'),bar=document.createElement('i'),rating=document.createElement('em')
     limit.textContent=' / ₹'+l.budget
     bar.style.setProperty('--cost',Math.min(total/l.budget,1)*100+'%')
-    meter.append(limit,bar)
+    // Ticks mark the prices for three and two stars, so the target is visible while building.
+    for(const [price,name] of [[three,'three'],[two,'two']] as const){
+      if(price>=l.budget)continue
+      const tick=document.createElement('b')
+      tick.className=name
+      tick.style.setProperty('--at',price/l.budget*100+'%')
+      bar.append(tick)
+    }
+    const now=total>l.budget?0:total<=three?3:total<=two?2:1
+    rating.textContent=total?'★'.repeat(now)+'☆'.repeat(3-now):`★★★ ≤ ₹${three}`
+    rating.dataset.stars=total?String(now):'target'
+    rating.setAttribute('role','img')
+    rating.setAttribute('aria-label',!total?`Three stars at ₹${three} or less`:total>l.budget?'Over budget':`${now} ${now===1?'star':'stars'} if it works at this price`)
+    meter.append(limit,rating,bar)
   }
 }
