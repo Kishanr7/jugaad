@@ -28,13 +28,31 @@ export interface RecordBook {
   wind: boolean
   rain: boolean
 }
+export function unlocked(book:RecordBook,id:string) {
+  const key=/^(gali|chhat|rasoi)(\d+)$/.exec(id)
+  if(!key||key[2]==='1')return true
+  const previous=key[1]+(Number(key[2])-1)
+  return !!book.best[previous]||book.tries[previous]>=5
+}
+const saveKey='jugaad.2'
 export function load(): RecordBook {
-  const clean = {builds:{},best:{},winners:{},tries:{},lastDaily:0,streak:0,muted:false,wind:false,rain:false}
-  try { return {...clean, ...JSON.parse(localStorage.getItem('jugaad.1') || '{}')} }
-  catch { return clean }
+  const clean:RecordBook = {builds:{},best:{},winners:{},tries:{},lastDaily:0,streak:0,muted:false,wind:false,rain:false}
+  try {
+    const current=localStorage.getItem(saveKey)
+    if(current)return {...clean,...JSON.parse(current)}
+    const previous=localStorage.getItem('jugaad.1')
+    if(previous!==null){
+      const old=JSON.parse(previous)
+      for(const key of ['muted','wind','rain','bottomTray'] as const){
+        if(typeof old?.[key]==='boolean')clean[key]=old[key]
+      }
+      if(save(clean))localStorage.removeItem('jugaad.1')
+    }
+  } catch { /* Storage can be unavailable or hold malformed JSON. */ }
+  return clean
 }
 export function save(book: RecordBook) {
-  try { localStorage.setItem('jugaad.1', JSON.stringify(book)); return true }
+  try { localStorage.setItem(saveKey, JSON.stringify(book)); return true }
   catch { return false }
 }
 export function score(level: Level, b: Build): Score {
