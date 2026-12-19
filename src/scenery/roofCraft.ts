@@ -86,12 +86,10 @@ export function terrace() {
     p.c.save()
     p.c.transform(1,0,1.12,-2.65,-105,255)
     p.c.globalAlpha=.58
-    p.c.filter='blur(.85px)'
     p.c.globalCompositeOperation='multiply'
     for(let i=0;i<6;i++)p.c.drawImage(cast,i*270,0,270,94)
     p.c.restore()
     p.c.save()
-    p.c.filter='blur(5px)'
     p.path('M-20 -20H553L302 370H-20Z M1317 -20H1640V370H948Z','#36173596')
     p.c.restore()
     p.box(0,0,1620,35,p.grad(0,0,0,35,'#3d10358e','#25163d00'))

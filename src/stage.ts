@@ -3,7 +3,7 @@ import 'pixi.js/unsafe-eval'
 import { background, partArt, supportArt } from './art'
 import { platformFace } from './art/support'
 import { anchor, localAnchor, PARTS } from './parts'
-import { dots, type Editor } from './editor'
+import { dots, Editor } from './editor'
 import type { Build, Frame, JointKind, Level, Part, Point } from './types'
 import { makePlan } from './fx/plan'
 import { GoalSign } from './fx/goal'
@@ -150,6 +150,10 @@ export class Stage {
       const middle=sheet(Texture.from(background(l.world,'middle')),1226,614)
       this.depth.mount(l,sky,middle)
       sheet(Texture.from(background(l.world,'near')),1200,600)
+      // Recede only the painted layers. The platforms and pieces go above this.
+      const veil=sheet(Texture.WHITE,1200,600)
+      veil.tint=0x243332
+      veil.alpha=.3
       for(const p of l.platforms){
         sheet(Texture.from(supportArt(l.world,p.w,p.h)),p.w+48,p.h+128,p.x,p.y).rotation=(p.rot||0)*rad
         sheet(Texture.from(platformFace(l.world,p.w,p.h)),p.w+20,p.h+20,p.x,p.y).rotation=(p.rot||0)*rad
@@ -172,10 +176,13 @@ export class Stage {
       const art=partArt(cargo.kind,0,false,l.world)
       const {w,h}=PARTS[cargo.kind]
       const texture=bake(w+52,h+52,c=>{
-        c.shadowColor=dotColours.chosen
-        c.shadowBlur=10*dpr
-        for(let i=0;i<4;i++)c.drawImage(art,16,16,w+20,h+20)
-        c.shadowBlur=0
+        for(let i=0;i<12;i++){
+          const a=i*Math.PI/6
+          c.drawImage(art,16+4*Math.cos(a),16+4*Math.sin(a),w+20,h+20)
+        }
+        c.globalCompositeOperation='source-in'
+        c.fillStyle=dotColours.chosen
+        c.fillRect(0,0,w+52,h+52)
         c.globalCompositeOperation='destination-out'
         c.drawImage(art,16,16,w+20,h+20)
       })
@@ -233,7 +240,6 @@ export class Stage {
       if(frame&&pose){
         this.halo.position.copyFrom(pose)
         this.halo.rotation=pose.angle
-        this.halo.alpha=reduced.matches?.88:.85+.14*Math.sin(frame.step/14)
       }
     }
     const follow=this.tracking&&!reduced.matches
@@ -385,6 +391,24 @@ export class Stage {
       this.ticks--;this.dirty=true
     }
     if(this.dirty){this.app.render();this.dirty=false}
+  }
+  sketchBoard(editor:Editor){
+    // Render a clean edit frame at board scale without changing the saved build.
+    const {offset,zoom,tracking}=this
+    try{
+      this.fit()
+      this.sync(new Editor(editor.level,{parts:[],joints:[]},()=>{}))
+      for(const layer of [this.plan,this.guide,this.pins,this.trace,this.scraps.layer]){
+        if(layer)layer.visible=false
+      }
+      return this.snapshot()
+    }finally{
+      this.offset=offset
+      this.zoom=zoom
+      this.tracking=tracking
+      this.pins.visible=this.scraps.layer.visible=true
+      this.sync(editor)
+    }
   }
   snapshot(){
     const out=document.createElement('canvas')

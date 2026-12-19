@@ -2,9 +2,9 @@
 #handle [data-do=rotate][hidden]+[data-hand=join],.running .hands{display:none}
 .hands,.hands>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hands{z-index:3}
-.hands .ties{position:absolute;display:flex;gap:3px;pointer-events:auto;padding:4px;background:var(--ink);border-radius:12px;box-shadow:1px 3px 1px #39140555}
-.ties button{padding:3px 9px;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:44px;color:var(--ink);background:var(--grain),var(--ivory);border-radius:8px;font-size:16px;font-weight:900;text-transform:capitalize}
-.ties button[aria-pressed=true]{background:var(--grain),var(--yellow);box-shadow:inset 0 -4px #b96316}
+.hands .ties{position:absolute;display:flex;gap:3px;pointer-events:auto;padding:4px;background:var(--ink);border-radius:12px;box-shadow:0 3px var(--ink)}
+.ties button{padding:3px 9px;display:flex;align-items:center;justify-content:center;gap:4px;min-height:44px;min-width:44px;color:var(--ink);background:var(--ivory);border-radius:8px;font-size:16px;font-weight:900;text-transform:capitalize}
+.ties button[aria-pressed=true]{background:var(--yellow);box-shadow:0 3px var(--ink)}
 .ties [data-hand=untie]{background:var(--red);color:#fff}
 .ties [data-hand=close]{padding:2px;background:transparent;color:var(--ivory)}
 .ties button:hover{translate:0;filter:brightness(1.1)}

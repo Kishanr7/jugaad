@@ -3,8 +3,7 @@ import { shoot } from './camera'
 import { Model } from './model'
 import { nearStall } from './near'
 
-// This foreground frame is in front of the moving cart. Bake a short-focus
-// shot once, then track it past the lens without touching the road view.
+// Render the stall once and track it separately from the road.
 export function passingStall(){
   const plate=shoot('stall',()=>{
     const m=new Model()
@@ -14,7 +13,7 @@ export function passingStall(){
   const paper=document.createElement('canvas')
   paper.width=320;paper.height=480
   const c=paper.getContext('2d')!
-  c.filter='blur(2.4px) brightness(.83)'
+  c.filter='brightness(.83)'
   c.drawImage(plate,0,0)
   const sprite=new Sprite(Texture.from(paper))
   sprite.width=400;sprite.height=600

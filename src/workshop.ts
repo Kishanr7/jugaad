@@ -9,19 +9,18 @@ import { copy, dialog, panel, root } from './views'
 import type {Build,Level,Part,Kind,JointKind} from './types'
 
 // A tiny working drawing from the actual pieces. Reuse all baked art at thumbnail scale.
-function drawing(l:Level,b:Build){
-  const cv=document.createElement('canvas')
-  const d=Math.min(devicePixelRatio,2)
-  cv.width=360*d;cv.height=180*d
+function drawing(l:Level,b:Build,board?:HTMLCanvasElement){
+  const cv=board??document.createElement('canvas')
+  if(!board){
+    const d=Math.min(devicePixelRatio,2)
+    cv.width=360*d;cv.height=180*d
+  }
   const c=cv.getContext('2d')!
-  c.scale(.3*d,.3*d)
-  for(const layer of ['back','middle','near'] as const)c.drawImage(background(l.world,layer),0,0,1200,600)
-  c.fillStyle='#fff3cc40';c.fillRect(0,0,1200,550)
-  if(l.goal){
-    const {x,y,w,h}=l.goal
-    c.fillStyle='#99ffda99';c.fillRect(x-w/2,y-h/2,w,h)
-    c.strokeStyle='#fffbdc';c.lineWidth=16;c.strokeRect(x-w/2,y-h/2,w,h)
-    c.strokeStyle='#006655';c.lineWidth=9;c.setLineDash([22,13]);c.strokeRect(x-w/2,y-h/2,w,h);c.setLineDash([])
+  c.scale(cv.width/1200,cv.height/600)
+  if(!board){
+    for(const layer of ['back','middle','near'] as const)c.drawImage(background(l.world,layer),0,0,1200,600)
+    c.fillStyle='#fff3cc40';c.fillRect(0,0,1200,550)
+    for(const p of l.platforms)place(p,platformArt(p.w,p.h),p.w,p.h)
   }
   function place(obj:{x:number;y:number;rot?:number;flip?:boolean},art:HTMLCanvasElement,w:number,h:number){
     c.save();c.translate(obj.x,obj.y);c.rotate((obj.rot||0)*Math.PI/12)
@@ -29,9 +28,8 @@ function drawing(l:Level,b:Build){
     c.drawImage(art,-w/2-10,-h/2-10,w+20,h+20)
     c.restore()
   }
-  for(const p of l.platforms)place(p,platformArt(p.w,p.h),p.w,p.h)
-  const parts=new Map<string,Part>()
-  for(const p of [...l.fixtures,...b.parts]){
+  const parts=new Map<string,Part>(l.fixtures.map(p=>[p.id,p]))
+  for(const p of board?b.parts:[...l.fixtures,...b.parts]){
     parts.set(p.id,p)
     place(p,partArt(p.kind,0,false,l.world),PARTS[p.kind].w,PARTS[p.kind].h)
   }
@@ -55,7 +53,7 @@ export function sketch(l:Level){
   return ['gali5','gali8','rasoi2','rasoi3','rasoi7'].includes(l.id)
     ? l.solutions.obvious : l.solutions.cheap
 }
-export function hint(l:Level,step:'hint'|'more-hint'|'sketch'='hint',tracing=false){
+export function hint(l:Level,step:'hint'|'more-hint'|'sketch'='hint',tracing=false,board?:HTMLCanvasElement){
   const daily=l.id.startsWith('daily'),shown=step==='sketch'&&!daily
   const specific=step!=='hint'||daily
   const tip=specific?clue(l):first(l)
@@ -70,7 +68,7 @@ export function hint(l:Level,step:'hint'|'more-hint'|'sketch'='hint',tracing=fal
     ${daily?'':shown?btn('trace',tracing?'Hide trace':'Trace on board','bulb','yellow'):btn('sketch','Show sketch')}
     ${btn('parts','Parts')}${btn('close','Got it','play','green')}</div>`,'casebook'+(shown?' drawn':''))
   panel.querySelector('.brief')!.prepend(copy(partArt(cargo.kind)))
-  if(shown)panel.querySelector('.actions')!.before(drawing(l,plan))
+  if(shown)panel.querySelector('.actions')!.before(drawing(l,plan,board))
   else panel.querySelector('.advice')!.append(copy(puppet(l.world)))
 }
 

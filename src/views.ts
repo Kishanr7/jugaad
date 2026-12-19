@@ -19,7 +19,7 @@ export function copy(cv:HTMLCanvasElement,style=''){
 }
 function worldArt(target:HTMLElement,world:WorldName) {
   if(canLight()){
-    target.append(copy(diorama(world,{width:960,focus:260,aperture:4})))
+    target.append(copy(diorama(world,{width:960,focus:260,aperture:0})))
     return
   }
   const canvas=copy(background(world,'far'))
@@ -49,7 +49,7 @@ export function home(book:RecordBook) {
     return
   }
   const width=Math.min(1920,Math.max(1200,Math.round(innerWidth*devicePixelRatio/2)*2))
-  const shoot=(time=0,roll=0)=>diorama('Gali',{width,time,roll,focus:-22,aperture:15},undefined,true)
+  const shoot=(time=0,roll=0)=>diorama('Gali',{width,time,roll,focus:-22,aperture:0},undefined,true)
   set.append(shoot())
   const calm=matchMedia('(prefers-reduced-motion: reduce)')
   set.addEventListener('roll',()=>{

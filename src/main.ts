@@ -9,7 +9,6 @@ import { controls, type Change } from './input'
 import { Editor } from './editor'
 import { canRecord, recordClip } from './clip'
 import { Soundscape } from './audio'
-import { paper } from './sign'
 import { btn, icon } from './icons'
 import { Review } from './review'
 import { reaction } from './neighbours'
@@ -563,7 +562,9 @@ async function handle(name:string){
   }
   switch(name){
     case 'ideas':workshop();return
-    case 'more-hint':case 'sketch':if(level.goal)hint(level,name,stage.tracing);return
+    case 'more-hint':case 'sketch':
+      if(level.goal)hint(level,name,stage.tracing,name==='sketch'?stage.sketchBoard(editor):undefined)
+      return
     case 'trace':
       if(!levels.includes(level))return
       stage.setPlan(level,stage.tracing?undefined:sketch(level))
@@ -608,7 +609,6 @@ async function shared(){
   } catch {toast('This shared build cannot be opened.')}
 }
 window.addEventListener('hashchange',()=>void shared())
-paper()
 home(book)
 audio.world('Gali')
 requestAnimationFrame(frame)

@@ -1,5 +1,29 @@
 import { expect, test } from '../console'
 
+test('a sketch ignores the player build, zoom and trace and restores the editor',async({page})=>{
+  await page.goto(process.env.JUGAAD_PREVIEW!)
+  const button=(name:string)=>page.getByRole('button',{name,exact:true})
+  async function plan(){
+    await button('Hint').click()
+    await button('Show sketch').click()
+    return page.locator('dialog>canvas').evaluate((cv:HTMLCanvasElement)=>cv.toDataURL())
+  }
+  await page.evaluate(()=>window.qa.load('gali1'))
+  const clean=await plan()
+  await page.evaluate(()=>window.qa.load('gali1','obvious'))
+  const machine=await page.evaluate(()=>window.qa.current())
+  await plan()
+  await button('Trace on board').click()
+  await page.locator('#stage>canvas').hover()
+  await page.mouse.wheel(0,-120)
+  await expect(button('Reset zoom')).toBeVisible()
+  expect(await plan()===clean).toBe(true)
+  await button('Got it').click()
+  await expect(button('Reset zoom')).toBeVisible()
+  await expect(button('Hide trace')).toBeVisible()
+  expect(await page.evaluate(()=>window.qa.current())).toEqual(machine)
+})
+
 test('campaign hints, Parts and the board trace leave the build and budget alone',async({page})=>{
   await page.goto(process.env.JUGAAD_PREVIEW!)
   await page.evaluate(()=>window.qa.load('gali5'))
