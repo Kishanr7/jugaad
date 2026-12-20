@@ -67,3 +67,12 @@ Only WebKit console errors matching the exact Beacon or Fetch 64Kb keepalive wor
 Chromium ignored zero messages. WebKit ignored two identical Beacon messages. All other errors, page exceptions and failed requests remain strict.
 
 Final counts were 227 unit passes (219 plus eight), 40 local browser passes with two existing platform skips, and two live passes. All 20 local build files matched origin/main by SHA-256. All 16 live assets matched. Both HTML asset references and the CSP matched. Gzipped size remained 1,847,341 bytes. No redeploy.
+
+## Release
+
+On 20 December 2026, [Jugaad](https://jugaad.kishanr7.com/) shipped rounds one to six from a clean checkout of main at `e74e39b` (PR #3). The build was 1,848,859 bytes gzipped.
+
+- [Production](https://247f473a.jugaad-4q1.pages.dev/) · `247f473a-7944-4057-a00f-35d0878f3087`
+- [Rollback](https://7e1ebae8.jugaad-4q1.pages.dev/) · `7e1ebae8-7505-4522-9f1e-60a593da718f`
+
+TypeScript passed. All 442 unit tests passed. The depth check cleared 37 puzzles plus the exempt Gali 1 tutorial. Local browsers passed 80 tests with two existing WebKit skips. Both live tests passed. Only settings migrated from v1, and an original share link opened watch-only.
