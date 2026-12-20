@@ -17,6 +17,8 @@ import { SetView } from './models/setView'
 import { canLight } from './models/sets'
 import { Scraps, type Burst } from './fx/scraps'
 import { bake, cream, dpr, ink } from './fx/paper'
+import { solidLayer } from './fx/solid'
+import { BACKDROP } from './solidLook'
 
 const rad=Math.PI/12
 export const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -42,6 +44,7 @@ export class Stage {
   private stall?:Sprite
   private flattened=false
   private props=new Container()
+  private solids=new Container()
   private links=new Graphics()
   private pins=new Container()
   private scraps=new Scraps()
@@ -133,7 +136,7 @@ export class Stage {
     this.scenery=new Container()
     this.flattened=false;this.set=undefined
     this.board.removeChildren().forEach(s=>{
-      if(![this.props,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.depth.layer,this.flock,this.streetShade].includes(s as Container)) s.destroy()
+      if(![this.props,this.solids,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.depth.layer,this.flock,this.streetShade].includes(s as Container)) s.destroy()
     })
     this.props.removeChildren().forEach(s=>s.destroy())
     this.sprites.clear();this.guide=undefined;this.ghosts=[]
@@ -155,13 +158,16 @@ export class Stage {
       // Recede only the painted layers. The platforms and pieces go above this.
       const veil=sheet(Texture.WHITE,1200,600)
       veil.tint=0x243332
-      veil.alpha=.3
+      veil.alpha=BACKDROP.veil
       for(const p of l.platforms){
         sheet(Texture.from(supportArt(l.world,p.w,p.h)),p.w+48,p.h+128,p.x,p.y).rotation=(p.rot||0)*rad
         sheet(Texture.from(platformFace(l.world,p.w,p.h)),p.w+20,p.h+20,p.x,p.y).rotation=(p.rot||0)*rad
       }
       if(this.low)this.flatten()
     }
+    // Platforms and fixed pieces get the solid look above the painted set.
+    solidLayer(this.solids,l)
+    this.board.addChild(this.solids)
     this.flock.visible=l.world==='Chhat'
     this.board.addChild(this.flock,this.depth.layer)
     const cargo=l.fixtures.find(p=>p.id===l.goal?.target)
@@ -275,7 +281,7 @@ export class Stage {
       :this.set?.camera(this.offset,this.zoom,shift,rise,this.low,
         follow&&Number.isFinite(time)?time:0,list,follow?frame:undefined)
     if(this.stall&&solid)this.stall.visible=false
-    this.motion.layer.visible=this.props.visible=!solid
+    this.motion.layer.visible=this.props.visible=this.solids.visible=!solid
     this.goal?.emphasis(solid?Math.max(0,1-arc*2.6):1)
     const byId=new Map(list.map(p=>[p.id,p]))
     for(const [key,s] of this.sprites){
