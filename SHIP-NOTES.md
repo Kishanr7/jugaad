@@ -76,3 +76,12 @@ On 20 December 2026, [Jugaad](https://jugaad.kishanr7.com/) shipped rounds one t
 - [Rollback](https://7e1ebae8.jugaad-4q1.pages.dev/) · `7e1ebae8-7505-4522-9f1e-60a593da718f`
 
 TypeScript passed. All 442 unit tests passed. The depth check cleared 37 puzzles plus the exempt Gali 1 tutorial. Local browsers passed 80 tests with two existing WebKit skips. Both live tests passed. Only settings migrated from v1, and an original share link opened watch-only.
+
+## Release · Round seven
+
+On 21 December 2026, [Jugaad](https://jugaad.kishanr7.com/) shipped [PR #4](https://github.com/Kishanr7/jugaad/pull/4) from a clean checkout of main at `ca6ebca`. The build was 1,852,403 bytes gzipped.
+
+- [Production](https://6823233c.jugaad-4q1.pages.dev/) · `6823233c-495e-461d-9951-16dc0e24ff7f`
+- [Rollback](https://247f473a.jugaad-4q1.pages.dev/) · `247f473a-7944-4057-a00f-35d0878f3087`
+
+TypeScript and all 470 unit tests passed. Depth cleared 37 puzzles with Gali 1 exempt. Local browsers passed 110 tests with two existing WebKit skips. Both live tests passed. Rasoi 1 and 5 started fresh, 2 and 6 stayed unlocked, and three old links replayed to wins.
