@@ -229,6 +229,8 @@ function update(what:Change='view'){
   }
   stage.sync(e,tape?.view??run?.frame())
   showJointNote(e)
+  const tip=el('tip')
+  if(guided(level)) tip.textContent=run||replay||book.best[key]?'':coach(level,b)
   const handle=el('handle'),p=e.part
   handle.hidden=!p||!!e.draft||!!e.start||!!run||!!replay
   if(!handle.hidden && p){
@@ -237,8 +239,10 @@ function update(what:Change='view'){
       guided(level)&&!book.best[key]&&b.joints.length>=level.solutions.cheap.joints.length
     const bounds=stage.bounds, pt=stage.screen(p), h=handle.offsetHeight, off=Math.max(30,stage.factor*PARTS[p.kind].h/2)+10
     const y=pt.y-bounds.top
+    // Leave room for both lines of the walkthrough on short landscape boards.
+    const top=tip.textContent?tip.offsetTop+tip.offsetHeight+8:0
     handle.style.left=Math.min(bounds.width-handle.offsetWidth,Math.max(0,pt.x-bounds.left-handle.offsetWidth/2))+'px'
-    handle.style.top=Math.min(bounds.height-h,Math.max(0,y<h+off?y+off:y-off-h))+'px'
+    handle.style.top=Math.min(bounds.height-h,Math.max(0,y<top+h+off?y+off:y-off-h))+'px'
   }
   if(!level.goal){
     action('rain').setAttribute('aria-pressed',String(stage.rain))
@@ -246,7 +250,6 @@ function update(what:Change='view'){
   }
   el('camera').hidden=stage.zoom===1||stage.tracking
   action('track')?.setAttribute('aria-pressed',String(stage.tracking))
-  if(guided(level)) el('tip').textContent=run||replay||book.best[key]?'':coach(level,b)
   if(!level.goal && !e.draft){
     const ids=new Set(b.parts.map(p=>p.id))
     const idea=inventions.find(m=>m.build.parts.filter(p=>ids.has(p.id)).length>=m.build.parts.length*.7)
