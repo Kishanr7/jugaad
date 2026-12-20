@@ -42,7 +42,7 @@ let pause=false, picking=false, showing=false, pending=false, finished=false
 let bill:File|undefined, snap:HTMLCanvasElement|undefined
 let recording:AbortController|undefined
 let tape:Review|undefined, slow=false
-let pauseAt=Infinity
+let pauseAt=Infinity, resultAt=Infinity
 let trick='', trickStep=0
 // Lost runs skip ahead once nothing on the board moves. The physics still runs every step to the end.
 let pace:ReturnType<typeof pacer>|undefined, fast=false
@@ -60,7 +60,7 @@ function stop(){
   recording?.abort()
   recording=undefined
   run?.free()
-  tape=undefined;run=undefined; finished=false; pause=false;slow=false;pauseAt=Infinity
+  tape=undefined;run=undefined; finished=false; pause=false;slow=false;pauseAt=resultAt=Infinity
   snap=bill=undefined; audio.blowing(false)
   root.classList.remove('done','won','lost')
   const tweak=root.querySelector<HTMLButtonElement>('footer [data-do=reset]')
@@ -73,6 +73,7 @@ function relabel(b:HTMLButtonElement,text:string){
 }
 // Once a run ends, the bottom bar keeps a clear way on even after the result card is closed.
 function afterBar(ok:boolean){
+  resultAt=Infinity
   const plan=after(level,ok,!!today,replay,levels)
   root.classList.add('done',ok?'won':'lost')
   relabel(action('reset'),plan.tweak)
@@ -379,6 +380,11 @@ function frame(now:number){
   const dt=now-last
   last=now
   if(!showing) return
+  // Keep the result pending while reviewing earlier frames, even if the celebration has ended.
+  if(now>=resultAt&&tape){
+    const f=tape.view,ok=f.status==='success'
+    if(f===run?.frame()&&!panel.open&&!recording){afterBar(ok);results(f)}
+  }
   if(recording) return
   if(run && tape && !pause && !panel.open){
     const quantum=slow?1000/30:1000/60
@@ -447,7 +453,7 @@ function finish(f:Frame){
     const b=panel.querySelector<HTMLButtonElement>('[data-do=bill]')
     if(b) b.disabled=false
   }).catch(()=>toast('Could not print the bill.'))
-  window.setTimeout(()=>{if(stamp===id&&run?.frame()===f&&tape?.view===f&&!root.classList.contains('done')&&!panel.open&&!recording){afterBar(ok);results(f)}},motion.matches?0:ok?1250:580)
+  resultAt=performance.now()+(motion.matches?0:ok?1250:580)
 }
 function popStars(n:number,animate:boolean){
   return `<span class="stars${animate?' pop':''}" role="img" aria-label="${n} of 3 stars">${[0,1,2].map(i=>`<b class="${i<n?'on':'off'}">${i<n?'★':'☆'}</b>`).join('')}</span>`
@@ -707,7 +713,7 @@ async function handle(name:string){
 window.addEventListener('pointerdown',()=>audio.unlock(),{capture:true})
 window.addEventListener('keydown',ev=>{
   audio.unlock()
-  if(ev.target instanceof HTMLButtonElement&&ev.target.matches('[data-do=adjust-joint],.after'))return
+  if(ev.defaultPrevented||ev.target instanceof HTMLElement&&ev.target.matches('button,input,select,textarea,a[href],[contenteditable]'))return
   if(ev.code==='Space'&&showing&&!panel.open&&!ev.repeat){
     ev.preventDefault()
     void handle(run?'reset':'run')
