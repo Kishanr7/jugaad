@@ -37,6 +37,8 @@ export const joints:Record<JointKind,string>={
   band:'Stretches between the ends and pulls them together. Use it to launch a load.'
 }
 export function pieceTip(kind:Kind,l:Level){
+  // Goats placed by the puzzle itself aren't the player's to flip, so their tip says what they do.
+  if(kind==='goat'&&!l.stock.goat&&l.fixtures.some(f=>f.kind==='goat'))return 'These goats drive right along the floor and shove whatever stands in their way.'
   if(kind!=='fan')return use[kind]
   if(l.power)return use.fan
   if(l.powerAfter)return `Power comes on after ${l.powerAfter/60} s. ${use.fan}`
@@ -52,7 +54,7 @@ export function objective(l:Level){
   const name=item.kind==='marble'?'marble':PARTS[item.kind].name.toLowerCase()
   switch(g.kind){
     case 'hold':return `Keep the centre of the ${name} inside the green box for ${g.holdSteps!/60} seconds in a row. Leaving the box restarts the count.`
-    case 'carry':return `Get the centre of the ${name} into the green box. Keep it within 35° of upright the whole way.`
+    case 'carry':return `Get the centre of the ${name} into the green box${(g.holdSteps??1)>1?` and keep it there for ${g.holdSteps!/60} s`:''}. Keep it within 35° of upright the whole way.`
     case 'bell':return `Make the ${name} touch the green bell zone. One touch is enough.`
     case 'switch':return `Touch the green switch zone with the ${name}. It does not need to stop there.`
     default:return `Get the centre of the ${name} inside the green box before time runs out. It can keep moving.`

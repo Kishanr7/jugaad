@@ -42,45 +42,40 @@
   {
     "id": "rasoi2",
     "world": "Rasoi",
-    "title": "Ladoo lane",
-    "task": "Roll the ladoo across the gap to press the switch.",
+    "title": "Jhoola",
+    "task": "Swing the falling ladoo over to the switch.",
     "budget": 40,
     "stock": {"bamboo":2,"roller":2,"balloon":1},
     "silly": "balloon",
     "power": false,
-    "limit": 480,
+    "limit": 240,
     "fixtures": [
-      {"id":"cargo","kind":"ladoo","x":75,"y":106,"rot":0},
-      {"id":"post1","kind":"brick","x":340,"y":250,"rot":0,"fixed":true},
-      {"id":"push","kind":"marble","x":45,"y":45,"rot":0},
-      {"id":"push2","kind":"marble","x":875,"y":215,"rot":0}
+      {"id":"cargo","kind":"ladoo","x":269.2444773246,"y":145.4102848838,"rot":0},
+      {"id":"post1","kind":"brick","x":361,"y":60,"rot":0,"fixed":true}
     ],
-    "platforms": [
-      {"id":"shelf1","x":170,"y":209.8,"w":300,"h":20,"rot":1},
-      {"id":"shelf2","x":983,"y":258,"w":322,"h":22}
-    ],
-    "goal": {"kind":"switch","target":"cargo","x":1010,"y":216,"w":36,"h":60,"holdSteps":1},
+    "platforms": [],
+    "goal": {"kind":"switch","target":"cargo","x":930,"y":250,"w":52,"h":60},
     "solutions": {
       "cheap": {
         "parts": [
-          {"id":"p1","kind":"bamboo","x":481,"y":250,"rot":0},
-          {"id":"p2","kind":"bamboo","x":697,"y":250,"rot":0}
+          {"id":"p1","kind":"bamboo","x":502,"y":60,"rot":0}
         ],
         "joints": [
           {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1},
-          {"kind":"nail","a":"p1","ai":2,"b":"p2","bi":1}
+          {"kind":"rope","a":"p1","ai":2,"b":"cargo","bi":0}
         ]
       },
       "obvious": {
         "parts": [
-          {"kind":"bamboo","id":"p1","x":477.31998923921935,"y":277.95245687107223,"rot":1},
-          {"kind":"bamboo","id":"p2","x":689.6399784784387,"y":305.90491374214446,"rot":0},
-          {"kind":"balloon","id":"p3","x":797.6399784784387,"y":345.90491374214446,"rot":0}
+          {"id":"p1","kind":"bamboo","x":502,"y":60,"rot":0},
+          {"id":"p2","kind":"bamboo","x":505.6800107608,"y":87.9524568711,"rot":23},
+          {"id":"p3","kind":"roller","x":346.3022494231,"y":130.657599313,"rot":23}
         ],
         "joints": [
           {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1},
-          {"kind":"hinge","a":"p1","ai":2,"b":"p2","bi":1},
-          {"kind":"nail","a":"p2","ai":2,"b":"p3","bi":3}
+          {"kind":"hinge","a":"p1","ai":2,"b":"p2","bi":2},
+          {"kind":"nail","a":"p2","ai":1,"b":"p3","bi":2},
+          {"kind":"nail","a":"p3","ai":1,"b":"cargo","bi":2}
         ]
       }
     }
@@ -88,45 +83,45 @@
   {
     "id": "rasoi3",
     "world": "Rasoi",
-    "title": "Ladoo ladle",
-    "task": "Lift the ladoo up to the switch.",
-    "budget": 112,
-    "stock": {"tyre":1,"bamboo":2,"balloon":1,"stove":1},
+    "title": "Gulel",
+    "task": "Flick the ladoo up to the switch.",
+    "budget": 90,
+    "stock": {"tyre":1,"bamboo":2,"roller":1,"balloon":1,"stove":1},
     "silly": "balloon",
     "power": false,
     "limit": 180,
     "fixtures": [
-      {"id":"cargo","kind":"ladoo","x":254,"y":375,"rot":0},
-      {"id":"post1","kind":"brick","x":600,"y":375,"rot":0,"fixed":true}
+      {"id":"cargo","kind":"ladoo","x":384,"y":345,"rot":0},
+      {"id":"post1","kind":"brick","x":600,"y":375,"rot":0,"fixed":true},
+      {"id":"hook","kind":"brick","x":850,"y":534,"rot":0,"fixed":true}
     ],
     "platforms": [],
-    "goal": {"kind":"switch","target":"cargo","x":422,"y":74,"w":52,"h":46},
+    "goal": {"kind":"switch","target":"cargo","x":530,"y":140,"w":52,"h":46},
     "solutions": {
       "cheap": {
         "parts": [
-          {"kind":"bamboo","id":"p1","x":600,"y":375,"rot":0},
-          {"kind":"bamboo","id":"p2","x":384,"y":375,"rot":0},
-          {"kind":"tyre","id":"p3","x":744,"y":375,"rot":0}
+          {"id":"p1","kind":"bamboo","x":600,"y":375,"rot":0},
+          {"id":"p2","kind":"bamboo","x":384,"y":375,"rot":0},
+          {"id":"p3","kind":"roller","x":708,"y":318,"rot":6}
         ],
         "joints": [
           {"kind":"hinge","a":"post1","ai":0,"b":"p1","bi":0},
           {"kind":"nail","a":"p1","ai":1,"b":"p2","bi":2},
-          {"kind":"nail","a":"p1","ai":2,"b":"p3","bi":1},
-          {"a":"p2","ai":1,"b":"cargo","bi":2,"kind":"nail"}
+          {"kind":"nail","a":"p1","ai":2,"b":"p3","bi":2},
+          {"kind":"band","a":"p3","ai":1,"b":"hook","bi":1}
         ]
       },
       "obvious": {
         "parts": [
-          {"kind":"bamboo","id":"p1","x":600,"y":375,"rot":0},
-          {"kind":"bamboo","id":"p2","x":384,"y":375,"rot":0},
-          {"kind":"balloon","id":"p3","x":492,"y":335,"rot":0},
-          {"kind":"stove","id":"p4","x":492,"y":529,"rot":0}
+          {"id":"p1","kind":"bamboo","x":600,"y":375,"rot":0},
+          {"id":"p2","kind":"bamboo","x":384,"y":375,"rot":0},
+          {"id":"p3","kind":"tyre","x":744,"y":375,"rot":0}
         ],
         "joints": [
           {"kind":"hinge","a":"post1","ai":0,"b":"p1","bi":0},
           {"kind":"nail","a":"p1","ai":1,"b":"p2","bi":2},
-          {"kind":"hinge","a":"p2","ai":2,"b":"p3","bi":4},
-          {"a":"p2","ai":1,"b":"cargo","bi":2,"kind":"nail"}
+          {"kind":"nail","a":"cargo","ai":4,"b":"p2","bi":3},
+          {"kind":"nail","a":"p1","ai":2,"b":"p3","bi":1}
         ]
       }
     }
@@ -223,12 +218,12 @@
     "id": "rasoi6",
     "world": "Rasoi",
     "title": "Whistle stop",
-    "task": "Ring the bell with the tiffin.",
+    "task": "Ring the far bell with the tiffin.",
     "budget": 350,
     "stock": {"bamboo":1,"tyre":2,"engine":1,"cooker":1},
     "silly": "cooker",
     "power": true,
-    "limit": 210,
+    "limit": 330,
     "fixtures": [
       {"id":"cargo","kind":"tiffin","x":270,"y":442,"rot":0}
     ],
@@ -236,7 +231,7 @@
       {"id":"shelf1","x":740,"y":242,"w":372,"h":22},
       {"id":"shelf2","x":240,"y":160,"w":300,"h":22}
     ],
-    "goal": {"kind":"bell","target":"cargo","x":720,"y":457,"w":58,"h":40,"holdSteps":1},
+    "goal": {"kind":"bell","target":"cargo","x":1100,"y":457,"w":58,"h":40,"holdSteps":1},
     "solutions": {
       "cheap": {
         "parts": [

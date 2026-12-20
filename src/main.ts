@@ -135,17 +135,26 @@ function showGoal(){
   window.clearTimeout(goalTimer)
   goalTimer=window.setTimeout(hideGoal,GOAL_CARD_MS)
 }
-// Try the top, the bottom, then either side, and keep the first spot that leaves the goal box in view.
+// Try the top, the bottom, then either side. Keep the first spot that leaves both the goal box
+// and the cargo in view; if none does, the first that keeps the goal box in view.
 function placeGoalCard(card:HTMLElement){
   const g=level.goal
   if(!g)return
-  const a=stage.screen({x:g.x-g.w/2,y:g.y-g.h/2}), b=stage.screen({x:g.x+g.w/2,y:g.y+g.h/2}), gap=6
+  const box=(x:number,y:number,w:number,h:number)=>({a:stage.screen({x:x-w/2,y:y-h/2}),b:stage.screen({x:x+w/2,y:y+h/2})})
+  const cargo=level.fixtures.find(p=>p.id===g.target)
+  const goal=box(g.x,g.y,g.w,g.h)
+  const load=cargo?box(cargo.x,cargo.y,PARTS[cargo.kind].w,PARTS[cargo.kind].h):undefined
+  const gap=6
+  const clear=(r:DOMRect,{a,b}:{a:{x:number,y:number},b:{x:number,y:number}})=>r.right+gap<a.x||r.left-gap>b.x||r.bottom+gap<a.y||r.top-gap>b.y
+  let fallback=''
   for(const spot of ['top','low','left','right']){
     card.dataset.spot=spot
     const r=card.getBoundingClientRect()
-    if(r.right+gap<a.x||r.left-gap>b.x||r.bottom+gap<a.y||r.top-gap>b.y)return
+    if(!clear(r,goal))continue
+    if(!load||clear(r,load))return
+    fallback||=spot
   }
-  card.dataset.spot='low'
+  card.dataset.spot=fallback||'low'
 }
 function hideGoal(){
   window.clearTimeout(goalTimer)

@@ -250,24 +250,31 @@
   "gali7": {
     "parts": [
       {
-        "id": "p1",
+        "id": "b1",
         "kind": "bamboo",
-        "x": 1065,
-        "y": 209,
-        "rot": 6
+        "x": 927.68,
+        "y": 112.95,
+        "rot": 23
       },
       {
-        "id": "p2",
+        "id": "b2",
         "kind": "bamboo",
-        "x": 957,
-        "y": 317,
+        "x": 719.04,
+        "y": 168.86,
+        "rot": 23
+      },
+      {
+        "id": "p1",
+        "kind": "plank",
+        "x": 524.72,
+        "y": 196.81,
         "rot": 0
       },
       {
-        "id": "p3",
-        "kind": "plank",
-        "x": 759,
-        "y": 317,
+        "id": "c1",
+        "kind": "charpai",
+        "x": 341.72,
+        "y": 196.81,
         "rot": 0
       }
     ],
@@ -275,30 +282,37 @@
       {
         "kind": "nail",
         "a": "post1",
-        "ai": 4,
+        "ai": 1,
+        "b": "b1",
+        "bi": 2
+      },
+      {
+        "kind": "nail",
+        "a": "b1",
+        "ai": 1,
+        "b": "b2",
+        "bi": 2
+      },
+      {
+        "kind": "nail",
+        "a": "b2",
+        "ai": 1,
         "b": "p1",
-        "bi": 1
+        "bi": 2
       },
       {
         "kind": "nail",
         "a": "p1",
-        "ai": 2,
-        "b": "p2",
-        "bi": 2
-      },
-      {
-        "kind": "nail",
-        "a": "p2",
         "ai": 1,
-        "b": "p3",
+        "b": "c1",
         "bi": 2
       },
       {
-        "kind": "band",
-        "a": "cargo",
-        "ai": 0,
-        "b": "post1",
-        "bi": 1
+        "kind": "rope",
+        "a": "post1",
+        "ai": 3,
+        "b": "c1",
+        "bi": 2
       }
     ]
   },
@@ -308,45 +322,24 @@
         "id": "p1",
         "kind": "plank",
         "x": 664,
-        "y": 312,
+        "y": 317,
         "rot": 0
       },
       {
         "id": "p2",
-        "kind": "bamboo",
-        "x": 862,
-        "y": 312,
-        "rot": 0
-      },
-      {
-        "id": "p3",
         "kind": "fan",
-        "x": 206,
-        "y": 214,
+        "x": 200,
+        "y": 257,
         "rot": 0
       }
     ],
     "joints": [
       {
         "kind": "nail",
-        "a": "post1",
-        "ai": 2,
-        "b": "p1",
-        "bi": 1
-      },
-      {
-        "kind": "nail",
         "a": "p1",
-        "ai": 2,
-        "b": "p2",
-        "bi": 1
-      },
-      {
-        "kind": "nail",
-        "a": "p3",
-        "ai": 2,
-        "b": "cargo",
-        "bi": 1
+        "ai": 1,
+        "b": "post1",
+        "bi": 2
       }
     ]
   },
@@ -726,33 +719,47 @@
     "parts": [
       {
         "id": "p1",
-        "kind": "balloon",
-        "x": 202,
+        "kind": "bamboo",
+        "x": 600,
         "y": 375,
         "rot": 0
       },
       {
         "id": "p2",
-        "kind": "stove",
-        "x": 225,
-        "y": 529,
+        "kind": "bamboo",
+        "x": 384,
+        "y": 375,
+        "rot": 0
+      },
+      {
+        "id": "p3",
+        "kind": "tyre",
+        "x": 690,
+        "y": 220,
         "rot": 0
       }
     ],
     "joints": [
       {
-        "kind": "nail",
+        "kind": "hinge",
         "a": "p1",
-        "ai": 2,
-        "b": "cargo",
-        "bi": 1
-      },
-      {
-        "kind": "rope",
-        "a": "cargo",
         "ai": 0,
         "b": "post1",
         "bi": 0
+      },
+      {
+        "kind": "nail",
+        "a": "p2",
+        "ai": 2,
+        "b": "p1",
+        "bi": 1
+      },
+      {
+        "kind": "band",
+        "a": "p1",
+        "ai": 2,
+        "b": "hook",
+        "bi": 3
       }
     ]
   },
@@ -855,69 +862,48 @@
   "rasoi6": {
     "parts": [
       {
-        "id": "deck",
-        "kind": "bamboo",
-        "x": 270,
-        "y": 484,
-        "rot": 0
-      },
-      {
-        "id": "rear",
-        "kind": "tyre",
-        "x": 162,
-        "y": 484,
-        "rot": 0
-      },
-      {
-        "id": "front",
-        "kind": "tyre",
-        "x": 378,
-        "y": 484,
-        "rot": 0
-      },
-      {
-        "id": "motor",
+        "id": "p1",
         "kind": "engine",
-        "x": 201,
-        "y": 442,
+        "x": 270,
+        "y": 512,
+        "rot": 0
+      },
+      {
+        "id": "p2",
+        "kind": "tyre",
+        "x": 227,
+        "y": 512,
+        "rot": 0
+      },
+      {
+        "id": "p3",
+        "kind": "tyre",
+        "x": 313,
+        "y": 512,
         "rot": 0
       }
     ],
     "joints": [
       {
-        "kind": "nail",
-        "a": "cargo",
-        "ai": 4,
-        "b": "deck",
-        "bi": 3
-      },
-      {
-        "kind": "nail",
-        "a": "motor",
-        "ai": 2,
-        "b": "cargo",
+        "kind": "hinge",
+        "a": "p2",
+        "ai": 0,
+        "b": "p1",
         "bi": 1
       },
       {
         "kind": "hinge",
-        "a": "deck",
-        "ai": 1,
-        "b": "rear",
-        "bi": 0
-      },
-      {
-        "kind": "hinge",
-        "a": "deck",
-        "ai": 2,
-        "b": "front",
-        "bi": 0
-      },
-      {
-        "kind": "band",
-        "a": "motor",
+        "a": "p3",
         "ai": 0,
-        "b": "rear",
-        "bi": 0
+        "b": "p1",
+        "bi": 2
+      },
+      {
+        "kind": "rope",
+        "a": "cargo",
+        "ai": 4,
+        "b": "p1",
+        "bi": 3
       }
     ]
   },
@@ -1407,22 +1393,22 @@
       {
         "id": "p1",
         "kind": "plank",
-        "x": 754,
-        "y": 334,
+        "x": 757,
+        "y": 376,
         "rot": 23
       },
       {
         "id": "p2",
         "kind": "wheel",
-        "x": 667.067,
-        "y": 357.294,
+        "x": 670.1,
+        "y": 399.3,
         "rot": 0
       },
       {
         "id": "p3",
         "kind": "wheel",
-        "x": 840.933,
-        "y": 310.706,
+        "x": 843.9,
+        "y": 352.7,
         "rot": 0
       }
     ],
@@ -1430,23 +1416,23 @@
       {
         "kind": "nail",
         "a": "cargo",
+        "ai": 4,
+        "b": "p1",
+        "bi": 3
+      },
+      {
+        "kind": "hinge",
+        "a": "p2",
         "ai": 0,
         "b": "p1",
-        "bi": 0
+        "bi": 1
       },
       {
         "kind": "hinge",
-        "a": "p1",
-        "ai": 1,
-        "b": "p2",
-        "bi": 0
-      },
-      {
-        "kind": "hinge",
-        "a": "p1",
-        "ai": 2,
-        "b": "p3",
-        "bi": 0
+        "a": "p3",
+        "ai": 0,
+        "b": "p1",
+        "bi": 2
       }
     ]
   },
@@ -1509,73 +1495,74 @@
         "id": "p1",
         "kind": "bamboo",
         "x": 724,
-        "y": 480,
+        "y": 507,
         "rot": 0
       },
       {
         "id": "p2",
         "kind": "wheel",
         "x": 616,
-        "y": 480,
+        "y": 507,
         "rot": 0
       },
       {
         "id": "p3",
         "kind": "wheel",
         "x": 832,
-        "y": 480,
+        "y": 507,
         "rot": 0
       },
       {
         "id": "p4",
-        "kind": "cooker",
-        "x": 806,
-        "y": 432,
-        "rot": 0
+        "kind": "engine",
+        "x": 832,
+        "y": 464,
+        "rot": 6
       }
     ],
     "joints": [
       {
-        "kind": "nail",
-        "a": "cargo",
-        "ai": 4,
+        "kind": "hinge",
+        "a": "p2",
+        "ai": 0,
         "b": "p1",
-        "bi": 3
-      },
-      {
-        "kind": "hinge",
-        "a": "p1",
-        "ai": 1,
-        "b": "p2",
-        "bi": 0
-      },
-      {
-        "kind": "hinge",
-        "a": "p1",
-        "ai": 2,
-        "b": "p3",
-        "bi": 0
+        "bi": 1
       },
       {
         "kind": "nail",
-        "a": "cargo",
+        "a": "p4",
         "ai": 2,
+        "b": "p1",
+        "bi": 2
+      },
+      {
+        "kind": "hinge",
+        "a": "p3",
+        "ai": 0,
         "b": "p4",
-        "bi": 1
+        "bi": 2
       }
     ]
   },
   "daily12": {
     "parts": [
       {
-        "id": "p1",
+        "id": "k1",
         "kind": "cooker",
-        "x": 445,
-        "y": 518,
-        "rot": 0
+        "x": 881.4,
+        "y": 171.4,
+        "rot": 21
       }
     ],
-    "joints": []
+    "joints": [
+      {
+        "kind": "nail",
+        "a": "k1",
+        "ai": 4,
+        "b": "cargo",
+        "bi": 3
+      }
+    ]
   },
   "daily13": {
     "parts": [
@@ -1642,48 +1629,54 @@
   "daily14": {
     "parts": [
       {
-        "id": "bridge",
+        "id": "g1",
+        "kind": "goat",
+        "x": 278,
+        "y": 259,
+        "rot": 0
+      },
+      {
+        "id": "b1",
         "kind": "bamboo",
         "x": 643,
         "y": 297,
-        "rot": 0
-      },
-      {
-        "id": "sled",
-        "kind": "plank",
-        "x": 370,
-        "y": 274,
-        "rot": 0
-      },
-      {
-        "id": "push",
-        "kind": "fan",
-        "x": 290,
-        "y": 225,
         "rot": 0
       }
     ],
     "joints": [
       {
         "kind": "nail",
-        "a": "bridge",
+        "a": "b1",
         "ai": 1,
         "b": "post1",
         "bi": 3
-      },
+      }
+    ]
+  },
+  "rasoi2": {
+    "parts": [
+      {
+        "id": "p1",
+        "kind": "bamboo",
+        "x": 502,
+        "y": 60,
+        "rot": 0
+      }
+    ],
+    "joints": [
       {
         "kind": "nail",
-        "a": "sled",
-        "ai": 3,
-        "b": "cargo",
-        "bi": 4
+        "a": "p1",
+        "ai": 1,
+        "b": "post1",
+        "bi": 2
       },
       {
-        "kind": "nail",
-        "a": "push",
+        "kind": "rope",
+        "a": "p1",
         "ai": 2,
         "b": "cargo",
-        "bi": 1
+        "bi": 0
       }
     ]
   }

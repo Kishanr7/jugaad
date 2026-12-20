@@ -13,19 +13,6 @@ const TUTORIALS = new Set(['gali1', 'gali2'])
 // Known gaps. Each needs a different machine or new level geometry, not a smaller fix.
 // The list must match exactly, so fixing one of these fails the test until it is removed.
 const KNOWN: Record<string, string[]> = {
-  // The crate rides the cart without its nail, and the front wheel still rolls on a rope.
-  // An unnailed cart fails the free-assembly shift check in levels.test.ts, so the nail stays.
-  gali8: ['no nail cargo-p3', 'hinge as rope p3-p5'],
-  // The tiffin rides the cart without its nail (same reason as gali8).
-  rasoi6: ['no nail cargo-p1'],
-  // The tumbler rides the cart without its nail (same reason as gali8).
-  daily8: ['no nail cargo-m'],
-  // The rear wheel still rolls on a rope.
-  daily11: ['hinge as rope bar-r'],
-  // The bounce is chaotic: the right kancha works loose and two diagonal shifts miss.
-  daily12: ['shifted 5,-5', 'shifted -5,-5', 'no nail cargo-p2'],
-  // Three of the four diagonal shifts miss the box.
-  daily14: ['shifted 5,5', 'shifted 5,-5', 'shifted -5,-5'],
 }
 
 const kinds = Object.keys(JOINTS) as JointKind[]

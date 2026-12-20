@@ -16,13 +16,13 @@ const daily=[
   "One wheel at the left end of the plank is plenty. Give the goat a run-up from the right and turn it to face left.",
   "Hang bamboo from the bottom of the fixed brick on a hinge. A belan links the motor on the left. Add bamboo and two bricks on the right.",
   "Build out from the brick and finish with a charpai. Leave a drop onto its bouncy face.",
-  "A long plank keeps both wheels clear of the step. Line the cup up with its middle.",
+  "A long plank keeps both wheels clear of the step. Nail the cup to its middle so the stop at the wall can't tip it.",
   "Six belans span the gap from brick to bucket. Turn just the middle nail into a hinge for the big swing.",
   "Hinge bamboo on the fixed brick. Reach the centre of the crate with a second pole. A belan on the left gives a single brick more leverage.",
-  "Wheel the bamboo cart with a sideways whistle. Mount a cooker on top of the crate facing left.",
-  "Give the fan three more things to push. Snap a kancha on each end of the mattress and one on top.",
+  "Hinge a wheel to each end of the bamboo so it rolls over the kerb. Mount a cooker on top of the crate facing left.",
+  "Give the fan three more things to push. Nail a kancha by its centre to each end dot of the mattress and to its top dot.",
   "Give the stove a low bamboo chassis and one front wheel. The goat can push from behind.",
-  "Mend the gap with a plank. Put the bucket on bamboo with a back wheel. Set a fan well behind it."
+  "Mend the gap with a plank. Nail the bucket onto bamboo with a back wheel. Set a fan well behind it."
 ]
 export function clue(l:Level){
   return l.id.startsWith('daily')?daily[Number(l.id.slice(5))-1]:hints[l.world].next[Number(l.id.slice(l.world.length))-1]
