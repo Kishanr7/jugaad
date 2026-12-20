@@ -2,39 +2,37 @@
   {
     "id": "rasoi1",
     "world": "Rasoi",
-    "title": "Warm air",
-    "task": "Lift the mango crate to the high box in four seconds.",
+    "title": "Billi-proof",
+    "task": "Hang the tiffin up in the box, out of the cat's reach, for 1 s.",
     "budget": 90,
-    "stock": {"balloon":2,"stove":1,"bamboo":1},
+    "stock": {"roller":1,"balloon":2,"stove":1},
     "silly": "balloon",
     "power": false,
     "limit": 240,
-    "platforms": [
-      {"id":"shelf1","x":305,"y":184,"w":168,"h":22},
-      {"id":"shelf2","x":883,"y":315,"w":290,"h":22}
-    ],
+    "platforms": [],
     "fixtures": [
-      {"id":"cargo","kind":"crate","x":518,"y":439,"rot":0}
+      {"id":"cargo","kind":"tiffin","x":447,"y":516,"rot":0},
+      {"id":"hook","kind":"brick","x":300,"y":70,"rot":0,"fixed":true}
     ],
-    "goal": {"kind":"timed","target":"cargo","x":519,"y":220,"w":153,"h":112},
+    "goal": {"kind":"hold","target":"cargo","x":487,"y":403,"w":200,"h":90,"holdSteps":60},
     "solutions": {
       "cheap": {
         "parts": [
-          {"kind":"balloon","id":"p1","x":446,"y":439,"rot":0},
-          {"kind":"balloon","id":"p2","x":590,"y":439,"rot":0}
+          {"id":"p1","kind":"roller","x":390,"y":70,"rot":0}
         ],
         "joints": [
-          {"kind":"nail","a":"cargo","ai":1,"b":"p1","bi":2},
-          {"kind":"nail","a":"cargo","ai":2,"b":"p2","bi":1}
+          {"kind":"nail","a":"hook","ai":2,"b":"p1","bi":1},
+          {"kind":"band","a":"p1","ai":2,"b":"cargo","bi":3}
         ]
       },
       "obvious": {
         "parts": [
-          {"id":"p1","kind":"balloon","x":518,"y":359,"rot":0},
-          {"id":"p2","kind":"stove","x":518,"y":529,"rot":0}
+          {"id":"p1","kind":"balloon","x":447,"y":442,"rot":0},
+          {"id":"p2","kind":"stove","x":537,"y":529,"rot":0}
         ],
         "joints": [
-          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4}
+          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4},
+          {"kind":"rope","a":"cargo","ai":4,"b":"p2","bi":0}
         ]
       }
     }
@@ -173,43 +171,47 @@
   {
     "id": "rasoi5",
     "world": "Rasoi",
-    "title": "Dough rising",
-    "task": "Float the mattress into the breeze and hold the high box for 1 s.",
-    "budget": 165,
-    "stock": {"balloon":3,"stove":1,"fan":1},
-    "silly": "balloon",
-    "power": true,
-    "limit": 300,
+    "title": "Rassa-kashi",
+    "task": "Catch the falling ladoo and hang it in the box for 1 s.",
+    "budget": 110,
+    "stock": {"bamboo":3,"roller":1,"tyre":1,"cooker":1},
+    "silly": "cooker",
+    "power": false,
+    "limit": 240,
+    "platforms": [],
     "fixtures": [
-      {"id":"cargo","kind":"mattress","x":556,"y":463,"rot":0},
-      {"id":"post1","kind":"fan","x":305,"y":191,"rot":0,"fixed":true}
+      {"id":"cargo","kind":"ladoo","x":269,"y":145,"rot":0},
+      {"id":"post1","kind":"brick","x":145,"y":60,"rot":0,"fixed":true},
+      {"id":"post2","kind":"brick","x":1100,"y":400,"rot":0,"fixed":true}
     ],
-    "platforms": [
-      {"id":"shelf1","x":920,"y":352,"w":294,"h":22}
-    ],
-    "goal": {"kind":"hold","target":"cargo","x":910,"y":158,"w":180,"h":152,"holdSteps":60},
+    "goal": {"kind":"hold","target":"cargo","x":555,"y":407,"w":80,"h":56,"holdSteps":60},
     "solutions": {
       "cheap": {
         "parts": [
-          {"id":"p1","kind":"balloon","x":556,"y":400,"rot":0},
-          {"id":"p2","kind":"balloon","x":445,"y":463,"rot":0},
-          {"id":"p3","kind":"balloon","x":667,"y":463,"rot":0}
+          {"id":"p1","kind":"bamboo","x":286,"y":60,"rot":0},
+          {"id":"p2","kind":"bamboo","x":502,"y":60,"rot":0},
+          {"id":"p3","kind":"bamboo","x":1067,"y":292,"rot":18}
         ],
         "joints": [
-          {"kind":"nail","a":"cargo","ai":3,"b":"p1","bi":4},
-          {"kind":"nail","a":"cargo","ai":1,"b":"p2","bi":2},
-          {"kind":"nail","a":"cargo","ai":2,"b":"p3","bi":1}
+          {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1},
+          {"kind":"nail","a":"p1","ai":2,"b":"p2","bi":1},
+          {"kind":"rope","a":"p2","ai":2,"b":"cargo","bi":0},
+          {"kind":"nail","a":"post2","ai":1,"b":"p3","bi":1},
+          {"kind":"band","a":"p3","ai":2,"b":"cargo","bi":0}
         ]
       },
       "obvious": {
         "parts": [
-          {"id":"p1","kind":"balloon","x":445,"y":463,"rot":0},
-          {"id":"p2","kind":"balloon","x":667,"y":463,"rot":0},
-          {"id":"p4","kind":"stove","x":667,"y":524,"rot":0}
+          {"id":"p1","kind":"bamboo","x":286,"y":60,"rot":0},
+          {"id":"p2","kind":"bamboo","x":502,"y":60,"rot":0},
+          {"id":"p3","kind":"cooker","x":1100,"y":352,"rot":0}
         ],
         "joints": [
-          {"kind":"nail","a":"cargo","ai":1,"b":"p1","bi":2},
-          {"kind":"nail","a":"cargo","ai":2,"b":"p2","bi":1}
+          {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1},
+          {"kind":"nail","a":"p1","ai":2,"b":"p2","bi":1},
+          {"kind":"rope","a":"p2","ai":2,"b":"cargo","bi":0},
+          {"kind":"nail","a":"post2","ai":3,"b":"p3","bi":4},
+          {"kind":"band","a":"p3","ai":2,"b":"cargo","bi":0}
         ]
       }
     }

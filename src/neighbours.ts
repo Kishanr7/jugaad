@@ -23,11 +23,11 @@ const cheers={
     'Airmail by the dozen!'
   ],
   Rasoi:[
-    'The top shelf is ripe for mangoes.',
+    'Up there, even the cat can only stare.',
     'Let’s see a biscuit do that.',
     'That ladoo deserves the spotlight.',
     'How much for a ride home?',
-    'That’s what I call a high bed.',
+    'Pulled from both ends and still smiling.',
     'Whistle downstairs. Doorbell upstairs.',
     'Saved you the last one.',
     'Two counters, one cup. We’re open!'
