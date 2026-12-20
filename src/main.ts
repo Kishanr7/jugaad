@@ -1,7 +1,8 @@
 import './style.css'
 import './bench.css'
 import { levels, dailies } from './levels'
-import { cost, PARTS } from './parts'
+import { anchor, cost, PARTS } from './parts'
+import { jointAdvice } from './jointAdvice'
 import { seconds } from './guide'
 import { coach, goalCard, GOAL_CARD_MS, guided } from './coach'
 import { pacer } from './pace'
@@ -171,6 +172,23 @@ function replayMenu(){
   dialog('A shared jugaad',`<p>${replay==='stale'?'An older puzzle or physics version. This preview may run differently. Watch only.':level.title+' · ₹'+cost(editor.build)}</p>
     <div class="actions">${btn('watch','Watch it run','play','red')}${replay==='stale'?'':btn('beat','Try to beat it',undefined,'yellow')}</div>`)
 }
+function showJointNote(e:Editor){
+  const note=document.getElementById('joint-note')
+  if(!note)return
+  const cue=!run&&!replay&&!e.start&&jointAdvice(level,e.draft?{parts:e.items,joints:e.previewJoints}:e.build)
+  if(!cue||e.draft&&(!e.snaps.includes(cue.joint)||e.build.joints.includes(cue.joint))){note.hidden=true;return}
+  const j=cue.joint, pt=stage.screen(anchor(e.items.find(p=>p.id===j.a)!,j.ai))
+  const bounds=stage.bounds, mark=note.querySelector('i')!
+  mark.style.left=pt.x-bounds.left+'px'
+  mark.style.top=pt.y-bounds.top+'px'
+  note.classList.toggle('above',pt.y-bounds.top>bounds.height*.72)
+  const status=note.querySelector('span')!, button=note.querySelector('button')!
+  const message=e.draft&&level.id==='rasoi3'?'Auto-nail on drop · Ladoo to bamboo':cue.message
+  if(status.textContent!==message)status.textContent=message
+  button.hidden=!!e.draft||!cue.change
+  if(!button.hidden)button.textContent=cue.action!
+  note.hidden=false
+}
 function update(what:Change='view'){
   if(!showing) return
   const e=editor, b=e.build
@@ -190,6 +208,7 @@ function update(what:Change='view'){
     }
   }
   stage.sync(e,tape?.view??run?.frame())
+  showJointNote(e)
   const handle=el('handle'),p=e.part
   handle.hidden=!p||!!e.draft||!!e.start||!!run||!!replay
   if(!handle.hidden && p){
@@ -423,6 +442,7 @@ function results(f:Frame){
   const tries=book.tries[key]||0
   const highlight=!ok && level.goal?tape?.highlight(level.goal):undefined
   const held=highlight?.held
+  const cue=!ok&&!replay?jointAdvice(level,editor.build):undefined
   const miss=held&&level.goal?.holdSteps
     ? `Held for ${(Math.floor(held/6)/10).toFixed(1)} s. Aim for ${level.goal.holdSteps/60} s.`
     : progressLine(f)??f.reason?.replace(/^Chai tipped/,()=>PARTS[level.fixtures.find(p=>p.id===level.goal!.target)!.kind].name+' tipped')
@@ -447,6 +467,7 @@ function results(f:Frame){
     ${ok?popStars(s.stars,celebrate):''}
     <p>${newBest?'<strong>New best!</strong> ':''}₹${s.rupees} · ${s.count} ${s.count===1?'part':'parts'}${replay?'':` · ${tries} ${tries===1?'try':'tries'}`}</p>
     ${!ok?`<p>${miss}</p>`:`<p>${winLine(s,bands(level).three,level.silly?PARTS[level.silly].name.toLowerCase():'',!!today)}</p>`}
+    ${cue?`<p>${cue.message}${cue.change?' Tweak → '+cue.action+'.':''}</p>`:''}
     ${ok&&today&&!replay?`<p>Daily streak · ${book.streak}</p>`:''}
     </div><div class="actions">${actions}</div>
     ${replay?'':`<button class="show-more" data-do="result-more" aria-controls="extras" aria-expanded="false">More</button>
@@ -621,6 +642,15 @@ async function handle(name:string){
     return
   }
   switch(name){
+    case 'adjust-joint':{
+      if(editor.draft||editor.start)return
+      const change=jointAdvice(level,editor.build)?.change
+      if(!change||!editor.commit(change))return
+      editor.selected=''
+      stage.canvas.focus({preventScroll:true})
+      toast(level.id==='rasoi3'?'Ladoo released':'Engine hinged to the wheel centre')
+      break
+    }
     case 'ideas':workshop();return
     case 'more-hint':case 'sketch':
       if(level.goal&&!today)sketched.add(key)
@@ -650,6 +680,7 @@ async function handle(name:string){
 window.addEventListener('pointerdown',()=>audio.unlock(),{capture:true})
 window.addEventListener('keydown',ev=>{
   audio.unlock()
+  if(ev.target instanceof HTMLButtonElement&&ev.target.dataset.do==='adjust-joint')return
   if(ev.code==='Space'&&showing&&!panel.open&&!ev.repeat){
     ev.preventDefault()
     void handle(run?'reset':'run')

@@ -119,6 +119,10 @@ export function bench(l:Level,label:string,book:RecordBook){
     </header>
     <div id="desk"><div id="stage">
       <div class="tips" id="tip"></div>
+      ${l.id==='gali8'||l.id==='rasoi3'?`<div id="joint-note" hidden>
+        <i aria-hidden="true"></i>
+        <div><span role="status"></span><button class="cut yellow" data-do="adjust-joint"></button></div>
+      </div>`:''}
       ${goalCard(l)?`<div id="goal-card" role="status" hidden><b>Goal</b><strong>${l.task}</strong><span>${objective(l)}</span><em>★★★ at ₹${bands(l).three} or less</em></div>`:''}
       <div id="handle">${tool('rotate','Rotate 15°','rotate','yellow')}${tool('flip','Flip','flip')}${tool('delete','Delete','trash','red')}</div>
       <div id="camera">${tool('fit','Reset zoom','fit')}</div>

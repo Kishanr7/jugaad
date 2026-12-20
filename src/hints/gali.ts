@@ -6,7 +6,7 @@ export const tips=[
   'A table fan can push more than a cup. Build a cart first so the chai stays level.',
   'Use the brick as a pivot. A crate pulling down on the right can lift the kancha on the left.',
   'The tin roof sheds everything and the goats clear the street. Build a balcony out from the brick to catch the chai. A charpai makes a soft landing.',
-  'Bridge the gap first. An engine can push a cart across. Could a fan do it for less, and faster?'
+  'Bridge the gap first. An engine turns a wheel through a hinge at its centre. Could a fan do it for less, and faster?'
 ]
 export const next=[
   'Snap the left end of the plank to the right dot on the brick. Leave the far end resting on the ledge, then press Chalo!',

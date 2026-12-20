@@ -11,7 +11,7 @@ export const tips=[
 export const next=[
   'Snap one balloon to each side of the crate. Keep them level so the mangoes rise straight up.',
   'Nail a bamboo pole to the right of the brick. Join its far tip to the middle of the ladoo with a rope and let it swing.',
-  'Hinge bamboo at its centre to the brick and nail a second pole to its left end. Turn a belan 90° and nail it upright on the right end. Join its top to the low brick with a rope and tap it into a band.',
+  'Hinge bamboo at its centre to the brick and nail a second pole to its left end. If the ladoo snaps on, choose Free ladoo. Turn a belan 90° and nail it upright on the right end. Join its top to the low brick with a rope and tap it into a band.',
   'Nail bamboo under the tumbler. Hinge a tyre on the left. Turn a belan 90° so it stands upright and hinge its top tip to the free end.',
   'Snap one balloon to each end of the mattress. Nail a third on top, right in the middle, to keep it balanced.',
   'Nail the tiffin to the middle of a bamboo deck with a tyre hinged at each end. Turn the cooker 90° clockwise and nail its side to the top of the tiffin. It whistles twice on the way.',
