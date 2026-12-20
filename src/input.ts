@@ -7,7 +7,7 @@ import { inspector } from './inspect'
 export type Change='edit'|'view'|'drop'
 type Gesture={
   down:Point; id:number; fromTray?:Kind; part?:Part; delta:Point; moving:boolean
-  turning?:{offset:number;plan:ReturnType<Editor['rotation']>}; pan?:Point; scroll?:{vertical:boolean;from:number}
+  turning?:{offset:number;plan:ReturnType<Editor['rotation']>;back:boolean}; pan?:Point; scroll?:{vertical:boolean;from:number}
   aiming:boolean; touch:boolean; free:boolean
 }
 const midpoint=(a:Point,b:Point)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2})
@@ -114,7 +114,8 @@ export function controls(e:Editor,stage:Stage,change:(what:Change)=>void,playing
       return
     }
     const card=target.closest<HTMLElement>('[data-kind]'),fromTray=card?.dataset.kind as Kind|undefined
-    const rotate=target.closest('[data-do=rotate]')
+    // Both turn buttons: a tap steps 15° their way, a drag turns freely.
+    const rotate=target.closest<HTMLElement>('[data-do=rotate],[data-do=rotate-back]')
     if(target!==stage.canvas && !rotate && (e.start||guide.joint!==undefined)) cancel()
     if(!fromTray&&!rotate&&target!==stage.canvas || !active()&&(fromTray||rotate)) return
     const p=coord(ev),w=stage.point(p)
@@ -134,7 +135,7 @@ export function controls(e:Editor,stage:Stage,change:(what:Change)=>void,playing
     drag={down:p,id:ev.pointerId,fromTray,part,delta,moving:false,aiming:!!e.start,touch,free:ev.altKey}
     if(rotate && e.part){
       const plan=e.rotation(e.part)
-      drag.turning={plan,offset:e.part.rot-notch(w,plan.centre)}
+      drag.turning={plan,offset:e.part.rot-notch(w,plan.centre),back:rotate.dataset.do==='rotate-back'}
     }
     if(drag.aiming){
       const d=pin(w,touch)
@@ -206,7 +207,7 @@ export function controls(e:Editor,stage:Stage,change:(what:Change)=>void,playing
       else cancel()
       return
     }
-    if(d.turning && !d.moving){notify(e.modify('rotate')?'edit':'view');return}
+    if(d.turning && !d.moving){notify(e.modify(d.turning.back?'rotate-back':'rotate')?'edit':'view');return}
     if(d.moving){
       if(d.pan) return
       if(!e.draft||!d.turning&&(w.x<0||w.y<0||w.x>1200||w.y>601)){cancel();return}
@@ -250,6 +251,7 @@ export function controls(e:Editor,stage:Stage,change:(what:Change)=>void,playing
       const card=target.closest<HTMLElement>('[data-kind]')
       if(card) add(card.dataset.kind as Kind)
       if(target.closest('[data-do=rotate]'))notify(e.modify('rotate')?'edit':'view')
+      if(target.closest('[data-do=rotate-back]'))notify(e.modify('rotate-back')?'edit':'view')
     }
   },{signal})
   let index=-1
@@ -295,7 +297,7 @@ export function controls(e:Editor,stage:Stage,change:(what:Change)=>void,playing
     else {
       if(key==='z'&&(ev.ctrlKey||ev.metaKey))e.undo(ev.shiftKey)
       else if(key==='y'&&(ev.ctrlKey||ev.metaKey))e.undo(true)
-      else if(key==='r'&&e.part)e.modify('rotate',(e.part.rot+(ev.shiftKey?23:1))%24)
+      else if(key==='r'&&e.part)e.modify(ev.shiftKey?'rotate-back':'rotate')
       else if(key==='f'&&e.part)e.modify('flip')
       else if((key==='delete'||key==='backspace')&&e.part)e.modify('delete')
       else if(key.startsWith('arrow')&&e.part){

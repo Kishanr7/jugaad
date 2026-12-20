@@ -44,6 +44,10 @@ export function pieceTip(kind:Kind,l:Level){
   if(l.powerAfter)return `Power comes on after ${l.powerAfter/60} s. ${use.fan}`
   return 'No fan power in this puzzle. The fan still has weight, but it cannot blow.'
 }
+// Levels don't restrict joint kinds, so offer every kind the budget can pay for.
+export function joinKinds(l:Level){
+  return (Object.keys(joints) as JointKind[]).filter(k=>JOINTS[k]<=l.budget)
+}
 export function jointName(kind:JointKind){
   return (kind==='band'?'Rubber band':kind[0].toUpperCase()+kind.slice(1))+' · ₹'+JOINTS[kind]
 }
