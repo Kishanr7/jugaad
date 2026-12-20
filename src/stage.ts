@@ -157,7 +157,7 @@ export class Stage {
       sheet(Texture.from(background(l.world,'near')),1200,600)
       // Recede only the painted layers. The platforms and pieces go above this.
       const veil=sheet(Texture.WHITE,1200,600)
-      veil.tint=0x243332
+      veil.tint=BACKDROP.haze
       veil.alpha=BACKDROP.veil
       for(const p of l.platforms){
         sheet(Texture.from(supportArt(l.world,p.w,p.h)),p.w+48,p.h+128,p.x,p.y).rotation=(p.rot||0)*rad

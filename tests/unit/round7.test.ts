@@ -108,6 +108,9 @@ describe('solid things look solid', () => {
     expect(BACKDROP.veil).toBeGreaterThan(.3)
     expect(SURROUND).toBeLessThan(.5)
     expect(src('models/model.ts')).toMatch(/BACKDROP\.light\*\(\(1-BACKDROP\.grey\)\*this\.data\[channel\]\+BACKDROP\.grey\*grey\)/)
+    // The 3D set gets the same flat haze as the painted fallback, so painted ledges lose their contrast too.
+    expect(src('models/model.ts')).toMatch(/this\.data\[channel\]=\(1-BACKDROP\.veil\)\*flat\+BACKDROP\.veil\*haze\[channel-i\]/)
+    expect(src('stage.ts')).toMatch(/veil\.tint=BACKDROP\.haze/)
     expect(src('stage.ts')).toMatch(/veil\.alpha=BACKDROP\.veil/)
   })
   test('every platform and fixed piece gets the ink outline, light top and flat shadow', async () => {

@@ -3,7 +3,7 @@
     "id": "rasoi1",
     "world": "Rasoi",
     "title": "Billi-proof",
-    "task": "Hang the tiffin up in the box, out of the cat's reach, for 1 s.",
+    "task": "Hang the tiffin up off the floor, in the box, for 1 s.",
     "budget": 90,
     "stock": {"roller":1,"balloon":2,"stove":1},
     "silly": "balloon",
