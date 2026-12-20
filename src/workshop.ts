@@ -4,7 +4,7 @@ import { btn } from './icons'
 import { inventions } from './inventions'
 import { cost, PARTS } from './parts'
 import { clue, first } from './clues'
-import { joints, jointName, objective, pieceTip, seconds } from './guide'
+import { joinKinds, joints, jointName, objective, pieceTip, seconds } from './guide'
 import { bands, sandbox, starsAt } from './progress'
 import { copy, dialog, panel, root } from './views'
 import type {Level,Kind,JointKind} from './types'
@@ -59,6 +59,18 @@ export function partsGuide(l:Level){
   kinds.forEach((k,i)=>rows[i].prepend(copy(partArt(k))))
 }
 
+// Joins are not in the parts tray, so the tray's Joins card shows how to make one.
+export function joinsGuide(l:Level){
+  const ties=joinKinds(l).map(k=>`<article><i class="${k}"></i><div><strong>${jointName(k)}</strong><p>${joints[k]}</p></div></article>`).join('')
+  dialog('Join two parts',`<ol class="join-steps">
+      <li>Tap a part on the board, then tap <b>Join</b>.</li>
+      <li>Pick <b>Rope</b> or <b>Band</b>, or leave it on Auto.</li>
+      <li>Tap a dot on another part or a fixed piece.</li>
+    </ol>
+    <p>Auto joins touching dots with a nail, or a hinge at a wheel or tyre centre. Dots apart get a rope. Tap a joint to change it.</p>
+    <div class="manual">${ties}</div>
+    <div class="actions">${btn('close','Got it','play','green')}</div>`,'parts-book joins-book')
+}
 export function updatePrice(l:Level,total:number,sketched=false){
   const meter=root.querySelector<HTMLElement>('#money')!
   const prices=bands(l), {three,two}=prices

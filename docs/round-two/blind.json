@@ -815,47 +815,47 @@
     "parts": [
       {
         "id": "p1",
-        "kind": "balloon",
-        "x": 475,
-        "y": 338,
-        "rot": 0
+        "kind": "bamboo",
+        "x": 282.3,
+        "y": 88,
+        "rot": 1
       },
       {
         "id": "p2",
-        "kind": "balloon",
-        "x": 556,
-        "y": 338,
-        "rot": 0
-      },
-      {
-        "id": "p3",
-        "kind": "balloon",
-        "x": 637,
-        "y": 338,
+        "kind": "bamboo",
+        "x": 494.6,
+        "y": 115.9,
         "rot": 0
       }
     ],
     "joints": [
       {
-        "kind": "rope",
         "a": "p1",
-        "ai": 4,
-        "b": "cargo",
-        "bi": 1
+        "ai": 1,
+        "b": "post1",
+        "bi": 2,
+        "kind": "nail"
       },
       {
-        "kind": "rope",
         "a": "p2",
-        "ai": 4,
-        "b": "cargo",
-        "bi": 3
+        "ai": 1,
+        "b": "p1",
+        "bi": 2,
+        "kind": "nail"
       },
       {
-        "kind": "rope",
-        "a": "p3",
-        "ai": 4,
+        "a": "p2",
+        "ai": 0,
         "b": "cargo",
-        "bi": 2
+        "bi": 1,
+        "kind": "rope"
+      },
+      {
+        "a": "post2",
+        "ai": 1,
+        "b": "cargo",
+        "bi": 2,
+        "kind": "band"
       }
     ]
   },
@@ -1677,6 +1677,33 @@
         "ai": 2,
         "b": "cargo",
         "bi": 0
+      }
+    ]
+  },
+  "rasoi1": {
+    "parts": [
+      {
+        "id": "p1",
+        "kind": "balloon",
+        "x": 520,
+        "y": 380,
+        "rot": 0
+      }
+    ],
+    "joints": [
+      {
+        "a": "hook",
+        "ai": 4,
+        "b": "cargo",
+        "bi": 3,
+        "kind": "band"
+      },
+      {
+        "a": "p1",
+        "ai": 4,
+        "b": "cargo",
+        "bi": 2,
+        "kind": "rope"
       }
     ]
   }

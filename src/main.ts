@@ -16,7 +16,8 @@ import { Soundscape } from './audio'
 import { btn, icon } from './icons'
 import { Review } from './review'
 import { reaction } from './neighbours'
-import { hint, loadToy, partsGuide, sketch, updatePrice, workshop } from './workshop'
+import { hint, joinsGuide, loadToy, partsGuide, sketch, updatePrice, workshop } from './workshop'
+import { after } from './after'
 import { inventions, trickWorked, trayLoad } from './inventions'
 import { bench, boxes, dialog, el, home, panel, root, sound, speak, stars } from './views'
 import { createRun, initPhysics } from './sim'
@@ -41,7 +42,7 @@ let pause=false, picking=false, showing=false, pending=false, finished=false
 let bill:File|undefined, snap:HTMLCanvasElement|undefined
 let recording:AbortController|undefined
 let tape:Review|undefined, slow=false
-let pauseAt=Infinity
+let pauseAt=Infinity, resultAt=Infinity
 let trick='', trickStep=0
 // Lost runs skip ahead once nothing on the board moves. The physics still runs every step to the end.
 let pace:ReturnType<typeof pacer>|undefined, fast=false
@@ -59,9 +60,29 @@ function stop(){
   recording?.abort()
   recording=undefined
   run?.free()
-  tape=undefined;run=undefined; finished=false; pause=false;slow=false;pauseAt=Infinity
+  tape=undefined;run=undefined; finished=false; pause=false;slow=false;pauseAt=resultAt=Infinity
   snap=bill=undefined; audio.blowing(false)
+  root.classList.remove('done','won','lost')
+  const tweak=root.querySelector<HTMLButtonElement>('footer [data-do=reset]')
+  if(tweak)relabel(tweak,'Reset')
 }
+function relabel(b:HTMLButtonElement,text:string){
+  b.title=text;b.setAttribute('aria-label',text)
+  const span=b.querySelector('span')
+  if(span)span.textContent=text
+}
+// Once a run ends, the bottom bar keeps a clear way on even after the result card is closed.
+function afterBar(ok:boolean){
+  resultAt=Infinity
+  const plan=after(level,ok,!!today,replay,levels)
+  root.classList.add('done',ok?'won':'lost')
+  relabel(action('reset'),plan.tweak)
+  const onward=root.querySelector<HTMLButtonElement>('.onward')!
+  onward.hidden=!plan.forward
+  if(plan.forward){onward.dataset.do=plan.forward.action;relabel(onward,plan.forward.label)}
+}
+// Closing the result card hands focus to the bar's way on, since Chalo! is hidden after a run.
+panel.addEventListener('close',()=>{if(root.classList.contains('done'))(root.querySelector<HTMLElement>('footer .onward:not([hidden])')??action('reset')).focus()})
 function leave(keepHash=false){
   input?.abort()
   window.clearTimeout(goalTimer)
@@ -170,7 +191,7 @@ function hideGoal(){
 }
 function replayMenu(){
   dialog('A shared jugaad',`<p>${replay==='stale'?'An older puzzle or physics version. This preview may run differently. Watch only.':level.title+' · ₹'+cost(editor.build)}</p>
-    <div class="actions">${btn('watch','Watch it run','play','red')}${replay==='stale'?'':btn('beat','Try to beat it',undefined,'yellow')}</div>`)
+    <div class="actions">${btn('watch','Watch it run','play','yellow')}${replay==='stale'?'':btn('beat','Try to beat it',undefined,'green')}</div>`)
 }
 function showJointNote(e:Editor){
   const note=document.getElementById('joint-note')
@@ -209,16 +230,20 @@ function update(what:Change='view'){
   }
   stage.sync(e,tape?.view??run?.frame())
   showJointNote(e)
+  const tip=el('tip')
+  if(guided(level)) tip.textContent=run||replay||book.best[key]?'':coach(level,b)
   const handle=el('handle'),p=e.part
   handle.hidden=!p||!!e.draft||!!e.start||!!run||!!replay
   if(!handle.hidden && p){
-    action('rotate').hidden=p.kind==='goat'
+    action('rotate').hidden=action('rotate-back').hidden=p.kind==='goat'
     handle.querySelector<HTMLButtonElement>('[data-hand=join]')!.hidden=
       guided(level)&&!book.best[key]&&b.joints.length>=level.solutions.cheap.joints.length
     const bounds=stage.bounds, pt=stage.screen(p), h=handle.offsetHeight, off=Math.max(30,stage.factor*PARTS[p.kind].h/2)+10
     const y=pt.y-bounds.top
+    // Leave room for both lines of the walkthrough on short landscape boards.
+    const top=tip.textContent?tip.offsetTop+tip.offsetHeight+8:0
     handle.style.left=Math.min(bounds.width-handle.offsetWidth,Math.max(0,pt.x-bounds.left-handle.offsetWidth/2))+'px'
-    handle.style.top=Math.min(bounds.height-h,Math.max(0,y<h+off?y+off:y-off-h))+'px'
+    handle.style.top=Math.min(bounds.height-h,Math.max(0,y<top+h+off?y+off:y-off-h))+'px'
   }
   if(!level.goal){
     action('rain').setAttribute('aria-pressed',String(stage.rain))
@@ -226,7 +251,6 @@ function update(what:Change='view'){
   }
   el('camera').hidden=stage.zoom===1||stage.tracking
   action('track')?.setAttribute('aria-pressed',String(stage.tracking))
-  if(guided(level)) el('tip').textContent=run||replay||book.best[key]?'':coach(level,b)
   if(!level.goal && !e.draft){
     const ids=new Set(b.parts.map(p=>p.id))
     const idea=inventions.find(m=>m.build.parts.filter(p=>ids.has(p.id)).length>=m.build.parts.length*.7)
@@ -356,6 +380,11 @@ function frame(now:number){
   const dt=now-last
   last=now
   if(!showing) return
+  // Keep the result pending while reviewing earlier frames, even if the celebration has ended.
+  if(now>=resultAt&&tape){
+    const f=tape.view,ok=f.status==='success'
+    if(f===run?.frame()&&!panel.open&&!recording){afterBar(ok);results(f)}
+  }
   if(recording) return
   if(run && tape && !pause && !panel.open){
     const quantum=slow?1000/30:1000/60
@@ -424,7 +453,7 @@ function finish(f:Frame){
     const b=panel.querySelector<HTMLButtonElement>('[data-do=bill]')
     if(b) b.disabled=false
   }).catch(()=>toast('Could not print the bill.'))
-  window.setTimeout(()=>{if(stamp===id&&run?.frame()===f&&tape?.view===f&&!panel.open&&!recording)results(f)},motion.matches?0:ok?1250:580)
+  resultAt=performance.now()+(motion.matches?0:ok?1250:580)
 }
 function popStars(n:number,animate:boolean){
   return `<span class="stars${animate?' pop':''}" role="img" aria-label="${n} of 3 stars">${[0,1,2].map(i=>`<b class="${i<n?'on':'off'}">${i<n?'★':'☆'}</b>`).join('')}</span>`
@@ -439,6 +468,8 @@ function progressLine(f:Frame){
 }
 function results(f:Frame){
   const ok=f.status==='success', s=score(level,editor.build,!replay&&sketched.has(key))
+  // Options can open the card before the celebration timer fires.
+  if(!root.classList.contains('done'))afterBar(ok)
   const tries=book.tries[key]||0
   const highlight=!ok && level.goal?tape?.highlight(level.goal):undefined
   const held=highlight?.held
@@ -450,17 +481,17 @@ function results(f:Frame){
   const share=btn('share','Share link','link')
   const files=btn('bill','Bill PNG')+(canRecord?btn('clip','Save clip'):'')
   const tweak=btn('reset','Tweak','reset',!ok||today?'yellow':'')
-  const picker=btn('levels','Levels','next',today?'':'red')
+  const picker=btn('levels','Levels','next',today?'':'green')
   let actions:string
   if(replay){
     actions=btn('reset','Replay','reset','yellow')+review+
-      (replay==='watch'?btn('beat','Try to beat it','play','red'):'')+share+files
+      (replay==='watch'?btn('beat','Try to beat it','play','green'):'')+share+files
   }else if(!ok){
     actions=tweak+btn('retry-hint',today?'Guide':'Hint','bulb')+review
   }else if(today){
     actions=tweak+btn('daily-share','Share score','share','green')+picker
   }else{
-    actions=(level===levels.at(-1)?picker:btn('next','Next','next','red'))+tweak+share
+    actions=(level===levels.at(-1)?picker:btn('next','Next','next','green'))+tweak+share
   }
   dialog('',`<div id="report">
     ${worldDone?`<p class="world-done">${level.world} complete! All ${levels.filter(l=>l.world===level.world).length} puzzles solved.</p>`:''}
@@ -495,7 +526,7 @@ function options(){
     ${btn('back','Leave level','back')}${btn('close','Resume','play','green')}</div>`)
 }
 function help(){
-  dialog('How to play',`${level.goal?`<p><strong>${level.task}</strong> Look for the piece with yellow rays and the green target. Tap the bulb for a first move.</p>`:''}
+  dialog('How to play',`${level.goal?`<p><strong>${level.task}</strong> Look for the piece in the marigold ring and the green target. Tap the bulb for a first move.</p>`:''}
     <p>Hover over a part or press and hold it to learn what it does. Drag it onto the stage to use it.</p>
     <p>Match two dots for a ₹2 nail. Wheel and tyre centres snap with a ₹4 hinge so they spin. Tap two dots apart for a ₹3 rope.</p>
     <p>Tap a joint to cycle nail → hinge ₹4 → rope → band ₹5. Drag to move a build. Use Join to connect dots, or untie a joint. Pinch to zoom and pan.</p>
@@ -587,6 +618,7 @@ async function handle(name:string){
       for(const b of document.querySelectorAll('[data-do=sound]'))b.outerHTML=sound(book)
       return
     case 'menu':if(run&&finished)results(run.frame());else options();return
+    case 'result':if(run&&finished)results(run.frame());return
     case 'share':return shareText()
     case 'daily-share':return shareText(true)
     case 'bill':return sendBill()
@@ -620,6 +652,7 @@ async function handle(name:string){
       else {playState(!pause);if(tape)timer(tape.view)}
       return
     case 'speed':rate(!slow);return
+    case 'joins':joinsGuide(level);return
     case 'run':if(replay)replayMenu();else await chalo();return
     case 'watch':await chalo();return
     case 'beat':
@@ -665,7 +698,7 @@ async function handle(name:string){
     case 'parts':partsGuide(level);return
     case 'wind':stage.wind=wind=book.wind=!wind;persist();update();toast(wind?'Wind blowing right':'Wind off');return
     case 'rain':stage.rain=book.rain=!stage.rain;persist();update();return
-    case 'rotate':return // handled by the drag handle
+    case 'rotate':case 'rotate-back':return // handled by the drag handle
     case 'flip':case 'delete':editor.modify(name);break
     case 'undo':case 'redo':editor.undo(name==='redo');break
     case 'restore':
@@ -680,7 +713,7 @@ async function handle(name:string){
 window.addEventListener('pointerdown',()=>audio.unlock(),{capture:true})
 window.addEventListener('keydown',ev=>{
   audio.unlock()
-  if(ev.target instanceof HTMLButtonElement&&ev.target.dataset.do==='adjust-joint')return
+  if(ev.defaultPrevented||ev.target instanceof HTMLElement&&ev.target.matches('button,input,select,textarea,a[href],[contenteditable]'))return
   if(ev.code==='Space'&&showing&&!panel.open&&!ev.repeat){
     ev.preventDefault()
     void handle(run?'reset':'run')

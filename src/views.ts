@@ -6,8 +6,9 @@ import {logo} from './sign'
 import {btn,tool,icon} from './icons'
 import type {Kind,Level,WorldName} from './types'
 import {bands,unlocked,type RecordBook} from './progress'
-import {PARTS} from './parts'
-import {objective,pieceTip,seconds} from './guide'
+import {JOINTS,PARTS} from './parts'
+import {joinKinds,objective,pieceTip,seconds} from './guide'
+import {SURROUND} from './solidLook'
 import {goalCard} from './coach'
 
 export const root=document.querySelector<HTMLElement>('#root')!
@@ -105,8 +106,11 @@ export function boxes(book:RecordBook,levels:Level[]) {
 }
 export function bench(l:Level,label:string,book:RecordBook){
   root.className='bench '+l.world
+  // The arrow says where it goes: the level picker for puzzles, home for the rest.
+  const away=levels.includes(l)&&label!=='Replay'?'Levels':'Home'
+  const ties=joinKinds(l), prices=ties.map(k=>JOINTS[k])
   root.innerHTML=`<header class="hud">
-    ${tool('back','Back','back')}
+    ${btn('back',away,'back','square named')}
     <div class="mission${l.goal?' objective':''}"${goalCard(l)?' role="button" tabindex="0" aria-controls="goal-card" title="Show the goal"':''}><div><b>${label}</b> ${l.title}${l.goal?`<small>${seconds(l.limit)} s</small>`:''}</div><span>${l.task}</span></div>
     <div id="payoff" role="status"></div>
     ${!l.goal ? btn('ideas','Ideas','bulb','yellow ideas') : btn('hint',l.id.startsWith('daily')?'Guide':'Hint','bulb','yellow ideas')}
@@ -124,12 +128,12 @@ export function bench(l:Level,label:string,book:RecordBook){
         <div><span role="status"></span><button class="cut yellow" data-do="adjust-joint"></button></div>
       </div>`:''}
       ${goalCard(l)?`<div id="goal-card" role="status" hidden><b>Goal</b><strong>${l.task}</strong><span>${objective(l)}</span><em>★★★ at ₹${bands(l).three} or less</em></div>`:''}
-      <div id="handle">${tool('rotate','Rotate 15°','rotate','yellow')}${tool('flip','Flip','flip')}${tool('delete','Delete','trash','red')}</div>
+      <div id="handle">${tool('rotate-back','Rotate back 15°','rotateBack','yellow')}${tool('rotate','Rotate 15°','rotate','yellow')}${tool('flip','Flip','flip')}${tool('delete','Delete','trash','red')}</div>
       <div id="camera">${tool('fit','Reset zoom','fit')}</div>
       ${!l.goal?`<div class="weather">${tool('wind','Wind','wind')}${tool('rain','Rain','rain')}</div>`:''}
     </div></div>
     <footer>
-      <div id="tray" aria-label="Scrap tray">${(Object.keys(l.stock) as Kind[]).map(k=>`<button class="part${k===l.silly&&l.goal?' silly':''}" data-kind="${k}" aria-description="${pieceTip(k,l)}${k===l.silly&&l.goal?' Use it in a win for Pure Jugaad.':''}" aria-label="${PARTS[k].name}, ₹${PARTS[k].price}"${k===l.silly&&l.goal?' title="Use it in a win for ✦ Pure Jugaad"':''}><strong>₹${PARTS[k].price}</strong><i></i><span>${PARTS[k].name}${k===l.silly&&l.goal?' <b class="badge-mark" aria-hidden="true">✦</b>':''}</span></button>`).join('')}</div>
+      <div id="tray" aria-label="Scrap tray">${(Object.keys(l.stock) as Kind[]).map(k=>`<button class="part${k===l.silly&&l.goal?' silly':''}" data-kind="${k}" aria-description="${pieceTip(k,l)}${k===l.silly&&l.goal?' Use it in a win for Pure Jugaad.':''}" aria-label="${PARTS[k].name}, ₹${PARTS[k].price}"${k===l.silly&&l.goal?' title="Use it in a win for ✦ Pure Jugaad"':''}><strong>₹${PARTS[k].price}</strong><i></i><span>${PARTS[k].name}${k===l.silly&&l.goal?' <b class="badge-mark" aria-hidden="true">✦</b>':''}</span></button>`).join('')}${ties.length?`<button type="button" class="part joins" data-do="joins" title="How to join parts" aria-label="Joins: ${ties.map(k=>`${k==='band'?'Rubber band':k} ₹${JOINTS[k]}`).join(', ')}. How to join two parts"><strong>₹${Math.min(...prices)}–${Math.max(...prices)}</strong><b class="kinds" aria-hidden="true">${ties.map(k=>`<em class="${k}"></em>`).join('')}</b><span>Joins</span></button>`:''}</div>
       <div id="transport">
         ${tool('rewind','Rewind','rewind')}${tool('pause','Pause','pause','yellow')}
         <div class="spool"><div id="timer" role="timer"></div>
@@ -137,11 +141,18 @@ export function bench(l:Level,label:string,book:RecordBook){
         </div>
         ${btn('speed','1×',undefined,'speed')}
       </div>
-      ${btn('run','Chalo!','play','red go')}${btn('reset','Reset','reset','yellow go')}
+      ${btn('result','Result','card','after')}${btn('run','Chalo!','play','yellow go')}${btn('reset','Reset','reset','yellow go')}
+      <button type="button" data-do="next" class="cut green go after onward" aria-label="Next level" title="Next level"><span>Next level</span>${icon('next')}</button>
     </footer>
-    <div class="landscape">${icon('rotate')}<b>Turn your phone sideways to play</b>${tool('back','Back','back')}</div>`
+    <div class="landscape">${icon('rotate')}<b>Turn your phone sideways to play</b>${tool('back',levels.includes(l)&&label!=='Replay'?'Levels':'Home','back')}</div>`
   for(const card of root.querySelectorAll<HTMLButtonElement>('[data-kind]'))
     card.prepend(copy(partArt(card.dataset.kind as Kind)))
+  // Wide screens show the world's own backdrop around the board, well behind it and clearly outside play.
+  const wide=document.createElement('canvas')
+  wide.className='surround';wide.width=600;wide.height=300;wide.style.opacity=String(SURROUND)
+  const c=wide.getContext('2d')!
+  for(const layer of ['back','middle'] as const)c.drawImage(background(l.world,layer),0,0,600,300)
+  el('desk').prepend(wide)
 }
 export function speak(level:Level,text:string) {
   const aside=document.createElement('aside')

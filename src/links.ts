@@ -1,7 +1,8 @@
 import { cost, JOINTS, PARTS } from './parts'
+import { rasoiV2, usesPreviewLayout } from './levels/rasoiV2'
 import type { Anchor, Build, JointKind, Kind, Level } from './types'
 
-export const VERSION = 2
+export const VERSION = 3
 const maxBytes=64000
 const kinds = Object.keys(PARTS) as Kind[]
 const joints = Object.keys(JOINTS) as JointKind[]
@@ -52,9 +53,16 @@ export async function decode(hash:string, all:Level[], sandbox:Level) {
   const data:Wire=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))
   if(!data||!Number.isSafeInteger(data.v)||data.v<1||typeof data.l!=='string'||!inRange(data.w,1))invalid()
   const found=all.find(l=>l.id===data.l)
-  const level=found || sandbox
-  const stale=!found || data.v!==VERSION
-  if(!Array.isArray(data.p)||!Array.isArray(data.j)||data.p.length+level.fixtures.length>=150||data.j.length>280) invalid()
+  // Only the two replaced boards need the historical layout. V2 shares for
+  // unchanged puzzles and sandbox remain playable, including Try to beat it.
+  if(!Array.isArray(data.p)||!Array.isArray(data.j)||data.p.length>=150||data.j.length>280)invalid()
+  const old=data.v===2&&found ? rasoiV2.get(data.l) : undefined
+  const archived=old&&!usesPreviewLayout(old,
+    data.p.map(p=>({id:p?.[0],kind:kinds[p?.[1]]})),
+    data.j.map(j=>({a:j?.[0],b:j?.[2]}))) ? old : undefined
+  const level=archived ?? found ?? sandbox
+  const stale=!found || !!archived || (data.v!==VERSION && data.v!==2)
+  if(data.p.length+level.fixtures.length>=150) invalid()
   const ids=new Set(level.fixtures.map(p=>p.id))
   const goats=new Set(level.fixtures.filter(p=>p.kind==='goat').map(p=>p.id))
   const parts=data.p.map(row=>{
@@ -70,10 +78,10 @@ export async function decode(hash:string, all:Level[], sandbox:Level) {
     if(!Array.isArray(row)||row.length!==5)invalid()
     const [a,i,b,j,k]=row
     if(goats.has(a)||goats.has(b))invalid()
-    if(stale && (!ids.has(a)||!ids.has(b))) return []
+    if(stale && !archived && (!ids.has(a)||!ids.has(b))) return []
     if(!ids.has(a)||!ids.has(b)||a===b||!inRange(i,4)||!inRange(j,4)||!inRange(k,joints.length-1)) invalid()
     return [{a,ai:i as Anchor,b,bi:j as Anchor,kind:joints[k]}]
   })}
-  if(!stale && !legal(level,build)) invalid()
+  if((!stale||archived) && !legal(level,build)) invalid()
   return {level,build,stale,wind:!level.goal && data.w===1}
 }

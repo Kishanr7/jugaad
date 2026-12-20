@@ -1,4 +1,5 @@
 import { cost, PARTS } from './parts'
+import { rasoiV2, usesPreviewLayout } from './levels/rasoiV2'
 import type { Build, Kind, Level } from './types'
 
 export const DAILY_EPOCH = '2026-12-18T00:00:00Z'
@@ -32,28 +33,55 @@ export function unlocked(book:RecordBook,id:string) {
   const key=/^(gali|chhat|rasoi)(\d+)$/.exec(id)
   if(!key||key[2]==='1')return true
   const previous=key[1]+(Number(key[2])-1)
-  return !!book.best[previous]||book.tries[previous]>=5
+  const cleared=(key:string)=>!!book.best[key]||book.tries[key]>=5
+  const old=rasoiV2.get(previous)
+  return cleared(previous)||!!old&&cleared(old.id)
 }
 const saveKey='jugaad.2'
+// Archive the two replaced puzzles, retaining unlocks without awarding their
+// stars or offering their machines on the new boards. All other keys stay put.
+function archiveRasoi(book:RecordBook) {
+  let changed=false
+  for(const [id,old] of rasoiV2){
+    const machine=book.winners[id]??book.builds[id]
+    if(machine&&usesPreviewLayout(old,machine.parts,machine.joints))continue
+    const tables:Record<string,Build|Score|number>[]=[book.builds,book.winners,book.best,book.tries]
+    for(const records of tables){
+      if(!Object.hasOwn(records,id))continue
+      records[old.id]=records[id]
+      delete records[id]
+      changed=true
+    }
+  }
+  return changed
+}
 export function load(): RecordBook {
   const clean:RecordBook = {builds:{},best:{},winners:{},tries:{},lastDaily:0,streak:0,muted:false,wind:false,rain:false}
   try {
     const current=localStorage.getItem(saveKey)
-    if(current)return {...clean,...JSON.parse(current)}
+    if(current){
+      const {rasoiRevision,...records}=JSON.parse(current)
+      const book:RecordBook={...clean,...records}
+      if(!rasoiRevision&&archiveRasoi(book))save(book)
+      return book
+    }
     const previous=localStorage.getItem('jugaad.1')
     if(previous!==null){
       const old=JSON.parse(previous)
       for(const key of ['muted','wind','rain','bottomTray'] as const){
         if(typeof old?.[key]==='boolean')clean[key]=old[key]
       }
-      if(save(clean))localStorage.removeItem('jugaad.1')
+      if(store(clean))localStorage.removeItem('jugaad.1')
     }
   } catch { /* Storage can be unavailable or hold malformed JSON. */ }
   return clean
 }
-export function save(book: RecordBook) {
+function store(book: RecordBook & {rasoiRevision?:number}) {
   try { localStorage.setItem(saveKey, JSON.stringify(book)); return true }
   catch { return false }
+}
+export function save(book:RecordBook){
+  return store({...book,rasoiRevision:3})
 }
 // Three stars for matching the cheapest known fix. Two stars for anything up to the natural first
 // fix or one and a half times the cheapest, whichever is higher, so solving it the obvious way still earns two.

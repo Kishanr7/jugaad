@@ -211,17 +211,17 @@ export class Editor {
     this.blocked=locked&&step?'Untie one end to turn':l.left>l.right||l.top>l.bottom||pinned&&Math.hypot(x,y)>.01?'No room to turn':''
     this.show(this.blocked?group:turned.map(p=>shift(p,x,y)),this.build.joints)
   }
-  modify(action:'flip'|'rotate'|'delete',angle?:number){
+  modify(action:'flip'|'rotate'|'rotate-back'|'delete',angle?:number){
     const p=this.part
     if(!p) return
     if(action==='delete'){
       this.selected=''
       return this.commit({parts:this.build.parts.filter(q=>q!==p),joints:this.build.joints.filter(j=>j.a!==p.id && j.b!==p.id)})
     }
-    if(action==='rotate'){
+    if(action==='rotate'||action==='rotate-back'){
       if(p.kind==='goat') return
       this.begin(p.kind,p)
-      this.turn(angle??(p.rot+1)%24)
+      this.turn(angle??(p.rot+(action==='rotate'?1:23))%24)
       return this.drop()
     }
     const swap=(i:Anchor):Anchor=>i===1?2:i===2?1:i

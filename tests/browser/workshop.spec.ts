@@ -21,7 +21,7 @@ test('rewind and slow motion revisit the run without another attempt',async({pag
   await button('More').click()
   await button('Review').click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await button('Reset').click()
+  await button('Tweak').click()
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jugaad.2')!).tries.gali5)).toBe(1)
   const machine=await page.evaluate(()=>window.qa.current())
   await button('Options').click()

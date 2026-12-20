@@ -6,6 +6,8 @@ import { bake, cream, ink, sticker, teal } from './paper'
 
 const badges=new Map<string,Texture>()
 const gold='#ffbd25'
+// Radius of the start ring inside its 128 px texture.
+const RING=50
 
 // A little enamel sign, with space below the point for a hold-time gauge.
 function sign(kind:Goal['kind']|'done'){
@@ -86,7 +88,10 @@ export class GoalSign {
   private zone:Sprite
   private rim:Sprite
   private stencil:Sprite
-  private rays:Sprite
+  private ring:Sprite
+  private here:Sprite
+  private hereY:number
+  private ringSize:number
   private fill?:Sprite
   private top:number
   private won=false
@@ -109,21 +114,31 @@ export class GoalSign {
       this.fill.anchor.x=0
       this.fill.tint=0xffc326
     }
+    // The cargo's start: a marigold ring with a pointer tab, like the goal's enamel sign, not a sunburst.
     const r=Math.hypot(a.w,a.h)*.45+8
-    if(!badges.has('rays')) badges.set('rays',bake(128,128,c=>{
+    if(!badges.has('ring')) badges.set('ring',bake(128,128,c=>{
       c.translate(64,64)
-      for(let i=0;i<8;i++){
-        c.rotate(Math.PI/4)
-        const ray=new Path2D('M-2 -42 L-4 -57 L4 -57 L2 -42Z')
-        c.lineWidth=7;c.strokeStyle=cream;c.stroke(ray)
-        c.lineWidth=3;c.strokeStyle=ink;c.stroke(ray);c.fillStyle=gold;c.fill(ray)
-      }
+      const circle=()=>{c.beginPath();c.arc(0,0,RING,0,Math.PI*2)}
+      circle();c.lineWidth=13;c.strokeStyle=ink;c.stroke()
+      circle();c.lineWidth=8;c.strokeStyle=gold;c.stroke()
+      c.setLineDash([9,7]);circle();c.lineWidth=2;c.strokeStyle=cream;c.stroke();c.setLineDash([])
     }))
-    const size=Math.min(210,r*3.05)
-    this.rays=sticker(parent,badges.get('rays')!,size,size,part.x,part.y)
+    if(!badges.has('pointer')) badges.set('pointer',bake(44,48,c=>{
+      const tab=new Path2D('M8 4H36Q40 4 40 8V24Q40 28 36 28H29L22 41 15 28H8Q4 28 4 24V8Q4 4 8 4Z')
+      c.translate(3,4);c.fillStyle=ink;c.fill(tab);c.translate(-3,-4)
+      c.fillStyle=gold;c.fill(tab);c.lineWidth=3;c.strokeStyle=ink;c.stroke(tab)
+      c.stroke(new Path2D('M15 12L22 19L29 12'))
+    }))
+    const size=this.ringSize=Math.min(210,r*2*64/RING)
+    this.ring=sticker(parent,badges.get('ring')!,size,size,part.x,part.y)
+    // Point down at the cargo, or up from below when it starts against the top edge.
+    const above=part.y-r-24>=26
+    this.hereY=above?part.y-r-24:part.y+r+24
+    this.here=sticker(parent,badges.get('pointer')!,44,48,part.x,this.hereY)
+    if(!above)this.here.rotation=Math.PI
   }
   sync(frame?:Frame,zoom=1){
-    this.rays.visible=!frame
+    this.ring.visible=this.here.visible=!frame
     const p=frame?.poses[this.g.target]
     const gap=p?Math.max(Math.abs(p.x-this.g.x)-this.g.w/2,Math.abs(p.y-this.g.y)-this.g.h/2):120
     const near=Math.max(0,Math.min(1,1-gap/55))
@@ -151,7 +166,7 @@ export class GoalSign {
     const bounce=this.won&&!still?Math.max(0,1-(now-this.finishedAt)/400):0
     this.badge.y=this.top+3*pulse-12*Math.sin(Math.PI*bounce)
     this.badge.rotation=pulse*.04
-    this.rays.rotation=pulse*.11
-    this.rays.alpha=.87+pulse*.13
+    this.ring.width=this.ring.height=this.ringSize*(1+.04*pulse)
+    this.here.y=this.hereY+3*pulse
   }
 }
