@@ -3,6 +3,8 @@ import { anchor, cost, FLOOR, JOINTS, PARTS, SIN, WIDTH } from './parts'
 import { legal } from './links'
 
 export interface Dot extends Point { id:string; i:Anchor }
+// Wheels and tyres turn on their centre dot, so they snap with a hinge.
+const spins=(k:string|undefined,i:number)=>i===0&&(k==='wheel'||k==='tyre')
 export const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y)
 export function dots(p:Part):Dot[]{
   return p.kind==='goat'?[]:([0,1,2,3,4] as const).map(i=>({...anchor(p,i),id:p.id,i}))
@@ -148,12 +150,14 @@ export class Editor {
       this.snaps=pins.filter(j=>aligned.some(({a,b})=>matches(j,a,b)))
       let left=this.level.budget-cost({parts:this.build.parts,joints:[...keep,...this.snaps]})
       if(!this.part) left-=PARTS[source.kind].price
+      const kinds=new Map([...this.level.fixtures,...this.build.parts,...(this.part?[]:[source])].map(p=>[p.id,p.kind]))
       for(const {a,b} of aligned){
-        if(this.snaps.length&&(left<JOINTS.nail||keep.length+this.snaps.length>=280))break
+        const kind=spins(kinds.get(a.id),a.i)||spins(kinds.get(b.id),b.i)?'hinge':'nail'
+        if(this.snaps.length&&(left<JOINTS[kind]||keep.length+this.snaps.length>=280))break
         if(this.snaps.some(j=>touches(j,a.id)&&touches(j,b.id)||
             j.a===a.id&&j.ai===a.i||j.b===a.id&&j.bi===a.i))continue
-        this.snaps.push({a:a.id,ai:a.i,b:b.id,bi:b.i,kind:'nail'})
-        left-=JOINTS.nail
+        this.snaps.push({a:a.id,ai:a.i,b:b.id,bi:b.i,kind})
+        left-=JOINTS[kind]
       }
     }
     this.snap=this.snaps[0]
@@ -230,7 +234,9 @@ export class Editor {
     if(this.build.joints.some(j=>matches(j,a,d))) {
       this.cancel();this.notify('Already joined');return
     }
-    const j:Joint={a:a.id,ai:a.i,b:d.id,bi:d.i,kind:kind??(distance(a,d)<1?'nail':'rope')}
+    const kindOf=(id:string)=>this.items.find(p=>p.id===id)?.kind
+    const touching=spins(kindOf(a.id),a.i)||spins(kindOf(d.id),d.i)?'hinge':'nail'
+    const j:Joint={a:a.id,ai:a.i,b:d.id,bi:d.i,kind:kind??(distance(a,d)<1?touching:'rope')}
     if(this.commit({...this.build,joints:[...this.build.joints,j]})){
       this.notify(`${j.kind} · ₹${JOINTS[j.kind]}`)
       return true

@@ -137,6 +137,13 @@ export function hands(e:Editor,stage:Stage){
       c.fillText(e.draft.rot*15+'°',x,y+5)
     }
     if(state.touch&&focus) lens(pos(state.touch),focus,b.width,b.height)
+    if(e.snap&&focus){
+      const {kind}=e.snap,{x,y}=pos(focus)
+      const cx=Math.max(46,Math.min(b.width-46,x)),cy=y>48?y-34:y+34
+      c.fillStyle=ink;c.beginPath();c.roundRect(cx-42,cy-13,84,26,8);c.fill()
+      c.font='bold 14px system-ui';c.fillStyle=cream;c.textAlign='center'
+      c.fillText(kind+' ₹'+JOINTS[kind],cx,cy+5)
+    }
   }
   clear()
   return {state,clear,render}

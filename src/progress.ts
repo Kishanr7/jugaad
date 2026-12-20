@@ -28,23 +28,52 @@ export interface RecordBook {
   wind: boolean
   rain: boolean
 }
+export function unlocked(book:RecordBook,id:string) {
+  const key=/^(gali|chhat|rasoi)(\d+)$/.exec(id)
+  if(!key||key[2]==='1')return true
+  const previous=key[1]+(Number(key[2])-1)
+  return !!book.best[previous]||book.tries[previous]>=5
+}
+const saveKey='jugaad.2'
 export function load(): RecordBook {
-  const clean = {builds:{},best:{},winners:{},tries:{},lastDaily:0,streak:0,muted:false,wind:false,rain:false}
-  try { return {...clean, ...JSON.parse(localStorage.getItem('jugaad.1') || '{}')} }
-  catch { return clean }
+  const clean:RecordBook = {builds:{},best:{},winners:{},tries:{},lastDaily:0,streak:0,muted:false,wind:false,rain:false}
+  try {
+    const current=localStorage.getItem(saveKey)
+    if(current)return {...clean,...JSON.parse(current)}
+    const previous=localStorage.getItem('jugaad.1')
+    if(previous!==null){
+      const old=JSON.parse(previous)
+      for(const key of ['muted','wind','rain','bottomTray'] as const){
+        if(typeof old?.[key]==='boolean')clean[key]=old[key]
+      }
+      if(save(clean))localStorage.removeItem('jugaad.1')
+    }
+  } catch { /* Storage can be unavailable or hold malformed JSON. */ }
+  return clean
 }
 export function save(book: RecordBook) {
-  try { localStorage.setItem('jugaad.1', JSON.stringify(book)); return true }
+  try { localStorage.setItem(saveKey, JSON.stringify(book)); return true }
   catch { return false }
 }
-export function score(level: Level, b: Build): Score {
-  const rupees = cost(b), cheapest = cost(level.solutions.cheap)
-  return {rupees, count:b.parts.length, stars:rupees<=cheapest ? 3 : rupees*2<=cheapest*3 ? 2 : 1,
-    badge:b.parts.some(p=>p.kind===level.silly), champion:rupees<cheapest}
+// Three stars for matching the cheapest known fix. Two stars for anything up to the natural first
+// fix or one and a half times the cheapest, whichever is higher, so solving it the obvious way still earns two.
+export function bands(level: Level) {
+  const three = cost(level.solutions.cheap)
+  return {three, two:Math.max(Math.floor(three*3/2), cost(level.solutions.obvious))}
+}
+export function starsAt(rupees:number, {three,two}:ReturnType<typeof bands>, sketched:boolean) {
+  return rupees<=three && !sketched ? 3 : rupees<=two ? 2 : 1
+}
+export function score(level: Level, b: Build, sketched = false): Score {
+  const rupees = cost(b), prices = bands(level)
+  const stars = starsAt(rupees,prices,sketched)
+  return {rupees, count:b.parts.length, stars, badge:b.parts.some(p=>p.kind===level.silly), champion:rupees<prices.three && !sketched}
 }
 export function win(book:RecordBook, id:string, result:Score, day?:number, build?:Build) {
   const prev=book.best[id]
-  const better = !prev || result.rupees<prev.rupees || (result.rupees===prev.rupees && result.count<prev.count)
+  // The same fix can earn a third star on a later, unassisted visit.
+  const better = !prev || result.rupees<prev.rupees || (result.rupees===prev.rupees &&
+    (result.stars>prev.stars || (result.stars===prev.stars && result.count<prev.count)))
   book.best[id]={...(better ? result : prev), badge:result.badge || !!prev?.badge}
   if(build && (better || (!book.winners[id] && result.rupees===prev?.rupees && result.count===prev?.count))){
     book.winners[id]=structuredClone(build)

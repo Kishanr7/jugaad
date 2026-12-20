@@ -93,6 +93,7 @@ export function diorama(world:WorldName,opts:Shot,level?:Level,hero=false){
       m.actorStart=m.size
       m.group(838,550,31,-.085,()=>buildCart(m))
     }else if(level){
+      m.recede()
       for(const p of level.platforms){
         frame(m,p,roof,level.platforms)
         platform(m,p,roof)

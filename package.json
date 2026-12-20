@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "vite",
     "test": "vitest run tests/unit",
+    "test:depth": "tsx scripts/depth.mts",
     "build": "tsc --noEmit && vite build && node scripts/size.mjs",
     "preview": "vite preview",
     "test:e2e": "playwright test",

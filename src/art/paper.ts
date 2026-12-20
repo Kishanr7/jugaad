@@ -14,35 +14,6 @@ function sheet(width: number, height: number) {
   return c
 }
 
-let grain: HTMLCanvasElement
-function fibres() {
-  if (grain) return grain
-  const c = sheet(192, 192)
-  let seed = 4111
-  function next() {
-    seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
-    return seed / 4294967296
-  }
-  // Paired light and dark flecks, then much longer pulpy fibres.
-  for (let i = 0; i < 12000; i++) {
-    c.fillStyle = i % 2 ? '#703920' : '#fff9de'
-    c.globalAlpha = .04 + next() * .105
-    c.fillRect(next()*192, next()*192, next()*2, .4 + next())
-  }
-  for (let i = 0; i < 500; i++) {
-    const x = next()*192, y = next()*192
-    c.strokeStyle = i % 3 ? '#603626' : '#fff9de'
-    c.globalAlpha = .04 + next() * .11
-    c.lineWidth = .3 + next() * .9
-    c.beginPath()
-    c.moveTo(x, y)
-    c.lineTo(x + (next()-.5)*16, y + (next()-.5)*10)
-    c.stroke()
-  }
-  grain = c.canvas
-  return grain
-}
-
 export class Paper {
   constructor(public c: CanvasRenderingContext2D) {}
   path(data: string | Path2D, fill: Paint, stroke = '', width = 2.4) {
@@ -86,10 +57,10 @@ export class Paper {
   shadow(draw:()=>void, span=5, colour='#5520326b') {
     const c = this.c
     c.save()
-    c.shadowOffsetX = -span * .82 * dpi
-    c.shadowOffsetY = span * dpi
+    const offset = Math.min(span,4) * dpi
+    c.shadowOffsetX = -offset
+    c.shadowOffsetY = offset
     c.shadowColor = colour
-    c.shadowBlur = span * .77 * dpi
     draw()
     c.restore()
   }
@@ -143,10 +114,6 @@ export function bake(key:string, w:number, h:number, draw:(p:Paper)=>void, stick
   const c = sheet(w,h)
   const p = new Paper(c)
   draw(p)
-  c.globalCompositeOperation = 'source-atop'
-  c.globalAlpha = sticker ? .85 : .65
-  c.fillStyle = c.createPattern(fibres(),'repeat')!
-  c.fillRect(0,0,w,h)
   let canvas = c.canvas
   if (sticker) {
     // Derive an irregular cream paper edge from the silhouette, then lift the cut-out.

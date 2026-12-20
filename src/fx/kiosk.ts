@@ -101,11 +101,11 @@ function kiosk(s:SetBuilder) {
   const side=card('stall-side',132,44,2,p=>{
     panel(p)
     p.box(0,0,132,44,'#37112c88')
-  },.37)
+  })
   for(const x of [444,576])s.quad(side,[x,506,-167],[x,506,-228],[x,550,-228],[x,550,-167])
-  s.quad(card('counter',132,72,2,tray,.34),
+  s.quad(card('counter',132,72,2,tray),
     [444,506,-167],[576,506,-167],[576,506,-228],[444,506,-228])
-  s.face(card('stall-front',132,44,2.2,panel,.48),444,506,-228,132,44)
+  s.face(card('stall-front',132,44,2.2,panel),444,506,-228,132,44)
   s.face(card('leaves',65,30,2.3,p=>{
     for(let i=0;i<9;i++)leaf(p,17+i*4,22,12+7*Math.cos(i),.31*i-1.3)
     for(let i=0;i<8;i++)flower(p,11+5.7*i,15+Math.sin(i*2)*3,4.4,i!==5)
@@ -115,9 +115,9 @@ function kiosk(s:SetBuilder) {
     p.line('M8 16 Q37 23 57 16 M10 19 Q31 26 55 19',paper,.54)
     leaf(p,37,19,10,2.18)
     flower(p,43,19,3.4,true)
-  },.42),444,481,-183,65,30)
-  s.face(card('marigolds',72,34,2.5,bouquet,.48),502,478,-200,72,34)
-  s.face(card('jasmine',144,35,2.3,festoon,.56),438,496,-232,144,35)
+  }),444,481,-183,65,30)
+  s.face(card('marigolds',72,34,2.5,bouquet),502,478,-200,72,34)
+  s.face(card('jasmine',144,35,2.3,festoon),438,496,-232,144,35)
 }
 
 export class Kiosk extends Container {
@@ -137,7 +137,7 @@ export class Kiosk extends Container {
         p.glow(10,10,10,'#ffb622c6')
         p.glow(10,10,5,'#fffbdabb')
         p.path('M10 2 L11 9 L17 10 L11 11 L10 18 L9 11 L3 10 L9 9Z','#fffcdc')
-      },.33))))
+      }))))
       this.gleam.anchor.set(.5)
     }
     // Keep the highest petals below the contact line. The wheels and the

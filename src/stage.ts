@@ -3,13 +3,14 @@ import 'pixi.js/unsafe-eval'
 import { background, partArt, supportArt } from './art'
 import { platformFace } from './art/support'
 import { anchor, localAnchor, PARTS } from './parts'
-import { dots, type Editor } from './editor'
+import { dots, Editor } from './editor'
 import type { Build, Frame, JointKind, Level, Part, Point } from './types'
 import { makePlan } from './fx/plan'
 import { GoalSign } from './fx/goal'
 import { Motion } from './fx/motion'
 import { Depth } from './fx/depth'
 import { Flock } from './fx/flock'
+import { guided } from './coach'
 import { StreetShade } from './fx/streetShade'
 import { passingStall } from './models/passing'
 import { SetView } from './models/setView'
@@ -51,6 +52,7 @@ export class Stage {
   private streetShade=new StreetShade()
   private sprites=new Map<string,Sprite>()
   private goal?:GoalSign
+  private halo?:Sprite
   private lastIdle=0
   private icons=new Map<string,Texture>()
   private wobble=''
@@ -70,7 +72,8 @@ export class Stage {
   private followStart=-1
   private followStep=0
   private renderedScale=0
-  private guide?:Sprite
+  private guide?:Container
+  private ghosts:{s:Sprite,kind:string,x:number,y:number}[]=[]
   private plan?:Container
   get tracing(){return !!this.plan}
   setPlan(l:Level,b?:Build){
@@ -124,6 +127,8 @@ export class Stage {
     this.trace.clear()
     this.setPlan(l)
     this.wobble=''; this.ticks=0
+    this.halo?.destroy({texture:true,textureSource:true})
+    this.halo=undefined
     this.scenery.destroy({children:true})
     this.scenery=new Container()
     this.flattened=false;this.set=undefined
@@ -131,7 +136,7 @@ export class Stage {
       if(![this.props,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.depth.layer,this.flock,this.streetShade].includes(s as Container)) s.destroy()
     })
     this.props.removeChildren().forEach(s=>s.destroy())
-    this.sprites.clear();this.guide=undefined
+    this.sprites.clear();this.guide=undefined;this.ghosts=[]
     this.board.addChild(this.scenery)
     const sheet=(tex:Texture,w:number,h:number,x=600,y=300)=>this.sprite(tex,w,h,x,y,this.scenery)
     if(this.stall)this.stall.visible=false
@@ -147,6 +152,10 @@ export class Stage {
       const middle=sheet(Texture.from(background(l.world,'middle')),1226,614)
       this.depth.mount(l,sky,middle)
       sheet(Texture.from(background(l.world,'near')),1200,600)
+      // Recede only the painted layers. The platforms and pieces go above this.
+      const veil=sheet(Texture.WHITE,1200,600)
+      veil.tint=0x243332
+      veil.alpha=.3
       for(const p of l.platforms){
         sheet(Texture.from(supportArt(l.world,p.w,p.h)),p.w+48,p.h+128,p.x,p.y).rotation=(p.rot||0)*rad
         sheet(Texture.from(platformFace(l.world,p.w,p.h)),p.w+20,p.h+20,p.x,p.y).rotation=(p.rot||0)*rad
@@ -157,13 +166,36 @@ export class Stage {
     this.board.addChild(this.flock,this.depth.layer)
     const cargo=l.fixtures.find(p=>p.id===l.goal?.target)
     this.goal=l.goal && cargo?new GoalSign(this.board,l.goal,cargo):undefined
-    if(l.id==='gali1'){
-      const p=l.solutions.cheap.parts[0], a=PARTS[p.kind]
-      this.guide=this.sprite(Texture.from(partArt(p.kind)),a.w+20,a.h+20,p.x,p.y)
-      this.guide.alpha=.42
+    if(guided(l)){
+      // Faint outlines show where each part of the tutorial build goes.
+      this.guide=new Container()
+      this.board.addChild(this.guide)
+      for(const p of l.solutions.cheap.parts){
+        const a=PARTS[p.kind], s=this.sprite(Texture.from(partArt(p.kind)),a.w+20,a.h+20,p.x,p.y,this.guide)
+        s.rotation=p.rot*rad; s.alpha=.42
+        this.ghosts.push({s,kind:p.kind,x:p.x,y:p.y})
+      }
     }
     this.streetShade.visible=l.world==='Gali'
     this.board.addChild(this.trace,this.streetShade,this.motion.layer,this.props,this.links,this.pins,this.scraps.layer)
+    if(cargo){
+      // Bake the marigold rim once per level. The cutout also works over the 3D camera.
+      const art=partArt(cargo.kind,0,false,l.world)
+      const {w,h}=PARTS[cargo.kind]
+      const texture=bake(w+52,h+52,c=>{
+        for(let i=0;i<12;i++){
+          const a=i*Math.PI/6
+          c.drawImage(art,16+4*Math.cos(a),16+4*Math.sin(a),w+20,h+20)
+        }
+        c.globalCompositeOperation='source-in'
+        c.fillStyle=dotColours.chosen
+        c.fillRect(0,0,w+52,h+52)
+        c.globalCompositeOperation='destination-out'
+        c.drawImage(art,16,16,w+20,h+20)
+      })
+      this.halo=this.sprite(texture,w+52,h+52,cargo.x,cargo.y)
+      this.halo.visible=false
+    }
     this.dirty=true
   }
   point(p:Point):Point {
@@ -209,6 +241,14 @@ export class Stage {
       this.followStep=frame.step
     }
     this.goal?.sync(frame,this.zoom)
+    if(this.halo){
+      const pose=frame?.poses[this.target]
+      this.halo.visible=!!pose
+      if(frame&&pose){
+        this.halo.position.copyFrom(pose)
+        this.halo.rotation=pose.angle
+      }
+    }
     const follow=this.tracking&&!reduced.matches
     const time=(this.followStep-this.followStart)/60
     // Look past the street stall and back into the lane. Moving the eye
@@ -242,7 +282,10 @@ export class Stage {
       if(!byId.has(key)){s.destroy();this.sprites.delete(key)}
     }
     if(this.plan)this.plan.visible=!frame
-    if(this.guide) this.guide.visible=!frame && !this.plan && !e.build.parts.length
+    if(this.guide){
+      this.guide.visible=!frame && !this.plan
+      for(const g of this.ghosts) g.s.visible=!e.build.parts.some(p=>p.kind===g.kind&&Math.hypot(p.x-g.x,p.y-g.y)<40)
+    }
     for(const p of list){
       let s=this.sprites.get(p.id)
       const a=PARTS[p.kind]
@@ -358,6 +401,24 @@ export class Stage {
       this.ticks--;this.dirty=true
     }
     if(this.dirty){this.app.render();this.dirty=false}
+  }
+  sketchBoard(editor:Editor){
+    // Render a clean edit frame at board scale without changing the saved build.
+    const {offset,zoom,tracking}=this
+    try{
+      this.fit()
+      this.sync(new Editor(editor.level,{parts:[],joints:[]},()=>{}))
+      for(const layer of [this.plan,this.guide,this.pins,this.trace,this.scraps.layer]){
+        if(layer)layer.visible=false
+      }
+      return this.snapshot()
+    }finally{
+      this.offset=offset
+      this.zoom=zoom
+      this.tracking=tracking
+      this.pins.visible=this.scraps.layer.visible=true
+      this.sync(editor)
+    }
   }
   snapshot(){
     const out=document.createElement('canvas')

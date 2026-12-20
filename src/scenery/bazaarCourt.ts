@@ -3,14 +3,9 @@ import { auto } from '../art/lane'
 import type { SetBuilder } from './set'
 
 // Paint in the model's units, reserving the highest texel density for close-ups.
-export function card(id:string,w:number,h:number,scale:number,paint:(p:Paper)=>void,blur=0) {
+export function card(id:string,w:number,h:number,scale:number,paint:(p:Paper)=>void) {
   return bake('bazaar-'+id,w*scale,h*scale,p=>p.at(0,0,()=>{
     paint(p)
-    if(blur){
-      p.c.filter=`blur(${blur*p.c.canvas.width/w}px)`
-      p.c.globalCompositeOperation='copy'
-      p.c.drawImage(p.c.canvas,0,0,w,h)
-    }
   },0,scale))
 }
 
@@ -240,11 +235,11 @@ function clock(p:Paper) {
 }
 
 export function court(s:SetBuilder) {
-  s.face(card('horizon',4100,1250,.255,horizon,7),-1450,-700,1450,4100,1265)
+  s.face(card('horizon',4100,1250,.255,horizon),-1450,-700,1450,4100,1265)
   s.quad(card('stone',2460,1470,.395,p=>p.at(630,1450,()=>paving(p))),
     [-630,550,1450],[1830,550,1450],[1830,550,-20],[-630,550,-20])
-  s.face(card('alley',720,432,.48,alley,3.7),250,118,1220,720,432)
-  const front=card('gate',654,620,.75,gateway,1.64)
+  s.face(card('alley',720,432,.48,alley),250,118,1220,720,432)
+  const front=card('gate',654,620,.75,gateway)
   // A second, darker cut-through card gives the central arch a visible reveal.
   s.face(card('reveal',654,620,.55,p=>{
     p.c.drawImage(front,0,0,654,620)
@@ -252,5 +247,5 @@ export function court(s:SetBuilder) {
     p.box(0,0,654,620,p.grad(175,335,465,367,'#914341','#41243a','#723443'))
   }),283,-70,963,654,620)
   s.face(front,283,-70,863,654,620)
-  s.face(card('clock',228,143,.83,clock,1.23),496,78,822,228,143)
+  s.face(card('clock',228,143,.83,clock),496,78,822,228,143)
 }

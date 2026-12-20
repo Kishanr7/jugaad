@@ -135,7 +135,7 @@ function props() {
       cycle(p)
       p.c.globalCompositeOperation='source-atop'
       p.box(0,0,235,172,'#36253b4b')
-    },.72),792,383,311,235,172]
+    }),792,383,311,235,172]
   ] as const
 }
 
@@ -144,7 +144,6 @@ function props() {
 export function streetShadows(s:SetBuilder) {
   for(const [i,[canvas,x,y,z,w,h]] of props().entries()){
     const shade=card('cast'+i,w,h,.61,p=>{
-      p.c.filter='blur(1.2px)'
       p.c.drawImage(canvas,0,0,w,h)
       p.c.globalCompositeOperation='source-in'
       p.box(0,0,w,h,p.grad(0,0,0,h,'#3820398c','#241328b0'))

@@ -19,34 +19,7 @@ export function logo(){
     paths.addPath(new Path2D(letter),new DOMMatrix().translate(x,7))
   })
   c.lineJoin='round'
-  // Build the type from cream enamel, a vermilion edge and a thin pinstripe.
-  for(let i=13;i>=0;i--){
-    c.save()
-    c.translate(-i*.5,i)
-    c.fillStyle=i>10?'#7d2b18':i>2?'#d54822':i?'#ffb332':'#ffebbb'
-    c.fill(paths,'evenodd')
-    c.restore()
-  }
-  c.save()
-  c.clip(paths,'evenodd')
-  c.strokeStyle='#fff9e2';c.lineWidth=6;c.stroke(paths)
-  let seed=93
-  const rnd=()=> (seed=seed*48271%2147483647)/2147483647
-  c.fillStyle='#6423132b'
-  for(let i=0;i<8150;i++)c.fillRect(rnd()*720,rnd()*140,i%42?1:7,1)
-  c.restore()
+  c.strokeStyle='#381f18';c.lineWidth=6;c.stroke(paths)
+  c.fillStyle='#ffebbb';c.fill(paths,'evenodd')
   return canvas
-}
-
-export function paper(){
-  const cv=document.createElement('canvas')
-  cv.width=cv.height=220
-  const c=cv.getContext('2d')!
-  let seed=118
-  const rnd=()=> (seed=seed*48271%2147483647)/2147483647
-  for(let i=0;i<23500;i++){
-    c.fillStyle=i%2?'#fffad310':'#4c21150e'
-    c.fillRect(rnd()*220,rnd()*220,i%35 ? 1 : 6,1)
-  }
-  document.documentElement.style.setProperty('--grain',`url(${cv.toDataURL()})`)
 }
