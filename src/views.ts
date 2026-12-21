@@ -10,6 +10,7 @@ import {JOINTS,PARTS} from './parts'
 import {joinKinds,objective,pieceTip,seconds} from './guide'
 import {SURROUND} from './solidLook'
 import {goalCard} from './coach'
+import {canFreeLadoo} from './jointAdvice'
 
 export const root=document.querySelector<HTMLElement>('#root')!
 export const panel=document.querySelector('dialog')!
@@ -124,7 +125,7 @@ export function bench(l:Level,label:string,book:RecordBook){
     </header>
     <div id="desk"><div id="stage">
       <div class="tips" id="tip"></div>
-      ${l.id==='gali8'||l.id==='rasoi3'?`<div id="joint-note" hidden>
+      ${l.id==='gali8'||canFreeLadoo(l.id)?`<div id="joint-note" hidden>
         <i aria-hidden="true"></i>
         <div><span role="status"></span><button class="cut yellow" data-do="adjust-joint"></button></div>
       </div>`:''}

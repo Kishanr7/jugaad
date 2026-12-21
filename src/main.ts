@@ -204,7 +204,7 @@ function showJointNote(e:Editor){
   mark.style.top=pt.y-bounds.top+'px'
   note.classList.toggle('above',pt.y-bounds.top>bounds.height*.72)
   const status=note.querySelector('span')!, button=note.querySelector('button')!
-  const message=e.draft&&level.id==='rasoi3'?'Auto-nail on drop · Ladoo to bamboo':cue.message
+  const message=e.draft&&cue.preview?cue.preview:cue.message
   if(status.textContent!==message)status.textContent=message
   button.hidden=!!e.draft||!cue.change
   if(!button.hidden)button.textContent=cue.action!
@@ -677,11 +677,11 @@ async function handle(name:string){
   switch(name){
     case 'adjust-joint':{
       if(editor.draft||editor.start)return
-      const change=jointAdvice(level,editor.build)?.change
-      if(!change||!editor.commit(change))return
+      const cue=jointAdvice(level,editor.build)
+      if(!cue?.change||!editor.commit(cue.change))return
       editor.selected=''
       stage.canvas.focus({preventScroll:true})
-      toast(level.id==='rasoi3'?'Ladoo released':'Engine hinged to the wheel centre')
+      toast(cue.confirmation)
       break
     }
     case 'ideas':workshop();return

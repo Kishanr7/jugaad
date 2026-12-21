@@ -73,20 +73,24 @@ test('never offers an unaffordable hinge or connects dots across a gap', () => {
   expect(jointAdvice(gali, build)!.change).toBeUndefined()
 })
 
-test('Rasoi 3 catches the extra nail on a double snap and keeps the seesaw intact', () => {
-  const e = new Editor(rasoi, empty(), () => {})
-  drop(e, 'bamboo', 600, 375)
+test.each(['rasoi3', 'rasoi7'])('%s catches the extra nail on a double snap and keeps the seesaw intact', id => {
+  const level = levels.find(l => l.id === id)!
+  const [pivot, pole] = level.solutions.cheap.parts
+  const e = new Editor(level, empty(), () => {})
+  drop(e, 'bamboo', pivot.x, pivot.y)
   e.cycle(0)
-  drop(e, 'bamboo', 384, 375)
+  drop(e, 'bamboo', pole.x, pole.y)
   expect(e.build.joints).toHaveLength(3)
-  const cue = jointAdvice(rasoi, e.build)!
-  expect(cue.message).toContain('ladoo')
+  const stuck = e.build
+  const cue = jointAdvice(level, stuck)!
+  expect([cue.joint.a, cue.joint.b]).toContain(level.goal!.target)
   expect(e.commit(cue.change!)).toBe(true)
   expect(e.build.joints.map(j => j.kind)).toEqual(['hinge', 'nail'])
   expect(cost(e.build)).toBe(22)
-  expect(jointAdvice(rasoi, e.build)).toBeUndefined()
+  expect(jointAdvice(level, e.build)).toBeUndefined()
   e.undo()
-  expect(jointAdvice(rasoi, e.build)?.joint).toEqual(cue.joint)
+  expect(e.build).toEqual(stuck)
+  expect(jointAdvice(level, e.build)?.joint).toEqual(cue.joint)
 })
 
 test('the intentional tyre build keeps its nail and the loose belan build needs no warning', () => {

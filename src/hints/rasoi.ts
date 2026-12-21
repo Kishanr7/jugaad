@@ -15,6 +15,6 @@ export const next=[
   'Nail bamboo under the tumbler. Hinge a tyre on the left. Turn a belan 90° so it stands upright and hinge its top tip to the free end.',
   'Nail two bamboo poles end to end from the right dot of the left brick and tie the far tip to the ladoo with a rope. Stand a third pole straight up from the left dot of the low brick and join its top to the ladoo with a rubber band.',
   'Nail the tiffin to the middle of a bamboo deck with a tyre hinged at each end. Turn the cooker 90° clockwise and nail its side to the top of the tiffin. It whistles twice on the way.',
-  'Hinge bamboo at its centre on the middle brick and nail a second pole to its right end under the ladoo. Stand a belan up on the left end and join its top to the low brick with a rubber band. Hang the bucket from the top hook with a rope, right where the ladoo comes down.',
+  'Hinge bamboo at its centre on the middle brick. Nail a second pole to its right end under the ladoo. If the ladoo snaps on, choose Free ladoo so it can fly off. Nail a belan upright on the left end and join its top to the low brick with a rubber band. Hang the bucket from the top hook with a rope.',
   'Nail two poles end to end from the brick. Put the third under the chai with a tyre hinged on the left. Stand the fan at the far left edge.'
 ]
