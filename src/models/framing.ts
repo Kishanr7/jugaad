@@ -48,13 +48,13 @@ const gold:Vec=[1.06,.97,.88], evening:Vec=[1.02,.92,.86]
 
 // One row per campaign puzzle. Archived '-v2' boards share their puzzle's row.
 export const FRAMINGS:Record<string,Framing>={
-  gali1:view('chai stall on the left, early morning',150,0,1,[-.72,-.5,-.48],morning,.1),
-  gali2:view('mango cart and chai stall at noon, a step closer',95,-.012,1.06,[-.3,-.88,-.38],noon,0,['auto']),
+  gali1:view('chai stall on the left, early morning',88,.006,1.09,[-.72,-.5,-.48],morning,.1),
+  gali2:view('mango cart and chai stall at noon, a step closer',29,-.02,.975,[-.3,-.88,-.38],noon,0,['auto']),
   gali3:view('inner lane from a higher eye, mid-morning',40,.024,1,[-.5,-.72,-.48],[1.02,1,.96],0,['roadster']),
   gali4:view('clock gate straight ahead, close, afternoon',0,.01,1.13,SUN.Gali,late,.2,['mango']),
   gali5:view('bicycle and right-hand lane, late afternoon, low eye',-75,-.018,1.04,[-.62,-.58,-.52],gold,.35),
-  gali6:view('upper storeys and sky from a low eye, quiet street',-115,-.028,.95,[-.4,-.82,-.42],[1.02,1.01,.97],0,['auto','mango']),
-  gali7:view('kite shop on the right, bright late morning',-155,.012,1.02,[-.55,-.7,-.46],late,.05,['roadster']),
+  gali6:view('upper storeys and sky from a low eye, quiet street',-42,-.028,1,[-.4,-.82,-.42],[1.02,1.01,.97],0,['auto','mango']),
+  gali7:view('kite shop on the right, bright late morning',-113,.012,1.135,[-.55,-.7,-.46],late,.05,['roadster']),
   gali8:view('the whole street, wide, evening lamps',20,-.008,.93,[-.78,-.45,-.44],evening,.75,['mango','roadster']),
 
   chhat1:view('round-seven framing, clear morning',0,0,1,[-.6,-.72,-.3],morning,0),
@@ -67,8 +67,8 @@ export const FRAMINGS:Record<string,Framing>={
   chhat8:view('wide and low, late afternoon',55,-.028,.93,[-.75,-.6,-.2],gold,.45),
 
   rasoi1:view('round-seven framing, morning',0,0,1,[-.62,-.68,-.5],[1.02,1,.96],.1),
-  rasoi2:view('round-seven framing, noon',0,0,1,[-.3,-.88,-.42],noon,0),
-  rasoi3:view('towards the stove, afternoon',-70,.01,1.05,[-.5,-.75,-.45],[1.04,.99,.92],.2),
+  rasoi2:view('round-seven framing, noon',65,0,1.09,[-.3,-.88,-.42],noon,0),
+  rasoi3:view('towards the stove, afternoon',-70,.03,1.14,[-.5,-.75,-.45],[1.04,.99,.92],.2),
   rasoi4:view('window side, early morning, low eye',80,-.015,1,[-.75,-.48,-.47],morning,.05),
   rasoi5:view('close on the counters, higher eye',30,.02,1.1,[-.45,-.8,-.4],[1.03,1.01,.96],0),
   rasoi6:view('pantry, light from the right, wide',-45,-.02,.95,[.35,-.78,-.5],[1.02,1,.95],0),
