@@ -1,32 +1,41 @@
 import { beforeAll, expect, test } from 'vitest'
-import { badgePosition } from '../../src/fx/goalBadge'
+import { badgePosition, gaugePosition } from '../../src/fx/goalBadge'
 import { levels, dailies } from '../../src/levels'
 import { PARTS } from '../../src/parts'
 import { createRun, initPhysics } from '../../src/sim'
 
 beforeAll(initPhysics)
 
-test.each(['chhat5','rasoi7'])('%s keeps the sign clear through both reference runs', id => {
+const displaced=['gali7','chhat5','rasoi7']
+test.each(displaced)('%s keeps the sign and hold gauge clear through both reference runs', id => {
   const level=levels.find(l=>l.id===id)!
-  const g=level.goal!, badge=badgePosition(id,g)
-  // The sign is 100 by 70. Include room for the moving sign and sprite borders.
+  const g=level.goal!, badge=badgePosition(id,g), gauge=gaugePosition(g,badge)
   expect(Math.abs(badge.x-g.x)).toBeGreaterThan(g.w/2+50)
+  expect(badge.y).toBeGreaterThanOrEqual(53) // half-height, tilt, pulse and win bounce
+  expect(gauge.x).toBe(badge.x)
+  expect(gauge.y-5).toBeGreaterThanOrEqual(badge.y+41)
+  // Include the moving sign, the full gauge, and the parts' sprite borders.
+  const top=badge.y-53, bottom=gauge.y+5, rx=53, ry=(bottom-top)/2
   for(const build of Object.values(level.solutions)){
-    const piece=build.parts.find(p=>p.kind===(id==='chhat5'?'balloon':'bucket'))!
-    const {w,h}=PARTS[piece.kind]
+    const pieces=[...level.fixtures,...build.parts]
     const run=createRun(level,build)
     let clearance=Infinity
     try{
       let f=run.frame()
       while(true){
-        const {x,y,angle}=f.poses[piece.id]
-        const c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle))
-        const dx=Math.abs(x-badge.x)-53-c*(w/2+10)-s*(h/2+10)
-        const dy=Math.abs(y-badge.y)-41-s*(w/2+10)-c*(h/2+10)
-        clearance=Math.min(clearance,Math.max(dx,dy))
-        if(id==='rasoi7'){
-          // Both ends of the rope must stay to the right of the entire sign.
-          clearance=Math.min(clearance,Math.min(f.poses.hook2.x,x-h/2)-badge.x-53)
+        for(const piece of pieces){
+          const {x,y,angle}=f.poses[piece.id], {w,h}=PARTS[piece.kind]
+          const dx=x-badge.x, dy=y-(top+ry), a=w/2+10, b=h/2+10
+          const c=Math.cos(angle), s=Math.sin(angle), C=Math.abs(c), S=Math.abs(s)
+          // Check both rectangles' axes so a slanted bamboo can pass below the gauge.
+          clearance=Math.min(clearance,Math.max(
+            Math.abs(dx)-rx-C*a-S*b, Math.abs(dy)-ry-S*a-C*b,
+            Math.abs(c*dx+s*dy)-a-C*rx-S*ry, Math.abs(c*dy-s*dx)-b-S*rx-C*ry
+          ))
+          if(id==='rasoi7'&&piece.kind==='bucket'){
+            // Both ends of the rope must stay to the right of the entire sign.
+            clearance=Math.min(clearance,Math.min(f.poses.hook2.x,x-h/2)-badge.x-rx)
+          }
         }
         if(f.status!=='running')break
         f=run.step()
@@ -37,10 +46,11 @@ test.each(['chhat5','rasoi7'])('%s keeps the sign clear through both reference r
   }
 })
 
-test('all other signs keep their original position above the box', () => {
+test('all other signs and gauges keep their original positions', () => {
   for(const l of [...levels,...dailies]){
-    if(!l.goal||l.id==='chhat5'||l.id==='rasoi7')continue
-    const {x,y,h}=l.goal
-    expect(badgePosition(l.id,l.goal)).toEqual({x,y:Math.max(35,y-h/2-35)})
+    if(!l.goal||displaced.includes(l.id))continue
+    const {x,y,h}=l.goal, badge=badgePosition(l.id,l.goal)
+    expect(badge).toEqual({x,y:Math.max(35,y-h/2-35)})
+    if(l.goal.holdSteps)expect(gaugePosition(l.goal,badge)).toEqual({x,y:y-h/2})
   }
 })

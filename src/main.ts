@@ -3,6 +3,7 @@ import './bench.css'
 import { levels, dailies } from './levels'
 import { anchor, cost, PARTS } from './parts'
 import { jointAdvice } from './jointAdvice'
+import { badgePosition, gaugePosition } from './fx/goalBadge'
 import { seconds } from './guide'
 import { coach, goalCard, GOAL_CARD_MS, guided } from './coach'
 import { pacer } from './pace'
@@ -165,8 +166,9 @@ function placeGoalCard(card:HTMLElement){
   const box=(x:number,y:number,w:number,h:number)=>({a:stage.screen({x:x-w/2,y:y-h/2}),b:stage.screen({x:x+w/2,y:y+h/2})})
   const cargo=level.fixtures.find(p=>p.id===g.target)
   const goal=box(g.x,g.y,g.w,g.h)
-  // GoalSign draws a 100 × 70 badge above the zone, clamped to the board's top.
-  const sign=box(g.x,Math.max(35,g.y-g.h/2-35),100,70)
+  const badge=badgePosition(level.id,g)
+  const extra=g.holdSteps?Math.max(0,gaugePosition(g,badge).y+5-badge.y-35):0
+  const sign=box(badge.x,badge.y+extra/2,100,70+extra)
   const load=cargo?box(cargo.x,cargo.y,PARTS[cargo.kind].w,PARTS[cargo.kind].h):undefined
   const gap=6
   const clear=(r:DOMRect,{a,b}:{a:{x:number,y:number},b:{x:number,y:number}})=>r.right+gap<a.x||r.left-gap>b.x||r.bottom+gap<a.y||r.top-gap>b.y

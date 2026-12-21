@@ -3,7 +3,7 @@ import { partArt } from '../art'
 import { PARTS } from '../parts'
 import type { Frame, Goal, Part } from '../types'
 import { bake, cream, ink, sticker, teal } from './paper'
-import { badgePosition } from './goalBadge'
+import { badgePosition, gaugePosition } from './goalBadge'
 
 const badges=new Map<string,Texture>()
 const gold='#ffbd25'
@@ -111,8 +111,9 @@ export class GoalSign {
     this.top=badge.y
     this.badge=sticker(parent,sign(kind),100,70,badge.x,badge.y)
     if(g.holdSteps){
-      sticker(parent,Texture.WHITE,76,10,x,y-h/2).tint=ink
-      this.fill=sticker(parent,Texture.WHITE,0,6,x-36,y-h/2)
+      const gauge=gaugePosition(g,badge)
+      sticker(parent,Texture.WHITE,76,10,gauge.x,gauge.y).tint=ink
+      this.fill=sticker(parent,Texture.WHITE,0,6,gauge.x-36,gauge.y)
       this.fill.anchor.x=0
       this.fill.tint=0xffc326
     }
