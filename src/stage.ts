@@ -176,7 +176,7 @@ export class Stage {
     this.flock.visible=l.world==='Chhat'
     this.board.addChild(this.flock,this.depth.layer)
     const cargo=l.fixtures.find(p=>p.id===l.goal?.target)
-    this.goal=l.goal && cargo?new GoalSign(this.board,l.goal,cargo):undefined
+    this.goal=l.goal && cargo?new GoalSign(this.board,l.goal,cargo,l.id):undefined
     if(guided(l)){
       // Faint outlines show where each part of the tutorial build goes.
       this.guide=new Container()

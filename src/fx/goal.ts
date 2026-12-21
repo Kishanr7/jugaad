@@ -3,6 +3,7 @@ import { partArt } from '../art'
 import { PARTS } from '../parts'
 import type { Frame, Goal, Part } from '../types'
 import { bake, cream, ink, sticker, teal } from './paper'
+import { badgePosition } from './goalBadge'
 
 const badges=new Map<string,Texture>()
 const gold='#ffbd25'
@@ -96,7 +97,7 @@ export class GoalSign {
   private top:number
   private won=false
   private finishedAt=0
-  constructor(parent:Container,private g:Goal,part:Part){
+  constructor(parent:Container,private g:Goal,part:Part,levelId:string){
     const {x,y,w,h,kind}=g
     const key=[w,h].join('/')
     if(!GoalSign.gates.has(key)) GoalSign.gates.set(key,gate(g))
@@ -106,8 +107,9 @@ export class GoalSign {
     const a=PARTS[part.kind]
     const k=Math.min((w-23)/a.w,(h-19)/a.h,1.2)
     this.stencil=sticker(parent,Texture.from(partArt(part.kind)),(a.w+20)*k,(a.h+20)*k,x,y)
-    this.top=Math.max(35,y-h/2-35)
-    this.badge=sticker(parent,sign(kind),100,70,x,this.top)
+    const badge=badgePosition(levelId,g)
+    this.top=badge.y
+    this.badge=sticker(parent,sign(kind),100,70,badge.x,badge.y)
     if(g.holdSteps){
       sticker(parent,Texture.WHITE,76,10,x,y-h/2).tint=ink
       this.fill=sticker(parent,Texture.WHITE,0,6,x-36,y-h/2)
