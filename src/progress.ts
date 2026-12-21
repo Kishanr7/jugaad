@@ -1,4 +1,5 @@
-import { cost, PARTS } from './parts'
+import { cost, JOINTS, PARTS } from './parts'
+import { legal } from './links'
 import { archivedBoards, replaced, REVISION, usesPreviewLayout } from './levels/replaced'
 import type { Build, Kind, Level } from './types'
 
@@ -36,39 +37,60 @@ export function unlocked(book:RecordBook,id:string) {
   const cleared=(key:string)=>!!book.best[key]||book.tries[key]>=5
   return cleared(previous)||archivedBoards(previous).some(old=>cleared(old.id))
 }
-const saveKey='jugaad.2'
+// Round seven rewrites its entire book, even for a sound toggle. Import it once
+// and leave that key to old tabs and rollbacks.
+const saveKey='jugaad.3'
+function readable(b:Build) {
+  const dot=(n:number)=>Number.isInteger(n)&&n>=0&&n<=4
+  return Array.isArray(b?.parts)&&b.parts.length<150&&Array.isArray(b.joints)&&b.joints.length<=280
+    && b.parts.every(p=>p&&typeof p.id==='string'&&typeof p.kind==='string'&&Object.hasOwn(PARTS,p.kind)
+      &&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Number.isInteger(p.rot)&&p.rot>=0&&p.rot<24)
+    && b.joints.every(j=>j&&typeof j.a==='string'&&typeof j.b==='string'
+      &&typeof j.kind==='string'&&Object.hasOwn(JOINTS,j.kind)&&dot(j.ai)&&dot(j.bi))
+}
+// Discard only the damaged entry. A malformed draft must not abort migration
+// of a valid winner, another level, or the daily streak.
+function checkRecords(book:RecordBook) {
+  for(const key of ['best','tries','builds','winners'] as const){
+    const table=book[key]
+    if(!table||typeof table!=='object'||Array.isArray(table))book[key]={}
+  }
+  for(const table of [book.builds,book.winners]){
+    for(const [id,b] of Object.entries(table))if(!readable(b))delete table[id]
+  }
+}
 // Archive the replaced puzzles of every later round, retaining unlocks without awarding
 // their stars or offering their machines on the new boards. All other keys stay put.
 // The oldest revision goes first, so a record moves to the board that was live when it was saved.
-function archive(book:RecordBook,from:number) {
-  let changed=false
+function archive(book:RecordBook,from:number,mixed:boolean) {
   for(const revision of [...replaced.keys()].sort((a,b)=>a-b)){
     if(revision<=from)continue
     for(const [id,old] of replaced.get(revision)!){
       const machine=book.winners[id]??book.builds[id]
-      if(machine&&usesPreviewLayout(old,machine.parts,machine.joints))continue
+      // Early round-eight previews shared the key. A round-seven save could
+      // retain a newer win with familiar kinds but more pieces than it stocked.
+      if(machine&&(usesPreviewLayout(old,machine.parts,machine.joints)||(mixed&&!legal(old,machine))))continue
       const tables:Record<string,Build|Score|number>[]=[book.builds,book.winners,book.best,book.tries]
       for(const records of tables){
         if(!Object.hasOwn(records,id))continue
         records[old.id]=records[id]
         delete records[id]
-        changed=true
       }
     }
   }
-  return changed
 }
 export function load(): RecordBook {
   const clean:RecordBook = {builds:{},best:{},winners:{},tries:{},lastDaily:0,streak:0,muted:false,wind:false,rain:false}
   try {
     const current=localStorage.getItem(saveKey)
-    if(current){
-      // Round seven wrote its revision as rasoiRevision and newer code never does, so if it is
-      // present an old tab saved last, and its records belong to the old boards. Saves before it carry none.
-      const {revision,rasoiRevision,...records}=JSON.parse(current)
+    const raw=current??localStorage.getItem('jugaad.2')
+    if(raw){
+      const {revision,rasoiRevision,...records}=JSON.parse(raw)
       const book:RecordBook={...clean,...records}
+      checkRecords(book)
       const from=Number(rasoiRevision??revision??2)
-      if(from<REVISION&&archive(book,from))save(book)
+      if(from<REVISION)archive(book,from,rasoiRevision!=null&&revision!=null)
+      if(current===null||from<REVISION)save(book)
       return book
     }
     const previous=localStorage.getItem('jugaad.1')
@@ -77,17 +99,14 @@ export function load(): RecordBook {
       for(const key of ['muted','wind','rain','bottomTray'] as const){
         if(typeof old?.[key]==='boolean')clean[key]=old[key]
       }
-      if(store(clean))localStorage.removeItem('jugaad.1')
+      if(save(clean))localStorage.removeItem('jugaad.1')
     }
   } catch { /* Storage can be unavailable or hold malformed JSON. */ }
   return clean
 }
-function store(book: RecordBook & {revision?:number}) {
-  try { localStorage.setItem(saveKey, JSON.stringify(book)); return true }
-  catch { return false }
-}
 export function save(book:RecordBook){
-  return store({...book,revision:REVISION})
+  try { localStorage.setItem(saveKey, JSON.stringify({...book,revision:REVISION})); return true }
+  catch { return false }
 }
 // Three stars for matching the cheapest known fix. Two stars for anything up to the natural first
 // fix or one and a half times the cheapest, whichever is higher, so solving it the obvious way still earns two.

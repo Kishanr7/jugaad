@@ -102,6 +102,54 @@ describe('old share links', () => {
 })
 
 describe('old saves', () => {
+  test('a round-seven tab saving last cannot replace a new win or its archive', () => {
+    const old = boardAt('gali7', 3)!, current = byId('gali7')
+    const oldWin = old.solutions.cheap, newWin = current.solutions.cheap
+    const legacy = { rasoiRevision: 3, winners: { gali7: oldWin }, best: { gali7: score(old, oldWin) } }
+    const store = storage([['jugaad.2', JSON.stringify(legacy)]])
+    try {
+      const book = load()
+      expect(store.get('jugaad.2')).toBe(JSON.stringify(legacy))
+      win(book, 'gali7', score(current, newWin), undefined, newWin)
+      expect(save(book)).toBe(true)
+      store.set('jugaad.2', JSON.stringify({ ...legacy, muted: true }))
+      const again = load()
+      expect(again.winners).toEqual({ 'gali7-v3': oldWin, gali7: newWin })
+      expect(again).toEqual(book)
+    } finally { vi.unstubAllGlobals() }
+  })
+  test('a mixed preview save keeps both the four-plank win and the earlier two-plank archive', () => {
+    const old = boardAt('gali7', 3)!, current = byId('gali7')
+    const book = load()
+    for (const l of [old, current]) win(book, l.id, score(l, l.solutions.cheap), undefined, l.solutions.cheap)
+    storage([['jugaad.2', JSON.stringify({ ...book, revision: 4, rasoiRevision: 3 })]])
+    try {
+      expect(load()).toEqual(book)
+      expect(load()).toEqual(book)
+    } finally { vi.unstubAllGlobals() }
+  })
+  test('an unreadable machine cannot erase a streak, a valid win or a sibling draft', () => {
+    const l = byId('gali6'), good = l.solutions.cheap
+    const best = { gali6: score(l, good) }
+    const legacy = {
+      rasoiRevision: 3, streak: 8, lastDaily: 42, best, tries: { gali7: 5 },
+      builds: {
+        gali7: { parts: null, joints: [] }, gali6: good,
+        chhat5: { parts: [{ ...good.parts[0], kind: { toString: null } }], joints: [] },
+      },
+      winners: { chhat5: { parts: [null], joints: [] }, rasoi7: { parts: [], joints: [null] }, gali6: good },
+    }
+    storage([['jugaad.2', JSON.stringify(legacy)]])
+    try {
+      const book = load()
+      expect(book).toMatchObject({ streak: 8, lastDaily: 42, best, tries: { 'gali7-v3': 5 } })
+      expect(book.builds).toEqual({ gali6: good })
+      expect(book.winners).toEqual({ gali6: good })
+      book.muted = true
+      expect(save(book)).toBe(true)
+      expect(load()).toEqual(book)
+    } finally { vi.unstubAllGlobals() }
+  })
   test('a round-seven save retires only the three replaced records, keeps unlocks and survives a reload', async () => {
     const old = load()
     Object.assign(old, { muted: true, wind: true, bottomTray: true, rain: true, streak: 4, lastDaily: 9 })
@@ -130,7 +178,7 @@ describe('old saves', () => {
         for (const id of ['gali6', 'rasoi1', 'chhat4', 'day3']) expect(book[field][id]).toEqual(old[field][id])
         expect(book[field]['rasoi1-v2']).toBeUndefined()
       }
-      expect(JSON.parse(store.get('jugaad.2')!).revision).toBe(REVISION)
+      expect(JSON.parse(store.get('jugaad.3')!).revision).toBe(REVISION)
       for (const next of ['gali8', 'chhat6', 'rasoi8']) expect(unlocked(book, next)).toBe(true)
       expect(load()).toEqual(book)
       for (const id of ids) {

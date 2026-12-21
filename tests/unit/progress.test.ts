@@ -79,7 +79,7 @@ test('the new roster inherits only four preferences from the old save',()=>{
     const migrated=load()
     expect(migrated).toEqual({...settings,streak:0,lastDaily:0,tries:{},best:{},builds:{},winners:{}})
     expect(store.has('jugaad.1')).toBe(false)
-    expect(JSON.parse(store.get('jugaad.2')!)).toEqual(migrated)
+    expect(JSON.parse(store.get('jugaad.3')!)).toEqual({...migrated,revision:VERSION})
     expect(load()).toEqual(migrated)
   }finally{vi.unstubAllGlobals()}
 })
