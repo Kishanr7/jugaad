@@ -9,7 +9,7 @@ const cheers={
     'Lovely. Can we move it two inches left?',
     'Still hot. You get the first sip.',
     'The whole lane heard that one.',
-    'Lunch came in on the swing shift!',
+    'Stuck to the wall like a film poster!',
     'Next time, I’m sending the whole shop.'
   ],
   Chhat:[
@@ -17,7 +17,7 @@ const cheers={
     'Airmail with extra pickle!',
     'A light touch. With a brick.',
     'That tyre beat the mechanic here.',
-    'My mangoes have a better view than me.',
+    'Best kite on the roof, and nobody cut the string!',
     'Just in time. Pull up a stool.',
     'The whole roof heard that one.',
     'Airmail by the dozen!'
@@ -29,7 +29,7 @@ const cheers={
     'How much for a ride home?',
     'Pulled from both ends and still smiling.',
     'Whistle downstairs. Doorbell upstairs.',
-    'Saved you the last one.',
+    'One bucket, one ladoo, zero for the cat.',
     'Two counters, one cup. We’re open!'
   ]
 }

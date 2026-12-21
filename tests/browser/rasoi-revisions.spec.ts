@@ -1,6 +1,6 @@
 import { expect, test } from '../console'
 import { released } from '../rasoi-replays'
-import { rasoiV2 } from '../../src/levels/rasoiV2'
+import { replaced } from '../../src/levels/replaced'
 
 for (const { title, hash } of released) {
   test(`released ${title} link plays its original winner without crediting the replacement`, async ({ page }) => {
@@ -20,7 +20,7 @@ for (const { title, hash } of released) {
 }
 
 test('an old three-balloon win leaves Rassa-kashi empty, editable and unscored', async ({ page }) => {
-  const machine = rasoiV2.get('rasoi5')!.solutions.cheap
+  const machine = replaced.get(3)!.get('rasoi5')!.solutions.cheap
   await page.addInitScript(build => {
     localStorage.setItem('jugaad.2',JSON.stringify({
       builds:{rasoi5:build}, winners:{rasoi5:build}, tries:{rasoi4:5,rasoi5:1},

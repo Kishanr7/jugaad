@@ -1,0 +1,37 @@
+import type { Joint, Level, Part } from '../types'
+import boards from './replaced.json' with { type: 'json' }
+
+// Boards a later round replaced, kept outside the picker for old saves and replay links.
+// Each key is the revision that retired them: the share VERSION and save revision of
+// that round. Links written before it open the old board watch-only, and saves written
+// before it move that puzzle's records to the old board's id. Separate ids keep their
+// scenery cache and archived scores apart from the new puzzles.
+// Round seven (3) replaced Rasoi 1 and 5 from e74e39b. Round eight (4) replaced Gali 7,
+// Chhat 5 and Rasoi 7, unchanged from e74e39b to 502303d.
+export const replaced = new Map<number, Map<string, Level>>(
+  Object.entries(boards as Record<string, Level[]>).map(([revision, list]) =>
+    [Number(revision), new Map(list.map(l => [l.id.replace(/-v\d+$/, ''), l]))])
+)
+export const REVISION = Math.max(...replaced.keys())
+// Version 1 links predate these archives. Their boards were rewritten wholesale.
+const FIRST = 2
+
+// The released board a link of this version shows for a puzzle id, if a later round replaced it.
+export function boardAt(id: string, version: number) {
+  if (version < FIRST) return undefined
+  for (const revision of [...replaced.keys()].sort((a, b) => a - b))
+    if (version < revision && replaced.get(revision)!.has(id)) return replaced.get(revision)!.get(id)
+  return undefined
+}
+// Every archived board of a puzzle, oldest first.
+export function archivedBoards(id: string) {
+  return [...replaced.keys()].sort((a, b) => a - b).flatMap(r => replaced.get(r)!.get(id) ?? [])
+}
+
+// Early round-seven previews also wrote v2. Prefer the release unless a
+// part or fixture in this machine was unavailable on the released board.
+export function usesPreviewLayout(old:Level, parts:Pick<Part,'id'|'kind'>[], joints:Pick<Joint,'a'|'b'>[]){
+  if(parts.some(p=>!old.stock[p.kind]))return true
+  const ids=new Set([...old.fixtures,...parts].map(p=>p.id))
+  return joints.some(j=>!ids.has(j.a)||!ids.has(j.b))
+}

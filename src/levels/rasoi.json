@@ -266,52 +266,49 @@
   {
     "id": "rasoi7",
     "world": "Rasoi",
-    "title": "The last ladoo",
-    "task": "Catch the lower ladoo in the box and hold it there for 1 s.",
-    "budget": 85,
-    "stock": {"roller":4,"bamboo":4,"balloon":1},
-    "silly": "balloon",
+    "title": "Bucket list",
+    "task": "Fling the last ladoo up and keep it in the high box for 1 s.",
+    "budget": 120,
+    "stock": {"bamboo":2,"roller":2,"bucket":1,"cooker":1},
+    "silly": "cooker",
     "power": false,
-    "limit": 330,
+    "limit": 240,
+    "platforms": [],
     "fixtures": [
-      {"id":"cargo","kind":"ladoo","x":880,"y":130,"rot":0},
-      {"id":"post1","kind":"brick","x":1128,"y":166,"rot":0,"fixed":true},
-      {"id":"push","kind":"ladoo","x":990,"y":65,"rot":0}
+      {"id":"cargo","kind":"ladoo","x":851,"y":351,"rot":0},
+      {"id":"post1","kind":"brick","x":635,"y":381,"rot":0,"fixed":true},
+      {"id":"hook","kind":"brick","x":250,"y":476,"rot":0,"fixed":true},
+      {"id":"hook2","kind":"brick","x":710,"y":40,"rot":0,"fixed":true}
     ],
-    "platforms": [
-      {"id":"shelf1","x":117,"y":272,"w":194,"h":22},
-      {"id":"shelf2","x":1080,"y":437,"w":172,"h":22}
-    ],
-    "goal": {"kind":"hold","target":"cargo","x":475,"y":290,"w":138,"h":102,"holdSteps":60},
+    "goal": {"kind":"hold","target":"cargo","x":710,"y":191,"w":110,"h":80,"holdSteps":60},
     "solutions": {
       "cheap": {
         "parts": [
-          {"id":"p1","kind":"bamboo","x":990.6800107607806,"y":193.95245687107223,"rot":23},
-          {"id":"p2","kind":"bamboo","x":782.0400322823419,"y":249.8573706132167,"rot":23},
-          {"id":"p3","kind":"bamboo","x":573.4000538039032,"y":305.76228435536115,"rot":23},
-          {"id":"p4","kind":"bamboo","x":441.12760769361165,"y":229.394751987214,"rot":5}
+          {"id":"p1","kind":"bamboo","x":635,"y":381,"rot":0},
+          {"id":"p2","kind":"bamboo","x":851,"y":381,"rot":0},
+          {"id":"p3","kind":"roller","x":527,"y":324,"rot":6},
+          {"id":"p4","kind":"bucket","x":710,"y":183,"rot":0}
         ],
         "joints": [
-          {"kind":"nail","a":"post1","ai":1,"b":"p1","bi":2},
-          {"kind":"nail","a":"p1","ai":1,"b":"p2","bi":2},
-          {"kind":"nail","a":"p2","ai":1,"b":"p3","bi":2},
-          {"kind":"nail","a":"p3","ai":1,"b":"p4","bi":2}
+          {"kind":"hinge","a":"post1","ai":0,"b":"p1","bi":0},
+          {"kind":"nail","a":"p1","ai":2,"b":"p2","bi":1},
+          {"kind":"nail","a":"p1","ai":1,"b":"p3","bi":2},
+          {"kind":"band","a":"p3","ai":1,"b":"hook","bi":2},
+          {"kind":"rope","a":"hook2","ai":4,"b":"p4","bi":3}
         ]
       },
       "obvious": {
         "parts": [
-          {"kind":"bamboo","id":"p1","x":990.6800107607806,"y":193.95245687107223,"rot":23},
-          {"kind":"bamboo","id":"p2","x":782.0400322823419,"y":249.8573706132167,"rot":23},
-          {"kind":"bamboo","id":"p3","x":584.1892994344032,"y":331.8098274842889,"rot":22},
-          {"kind":"roller","id":"p4","x":490.65855582568383,"y":328.8098274842889,"rot":6},
-          {"kind":"balloon","id":"p5","x":490.65855582568383,"y":231.80982748428892,"rot":0}
+          {"id":"a","kind":"bamboo","x":635,"y":381,"rot":0},
+          {"id":"b","kind":"bamboo","x":851,"y":381,"rot":0},
+          {"id":"c","kind":"cooker","x":504.37258300203047,"y":403.62741699796953,"rot":15},
+          {"id":"d","kind":"bucket","x":710,"y":183,"rot":0}
         ],
         "joints": [
-          {"kind":"nail","a":"post1","ai":1,"b":"p1","bi":2},
-          {"kind":"nail","a":"p1","ai":1,"b":"p2","bi":2},
-          {"kind":"hinge","a":"p2","ai":1,"b":"p3","bi":2},
-          {"kind":"nail","a":"p3","ai":1,"b":"p4","bi":2},
-          {"kind":"nail","a":"p4","ai":1,"b":"p5","bi":4}
+          {"kind":"hinge","a":"post1","ai":0,"b":"a","bi":0},
+          {"kind":"nail","a":"a","ai":2,"b":"b","bi":1},
+          {"kind":"nail","a":"a","ai":1,"b":"c","bi":4},
+          {"kind":"rope","a":"hook2","ai":4,"b":"d","bi":3}
         ]
       }
     }

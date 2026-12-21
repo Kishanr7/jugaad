@@ -274,50 +274,53 @@
   {
     "id": "gali7",
     "world": "Gali",
-    "title": "Catch the chai",
-    "task": "Catch the falling chai upright. Keep it in the box for 2.5 s.",
-    "budget": 100,
-    "stock": {"plank":2,"bamboo":2,"charpai":2},
+    "title": "Hawa-hawai chai",
+    "task": "The paan shop fans never stop. Keep the falling chai upright in the box for 2.5 s.",
+    "budget": 140,
+    "stock": {"plank":4,"charpai":3,"crate":1},
     "silly": "charpai",
     "power": true,
     "limit": 300,
     "platforms": [
-      {"id":"roof","x":197.5,"y":252.5,"w":559,"h":24,"rot":3}
+      {"id":"ledge","x":950,"y":212,"w":110,"h":20},
+      {"id":"jaali","x":888,"y":101,"w":16,"h":202}
     ],
     "fixtures": [
-      {"id":"cargo","kind":"chai","x":300,"y":85,"rot":0},
-      {"id":"post1","kind":"brick","x":1065,"y":85,"rot":0,"fixed":true},
-      {"id":"goat1","kind":"goat","x":440,"y":510,"rot":0},
-      {"id":"goat2","kind":"goat","x":660,"y":510,"rot":0}
+      {"id":"cargo","kind":"chai","x":620,"y":40,"rot":0},
+      {"id":"post1","kind":"brick","x":60,"y":520,"rot":0,"fixed":true},
+      {"id":"fan1","kind":"fan","x":940,"y":70,"rot":0,"flip":true,"fixed":true},
+      {"id":"fan2","kind":"fan","x":940,"y":158,"rot":0,"flip":true,"fixed":true},
+      {"id":"goat1","kind":"goat","x":350,"y":510,"rot":0},
+      {"id":"goat2","kind":"goat","x":560,"y":510,"rot":0}
     ],
-    "goal": {"kind":"carry","x":290,"y":160,"w":130,"h":80,"target":"cargo","holdSteps":150},
+    "goal": {"kind":"carry","target":"cargo","x":520,"y":110,"w":130,"h":90,"holdSteps":150},
     "solutions": {
-      "obvious": {
-        "parts": [
-          {"id":"a","kind":"charpai","x":335.720044,"y":196.809828,"rot":0},
-          {"id":"b","kind":"charpai","x":521.720044,"y":196.809828,"rot":0},
-          {"id":"c","kind":"bamboo","x":719.040033,"y":168.857371,"rot":23},
-          {"id":"d","kind":"bamboo","x":927.680011,"y":112.952457,"rot":23}
-        ],
-        "joints": [
-          {"kind":"nail","a":"post1","ai":1,"b":"d","bi":2},
-          {"kind":"nail","a":"d","ai":1,"b":"c","bi":2},
-          {"kind":"nail","a":"c","ai":1,"b":"b","bi":2},
-          {"kind":"nail","a":"b","ai":1,"b":"a","bi":2}
-        ]
-      },
       "cheap": {
         "parts": [
-          {"id":"a","kind":"plank","x":344.720044,"y":196.809828,"rot":0},
-          {"id":"b","kind":"plank","x":524.720044,"y":196.809828,"rot":0},
-          {"id":"c","kind":"bamboo","x":719.040033,"y":168.857371,"rot":23},
-          {"id":"d","kind":"bamboo","x":927.680011,"y":112.952457,"rot":23}
+          {"id":"p1","kind":"plank","x":170.94228634059948,"y":475,"rot":22},
+          {"id":"p2","kind":"plank","x":326.82685902179844,"y":385,"rot":22},
+          {"id":"p3","kind":"plank","x":468.4087556691872,"y":276.3603896932107,"rot":21},
+          {"id":"p4","kind":"plank","x":532.0483659759765,"y":122.72077938642144,"rot":18}
         ],
         "joints": [
-          {"kind":"nail","a":"post1","ai":1,"b":"d","bi":2},
-          {"kind":"nail","a":"d","ai":1,"b":"c","bi":2},
-          {"kind":"nail","a":"c","ai":1,"b":"b","bi":2},
-          {"kind":"nail","a":"b","ai":1,"b":"a","bi":2}
+          {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1},
+          {"kind":"nail","a":"p1","ai":2,"b":"p2","bi":1},
+          {"kind":"nail","a":"p2","ai":2,"b":"p3","bi":1},
+          {"kind":"nail","a":"p3","ai":2,"b":"p4","bi":1}
+        ]
+      },
+      "obvious": {
+        "parts": [
+          {"id":"a","kind":"charpai","x":139.5,"y":439.4596374480472,"rot":20},
+          {"id":"b","kind":"charpai","x":251.76093065034894,"y":293.15834424574547,"rot":21},
+          {"id":"c","kind":"charpai","x":407.3529631455812,"y":203.3272424008621,"rot":23},
+          {"id":"e","kind":"crate","x":402.43540128863333,"y":144.9746517013698,"rot":0}
+        ],
+        "joints": [
+          {"kind":"nail","a":"post1","ai":2,"b":"a","bi":1},
+          {"kind":"nail","a":"a","ai":2,"b":"b","bi":1},
+          {"kind":"nail","a":"b","ai":2,"b":"c","bi":1},
+          {"kind":"nail","a":"c","ai":3,"b":"e","bi":4}
         ]
       }
     }

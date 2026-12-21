@@ -27,14 +27,6 @@ describe('a smoother curve', () => {
     expect(Object.keys(byId('gali7').stock).filter(k => !seen.has(k)).length).toBeLessThanOrEqual(2)
     expect(byId('gali8').solutions.cheap.parts.length).toBeLessThanOrEqual(5)
   })
-  test('a plain rope pendulum from the brick no longer beats Gali 7', () => {
-    const l = byId('gali7'), post = l.fixtures.find(f => f.fixed)!
-    const swing: Build = {
-      parts: [{ id: 'p1', kind: 'bamboo', x: 924, y: 85, rot: 0 }, { id: 'p2', kind: 'bamboo', x: 708, y: 85, rot: 0 }],
-      joints: [{ kind: 'nail', a: 'p1', ai: 2, b: post.id, bi: 1 }, { kind: 'nail', a: 'p1', ai: 1, b: 'p2', bi: 2 }, { kind: 'rope', a: 'p2', ai: 1, b: 'cargo', bi: 0 }]
-    }
-    if (cost(swing) <= cost(l.solutions.cheap)) expect(result(l, swing)).not.toBe('success')
-  })
   test('Rasoi has its own trick: a rope in one cheapest fix and a band in another', () => {
     const rasoi = levels.filter(l => l.world === 'Rasoi')
     const uses = (k: string) => rasoi.filter(l => l.solutions.cheap.joints.some(j => j.kind === k)).map(l => l.id)

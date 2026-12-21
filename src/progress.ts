@@ -1,5 +1,5 @@
 import { cost, PARTS } from './parts'
-import { rasoiV2, usesPreviewLayout } from './levels/rasoiV2'
+import { archivedBoards, replaced, REVISION, usesPreviewLayout } from './levels/replaced'
 import type { Build, Kind, Level } from './types'
 
 export const DAILY_EPOCH = '2026-12-18T00:00:00Z'
@@ -34,23 +34,26 @@ export function unlocked(book:RecordBook,id:string) {
   if(!key||key[2]==='1')return true
   const previous=key[1]+(Number(key[2])-1)
   const cleared=(key:string)=>!!book.best[key]||book.tries[key]>=5
-  const old=rasoiV2.get(previous)
-  return cleared(previous)||!!old&&cleared(old.id)
+  return cleared(previous)||archivedBoards(previous).some(old=>cleared(old.id))
 }
 const saveKey='jugaad.2'
-// Archive the two replaced puzzles, retaining unlocks without awarding their
-// stars or offering their machines on the new boards. All other keys stay put.
-function archiveRasoi(book:RecordBook) {
+// Archive the replaced puzzles of every later round, retaining unlocks without awarding
+// their stars or offering their machines on the new boards. All other keys stay put.
+// The oldest revision goes first, so a record moves to the board that was live when it was saved.
+function archive(book:RecordBook,from:number) {
   let changed=false
-  for(const [id,old] of rasoiV2){
-    const machine=book.winners[id]??book.builds[id]
-    if(machine&&usesPreviewLayout(old,machine.parts,machine.joints))continue
-    const tables:Record<string,Build|Score|number>[]=[book.builds,book.winners,book.best,book.tries]
-    for(const records of tables){
-      if(!Object.hasOwn(records,id))continue
-      records[old.id]=records[id]
-      delete records[id]
-      changed=true
+  for(const revision of [...replaced.keys()].sort((a,b)=>a-b)){
+    if(revision<=from)continue
+    for(const [id,old] of replaced.get(revision)!){
+      const machine=book.winners[id]??book.builds[id]
+      if(machine&&usesPreviewLayout(old,machine.parts,machine.joints))continue
+      const tables:Record<string,Build|Score|number>[]=[book.builds,book.winners,book.best,book.tries]
+      for(const records of tables){
+        if(!Object.hasOwn(records,id))continue
+        records[old.id]=records[id]
+        delete records[id]
+        changed=true
+      }
     }
   }
   return changed
@@ -60,9 +63,12 @@ export function load(): RecordBook {
   try {
     const current=localStorage.getItem(saveKey)
     if(current){
-      const {rasoiRevision,...records}=JSON.parse(current)
+      // Round seven wrote its revision as rasoiRevision and newer code never does, so if it is
+      // present an old tab saved last, and its records belong to the old boards. Saves before it carry none.
+      const {revision,rasoiRevision,...records}=JSON.parse(current)
       const book:RecordBook={...clean,...records}
-      if(!rasoiRevision&&archiveRasoi(book))save(book)
+      const from=Number(rasoiRevision??revision??2)
+      if(from<REVISION&&archive(book,from))save(book)
       return book
     }
     const previous=localStorage.getItem('jugaad.1')
@@ -76,12 +82,12 @@ export function load(): RecordBook {
   } catch { /* Storage can be unavailable or hold malformed JSON. */ }
   return clean
 }
-function store(book: RecordBook & {rasoiRevision?:number}) {
+function store(book: RecordBook & {revision?:number}) {
   try { localStorage.setItem(saveKey, JSON.stringify(book)); return true }
   catch { return false }
 }
 export function save(book:RecordBook){
-  return store({...book,rasoiRevision:3})
+  return store({...book,revision:REVISION})
 }
 // Three stars for matching the cheapest known fix. Two stars for anything up to the natural first
 // fix or one and a half times the cheapest, whichever is higher, so solving it the obvious way still earns two.
