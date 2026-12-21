@@ -1,6 +1,7 @@
 import { Container, Sprite, Texture } from 'pixi.js'
 import { bake, Paper } from '../art/paper'
 import type { Point } from '../types'
+import { sceneryPoint, type Framing } from '../models/framing'
 
 const ink='#192d39',rim='#ffda65',emerald='#07836a',jade='#83c840'
 const beats=16, tau=2*Math.PI
@@ -82,6 +83,9 @@ function makeFlock() {
 
 export class Flock extends Container {
   private birds?:ReturnType<typeof makeFlock>
+  private framing?:Framing
+  // The perches belong to the painted roofs, so they follow the puzzle's framing.
+  frame(f?:Framing) {this.framing=f}
   show(offset:Point,zoom:number,step:number,shift:number,rise:number) {
     if(!this.birds) {
       this.birds=makeFlock()
@@ -89,7 +93,9 @@ export class Flock extends Container {
     }
     const cx=(600-offset.x)/zoom+shift,cy=(300-offset.y)/zoom-rise
     for(const b of this.birds) {
-      const {body,contact,x,y,z,start,turn,height,size}=b
+      const {body,contact,start,size}=b
+      const [x,y,z]=this.framing?sceneryPoint(this.framing,[b.x,b.y,b.z]):[b.x,b.y,b.z]
+      const turn=b.turn+x-b.x,height=b.height+y-b.y
       // All timing comes from the simulation so scrubbing reverses the flight.
       const t=Math.max(0,step/60-start)
       contact.visible=t<.16

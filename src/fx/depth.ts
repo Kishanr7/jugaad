@@ -2,6 +2,7 @@ import { Container, Sprite } from 'pixi.js'
 import { FLOOR, PARTS } from '../parts'
 import type { Level, Part, Point } from '../types'
 import { bake, sticker } from './paper'
+import { screenShift, type Framing, type Vec } from '../models/framing'
 
 type Surface=Point & {angle:number; c:number; s:number; half:number}
 const round=new Set(['tyre','wheel','marble','ladoo'])
@@ -28,9 +29,15 @@ export class Depth {
   private back?:Sprite
   private middle?:Sprite
   private sunset=false
-  mount(l:Level,back?:Sprite,middle?:Sprite){
+  // Screen edges of the Chhat parapet and side walls that take the sunset
+  // silhouettes, with a point on each wall so they follow the puzzle's framing.
+  private walls={parapet:393,leftX:236,leftY:143,rightX:984,rightY:171}
+  mount(l:Level,back?:Sprite,middle?:Sprite,framing?:Framing){
     this.back=back;this.middle=middle
     this.sunset=l.world==='Chhat'
+    const at=(p:Vec)=>framing?screenShift(framing,p):[0,0]
+    const [,py]=at([600,441,205]),[lx,ly]=at([168,131,150]),[rx,ry]=at([1080,162.5,200])
+    this.walls={parapet:393+py,leftX:236+lx,leftY:143+ly,rightX:984+rx,rightY:171+ry}
     this.cargo=l.fixtures.find(p=>p.id===l.goal?.target)
     this.ground=[{x:600,y:FLOOR,c:1,s:0,half:600,angle:0}]
     for(const p of l.platforms){
@@ -71,7 +78,8 @@ export class Depth {
       const {w,h}=PARTS[p.kind]
       if(this.sunset&&!low){
         // Let the setting sun throw silhouettes onto the parapet and two side walls.
-        const wall=Math.max(obj.y-393,Math.min(236-obj.x,obj.y-143),Math.min(obj.x-984,obj.y-171))
+        const k=this.walls
+        const wall=Math.max(obj.y-k.parapet,Math.min(k.leftX-obj.x,obj.y-k.leftY),Math.min(obj.x-k.rightX,obj.y-k.rightY))
         if(wall>0){
           const cast=this.layer.children[used++] as Sprite || sticker(this.layer,obj.texture,w+20,h+20)
           cast.visible=true;cast.texture=obj.texture;cast.tint=0x321333

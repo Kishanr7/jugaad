@@ -8,6 +8,8 @@ export interface Shot {
   orbit?:{yaw:number; pitch:number; dx:number; dy:number}
   x?:number; y?:number; zoom?:number; shift?:number; rise?:number
   time?:number; roll?:number; width?:number; aperture?:number; focus?:number
+  // Per-puzzle light (round eight). Left out, each world keeps its old sun and sky.
+  sun?:readonly [number,number,number]; disc?:readonly [number,number,number]; dusk?:number
 }
 
 /** One camera for the menu and game. Geometry and light maps survive camera movement. */
@@ -78,8 +80,9 @@ function studio(canvas:HTMLCanvasElement){
     const ex=(600-x)/zoom+shift,ey=(300-y)/zoom-rise-95/zoom
     gl.enable(gl.DEPTH_TEST)
     model.use()
-    let sx=(ex*zoom+x+(355-ex)*zoom*f/(f+1900))/1200
-    let sy=1-(ey*zoom+y+(-215-ey)*zoom*f/(f+1900))/600
+    const [dx0,dy0,dz0]=opts.disc??[355,-215,1900]
+    let sx=(ex*zoom+x+(dx0-ex)*zoom*f/(f+dz0))/1200
+    let sy=1-(ey*zoom+y+(dy0-ey)*zoom*f/(f+dz0))/600
     if(opts.orbit){
       const {yaw,pitch,dx,dy}=opts.orbit
       const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pitch),d=Math.sin(pitch)
@@ -87,7 +90,7 @@ function studio(canvas:HTMLCanvasElement){
       gl.uniformMatrix3fv(m('view'),false,[a,0,-b,-d*b,c,-d*a,b*c,d,a*c])
       gl.uniform1f(m('focal'),f*zoom)
       gl.uniform3f(m('eye'),cx-b*c*f,cy-d*f,-a*c*f)
-      const u=355-cx,v=-215-cy,z=1900,t=f*zoom/(f+u*b*c+v*d+z*a*c)
+      const u=dx0-cx,v=dy0-cy,z=dz0,t=f*zoom/(f+u*b*c+v*d+z*a*c)
       sx=.5+t*(u*a-z*b)/1200
       sy=.5-t*(-u*d*b+v*c-z*d*a)/600
     }else{
@@ -125,7 +128,7 @@ function studio(canvas:HTMLCanvasElement){
       gl.bindTexture(gl.TEXTURE_2D,label)
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,obj.sheet)
       obj.sheet.width=0
-      const a=roof?-.73:-.54, b=roof?-.64:-.87, c=roof?-.235:-.51, n=Math.hypot(a,b,c)
+      const [a,b,c]=opts.sun??(roof?[-.73,-.64,-.235]:[-.54,-.87,-.51]), n=Math.hypot(a,b,c)
       gl.uniform3f(m('sun'),a/n,b/n,c/n)
       gl.uniform1f(m('roof'),+roof)
     }
@@ -157,6 +160,7 @@ function studio(canvas:HTMLCanvasElement){
     gl.uniform2f(s('sunSpot'),sx,sy)
     gl.uniform1i(s('cutout'),+(key==='stall'))
     gl.uniform1f(s('roof'),+roof)
+    gl.uniform1f(s('dusk'),opts.dusk??0)
     gl.drawArrays(gl.TRIANGLES,0,3)
     return canvas
   }

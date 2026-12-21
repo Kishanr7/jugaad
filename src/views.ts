@@ -57,7 +57,8 @@ export function home(book:RecordBook) {
   const board=document.createElement('canvas')
   board.width=1920;board.height=960
   const c=board.getContext('2d')!
-  if(canLight())c.drawImage(diorama(l.world,{width:board.width,focus:102,aperture:0},l),0,0)
+  // The home picture keeps the plain street view, not Gali 2's own framing.
+  if(canLight())c.drawImage(diorama(l.world,{width:board.width,focus:102,aperture:0},{...l,id:'home'}),0,0)
   else{
     for(const layer of ['back','middle','near'] as const)c.drawImage(background(l.world,layer),0,0,board.width,board.height)
     c.fillStyle='rgba(36,51,50,.3)';c.fillRect(0,0,board.width,board.height)

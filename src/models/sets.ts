@@ -10,6 +10,7 @@ import { buildGali } from './gali'
 import { buildRasoi } from './rasoi'
 import { buildChhat } from './chhat'
 import { buildCart } from './cart'
+import { framingFor,NEUTRAL,PIVOT,SUN,sunDisc,unit,type Framing } from './framing'
 import type { Level,Platform,WorldName } from '../types'
 
 let capable:boolean|undefined
@@ -81,29 +82,41 @@ function pieces(m:Model,level:Level){
     m.part(k,()=>flight(m,k,w,h))
   }
 }
-export function diorama(world:WorldName,opts:Shot,level?:Level,hero=false){
-  const roof=world==='Chhat'
-  return shoot(world+(hero?'-cart':level?.id??'-preview'),()=>{
-    const m=new Model()
-    if(roof)buildChhat(m)
+// Scenery only, moved by the puzzle's framing about the front edge of the
+// ground. Same matrix as framing.ts sceneryPoint.
+function scenery(m:Model,world:WorldName,f:Framing){
+  const [px,py,pz]=PIVOT, hide=f.hide??[]
+  m.group(px+f.pan,py,pz,0,()=>m.group(-px,-py,-pz,0,()=>{
+    if(world==='Chhat')buildChhat(m,hide)
     else if(world==='Rasoi')buildRasoi(m)
-    else buildGali(m)
-    if(hero){
-      m.box(600,561,-121,2400,20,220,'#ad8764:brick')
-      m.actorStart=m.size
-      m.group(838,550,31,-.085,()=>buildCart(m))
-    }else if(level){
-      m.recede()
-      for(const p of level.platforms){
-        frame(m,p,roof,level.platforms)
-        platform(m,p,roof)
-      }
-      m.box(600,599,-31,1640,86,31,'#6d3722:wood')
-      m.box(600,564,-33,1640,6,37,'#c68d52:wood')
-      m.box(600,593,-33,1640,7,39,'#392724:wood')
-      for(let i=0;i<12;i++)m.rod([50+100*i,578,-47],[50+100*i,578,-50],3.5,'#d7a057:brass')
-      pieces(m,level)
+    else buildGali(m,hide)
+  }),0,f.tilt,f.scale)
+}
+/** The whole set for a puzzle: framed scenery, then the board exactly as before. */
+export function buildSet(world:WorldName,level?:Level,hero=false,f=hero?NEUTRAL(world):framingFor(world,level?.id)){
+  const roof=world==='Chhat'
+  const m=new Model()
+  scenery(m,world,f)
+  if(hero){
+    m.box(600,561,-121,2400,20,220,'#ad8764:brick')
+    m.actorStart=m.size
+    m.group(838,550,31,-.085,()=>buildCart(m))
+  }else if(level){
+    m.recede(f.tint)
+    for(const p of level.platforms){
+      frame(m,p,roof,level.platforms)
+      platform(m,p,roof)
     }
-    return m
-  },roof,opts)
+    m.box(600,599,-31,1640,86,31,'#6d3722:wood')
+    m.box(600,564,-33,1640,6,37,'#c68d52:wood')
+    m.box(600,593,-33,1640,7,39,'#392724:wood')
+    for(let i=0;i<12;i++)m.rod([50+100*i,578,-47],[50+100*i,578,-50],3.5,'#d7a057:brass')
+    pieces(m,level)
+  }
+  return m
+}
+export function diorama(world:WorldName,opts:Shot,level?:Level,hero=false){
+  const f=hero?NEUTRAL(world):framingFor(world,level?.id)
+  const light:Shot=f.sun===SUN[world]&&!f.dusk?{}:{sun:unit(f.sun),disc:sunDisc(world,f),dusk:f.dusk}
+  return shoot(world+(hero?'-cart':level?.id??'-preview'),()=>buildSet(world,level,hero,f),world==='Chhat',{...opts,...light})
 }

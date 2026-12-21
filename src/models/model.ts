@@ -12,13 +12,17 @@ export class Model {
   data=new Float32Array(stride*32768)
   size=0
   actorStart=0
+  // Where the scenery ends and the board begins (set by recede).
+  sceneryEnd=0
   // Apply once to scenery before the board, platforms and actors are built.
-  recede(){
+  // tint warms the scenery for the puzzle's time of day (round eight); 1,1,1 is the round-seven look.
+  recede(tint:readonly number[]=[1,1,1]){
+    this.sceneryEnd=this.size
     const haze=[BACKDROP.haze>>16&255,BACKDROP.haze>>8&255,BACKDROP.haze&255].map(c=>c/255)
     for(let i=3;i<this.size;i+=stride){
       const grey=.21*this.data[i]+.72*this.data[i+1]+.07*this.data[i+2]
       for(let channel=i;channel<i+3;channel++){
-        const flat=BACKDROP.light*((1-BACKDROP.grey)*this.data[channel]+BACKDROP.grey*grey)
+        const flat=BACKDROP.light*((1-BACKDROP.grey)*this.data[channel]+BACKDROP.grey*grey)*tint[channel-i]
         this.data[channel]=(1-BACKDROP.veil)*flat+BACKDROP.veil*haze[channel-i]
       }
     }
@@ -53,7 +57,9 @@ export class Model {
     this.pivot=this.at(x,y,z)
     this.speed=speed
     fn()
+    // A still vertex ignores the pivot; clearing it keeps later geometry independent of earlier spinners.
     this.speed=0
+    this.pivot=origin
   }
   private pigment(color:string){
     const known=this.pigments.get(color)
