@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { demoPose, FirstUse, jointDemo } from '../../src/demo'
+import { bandGuide, demoPose, FirstUse, jointDemo } from '../../src/demo'
 import { dots, Editor } from '../../src/editor'
 import { empty, sandbox } from '../../src/progress'
 import { marks } from '../../src/preview'
@@ -12,6 +12,18 @@ test('a short cargo drop stays legible until the last few dots', () => {
   expect(dots[5].alpha).toBeLessThan(1)
   expect(dots[5].alpha).toBeGreaterThan(dots[6].alpha)
   expect(dots[6].alpha).toBeLessThan(.2)
+})
+
+test('starting at either end keeps the band arrows clear of the label', () => {
+  const a = {x:400,y:300}
+  for (const b of [{x:800,y:300},{x:400,y:460},{x:470,y:170}]) {
+    const { angle, clearance } = bandGuide(b,a)
+    expect(bandGuide(a,b)).toEqual({angle,clearance})
+    expect(Math.cos(angle)).toBeGreaterThanOrEqual(0)
+    for (const arrow of demoPose('pull',{kind:'marble',rot:0},0).arrows) {
+      expect(arrow.x*Math.sin(angle)+arrow.y*Math.cos(angle)+8).toBeLessThan(clearance)
+    }
+  }
 })
 
 test('the pull arrows stay beside the band and point inwards', () => {

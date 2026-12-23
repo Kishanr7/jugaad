@@ -26,7 +26,7 @@ import type { Build, Frame, Kind, Level, Run } from './types'
 import type { Stage } from './stage'
 import { introCaption, introMoves, startIntro, wantsIntro, type Intro } from './intro'
 import { quietWanted } from './quiet'
-import { DEMO, FirstUse } from './demo'
+import { bandGuide, DEMO, FirstUse } from './demo'
 import { hintFocus, HINT_FOCUS, HintArm } from './hintFocus'
 import { marks, previewPath } from './preview'
 import { PathPreview, pulseCard, verbLabel } from './teach'
@@ -95,8 +95,9 @@ function firstDemo(e:Editor,placed:boolean,breeze:boolean){
   }
   const {start:a,end:z}=demo
   const mid={x:(a.x+z.x)/2,y:(a.y+z.y)/2}
-  stage.demo(d.d,{kind:'marble',rot:0,...mid},level.world,Math.atan2(z.y-a.y,z.x-a.x),d.still)
-  hideVerb=verbLabel(el('stage'),d.words,stage.screen({x:mid.x,y:mid.y-22}),DEMO.ms+200)
+  const {angle,clearance}=bandGuide(a,z)
+  stage.demo(d.d,{kind:'marble',rot:0,...mid},level.world,angle,d.still)
+  hideVerb=verbLabel(el('stage'),d.words,stage.screen(mid),DEMO.ms+200,stage.factor*clearance)
 }
 // The free hint points at one tray card and one board area once its own dialog closes.
 function pointAtHint(id:string){

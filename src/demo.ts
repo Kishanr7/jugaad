@@ -64,6 +64,13 @@ export function jointDemo(kind: JointKind, length = Infinity): DemoPlan | undefi
   return { d: 'pull', still: false, words: 'pulls together' }
 }
 
+// A band has no direction. Draw the arrows above it regardless of which dot was tapped first.
+export function bandGuide(a: Point, b: Point) {
+  const [left,right] = a.x < b.x || (a.x === b.x && a.y <= b.y) ? [a,b] : [b,a]
+  const angle = Math.atan2(right.y - left.y, right.x - left.x)
+  return { angle, clearance: 20 + 70 * Math.abs(Math.sin(angle)) }
+}
+
 // Match blow() and breeze() at placement. A flipped fan reverses both reach and torque.
 function bladeAirflow(blade: Part, items: Part[], power: boolean, wind: boolean) {
   let flow = wind ? 3 : 0
