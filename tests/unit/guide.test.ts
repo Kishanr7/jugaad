@@ -12,9 +12,11 @@ test('each build has a goal, an actionable clue and complete part descriptions',
     expect(text,l.id).toContain('green')
     expect(text,l.id).not.toContain('undefined')
     expect(clue(l),l.id).toMatch(/\S+ \S+ \S+/)
-    if(g.kind==='carry')expect(text).toContain('35°')
+    // Round nine: the rule is said in plain words. Carry goals warn about tipping over
+    // (the 35° limit is in the cargo's own part tip); held goals point at the gold gauge.
+    if(g.kind==='carry')expect(text).toContain('without tipping it over')
     if(g.kind==='carry')expect(text).toContain(PARTS[l.fixtures.find(f=>f.id===g.target)!.kind].name.toLowerCase())
-    if(g.kind==='hold')expect(text).toContain(g.holdSteps!/60+' seconds')
+    if(g.kind==='hold'||(g.holdSteps??1)>1)expect(text).toContain('until the gold bar fills')
     if(!l.power&&l.powerAfter)expect(pieceTip('fan',l)).toContain(l.powerAfter/60+' s')
     else if(!l.power)expect(pieceTip('fan',l)).toContain('No fan power')
     else expect(pieceTip('fan',l)).toContain('Blows')

@@ -15,7 +15,14 @@ export interface Build { parts: Part[]; joints: Joint[] }
 export interface Rect extends Point { w: number; h: number }
 export interface Platform extends Rect { id: string; rot?: number }
 export type GoalKind = 'deliver' | 'hold' | 'bell' | 'switch' | 'carry' | 'timed'
-export interface Goal extends Rect { kind: GoalKind; target: string; holdSteps?: number }
+export type Place = 'thali' | 'stall' | 'hand' | 'doorway' | 'bell' | 'window' | 'tempo'
+  | 'switch' | 'stumps' | 'hoop' | 'cat' | 'bed'
+// place, ground, side and shift only decorate the goal: the drawn destination, the surface it
+// stands on and the side it faces or reaches in from. The simulation never reads them.
+export interface Goal extends Rect {
+  kind: GoalKind; target: string; holdSteps?: number
+  place?: Place; ground?: number; side?: 'left' | 'right' | 'top' | 'bottom'; shift?: number
+}
 export interface Level {
   id: string
   world: WorldName

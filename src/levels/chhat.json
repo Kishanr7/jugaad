@@ -3,7 +3,7 @@
     "id": "chhat1",
     "world": "Chhat",
     "title": "High notes",
-    "task": "Lift the brick to ring the bell.",
+    "task": "Float the brick up to ring the temple bell.",
     "budget": 52,
     "stock": {"balloon":2,"bamboo":1},
     "silly": "balloon",
@@ -17,7 +17,7 @@
     "fixtures": [
       {"id":"cargo","kind":"brick","x":537,"y":494,"rot":0}
     ],
-    "goal": {"target":"cargo","kind":"bell","x":537,"y":210,"w":54,"h":60},
+    "goal": {"target":"cargo","kind":"bell","x":537,"y":210,"w":54,"h":60,"place":"bell"},
     "solutions": {
       "cheap": {
         "parts": [
@@ -47,7 +47,7 @@
     "id": "chhat2",
     "world": "Chhat",
     "title": "Kite post",
-    "task": "Fly the tiffin over the wall to the next roof.",
+    "task": "Fly the tiffin over the wall to the neighbour’s roof door.",
     "budget": 107,
     "stock": {"balloon":2,"fan":1,"bamboo":1},
     "silly": "balloon",
@@ -61,7 +61,7 @@
     "fixtures": [
       {"id":"cargo","kind":"tiffin","x":344,"y":496,"rot":0}
     ],
-    "goal": {"target":"cargo","kind":"deliver","x":800,"y":150,"w":250,"h":244},
+    "goal": {"target":"cargo","kind":"deliver","x":800,"y":150,"w":250,"h":244,"place":"doorway","ground":273,"shift":80},
     "solutions": {
       "cheap": {
         "parts": [
@@ -91,7 +91,7 @@
     "id": "chhat3",
     "world": "Chhat",
     "title": "Laundry crane",
-    "task": "Swing the right brick up to tap the switch.",
+    "task": "Swing the brick on the right up to flick the water pump switch.",
     "budget": 97,
     "stock": {"brick":2,"bamboo":1,"balloon":2,"fan":1},
     "silly": "balloon",
@@ -105,7 +105,7 @@
       {"id":"cargo","kind":"brick","x":706,"y":280,"rot":0},
       {"id":"pin","kind":"brick","x":565,"y":280,"rot":0,"fixed":true}
     ],
-    "goal": {"target":"cargo","kind":"switch","x":608,"y":151,"w":44,"h":50},
+    "goal": {"target":"cargo","kind":"switch","x":608,"y":151,"w":44,"h":50,"place":"switch"},
     "solutions": {
       "cheap": {
         "parts": [
@@ -136,7 +136,7 @@
     "id": "chhat4",
     "world": "Chhat",
     "title": "Roof race",
-    "task": "Roll the lower tyre onto the far roof.",
+    "task": "Bowl the tyre down onto the far roof, right up to the stumps.",
     "budget": 192,
     "stock": {"bamboo":3,"charpai":2,"fan":2},
     "silly": "charpai",
@@ -152,7 +152,7 @@
       {"id":"push","kind":"tyre","x":250,"y":45,"rot":0},
       {"id":"boost","kind":"tyre","x":176,"y":45,"rot":0}
     ],
-    "goal": {"target":"cargo","kind":"deliver","x":995,"y":305,"w":170,"h":82},
+    "goal": {"target":"cargo","kind":"deliver","x":995,"y":305,"w":170,"h":82,"place":"stumps","ground":353},
     "solutions": {
       "cheap": {
         "parts": [
@@ -184,7 +184,7 @@
     "id": "chhat5",
     "world": "Chhat",
     "title": "Dheel de!",
-    "task": "Fly the chai like a kite. Keep it in the sky box for 2.5 s.",
+    "task": "Fly the chai like a kite and hold it up at Pinky’s window.",
     "budget": 70,
     "stock": {"balloon":1,"bamboo":2,"charpai":1},
     "silly": "charpai",
@@ -199,7 +199,7 @@
       {"id":"peg","kind":"brick","x":810,"y":173,"rot":0,"fixed":true},
       {"id":"fan1","kind":"fan","x":44,"y":200,"rot":0,"fixed":true}
     ],
-    "goal": {"target":"cargo","kind":"hold","x":505,"y":228,"w":100,"h":70,"holdSteps":150},
+    "goal": {"target":"cargo","kind":"hold","x":505,"y":228,"w":100,"h":70,"holdSteps":150,"place":"window"},
     "solutions": {
       "cheap": {
         "parts": [
@@ -230,7 +230,7 @@
     "id": "chhat6",
     "world": "Chhat",
     "title": "Sunset special",
-    "task": "Send the tiffin across the gap in five seconds.",
+    "task": "Get the tiffin across to the rooftop dinner before sunset.",
     "budget": 219,
     "stock": {"balloon":3,"bamboo":1,"cooker":1,"fan":2},
     "silly": "cooker",
@@ -243,7 +243,7 @@
     "fixtures": [
       {"id":"cargo","kind":"tiffin","x":269,"y":467,"rot":0}
     ],
-    "goal": {"target":"cargo","kind":"timed","x":734,"y":164,"w":226,"h":256},
+    "goal": {"target":"cargo","kind":"timed","x":734,"y":164,"w":226,"h":256,"place":"thali","ground":292,"shift":152},
     "solutions": {
       "cheap": {
         "parts": [
@@ -281,7 +281,7 @@
     "id": "chhat7",
     "world": "Chhat",
     "title": "Laundry day",
-    "task": "Swing the crate up to the bell.",
+    "task": "Swing the crate up high enough to ring the bell.",
     "budget": 109,
     "stock": {"bamboo":3,"brick":2,"cooker":1},
     "silly": "cooker",
@@ -294,7 +294,7 @@
       {"id":"cargo","kind":"crate","x":976,"y":255,"rot":0},
       {"id":"hub","kind":"brick","x":610,"y":255,"rot":0,"fixed":true}
     ],
-    "goal": {"target":"cargo","kind":"bell","x":858,"y":37,"w":65,"h":45},
+    "goal": {"target":"cargo","kind":"bell","x":858,"y":37,"w":65,"h":45,"place":"bell"},
     "solutions": {
       "cheap": {
         "parts": [
@@ -332,7 +332,7 @@
     "id": "chhat8",
     "world": "Chhat",
     "title": "The great mango jump",
-    "task": "Get the crate through the marked gate in two seconds.",
+    "task": "Jump the mango crate through the marigold hoop, fast!",
     "budget": 202,
     "stock": {"wheel":2,"bamboo":1,"fan":2,"balloon":1,"cooker":1},
     "silly": "balloon",
@@ -345,7 +345,7 @@
     "fixtures": [
       {"id":"cargo","kind":"crate","x":336,"y":221,"rot":0}
     ],
-    "goal": {"target":"cargo","kind":"timed","x":825,"y":270,"w":96,"h":80},
+    "goal": {"target":"cargo","kind":"timed","x":825,"y":270,"w":96,"h":80,"place":"hoop"},
     "solutions": {
       "cheap": {
         "parts": [

@@ -3,13 +3,13 @@ export const tips=[
   'The ladoo drops the moment you press Chalo!. Bamboo or a belan up high gives it something to swing from.',
   'Make the brick the middle of a seesaw. A heavy scooter tyre can drop on one end, but something has to yank it down hard.',
   'An engine costs a bundle. Let gravity push instead and try a hinged ski up front.',
-  'A rope alone lets the ladoo swing straight past the box. Something stretchy pulling from the other side can hold it still. You won’t need the cooker.',
+  'A rope alone lets the ladoo swing straight past Chintu’s hand. Something stretchy pulling from the other side can hold it still. You won’t need the cooker.',
   'The cooker kicks towards its lid when it whistles. Try it as a rocket on wheels.',
   'Fling it up like a gulel, but nothing up there will catch the ladoo. A bucket would hold it, if you can get one up there.',
   'Bridge the gap first. A fan can push a light sled if you give the back end a wheel.'
 ]
 export const next=[
-  'Nail a belan to the right dot of the hook so it sticks out over the tiffin. Join its far tip to the top of the tiffin with a rubber band. The band shrinks and lifts the tiffin into the box.',
+  'Nail a belan to the right dot of the hook so it sticks out over the tiffin. Join its far tip to the top of the tiffin with a rubber band. The band shrinks and lifts the tiffin out of the cat’s reach.',
   'Nail a bamboo pole to the right of the brick. Join its far tip to the middle of the ladoo with a rope and let it swing.',
   'Hinge bamboo at its centre to the brick and nail a second pole to its left end. If the ladoo snaps on, choose Free ladoo. Turn a belan 90° and nail it upright on the right end. Join its top to the low brick with a rope and tap it into a band.',
   'Nail bamboo under the tumbler. Hinge a tyre on the left. Turn a belan 90° so it stands upright and hinge its top tip to the free end.',

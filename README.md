@@ -19,7 +19,7 @@ npm run dev
 
 On a phone, turn to landscape. Tap a tray item or drag it into the scene. Wide phones put the tray on the right to make room for the stage. **Options → Move tray down** puts it along the bottom. Pinch to zoom and pan.
 
-Read **Goal** at the top. The piece with yellow rays is your cargo. Move it to the green box. Hover over a part, focus a tray item with Tab, or press and hold on a touchscreen to learn what it does. You can also inspect a joint, the cargo or the goal itself.
+Read **Goal** at the top. The piece in the marigold ring is your cargo. Each goal has a drawn destination, like a thali, a tea stall, a doorway or a bell. Get the cargo to the green spot inside it. Hover over a part, focus a tray item with Tab, or press and hold on a touchscreen to learn what it does. You can also inspect a joint, the cargo or the goal itself.
 
 Use **Hint** for a first move, then **Next hint** for setup advice. **Show sketch → Trace on board** puts a removable guide behind your pieces. You still place and connect everything yourself. **Parts** explains the pieces and joints for this puzzle. The daily **Guide** offers a nudge without revealing the solution.
 
@@ -47,7 +47,7 @@ The build type-checks the project and enforces a 2,500,000-byte gzip limit for t
 
 1. Copy an entry from [gali.json](src/levels/gali.json) into the chosen world array, or add a separate puzzle to [daily.json](src/levels/daily.json). Keep existing IDs and daily order stable. Follow [level.schema.json](src/levels/level.schema.json).
 2. Set a unique `id`, the `world`, title, task, rupee `budget`, `stock` counts, a `silly` badge part and the `power` flag. Optional `powerAfter`, the time `limit` and `goal.holdSteps` count 60 Hz simulation steps. Daily #1 starts on the UTC date in `DAILY_EPOCH` in [progress.ts](src/progress.ts).
-3. Place fixed rectangular `platforms` and pre-supplied `fixtures`. Coordinates are centres on a 1200×600 stage with positive Y down and the floor at 550. Rotation `rot` runs from 0 to 23 in clockwise 15° increments. A fixture moves unless it has `fixed: true`. A goal names a fixture in `target`, a rectangle with `x, y, w, h` and one of `deliver`, `hold`, `bell`, `switch`, `carry` or `timed`.
+3. Place fixed rectangular `platforms` and pre-supplied `fixtures`. Coordinates are centres on a 1200×600 stage with positive Y down and the floor at 550. Rotation `rot` runs from 0 to 23 in clockwise 15° increments. A fixture moves unless it has `fixed: true`. A goal names a fixture in `target`, a rectangle with `x, y, w, h` and one of `deliver`, `hold`, `bell`, `switch`, `carry` or `timed`. Give it a `place` from [places.ts](src/art/places.ts) so the player sees where the cargo is going. `ground`, `side` and `shift` position that drawing. None of them change the physics. Run `npx tsx scripts/destinations.mts` to see each board's sketch in `docs/round-nine/`.
 4. Supply different `solutions.obvious` and `solutions.cheap` builds. Each has `parts` and `joints` arrays. For example, the first bridge costs ₹12 for the plank and ₹2 for the nail.
 
 ```json

@@ -15,3 +15,7 @@ export function badgePosition(id:string, {x,y,w,h}:Goal) {
 export function gaugePosition(g:Goal,badge:Point) {
   return {x:badge.x,y:badge.x===g.x?g.y-g.h/2:badge.y+46}
 }
+
+// The destination tells the story, so only a goal that has to be held or raced keeps its
+// enamel sign: the clock and the gold bar under it are the hold-time feedback.
+export const keepsSign=(g:Goal)=>!g.place||g.kind==='hold'||g.kind==='timed'||(g.holdSteps??1)>1

@@ -3,7 +3,7 @@
     "id": "rasoi1",
     "world": "Rasoi",
     "title": "Billi-proof",
-    "task": "Hang the tiffin up off the floor, in the box, for 1 s.",
+    "task": "Hang the tiffin up off the floor, where the billi can’t reach.",
     "budget": 90,
     "stock": {"roller":1,"balloon":2,"stove":1},
     "silly": "balloon",
@@ -14,7 +14,7 @@
       {"id":"cargo","kind":"tiffin","x":447,"y":516,"rot":0},
       {"id":"hook","kind":"brick","x":300,"y":70,"rot":0,"fixed":true}
     ],
-    "goal": {"kind":"hold","target":"cargo","x":487,"y":403,"w":200,"h":90,"holdSteps":60},
+    "goal": {"kind":"hold","target":"cargo","x":487,"y":403,"w":200,"h":90,"holdSteps":60,"place":"cat","ground":550},
     "solutions": {
       "cheap": {
         "parts": [
@@ -41,7 +41,7 @@
     "id": "rasoi2",
     "world": "Rasoi",
     "title": "Jhoola",
-    "task": "Swing the falling ladoo over to the switch.",
+    "task": "Swing the falling ladoo over to ring the mandir bell.",
     "budget": 40,
     "stock": {"bamboo":2,"roller":2,"balloon":1},
     "silly": "balloon",
@@ -52,7 +52,7 @@
       {"id":"post1","kind":"brick","x":361,"y":60,"rot":0,"fixed":true}
     ],
     "platforms": [],
-    "goal": {"kind":"switch","target":"cargo","x":930,"y":250,"w":52,"h":60},
+    "goal": {"kind":"switch","target":"cargo","x":930,"y":250,"w":52,"h":60,"place":"bell"},
     "solutions": {
       "cheap": {
         "parts": [
@@ -82,7 +82,7 @@
     "id": "rasoi3",
     "world": "Rasoi",
     "title": "Gulel",
-    "task": "Flick the ladoo up to the switch.",
+    "task": "Flick the ladoo up like a gulel to hit the light switch.",
     "budget": 90,
     "stock": {"tyre":1,"bamboo":2,"roller":1,"balloon":1,"stove":1},
     "silly": "balloon",
@@ -94,7 +94,7 @@
       {"id":"hook","kind":"brick","x":850,"y":534,"rot":0,"fixed":true}
     ],
     "platforms": [],
-    "goal": {"kind":"switch","target":"cargo","x":530,"y":140,"w":52,"h":46},
+    "goal": {"kind":"switch","target":"cargo","x":530,"y":140,"w":52,"h":46,"place":"switch"},
     "solutions": {
       "cheap": {
         "parts": [
@@ -128,7 +128,7 @@
     "id": "rasoi4",
     "world": "Rasoi",
     "title": "Breakfast in bed",
-    "task": "Roll the tumbler down to the box without tipping.",
+    "task": "Roll the tumbler of milk to Dadaji’s bed without tipping it.",
     "budget": 205,
     "stock": {"tyre":2,"bamboo":1,"balloon":1,"engine":1,"roller":1},
     "silly": "balloon",
@@ -142,7 +142,7 @@
       {"id":"shelf2","x":960,"y":444,"w":380,"h":22},
       {"id":"shelf3","x":1090,"y":359,"w":30,"h":148}
     ],
-    "goal": {"kind":"carry","target":"cargo","x":972,"y":352,"w":176,"h":58,"holdSteps":1},
+    "goal": {"kind":"carry","target":"cargo","x":972,"y":352,"w":176,"h":58,"holdSteps":1,"place":"bed","ground":433},
     "solutions": {
       "cheap": {
         "parts": [
@@ -172,7 +172,7 @@
     "id": "rasoi5",
     "world": "Rasoi",
     "title": "Rassa-kashi",
-    "task": "Catch the falling ladoo and hang it in the box for 1 s.",
+    "task": "Catch the falling ladoo and dangle it for Chintu’s hand.",
     "budget": 110,
     "stock": {"bamboo":3,"roller":1,"tyre":1,"cooker":1},
     "silly": "cooker",
@@ -184,7 +184,7 @@
       {"id":"post1","kind":"brick","x":145,"y":60,"rot":0,"fixed":true},
       {"id":"post2","kind":"brick","x":1100,"y":400,"rot":0,"fixed":true}
     ],
-    "goal": {"kind":"hold","target":"cargo","x":555,"y":407,"w":80,"h":56,"holdSteps":60},
+    "goal": {"kind":"hold","target":"cargo","x":555,"y":407,"w":80,"h":56,"holdSteps":60,"place":"hand","side":"right"},
     "solutions": {
       "cheap": {
         "parts": [
@@ -220,7 +220,7 @@
     "id": "rasoi6",
     "world": "Rasoi",
     "title": "Whistle stop",
-    "task": "Ring the far bell with the tiffin.",
+    "task": "Roll the tiffin all the way over to ring the far bell.",
     "budget": 350,
     "stock": {"bamboo":1,"tyre":2,"engine":1,"cooker":1},
     "silly": "cooker",
@@ -233,7 +233,7 @@
       {"id":"shelf1","x":740,"y":242,"w":372,"h":22},
       {"id":"shelf2","x":240,"y":160,"w":300,"h":22}
     ],
-    "goal": {"kind":"bell","target":"cargo","x":1100,"y":457,"w":58,"h":40,"holdSteps":1},
+    "goal": {"kind":"bell","target":"cargo","x":1100,"y":457,"w":58,"h":40,"holdSteps":1,"place":"bell"},
     "solutions": {
       "cheap": {
         "parts": [
@@ -267,7 +267,7 @@
     "id": "rasoi7",
     "world": "Rasoi",
     "title": "Bucket list",
-    "task": "Fling the last ladoo up and keep it in the high box for 1 s.",
+    "task": "Fling the ladoo up to the window and keep it there.",
     "budget": 120,
     "stock": {"bamboo":2,"roller":2,"bucket":1,"cooker":1},
     "silly": "cooker",
@@ -280,7 +280,7 @@
       {"id":"hook","kind":"brick","x":250,"y":476,"rot":0,"fixed":true},
       {"id":"hook2","kind":"brick","x":710,"y":40,"rot":0,"fixed":true}
     ],
-    "goal": {"kind":"hold","target":"cargo","x":695,"y":201,"w":80,"h":60,"holdSteps":60},
+    "goal": {"kind":"hold","target":"cargo","x":695,"y":201,"w":80,"h":60,"holdSteps":60,"place":"window"},
     "solutions": {
       "cheap": {
         "parts": [
@@ -317,7 +317,7 @@
     "id": "rasoi8",
     "world": "Rasoi",
     "title": "All the tea",
-    "task": "Carry the chai upright over the gap.",
+    "task": "Carry the chai upright across the gap to the other counter.",
     "budget": 310,
     "stock": {"engine":1,"tyre":2,"bamboo":3,"roller":2,"fan":1,"cooker":2},
     "silly": "cooker",
@@ -331,7 +331,7 @@
       {"id":"shelf1","x":241,"y":316,"w":362,"h":22},
       {"id":"shelf2","x":1055,"y":316,"w":232,"h":22}
     ],
-    "goal": {"kind":"carry","target":"cargo","x":1060,"y":227,"w":174,"h":45,"holdSteps":1},
+    "goal": {"kind":"carry","target":"cargo","x":1060,"y":227,"w":174,"h":45,"holdSteps":1,"place":"stall","ground":305},
     "solutions": {
       "cheap": {
         "parts": [

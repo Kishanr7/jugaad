@@ -1,5 +1,6 @@
 import { JOINTS, PARTS } from './parts'
 import type {Level, Kind, JointKind} from './types'
+import { placeWords } from './art/places'
 
 // A puzzle can end on any physics step. Keep repeating decimals out of the HUD.
 export const seconds=(steps:number)=>Number((steps/60).toFixed(2))
@@ -51,16 +52,25 @@ export function joinKinds(l:Level){
 export function jointName(kind:JointKind){
   return (kind==='band'?'Rubber band':kind[0].toUpperCase()+kind.slice(1))+' · ₹'+JOINTS[kind]
 }
+// Plain words for the goal card, How to play and the cargo's tooltip: where the cargo is
+// going, then the exact rule in one short sentence. The gold bar is the hold gauge under
+// the clock sign; the green spot is the dashed highlight inside the destination.
 export function objective(l:Level){
   const g=l.goal
   if(!g)return 'Try any combination of parts. Press Chalo! to set them moving.'
   const item=l.fixtures.find(f=>f.id===g.target)!
-  const name=item.kind==='marble'?'marble':PARTS[item.kind].name.toLowerCase()
+  const name=item.kind==='marble'?'kancha':PARTS[item.kind].name.toLowerCase()
+  const where=placeWords[g.place??'stall']
+  // The place words say "up to" for high places; drop the "up" when the cargo starts above the goal.
+  const to=g.place?(item.y<g.y?where.to.replace(/^up /,''):where.to):'to the green spot', noun=g.place?where.noun:'the green spot'
+  const stay=(g.holdSteps??1)>=120?'a good while':'a moment'
+  const once='Reaching the green spot once is enough.'
   switch(g.kind){
-    case 'hold':return `Keep the centre of the ${name} inside the green box for ${g.holdSteps!/60} seconds in a row. Leaving the box restarts the count.`
-    case 'carry':return `Get the centre of the ${name} into the green box${(g.holdSteps??1)>1?` and keep it there for ${g.holdSteps!/60} s`:''}. Keep it within 35° of upright the whole way.`
-    case 'bell':return `Make the ${name} touch the green bell zone. One touch is enough.`
-    case 'switch':return `Touch the green switch zone with the ${name}. It does not need to stop there.`
-    default:return `Get the centre of the ${name} inside the green box before time runs out. It can keep moving.`
+    case 'hold':return `Get the ${name} ${to}. It has to stay in the green spot ${stay}, until the gold bar fills.`
+    case 'carry':return `Bring the ${name} ${to} without tipping it over. ${(g.holdSteps??1)>1?`Keep it in the green spot ${stay}, until the gold bar fills.`:once}`
+    case 'bell':return `Ring ${noun} with the ${name}. One touch of the green spot is enough.`
+    case 'switch':return `${g.place==='bell'?'Ring':'Flick'} ${noun} with the ${name}. One touch of the green spot is enough.`
+    case 'timed':return `Get the ${name} ${to} before time runs out. ${once}`
+    default:return `Get the ${name} ${to}. ${once}`
   }
 }
