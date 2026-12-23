@@ -92,15 +92,16 @@ function cables(m:Model) {
   m.ball(898,174,385,9,10,9,'#ffe2a2:lamp')
 }
 
-export function buildGali(m:Model) {
+// hide leaves out the passing trades for a quieter street (round-eight framings).
+export function buildGali(m:Model,hide:readonly string[]=[]) {
   street(m)
   rooftops(m)
   marketGate(m)
   innerLane(m)
   m.group(42,0,-68,0,()=>cables(m))
-  auto(m)
-  mangoCart(m)
-  roadster(m)
+  if(!hide.includes('auto'))auto(m)
+  if(!hide.includes('mango'))mangoCart(m)
+  if(!hide.includes('roadster'))roadster(m)
   teaHouse(m)
   kiteShop(m)
 }

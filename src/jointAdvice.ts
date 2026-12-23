@@ -1,26 +1,32 @@
 import { anchor, cost, JOINTS } from './parts'
 import type { Build, Joint, Level } from './types'
 
-interface Advice {
+type Advice = {
   joint: Joint
   message: string
-  action?: string
-  change?: Build
-}
+  preview?: string
+} & (
+  | { action: string, change: Build, confirmation: string }
+  | { action?: never, change?: never }
+)
+
+export const canFreeLadoo = (id: string) => id === 'rasoi3' || id === 'rasoi7'
 
 // Only offer edits the player can make at the current dot positions. Keep the
 // original parts and all other joints, including the axle on the cart deck.
 export function jointAdvice(level: Level, build: Build): Advice | undefined {
   const { parts, joints } = build
-  if (level.id === 'rasoi3') {
+  if (canFreeLadoo(level.id)) {
     const cargo = level.goal!.target
     const joint = joints.find(j => j.kind === 'nail' && (j.a === cargo || j.b === cargo)
       && parts.some(p => p.kind === 'bamboo' && p.id === (j.a === cargo ? j.b : j.a)))
     if (!joint) return
-    // The tyre build actually uses this nail. Let the player choose.
+    // The Rasoi 3 tyre build uses this nail. Let the player choose.
     return {
       joint, message: 'The ladoo is nailed to the bamboo. They move together.',
+      preview: 'Auto-nail on drop · Ladoo to bamboo',
       action: `Free ladoo −₹${JOINTS.nail}`,
+      confirmation: 'Ladoo released',
       change: { parts, joints: joints.filter(j => j !== joint) }
     }
   }
@@ -49,6 +55,7 @@ export function jointAdvice(level: Level, build: Build): Advice | undefined {
     const drive: Joint = { a: engine.id, ai: end, b: wheel.id, bi: 0, kind: 'hinge' }
     return {
       joint, message, action: 'Hinge at centre' + (extra ? ` +₹${extra}` : ''),
+      confirmation: 'Engine hinged to the wheel centre',
       change: { parts, joints: joints.map(j => j === joint ? drive : j) }
     }
   }

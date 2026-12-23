@@ -14,6 +14,7 @@ import { guided } from './coach'
 import { StreetShade } from './fx/streetShade'
 import { passingStall } from './models/passing'
 import { SetView } from './models/setView'
+import { framingFor } from './models/framing'
 import { canLight } from './models/sets'
 import { Scraps, type Burst } from './fx/scraps'
 import { bake, cream, dpr, ink } from './fx/paper'
@@ -149,11 +150,15 @@ export class Stage {
       const width=Math.round(Math.min(900,Math.max(540,720*this.scale*dpr)))*2
       this.set=new SetView(l,width)
       this.scenery.addChild(this.set.layer)
-      this.depth.mount(l)
+      // The painted set is framed per puzzle; 2D touches that sit on it follow.
+      const framing=framingFor(l.world,l.id)
+      this.depth.mount(l,undefined,undefined,framing)
+      this.flock.frame(framing)
     }else{
       const sky=sheet(Texture.from(background(l.world,'back')),1248,620)
       const middle=sheet(Texture.from(background(l.world,'middle')),1226,614)
       this.depth.mount(l,sky,middle)
+      this.flock.frame()
       sheet(Texture.from(background(l.world,'near')),1200,600)
       // Recede only the painted layers. The platforms and pieces go above this.
       const veil=sheet(Texture.WHITE,1200,600)
@@ -171,7 +176,7 @@ export class Stage {
     this.flock.visible=l.world==='Chhat'
     this.board.addChild(this.flock,this.depth.layer)
     const cargo=l.fixtures.find(p=>p.id===l.goal?.target)
-    this.goal=l.goal && cargo?new GoalSign(this.board,l.goal,cargo):undefined
+    this.goal=l.goal && cargo?new GoalSign(this.board,l.goal,cargo,l.id):undefined
     if(guided(l)){
       // Faint outlines show where each part of the tutorial build goes.
       this.guide=new Container()

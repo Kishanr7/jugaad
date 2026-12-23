@@ -10,6 +10,7 @@ import {JOINTS,PARTS} from './parts'
 import {joinKinds,objective,pieceTip,seconds} from './guide'
 import {SURROUND} from './solidLook'
 import {goalCard} from './coach'
+import {canFreeLadoo} from './jointAdvice'
 
 export const root=document.querySelector<HTMLElement>('#root')!
 export const panel=document.querySelector('dialog')!
@@ -57,7 +58,8 @@ export function home(book:RecordBook) {
   const board=document.createElement('canvas')
   board.width=1920;board.height=960
   const c=board.getContext('2d')!
-  if(canLight())c.drawImage(diorama(l.world,{width:board.width,focus:102,aperture:0},l),0,0)
+  // The home picture keeps the plain street view, not Gali 2's own framing.
+  if(canLight())c.drawImage(diorama(l.world,{width:board.width,focus:102,aperture:0},{...l,id:'home'}),0,0)
   else{
     for(const layer of ['back','middle','near'] as const)c.drawImage(background(l.world,layer),0,0,board.width,board.height)
     c.fillStyle='rgba(36,51,50,.3)';c.fillRect(0,0,board.width,board.height)
@@ -123,7 +125,7 @@ export function bench(l:Level,label:string,book:RecordBook){
     </header>
     <div id="desk"><div id="stage">
       <div class="tips" id="tip"></div>
-      ${l.id==='gali8'||l.id==='rasoi3'?`<div id="joint-note" hidden>
+      ${l.id==='gali8'||canFreeLadoo(l.id)?`<div id="joint-note" hidden>
         <i aria-hidden="true"></i>
         <div><span role="status"></span><button class="cut yellow" data-do="adjust-joint"></button></div>
       </div>`:''}

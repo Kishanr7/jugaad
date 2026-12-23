@@ -1,6 +1,6 @@
 import { expect, test } from '../console'
 import { released } from '../rasoi-replays'
-import { rasoiV2 } from '../../src/levels/rasoiV2'
+import { replaced } from '../../src/levels/replaced'
 
 for (const { title, hash } of released) {
   test(`released ${title} link plays its original winner without crediting the replacement`, async ({ page }) => {
@@ -13,14 +13,14 @@ for (const { title, hash } of released) {
     await page.getByRole('button',{name:'Close',exact:true}).click()
     await expect(page.locator('footer .onward')).toBeHidden()
     await expect(page.locator('footer [data-do=reset]')).toHaveAccessibleName('Replay')
-    const book = await page.evaluate(() => JSON.parse(localStorage.getItem('jugaad.2') || '{}'))
+    const book = await page.evaluate(() => JSON.parse(localStorage.getItem('jugaad.3') || '{}'))
     expect(book.best ?? {}).toEqual({})
     expect(book.tries ?? {}).toEqual({})
   })
 }
 
 test('an old three-balloon win leaves Rassa-kashi empty, editable and unscored', async ({ page }) => {
-  const machine = rasoiV2.get('rasoi5')!.solutions.cheap
+  const machine = replaced.get(3)!.get('rasoi5')!.solutions.cheap
   await page.addInitScript(build => {
     localStorage.setItem('jugaad.2',JSON.stringify({
       builds:{rasoi5:build}, winners:{rasoi5:build}, tries:{rasoi4:5,rasoi5:1},

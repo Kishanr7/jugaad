@@ -441,14 +441,19 @@ function patio(m:Model) {
   mouser(m)
 }
 
-export function buildChhat(m:Model) {
+// hide can take either kite down (round-eight framings).
+export function buildChhat(m:Model,hide:readonly string[]=[]) {
   horizon(m)
   m.group(645,347,564,-.42,()=>plaza(m))
   patio(m)
   workshop(m)
   eastHouse(m)
-  cord(m,[693,292,540],[988,28,387],42,.85,teak,19)
-  kite(m,988,28,387,53,red,saffron,-.3,.38,5,-.24)
-  cord(m,[212,282,636],[397,-37,700],25,.88,teak,15)
-  kite(m,397,-37,700,41,petrol,chalk,-.4,.22,3)
+  if(!hide.includes('kiteEast')){
+    cord(m,[693,292,540],[988,28,387],42,.85,teak,19)
+    kite(m,988,28,387,53,red,saffron,-.3,.38,5,-.24)
+  }
+  if(!hide.includes('kiteWest')){
+    cord(m,[212,282,636],[397,-37,700],25,.88,teak,15)
+    kite(m,397,-37,700,41,petrol,chalk,-.4,.22,3)
+  }
 }

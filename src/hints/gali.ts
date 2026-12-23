@@ -5,7 +5,7 @@ export const tips=[
   'Give the goat a clear run. A scooter tyre on each side of the almirah will keep it moving over the bump.',
   'A table fan can push more than a cup. Build a cart first so the chai stays level.',
   'Use the brick as a pivot. A crate pulling down on the right can lift the kancha on the left.',
-  'The tin roof sheds everything and the goats clear the street. Build a balcony out from the brick to catch the chai. A charpai makes a soft landing.',
+  'The paan shop fans never switch off and blow everything left. A charpai shelf can catch the chai, but the breeze slides it away. What if the breeze did the holding?',
   'Bridge the gap first. An engine turns a wheel through a hinge at its centre. Could a fan do it for less, and faster?'
 ]
 export const next=[
@@ -15,6 +15,6 @@ export const next=[
   'Nail a bamboo pole under the middle of the cupboard and a cycle wheel to its right end. Give the goat a long run-up from the far left.',
   'Join the bottom of the cup to the top of a plank. Snap both tyre centres to its ends. Put a fan low on the left.',
   'Centre a plank on the brick and tap that nail once for a hinge. Add a plank at each end. Nail the marble to the left tip and drop a crate onto the right end.',
-  'Tilt two bamboo poles 15° so their left ends dip and nail them end to end from the left dot of the brick, sloping down toward the chai. Nail two level planks on the end to reach under it. A flat landing keeps it upright.',
+  'From the right dot of the low brick, climb two planks at 30° and a third at 45°. Stand the last plank straight up at the tip, just left of the falling chai. The fans pin the chai against it.',
   'Nail a plank to the right of the brick. Put bamboo under the crate with a cycle wheel on each end. Stand the fan at the far left.'
 ]

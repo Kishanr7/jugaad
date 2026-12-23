@@ -100,6 +100,7 @@ export const photograph=`#version 300 es
   uniform highp sampler2D range;
   uniform vec2 sunSpot;
   uniform float roof;
+  uniform float dusk;
   uniform bool cutout;
   in vec2 uv;
   out vec4 outColor;
@@ -107,6 +108,9 @@ export const photograph=`#version 300 es
   vec3 sky(vec2 u){
     vec3 zenith=mix(vec3(.235,.623,.721),vec3(.35,.446,.61),roof);
     vec3 horizon=mix(vec3(1.,.94,.763),vec3(1.,.67,.424),roof);
+    // Late light: a flat warmer band, never a glow. dusk is 0 for the original sky.
+    zenith=mix(zenith,vec3(.47,.43,.57),dusk*.6);
+    horizon=mix(horizon,vec3(1.,.62,.38),dusk);
     float sun=1.-step(.048,length((u-sunSpot)*vec2(2,1)));
     return mix(mix(horizon,zenith,.62),vec3(1.,.91,.61),sun);
   }

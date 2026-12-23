@@ -1,8 +1,9 @@
 import { cost, JOINTS, PARTS } from './parts'
-import { rasoiV2, usesPreviewLayout } from './levels/rasoiV2'
+import { boardAt, REVISION, usesPreviewLayout } from './levels/replaced'
 import type { Anchor, Build, JointKind, Kind, Level } from './types'
 
-export const VERSION = 3
+// Each round that replaces a released board bumps this with the save revision.
+export const VERSION = REVISION
 const maxBytes=64000
 const kinds = Object.keys(PARTS) as Kind[]
 const joints = Object.keys(JOINTS) as JointKind[]
@@ -53,15 +54,16 @@ export async function decode(hash:string, all:Level[], sandbox:Level) {
   const data:Wire=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes))
   if(!data||!Number.isSafeInteger(data.v)||data.v<1||typeof data.l!=='string'||!inRange(data.w,1))invalid()
   const found=all.find(l=>l.id===data.l)
-  // Only the two replaced boards need the historical layout. V2 shares for
-  // unchanged puzzles and sandbox remain playable, including Try to beat it.
+  // Only replaced boards need their historical layout. Older shares for unchanged
+  // puzzles and sandbox remain playable, including Try to beat it, because the
+  // physics hasn't changed since v2.
   if(!Array.isArray(data.p)||!Array.isArray(data.j)||data.p.length>=150||data.j.length>280)invalid()
-  const old=data.v===2&&found ? rasoiV2.get(data.l) : undefined
+  const old=found ? boardAt(data.l,data.v) : undefined
   const archived=old&&!usesPreviewLayout(old,
     data.p.map(p=>({id:p?.[0],kind:kinds[p?.[1]]})),
     data.j.map(j=>({a:j?.[0],b:j?.[2]}))) ? old : undefined
   const level=archived ?? found ?? sandbox
-  const stale=!found || !!archived || (data.v!==VERSION && data.v!==2)
+  const stale=!found || !!archived || data.v<2 || data.v>VERSION
   if(data.p.length+level.fixtures.length>=150) invalid()
   const ids=new Set(level.fixtures.map(p=>p.id))
   const goats=new Set(level.fixtures.filter(p=>p.kind==='goat').map(p=>p.id))
