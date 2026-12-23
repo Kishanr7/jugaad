@@ -33,7 +33,8 @@ audio.muted=book.muted
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
 let stage:Stage, loading:Promise<Stage>|undefined
 function warm(){
-  return loading??=import('./stage').then(({Stage})=>new Stage().init())
+  // A failed load (a network blip, or a file served wrongly mid-deploy) must not stick: the next tap tries again.
+  return loading??=import('./stage').then(({Stage})=>new Stage().init()).catch(e=>{loading=undefined;throw e})
 }
 let editor:Editor, level:Level, run:Run|undefined, input:AbortController|undefined
 let replay:'watch'|'stale'|undefined
