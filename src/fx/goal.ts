@@ -3,7 +3,8 @@ import { partArt } from '../art'
 import { PARTS } from '../parts'
 import type { Frame, Goal, Part } from '../types'
 import { bake, cream, ink, sticker, teal } from './paper'
-import { badgePosition, gaugePosition } from './goalBadge'
+import { badgePosition, gaugePosition, keepsSign } from './goalBadge'
+import { drawPlace, drawSpot, placeBounds, spotFor } from '../art/places'
 
 const badges=new Map<string,Texture>()
 const gold='#ffbd25'
@@ -52,40 +53,27 @@ function sign(kind:Goal['kind']|'done'){
   return texture
 }
 
+// The spot: a quiet mint wash with a dashed edge inside the destination drawing.
 function gate(g:Goal,open=false){
   const {w,h}=g
-  return bake(w+20,h+20,c=>{
-    c.translate(10,10)
-    const edge=new Path2D()
-    edge.roundRect(0,0,w,h,9)
-    // A fine chalk outline leaves the scene and the approaching cargo visible.
-    if(open){
-      c.strokeStyle='#183439ba';c.lineWidth=4;c.stroke(edge)
-      c.strokeStyle='#7cfed8';c.lineWidth=2.5;c.setLineDash([8,7]);c.stroke(edge);c.setLineDash([])
-      for(const x of [0,w])for(const y of [0,h]){
-        c.save();c.translate(x,y);c.scale(x?-1:1,y?-1:1)
-        const corner=new Path2D('M0 19V7Q0 0 7 0H19')
-        c.strokeStyle=teal;c.lineWidth=8;c.stroke(corner)
-        c.strokeStyle=cream;c.lineWidth=3.5;c.stroke(corner)
-        c.restore()
-      }
-      return
-    }
-    const wash=c.createLinearGradient(0,0,0,h)
-    wash.addColorStop(0,'#e7ffdcaa');wash.addColorStop(.68,'#73ebcd83');wash.addColorStop(1,'#19b795da')
-    c.fillStyle=wash;c.fill(edge)
-    c.strokeStyle=cream;c.lineWidth=10;c.stroke(edge)
-    c.strokeStyle=teal;c.lineWidth=5;c.setLineDash([11,10]);c.stroke(edge);c.setLineDash([])
-    for(const x of [5,w-5]) for(const y of [5,h-5]){
-      c.beginPath();c.arc(x,y,5,0,7);c.lineWidth=2.5;c.strokeStyle=ink;c.stroke()
-      c.fillStyle=gold;c.fill()
-    }
-  })
+  return bake(w+20,h+20,c=>{c.translate(10,10);drawSpot(c,w,h,open)})
 }
+
+// The destination drawn around the spot: decoration only, baked once per layout.
+const places=new Map<string,Texture>()
+function destination(parent:Container,g:Goal,cargoHeight:number){
+  if(!g.place)return undefined
+  const spot=spotFor(g,cargoHeight), b=placeBounds(g.place,spot)
+  const key=JSON.stringify([g.place,spot])
+  if(!places.has(key))places.set(key,bake(b.r-b.l,b.b-b.t,c=>{c.translate(-b.l,-b.t);drawPlace(c,g.place!,spot)}))
+  return sticker(parent,places.get(key)!,b.r-b.l,b.b-b.t,g.x+(b.l+b.r)/2,g.y+(b.t+b.b)/2)
+}
+const SIGN=.8
 
 export class GoalSign {
   private static gates=new Map<string,Texture>()
   private badge:Sprite
+  private place?:Sprite
   private zone:Sprite
   private rim:Sprite
   private stencil:Sprite
@@ -99,6 +87,7 @@ export class GoalSign {
   private finishedAt=0
   constructor(parent:Container,private g:Goal,part:Part,levelId:string){
     const {x,y,w,h,kind}=g
+    this.place=destination(parent,g,PARTS[part.kind].h)
     const key=[w,h].join('/')
     if(!GoalSign.gates.has(key)) GoalSign.gates.set(key,gate(g))
     this.zone=sticker(parent,GoalSign.gates.get(key)!,w+20,h+20,x,y)
@@ -109,8 +98,9 @@ export class GoalSign {
     this.stencil=sticker(parent,Texture.from(partArt(part.kind)),(a.w+20)*k,(a.h+20)*k,x,y)
     const badge=badgePosition(levelId,g)
     this.top=badge.y
-    this.badge=sticker(parent,sign(kind),100,70,badge.x,badge.y)
-    if(g.holdSteps){
+    this.badge=sticker(parent,sign(kind),100*SIGN,70*SIGN,badge.x,badge.y)
+    this.badge.visible=keepsSign(g)
+    if((g.holdSteps??1)>1){
       const gauge=gaugePosition(g,badge)
       sticker(parent,Texture.WHITE,76,10,gauge.x,gauge.y).tint=ink
       this.fill=sticker(parent,Texture.WHITE,0,6,gauge.x-36,gauge.y)
@@ -148,18 +138,21 @@ export class GoalSign {
     this.rim.visible=!!frame
     this.rim.alpha=.78+.22*near
     this.zone.alpha=!frame ? 1 : frame.held ? .66 : .06+.3*near
-    this.stencil.alpha=frame?0:.42
+    this.stencil.alpha=frame?0:.32
     const size=frame?Math.max(.45,1/zoom):1
-    this.badge.width=100*size;this.badge.height=70*size
+    this.badge.width=100*SIGN*size;this.badge.height=70*SIGN*size
     if(this.fill) this.fill.width=72*Math.min(1,(frame?.held||0)/this.g.holdSteps!)
     const won=frame?.status==='success'
     if(won!==this.won){
       this.won=won
       this.finishedAt=performance.now()
       this.badge.texture=sign(won?'done':this.g.kind)
+      // Signless goals still show the tick when they are won.
+      this.badge.visible=won||keepsSign(this.g)
     }
   }
   emphasis(strength:number){
+    if(this.place)this.place.alpha=strength
     this.rim.alpha*=strength
     this.badge.alpha=strength
     this.zone.alpha*=strength

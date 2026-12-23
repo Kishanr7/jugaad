@@ -24,7 +24,10 @@ import { bench, boxes, dialog, el, home, panel, root, sound, speak, stars } from
 import { createRun, initPhysics } from './sim'
 import type { Build, Frame, Kind, Level, Run } from './types'
 import type { Stage } from './stage'
+import { introCaption, introMoves, startIntro, wantsIntro, type Intro } from './intro'
+import { quietWanted } from './quiet'
 import './design.css'
+import './phone.css'
 
 const book=load()
 const all=[...levels,...dailies,sandbox]
@@ -46,6 +49,11 @@ let recording:AbortController|undefined
 let tape:Review|undefined, slow=false
 let pauseAt=Infinity, resultAt=Infinity
 let trick='', trickStep=0
+// Round nine: the "what goes wrong" clip. It owns a throwaway run and an editor with an empty build,
+// so the player's build, tries, stars and save are never touched.
+let intro:Intro|undefined, introEditor:Editor|undefined
+const introSeen=new Set<string>()
+const introAllowed=import.meta.env.MODE!=='e2e'||new URLSearchParams(location.search).get('intro')==='1'
 // Lost runs skip ahead once nothing on the board moves. The physics still runs every step to the end.
 let pace:ReturnType<typeof pacer>|undefined, fast=false
 let last=0,accumulator=0,nextNoise=0
@@ -86,6 +94,7 @@ function afterBar(ok:boolean){
 // Closing the result card hands focus to the bar's way on, since Chalo! is hidden after a run.
 panel.addEventListener('close',()=>{if(root.classList.contains('done'))(root.querySelector<HTMLElement>('footer .onward:not([hidden])')??action('reset')).focus()})
 function leave(keepHash=false){
+  endIntro(false)
   input?.abort()
   window.clearTimeout(goalTimer)
   stop()
@@ -146,8 +155,33 @@ async function openLevel(l:Level,build?:Build,shared?:'watch'|'stale',breeze?:bo
   mission?.addEventListener('click',showGoal,{signal:input.signal})
   mission?.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();showGoal()}},{signal:input.signal})
   for(const id of ['stage','tray']) el(id).addEventListener('pointerdown',hideGoal,{signal:input.signal})
+  // A shared build never replays the problem, not even after "Try to beat it".
+  if(shared)introSeen.add(key)
   if(replay) replayMenu()
+  else if(wantsIntro(l,{replay,reduced:motion.matches,allowed:introAllowed,seen:introSeen,key})) void playIntro(stamp)
   else showGoal()
+}
+// Once per puzzle per visit, before any build: the board runs with the fixtures alone.
+async function playIntro(id:number){
+  introSeen.add(key)
+  try {await initPhysics()} catch {if(id===stamp&&showing)showGoal();return}
+  if(id!==stamp||!showing||run||replay||intro)return
+  if(!introMoves(level,createRun)){showGoal();return}
+  introEditor=new Editor(level,{parts:[],joints:[]},()=>{})
+  intro=startIntro(level,createRun)
+  hideGoal()
+  root.classList.add('intro')
+  introCaption(el('stage'))
+  stage.sync(introEditor,intro.frame)
+}
+// Rewind to the editor. A skip or the clip's end shows the goal card (or the walkthrough) as before.
+function endIntro(show:boolean){
+  if(!intro)return
+  intro.free()
+  intro=introEditor=undefined
+  root.classList.remove('intro')
+  document.getElementById('intro')?.remove()
+  if(show&&showing){update();showGoal()}
 }
 // Puzzles after the two walkthroughs open with the goal for a few seconds, then get out of the way.
 let goalTimer=0
@@ -231,7 +265,8 @@ function update(what:Change='view'){
       stage.burst(e.points[joined],'snap')
     }
   }
-  stage.sync(e,tape?.view??run?.frame())
+  stage.sync(intro&&introEditor?introEditor:e,intro?intro.frame:tape?.view??run?.frame())
+  stage.hushed(quietWanted({running:!!run,replay:!!replay}))
   showJointNote(e)
   const tip=el('tip')
   if(guided(level)) tip.textContent=run||replay||book.best[key]?'':coach(level,b)
@@ -337,6 +372,7 @@ async function chalo(){
   const id=stamp
   try {await initPhysics()} catch {toast('Could not start physics. Please reload.');return}
   if(!showing||run||id!==stamp) return
+  endIntro(false)
   editor.cancel();editor.selected=''
   hideGoal()
   stage.fit()
@@ -387,6 +423,10 @@ function frame(now:number){
   if(now>=resultAt&&tape){
     const f=tape.view,ok=f.status==='success'
     if(f===run?.frame()&&!panel.open&&!recording){afterBar(ok);results(f)}
+  }
+  if(intro&&introEditor&&!panel.open){
+    if(intro.advance(dt))stage.sync(introEditor,intro.frame)
+    if(intro.done)endIntro(true)
   }
   if(recording) return
   if(run && tape && !pause && !panel.open){
@@ -714,6 +754,23 @@ async function handle(name:string){
 }
 
 window.addEventListener('pointerdown',()=>audio.unlock(),{capture:true})
+// Any tap skips the clip. A tap on the board only skips, so it neither starts a drag nor hides the
+// goal card that follows; a tap anywhere else carries on as usual, so a part can be dragged at once.
+window.addEventListener('pointerdown',ev=>{
+  if(!intro)return
+  const board=(ev.target as Element|null)?.closest?.('#stage')
+  endIntro(true)
+  if(board)ev.stopPropagation()
+},{capture:true})
+window.addEventListener('keydown',ev=>{
+  if(!intro)return
+  // Browser shortcuts (reload, new tab) and bare modifier keys pass straight through.
+  if(ev.ctrlKey||ev.metaKey||ev.altKey||['Shift','Control','Alt','Meta'].includes(ev.key))return
+  endIntro(true)
+  // Tab still moves focus. Any other key only skips, so Space doesn't also start an empty run.
+  if(ev.key!=='Tab'){ev.preventDefault();ev.stopPropagation()}
+},{capture:true})
+window.addEventListener('wheel',()=>endIntro(true),{capture:true,passive:true})
 window.addEventListener('keydown',ev=>{
   audio.unlock()
   if(ev.defaultPrevented||ev.target instanceof HTMLElement&&ev.target.matches('button,input,select,textarea,a[href],[contenteditable]'))return
@@ -774,6 +831,8 @@ if(import.meta.env.MODE==='e2e'){
       return run.frame().status
     },
     current:()=>editor.build,
+    intro:()=>!!intro,
+    quiet:()=>stage.quiet,
     link:()=>encode(level,editor.build,wind)
   }})
 }else{
