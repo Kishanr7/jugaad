@@ -1,4 +1,5 @@
-import type { Goal, Point } from '../types'
+import type { Goal, Part, Point } from '../types'
+import { HEIGHT, PARTS, WIDTH } from '../parts'
 import { placeBounds, spotFor } from '../art/places'
 
 export function badgePosition(id:string, {x,y,w,h}:Goal) {
@@ -19,7 +20,8 @@ export function gaugePosition(g:Goal,badge:Point) {
 
 // The destination tells the story, so only a goal that has to be held or raced keeps its
 // enamel sign: the clock and the gold bar under it are the hold-time feedback.
-export const keepsSign=(g:Goal)=>!g.place||g.kind==='hold'||g.kind==='timed'||(g.holdSteps??1)>1
+export const signKind=(g:Goal)=> (g.holdSteps??1)>1?'hold':g.kind
+export const keepsSign=(g:Goal)=>!g.place||signKind(g)==='hold'||g.kind==='timed'
 
 // The goal card and renderer need the same bounds. A doorway, stall or hoop
 // can extend above the spot. Lift the clock and its bar together to clear it.
@@ -32,4 +34,21 @@ export function destinationLayout(id:string,g:Goal,cargoHeight:number){
     gauge.y=badge.y+46
   }
   return {art,badge,gauge}
+}
+
+// Prefer the usual down arrow. Leave room for the full 44 x 48 tab and its 3 px bob.
+export function cargoPointer(part:Part,g:Goal,art:ReturnType<typeof destinationLayout>['art']){
+  const {x,y}=part, {w,h}=PARTS[part.kind]
+  const radius=Math.hypot(w,h)*.45+8, offset=radius+24
+  const choices=[
+    {x,y:y-offset,rotation:0},
+    {x,y:y+offset,rotation:Math.PI},
+    {x:x-offset,y,rotation:-Math.PI/2},
+    {x:x+offset,y,rotation:Math.PI/2}
+  ]
+  const clear=choices.find(({x,y})=>
+    x>=24&&x<=WIDTH-24&&y>=27&&y<=HEIGHT-27&&
+    (Math.abs(x-g.x)>g.w/2+27||Math.abs(y-g.y)>g.h/2+30)&&
+    (!art||x<art.l-24||x>art.r+24||y<art.t-27||y>art.b+27))
+  return {radius,...(clear??choices[0])}
 }

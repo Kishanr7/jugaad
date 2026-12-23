@@ -3,7 +3,7 @@ import { partArt } from '../art'
 import { PARTS } from '../parts'
 import type { Frame, Goal, Part } from '../types'
 import { bake, cream, ink, sticker, teal } from './paper'
-import { destinationLayout, keepsSign } from './goalBadge'
+import { cargoPointer, destinationLayout, keepsSign, signKind } from './goalBadge'
 import { drawPlace, drawSpot, placeBounds, spotFor } from '../art/places'
 
 const badges=new Map<string,Texture>()
@@ -86,7 +86,7 @@ export class GoalSign {
   private won=false
   private finishedAt=0
   constructor(parent:Container,private g:Goal,part:Part,levelId:string){
-    const {x,y,w,h,kind}=g
+    const {x,y,w,h}=g
     this.place=destination(parent,g,PARTS[part.kind].h)
     const key=[w,h].join('/')
     if(!GoalSign.gates.has(key)) GoalSign.gates.set(key,gate(g))
@@ -96,9 +96,9 @@ export class GoalSign {
     const a=PARTS[part.kind]
     const k=Math.min((w-23)/a.w,(h-19)/a.h,1.2)
     this.stencil=sticker(parent,Texture.from(partArt(part.kind)),(a.w+20)*k,(a.h+20)*k,x,y)
-    const {badge,gauge}=destinationLayout(levelId,g,a.h)
+    const {art,badge,gauge}=destinationLayout(levelId,g,a.h)
     this.top=badge.y
-    this.badge=sticker(parent,sign(kind),100*SIGN,70*SIGN,badge.x,badge.y)
+    this.badge=sticker(parent,sign(signKind(g)),100*SIGN,70*SIGN,badge.x,badge.y)
     this.badge.visible=keepsSign(g)
     if((g.holdSteps??1)>1){
       sticker(parent,Texture.WHITE,76,10,gauge.x,gauge.y).tint=ink
@@ -107,7 +107,7 @@ export class GoalSign {
       this.fill.tint=0xffc326
     }
     // The cargo's start: a marigold ring with a pointer tab, like the goal's enamel sign, not a sunburst.
-    const r=Math.hypot(a.w,a.h)*.45+8
+    const pointer=cargoPointer(part,g,art)
     if(!badges.has('ring')) badges.set('ring',bake(128,128,c=>{
       c.translate(64,64)
       const circle=()=>{c.beginPath();c.arc(0,0,RING,0,Math.PI*2)}
@@ -121,13 +121,11 @@ export class GoalSign {
       c.fillStyle=gold;c.fill(tab);c.lineWidth=3;c.strokeStyle=ink;c.stroke(tab)
       c.stroke(new Path2D('M15 12L22 19L29 12'))
     }))
-    const size=this.ringSize=Math.min(210,r*2*64/RING)
+    const size=this.ringSize=Math.min(210,pointer.radius*2*64/RING)
     this.ring=sticker(parent,badges.get('ring')!,size,size,part.x,part.y)
-    // Point down at the cargo, or up from below when it starts against the top edge.
-    const above=part.y-r-24>=26
-    this.hereY=above?part.y-r-24:part.y+r+24
-    this.here=sticker(parent,badges.get('pointer')!,44,48,part.x,this.hereY)
-    if(!above)this.here.rotation=Math.PI
+    this.hereY=pointer.y
+    this.here=sticker(parent,badges.get('pointer')!,44,48,pointer.x,this.hereY)
+    this.here.rotation=pointer.rotation
   }
   sync(frame?:Frame,zoom=1){
     this.ring.visible=this.here.visible=!frame
@@ -145,7 +143,7 @@ export class GoalSign {
     if(won!==this.won){
       this.won=won
       this.finishedAt=performance.now()
-      this.badge.texture=sign(won?'done':this.g.kind)
+      this.badge.texture=sign(won?'done':signKind(this.g))
       // Signless goals still show the tick when they are won.
       this.badge.visible=won||keepsSign(this.g)
     }

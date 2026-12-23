@@ -487,6 +487,8 @@ function finish(f:Frame){
   finished=true;audio.blowing(false)
   if(!ok&&!replay)action('hint').hidden=false
   timer(f)
+  // Rasoi's painted bell uses switch physics. True bell goals already ring on impact.
+  if(ok&&level.goal?.kind==='switch'&&level.goal.place==='bell')audio.play('bell')
   audio.play(ok?'win':'lose')
   newBest=false;worldDone=false;celebrate=true
   if(ok)el('toast').textContent=''
