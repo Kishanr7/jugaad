@@ -103,7 +103,7 @@ export class PathPreview {
 }
 
 /** The demo's word, for a second, beside where the part landed. */
-export function verbLabel(host: HTMLElement, text: string, at: Point, ms: number, radius = 18) {
+export function verbLabel(host: HTMLElement, text: string, at: Point, ms: number, radius = 18, ahead = 0) {
   host.querySelector('#demo-verb')?.remove()
   const b = document.createElement('b')
   b.id = 'demo-verb'; b.className = 'demo-verb'
@@ -114,9 +114,12 @@ export function verbLabel(host: HTMLElement, text: string, at: Point, ms: number
   const frame = requestAnimationFrame(() => {
     const box = host.getBoundingClientRect(), bar = host.querySelector('#handle')!.getBoundingClientRect()
     const w = b.offsetWidth, h = b.offsetHeight, gap = radius + 10
+    // On the floor there's no room below. Prefer the side behind the moving part.
+    const right = [at.x + gap + Math.max(0, ahead), at.y - h / 2]
+    const left = [at.x - gap - w + Math.min(0, ahead), at.y - h / 2]
     const places = [
-      [at.x - w / 2, at.y + gap], [at.x + gap, at.y - h / 2],
-      [at.x - gap - w, at.y - h / 2], [at.x - w / 2, at.y - gap - h]
+      [at.x - w / 2, at.y + gap], ...(ahead > 0 ? [left, right] : [right, left]),
+      [at.x - w / 2, at.y - gap - h]
     ]
     const [x,y] = places.find(([x,y]) =>
       x >= box.left + 4 && x + w <= box.right - 4 && y >= box.top + 4 && y + h <= box.bottom - 4 &&

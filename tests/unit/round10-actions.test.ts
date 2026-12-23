@@ -2,7 +2,29 @@ import { expect, test } from 'vitest'
 import { demoPose, FirstUse, jointDemo } from '../../src/demo'
 import { dots, Editor } from '../../src/editor'
 import { empty, sandbox } from '../../src/progress'
+import { marks } from '../../src/preview'
 import type { Kind, Part } from '../../src/types'
+
+test('a short cargo drop stays legible until the last few dots', () => {
+  const points = Array.from({length:7}, (_, i) => ({x:100,y:100 + 12*i}))
+  const dots = marks({points,stop:'cap',steps:6})
+  expect(dots.slice(0,5).map(d=>d.alpha)).toEqual([1,1,1,1,1])
+  expect(dots[5].alpha).toBeLessThan(1)
+  expect(dots[5].alpha).toBeGreaterThan(dots[6].alpha)
+  expect(dots[6].alpha).toBeLessThan(.2)
+})
+
+test('the pull arrows stay beside the band and point inwards', () => {
+  for (const t of [.2,.5,.8]) {
+    const {arrows} = demoPose('pull', {kind:'marble',rot:0}, t)
+    expect(arrows).toHaveLength(2)
+    for (const a of arrows) {
+      expect(Math.abs(a.y)).toBeGreaterThan(12)
+      expect(a.dy).toBe(0)
+      expect(a.x * a.dx).toBeLessThan(0)
+    }
+  }
+})
 
 function place(e: Editor, kind: Kind, x: number, snap = 0) {
   e.begin(kind)

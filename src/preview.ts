@@ -112,8 +112,9 @@ export interface Dot extends Point { alpha: number }
 export function marks(path: Path): Dot[] {
   const dots = dotted(shown(path))
   const n = dots.length
-  // The last PREVIEW.fade dots step down evenly towards nothing; the last keeps a sliver.
-  return dots.map((d, i) => ({ x: d.x, y: d.y, alpha: Math.min(1, (n - i) / (PREVIEW.fade + 1)) }))
+  // Fade only the tail. Fading ten dots on a six-dot drop hid the entire path on phones.
+  const tail = Math.max(1, Math.min(PREVIEW.fade, Math.floor(n / 3)))
+  return dots.map((d, i) => ({ x: d.x, y: d.y, alpha: Math.min(1, .1 + .9 * (n - 1 - i) / tail) }))
 }
 
 /** How far the cargo moves along the path, so a still cargo draws nothing. */

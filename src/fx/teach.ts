@@ -29,7 +29,7 @@ export class Teach {
     for (let i = 0; i < dots.length; i++) {
       // A little bolder towards the end, so the direction reads at a glance, then faded by the dot.
       const f = dots.length > 1 ? i / (dots.length - 1) : 1, a = dots[i].alpha
-      g.circle(dots[i].x, dots[i].y, 2.6 + f * 1.2).fill({ color: PATH, alpha: (.5 + f * .35) * a }).stroke({ color: CREAM, width: 1.4, alpha: (.55 + f * .3) * a })
+      g.circle(dots[i].x, dots[i].y, 3.4 + f * .7).fill({ color: PATH, alpha: (.7 + f * .15) * a }).stroke({ color: CREAM, width: 1.8, alpha: (.7 + f * .15) * a })
     }
   }
   showPath(on: boolean) { this.line.visible = on }

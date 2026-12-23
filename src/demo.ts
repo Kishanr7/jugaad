@@ -201,9 +201,9 @@ export function demoPose(d: Demo, p: Pick<Part, 'kind' | 'rot' | 'flip'>, t: num
       return { arrows: [], arc: { r: Math.max(w, h) / 2 + 8, from: -Math.PI / 2 + (still ? 0 : side * k * 1.5), sweep, alpha: a } }
     }
     case 'pull': {
-      // Two arrows meet along the band (the layer turns them to the band's direction).
+      // Keep the arrows parallel to the band, clear of the link and its centre pin.
       const gap = 44 - 26 * k
-      return { arrows: [{ x: -gap - 26, y: 0, dx: 26, dy: 0, alpha: a }, { x: gap + 26, y: 0, dx: -26, dy: 0, alpha: a }] }
+      return { arrows: [{ x: -gap - 26, y: -20, dx: 26, dy: 0, alpha: a }, { x: gap + 26, y: -20, dx: -26, dy: 0, alpha: a }] }
     }
   }
 }

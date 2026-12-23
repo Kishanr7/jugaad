@@ -89,7 +89,8 @@ function firstDemo(e:Editor,placed:boolean,breeze:boolean){
   if(demo.p){
     const p=demo.p
     stage.demo(d.d,p,level.world,0,d.still)
-    hideVerb=verbLabel(el('stage'),d.words,stage.screen(p),DEMO.ms+200,stage.factor*Math.max(PARTS[p.kind].w,PARTS[p.kind].h)/2)
+    const ahead=d.d==='walk'||d.d==='blow'?stage.factor*(p.flip?-85:85):0
+    hideVerb=verbLabel(el('stage'),d.words,stage.screen(p),DEMO.ms+200,stage.factor*Math.max(PARTS[p.kind].w,PARTS[p.kind].h)/2,ahead)
     return
   }
   const {start:a,end:z}=demo

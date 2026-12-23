@@ -112,6 +112,11 @@ test.describe('a first-use demo', () => {
     await page.evaluate(() => window.qa.load('gali4'))
     await page.getByRole('button', { name: /Goat,/ }).click()
     await expect(page.locator('#demo-verb')).toHaveText('walks, pushes')
+    const goat = (await page.evaluate(() => window.qa.current())).parts.find(p => p.kind === 'goat')!
+    const board = (await page.locator('#stage>canvas').boundingBox())!
+    const label = (await page.locator('#demo-verb').boundingBox())!
+    // The goat walks right along the floor. Its label must leave that arrow clear.
+    expect(label.x + label.width).toBeLessThan(board.x + board.width * goat.x / 1200)
     await page.locator('#money').click()
     await expect(page.locator('#demo-verb')).toHaveCount(0)
   })
