@@ -85,3 +85,14 @@ On 21 December 2026, [Jugaad](https://jugaad.kishanr7.com/) shipped [PR #4](http
 - [Rollback](https://247f473a.jugaad-4q1.pages.dev/) · `247f473a-7944-4057-a00f-35d0878f3087`
 
 TypeScript and all 470 unit tests passed. Depth cleared 37 puzzles with Gali 1 exempt. Local browsers passed 110 tests with two existing WebKit skips. Both live tests passed. Rasoi 1 and 5 started fresh, 2 and 6 stayed unlocked, and three old links replayed to wins.
+
+## Release · Round eight
+
+On 23 December 2026, [PR #5](https://github.com/Kishanr7/jugaad/pull/5) deployed from clean main at `d7401b4` (1,856,163 bytes gzipped).
+
+- [Production](https://93542c3e.jugaad-4q1.pages.dev/) · `93542c3e-0868-4184-b056-77e1276e2449`
+- [Rollback](https://6823233c.jugaad-4q1.pages.dev/) · `6823233c-495e-461d-9951-16dc0e24ff7f`
+
+TypeScript and 569 unit tests passed. Depth cleared 37 puzzles with Gali 1 exempt. Local browsers passed 116 tests with two existing WebKit skips.
+
+**Live verification failed in both browsers (0/2).** The custom domain served cached HTML for `/assets/stage-CXs5lG7t.js`, blocking Gali 1 and both old share links. The deployment URL served JavaScript. The new titles and save migration passed. Rollback instructions were provided.
