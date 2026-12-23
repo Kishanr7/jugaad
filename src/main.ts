@@ -3,7 +3,7 @@ import './bench.css'
 import { levels, dailies } from './levels'
 import { anchor, cost, PARTS } from './parts'
 import { jointAdvice } from './jointAdvice'
-import { destinationLayout, keepsSign } from './fx/goalBadge'
+import { cargoPointer, destinationLayout, keepsSign } from './fx/goalBadge'
 import { seconds } from './guide'
 import { coach, goalCard, GOAL_CARD_MS, guided } from './coach'
 import { pacer } from './pace'
@@ -203,8 +203,7 @@ function showGoal(){
   window.clearTimeout(goalTimer)
   goalTimer=window.setTimeout(hideGoal,GOAL_CARD_MS)
 }
-// Try every spot before covering the drawing. On small screens protect the
-// goal and cargo first, then the destination and finally its clock.
+// Prefer the four edges. Try the corners too before covering a part or a marker.
 function placeGoalCard(card:HTMLElement){
   const g=level.goal
   if(!g)return
@@ -216,19 +215,26 @@ function placeGoalCard(card:HTMLElement){
   const extra=g.holdSteps?Math.max(0,gauge.y+5-badge.y-35):0
   const sign=box(badge.x,badge.y+extra/2,100,70+extra)
   const load=cargo?box(cargo.x,cargo.y,PARTS[cargo.kind].w,PARTS[cargo.kind].h):undefined
+  const pointer=cargo&&cargoPointer(cargo,g,art)
+  const tab=pointer&&box(pointer.x,pointer.y,48,54)
+  const ring=cargo&&pointer&&box(cargo.x,cargo.y,pointer.radius*2.3,pointer.radius*2.3)
   const gap=6
   const clear=(r:DOMRect,{a,b}:{a:{x:number,y:number},b:{x:number,y:number}})=>r.right+gap<a.x||r.left-gap>b.x||r.bottom+gap<a.y||r.top-gap>b.y
-  let best='low',score=-1
-  for(const spot of ['top','low','left','right']){
+  let best='low',bestEdge='',score=-1
+  for(const edge of ['','top','bottom'])for(const spot of ['top','low','left','right']){
+    if(edge&&(spot==='top'||spot==='low'))continue
+    card.dataset.edge=edge
     card.dataset.spot=spot
     const r=card.getBoundingClientRect()
-    if(!clear(r,goal))continue
-    let points=(!drawing||clear(r,drawing)?2:0)+(!keepsSign(g)||clear(r,sign)?1:0)
-    if(points===3){
+    if(r.height>stage.bounds.height||!clear(r,goal))continue
+    let points=(!drawing||clear(r,drawing)?4:0)+(!keepsSign(g)||clear(r,sign)?2:0)
+    if((!tab||clear(r,tab))&&(!ring||clear(r,ring)))points++
+    if(points===7){
       if(!load||clear(r,load))return
-    }else if(!load||clear(r,load))points+=4
-    if(points>score){best=spot;score=points}
+    }else if(!load||clear(r,load))points+=8
+    if(points>score){best=spot;bestEdge=edge;score=points}
   }
+  card.dataset.edge=bestEdge
   card.dataset.spot=best
 }
 function hideGoal(){
@@ -802,7 +808,12 @@ document.addEventListener('click',ev=>{
   const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-do]')
   if(b) void handle(b.dataset.do!)
 })
-window.addEventListener('resize',()=>{if(showing){stage.resize();update()}})
+window.addEventListener('resize',()=>{
+  if(!showing)return
+  stage.resize();update()
+  const card=document.getElementById('goal-card')
+  if(card&&!card.hidden)placeGoalCard(card)
+})
 async function shared(){
   if(!location.hash.startsWith('#c='))return
   try {

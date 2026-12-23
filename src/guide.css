@@ -76,8 +76,16 @@
 #goal-card[data-spot=left],#goal-card[data-spot=right]{top:50%;transform:translateY(-50%);width:min(300px,40%)}
 #goal-card[data-spot=left]{left:3%}
 #goal-card[data-spot=right]{left:auto;right:3%}
-@media(max-height:520px){#goal-card{padding:7px 12px 8px}#goal-card span{display:none}#goal-card strong{font-size:18px;margin:2px 0}#goal-card em{margin-top:2px}}
+#goal-card[data-edge=top]{top:4%;transform:none}
+#goal-card[data-edge=bottom]{top:auto;bottom:4%;transform:none}
 #goal-card em{display:block;font-style:normal;font-weight:800;font-size:15px;color:#7a5410;margin-top:6px}
+/* The story stays in the phone header. Give the space on the card to the winning rule. */
+@media(max-height:540px) and (orientation:landscape){
+  #goal-card{width:min(380px,76%);padding:8px 12px;box-shadow:0 3px var(--ink)}
+  #goal-card b,#goal-card strong{display:none}
+  #goal-card span{line-height:1.2;font-weight:750;text-wrap:balance}
+  #goal-card em{margin-top:4px}
+}
 .result .stars b{display:inline-block;font-weight:inherit}
 .result .stars b.off{color:#986f4b;-webkit-text-stroke:0}
 .result .stars.pop b.on{animation:star-pop .34s cubic-bezier(.2,1.7,.4,1) .25s both}
