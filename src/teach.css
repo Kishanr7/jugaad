@@ -7,7 +7,7 @@
 .part:has(.verb) canvas{flex:1 1 0;min-height:0;height:auto;width:96%;max-width:96%;margin:1px auto 0}
 .part:has(.verb) span{line-height:1.05}
 /* The demo's word for a second beside a newly placed part. */
-.demo-verb{position:absolute;z-index:3;translate:-50% -100%;pointer-events:none;white-space:nowrap;
+.demo-verb{position:absolute;z-index:3;pointer-events:none;white-space:nowrap;
   background:#fff2d5;color:var(--ink);border:1px solid #412e1f;border-radius:6px;box-shadow:0 2px var(--ink);
   padding:2px 8px 3px;font-size:15px;font-weight:800;line-height:1.2;animation:demo-verb 1.2s ease-out both}
 @keyframes demo-verb{0%{opacity:0}12%,75%{opacity:1}100%{opacity:0}}

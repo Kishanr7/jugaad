@@ -1,10 +1,11 @@
-import { PARTS, SIN } from './parts'
+import { anchor, PARTS, SIN } from './parts'
+import type { Editor } from './editor'
 import { verbFor } from './verbs'
 import type { JointKind, Kind, Level, Part, Point } from './types'
 
 // Round ten: the first time in a visit a player places a part that acts on its own, a faint copy
 // shows the action for about a second where it landed, then fades. It is drawn, never simulated:
-// nothing here reads or writes the build, the physics, the tries or the save.
+// it only reads the editor's placement, never changing the build, physics, tries or save.
 export type Demo = 'float' | 'blow' | 'kick' | 'walk' | 'roll' | 'bounce' | 'drive' | 'spin' | 'heat' | 'slow' | 'pull' | 'label'
 export const DEMO = {
   ms: 1000,
@@ -29,6 +30,8 @@ export interface Placed {
   hingedToWheel?: boolean
   // The sandbox breeze is on.
   wind?: boolean
+  // Signed airflow at a placed blade, before the blade's own flip.
+  airflow?: number
 }
 /**
  * The first-use demo for a part. `still` demos draw a fixed mark and never move, because the part
@@ -47,13 +50,33 @@ export function demoFor(kind: Kind, l: Where, at: Placed = {}): DemoPlan | undef
     case 'blow': return { d, still: !l.power, words }
     case 'drive': return at.hingedToWheel ? { d, still: false, words } : { d: 'label', still: true, words: 'drives a hinged wheel' }
     case 'spin': {
+      if (at.airflow !== undefined) return { d, still: Math.abs(at.airflow) < 1e-9, words }
       const fan = (l.stock?.fan ?? 0) > 0 || !!l.fixtures?.some(f => f.kind === 'fan')
       return { d, still: !(at.wind || fan && (l.power || l.powerAfter !== undefined)), words }
     }
     default: return { d, still: false, words }
   }
 }
-export const jointDemo = (kind: JointKind): DemoPlan | undefined => kind === 'band' ? { d: 'pull', still: false, words: 'pulls together' } : undefined
+export function jointDemo(kind: JointKind, length = Infinity): DemoPlan | undefined {
+  if (kind !== 'band') return
+  // The spring's minimum rest length is 32 px. A shorter span starts compressed.
+  if (length <= 32) return { d: 'label', still: true, words: 'pulls when stretched' }
+  return { d: 'pull', still: false, words: 'pulls together' }
+}
+
+// Match blow() and breeze() at placement. A flipped fan reverses both reach and torque.
+function bladeAirflow(blade: Part, items: Part[], power: boolean, wind: boolean) {
+  let flow = wind ? 3 : 0
+  if (power) for (const f of items) {
+    if (f.kind !== 'fan') continue
+    const dx = blade.x - f.x, dy = blade.y - f.y
+    const c = SIN[(f.rot + 6) % 24], s = SIN[f.rot], sign = f.flip ? -1 : 1
+    const reach = sign * (dx * c + dy * s)
+    if (reach > 0 && reach < 520 && Math.abs(dy * c - dx * s) <= 46 + .35 * reach)
+      flow += sign * 24 * (1 - reach / 520)
+  }
+  return flow
+}
 
 /** Once per part kind (and per stretchy joint) per visit. The set lives as long as the page. */
 export class FirstUse {
@@ -61,16 +84,53 @@ export class FirstUse {
   want(kind: Kind, l: Where, at: Placed = {}) {
     const d = demoFor(kind, l, at)
     if (!d || this.seen.has(kind)) return
-    this.seen.add(kind)
+    // A loose engine's label leaves its one drive demo available for a later hinge.
+    const key = kind === 'engine' && d.d === 'label' ? 'engine:label' : kind
+    if (this.seen.has(key)) return
+    this.seen.add(key)
     return d
   }
-  wantJoint(kind: JointKind) {
-    const d = jointDemo(kind)
+  wantJoint(kind: JointKind, length?: number) {
+    const d = jointDemo(kind, length)
     if (!d || this.seen.has('joint:' + kind)) return
     this.seen.add('joint:' + kind)
     return d
   }
-  has(key: string) { return this.seen.has(key) }
+  has(key: string) { return this.seen.has(key) || this.seen.has(key + ':label') }
+
+  forEdit(e: Editor, placed: boolean, wind: boolean) {
+    const before = e.past.at(-1), p = e.part
+    // Direct joint edits reuse the parts array. Loading a build replaces it and clears selection.
+    if (!before || e.future.length || (!p && before.parts !== e.build.parts)) return
+    const items = e.items
+    if (!this.seen.has('engine') || !this.seen.has('joint:band')) {
+      const old = new Set(before.joints)
+      for (const j of e.build.joints) {
+        if (old.has(j) || (j.kind !== 'hinge' && j.kind !== 'band')) continue
+        // Flipping a part rewrites anchor indices on its existing joints.
+        if (before.parts !== e.build.parts && before.joints.some(q => q.a === j.a && q.b === j.b && q.kind === j.kind)) continue
+        const a = items.find(q => q.id === j.a)!, b = items.find(q => q.id === j.b)!
+        if (j.kind === 'band') {
+          const start = anchor(a, j.ai), end = anchor(b, j.bi)
+          const d = this.wantJoint(j.kind, Math.hypot(end.x - start.x, end.y - start.y))
+          if (d) return { d, start, end }
+        } else {
+          const [motor, rim] = a.kind === 'engine' ? [a, b] : [b, a]
+          if (motor.kind !== 'engine' || (rim.kind !== 'wheel' && rim.kind !== 'tyre')) continue
+          const d = this.want('engine', e.level, { hingedToWheel: true })
+          if (d) {
+            // This wheel's first action is the powered turn, not a second roll demo later.
+            if (placed && p === rim) this.seen.add(rim.kind)
+            return { d, p: motor }
+          }
+        }
+      }
+    }
+    if (!placed || !p) return
+    const airflow = p.kind === 'blade' ? bladeAirflow(p, items, e.level.power, wind) : undefined
+    const d = this.want(p.kind, e.level, { airflow })
+    if (d) return { d, p: airflow !== undefined && airflow < 0 ? { ...p, flip: !p.flip } : p }
+  }
 }
 
 export interface Arrow { x: number, y: number, dx: number, dy: number, alpha: number }

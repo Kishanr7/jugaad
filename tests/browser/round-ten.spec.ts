@@ -40,6 +40,7 @@ test('every tray card says what its part does, under its name', async ({ page })
       await expect(card).toHaveAttribute('aria-label', new RegExp(`, ${verbFor(kind, l)}, ₹`))
     }
   }
+  await page.evaluate(() => window.qa.load('gali1'))
   await page.getByRole('button', { name: /Plank,/ }).hover()
   await expect(page.getByRole('tooltip').locator('.verb')).toHaveText('spans gaps')
 })
@@ -84,22 +85,27 @@ test.describe('a first-use demo', () => {
   test('plays once per part kind per visit, says its verb and leaves the build alone', async ({ page }) => {
     await open(page)
     await page.evaluate(() => window.qa.load('chhat1'))
-    const before = await saved(page)
+    const before = await qa(page).book()
     await page.getByRole('button', { name: /Balloon,/ }).click()
     await expect(page.locator('#demo-verb')).toHaveText('floats up')
     expect(await qa(page).seen('balloon')).toBe(true)
     const placed = await page.evaluate(() => window.qa.current())
+    const draft = await saved(page)
     await expect(page.locator('#demo-verb')).toHaveCount(0, { timeout: 2000 })
     // The demo only drew: the part sits where it landed.
     expect(await page.evaluate(() => window.qa.current())).toEqual(placed)
+    expect(await saved(page)).toBe(draft)
+    expect(await qa(page).book()).toEqual(before)
     await page.getByRole('button', { name: /Balloon,/ }).click()
     await expect(page.locator('#demo-verb')).toHaveCount(0)
+    expect(await qa(page).book()).toEqual(before)
     // A plank has no action of its own, so no demo.
     await page.evaluate(() => window.qa.load('gali1'))
+    const tutorial = await qa(page).book()
     await page.getByRole('button', { name: /Plank,/ }).click()
     await expect(page.locator('#demo-verb')).toHaveCount(0)
     // No tries were spent.
-    expect(JSON.parse(await saved(page)).length).toBe(JSON.parse(before).length)
+    expect(await qa(page).book()).toEqual(tutorial)
   })
   test('any tap ends it at once', async ({ page }) => {
     await open(page)
@@ -116,6 +122,47 @@ test('with reduced motion the demo is a still arrow and its word', async ({ page
   await page.getByRole('button', { name: /Cooker,/ }).click()
   await expect(page.locator('#demo-verb')).toHaveText('kicks')
   await expect(page.locator('#demo-verb')).toHaveCount(0, { timeout: 2000 })
+})
+
+for (const [width,height] of [[1536,730],[844,390],[740,360],[667,375]]) {
+  test(`a first lift leaves its arrow clear and its label inside the board at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({width,height})
+    await open(page)
+    await page.evaluate(() => window.qa.load('chhat1'))
+    await page.locator('#tray [data-kind=balloon]').click()
+    const layout = await page.locator('#demo-verb').evaluate(async label => {
+      await new Promise(requestAnimationFrame)
+      const r = label.getBoundingClientRect()
+      const b = document.querySelector('#stage')!.getBoundingClientRect()
+      const h = document.querySelector('#handle')!.getBoundingClientRect()
+      return {
+        inside: r.width > 0 && r.x >= b.x && r.right <= b.right && r.y >= b.y && r.bottom <= b.bottom,
+        clear: r.right <= h.x || r.x >= h.right || r.bottom <= h.y || r.y >= h.bottom,
+        arrowClear: h.y >= b.y + b.height / 2
+      }
+    })
+    expect(layout, String(width)).toEqual({inside:true,clear:true,arrowClear:true})
+    await page.mouse.wheel(0, -120)
+    await expect(page.locator('#demo-verb')).toHaveCount(0, {timeout:900})
+  })
+}
+
+test('a free hint clears the goal card and brings a distant ring back into view', async ({ page }) => {
+  await open(page)
+  await page.evaluate(() => window.qa.load('gali4'))
+  const board = (await page.locator('#stage>canvas').boundingBox())!
+  const {at} = (await qa(page).focus())!
+  await page.mouse.move(board.x + (at.x < 600 ? board.width - 5 : 5), board.y + 5)
+  for (let i=0;i<9;i++) await page.mouse.wheel(0,-120)
+  await expect(button(page,'Reset zoom')).toBeVisible()
+  await page.locator('.mission').click()
+  await expect(page.locator('#goal-card')).toBeVisible()
+  await button(page,'Hint').click()
+  await button(page,'Got it').click()
+  await expect(page.locator('#tray .hint-pulse')).toHaveCount(1)
+  await expect(page.locator('#goal-card')).toBeHidden()
+  await expect(button(page,'Reset zoom')).toBeHidden()
+  expect((await qa(page).pointing()).ring).toBe(true)
 })
 
 test('the look-ahead path follows the build, stops short of the goal and can be turned off', async ({ page }) => {

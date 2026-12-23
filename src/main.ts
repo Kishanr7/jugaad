@@ -80,28 +80,22 @@ function quietTeach(){
   unpulse?.();unpulse=undefined
 }
 // The first time in a visit a part that acts on its own lands, show its action for a second.
-function firstDemo(e:Editor,placed:boolean,joined:number){
+function firstDemo(e:Editor,placed:boolean,breeze:boolean){
   if(intro||run||replay)return
-  const p=e.part
-  // An engine turns only a wheel or tyre it is hinged to, so its demo needs to know.
-  const kinds=new Map(e.items.map(q=>[q.id,q.kind]))
-  const hingedToWheel=!!p&&e.build.joints.some(j=>j.kind==='hinge'&&(j.a===p.id||j.b===p.id)&&['wheel','tyre'].includes(kinds.get(j.a===p.id?j.b:j.a)??''))
-  const d=placed&&p?firstUse.want(p.kind,level,{hingedToWheel,wind}):undefined
-  if(d&&p){
-    quietTeach()
+  const demo=firstUse.forEdit(e,placed,breeze)
+  if(!demo)return
+  const {d}=demo
+  quietTeach()
+  if(demo.p){
+    const p=demo.p
     stage.demo(d.d,p,level.world,0,d.still)
-    hideVerb=verbLabel(el('stage'),d.words,stage.screen({x:p.x,y:p.y-PARTS[p.kind].h/2-12}),DEMO.ms+200)
+    hideVerb=verbLabel(el('stage'),d.words,stage.screen(p),DEMO.ms+200,stage.factor*Math.max(PARTS[p.kind].w,PARTS[p.kind].h)/2)
     return
   }
-  const j=joined>=0?e.build.joints[joined]:undefined
-  const jd=j&&firstUse.wantJoint(j.kind)
-  if(j&&jd){
-    const parts=new Map(e.items.map(q=>[q.id,q])),a=anchor(parts.get(j.a)!,j.ai),z=anchor(parts.get(j.b)!,j.bi)
-    const mid={x:(a.x+z.x)/2,y:(a.y+z.y)/2}
-    quietTeach()
-    stage.demo(jd.d,{kind:'marble',rot:0,...mid},level.world,Math.atan2(z.y-a.y,z.x-a.x),jd.still)
-    hideVerb=verbLabel(el('stage'),jd.words,stage.screen({x:mid.x,y:mid.y-22}),DEMO.ms+200)
-  }
+  const {start:a,end:z}=demo
+  const mid={x:(a.x+z.x)/2,y:(a.y+z.y)/2}
+  stage.demo(d.d,{kind:'marble',rot:0,...mid},level.world,Math.atan2(z.y-a.y,z.x-a.x),d.still)
+  hideVerb=verbLabel(el('stage'),d.words,stage.screen({x:mid.x,y:mid.y-22}),DEMO.ms+200)
 }
 // The free hint points at one tray card and one board area once its own dialog closes.
 function pointAtHint(id:string){
@@ -109,6 +103,11 @@ function pointAtHint(id:string){
   const f=hintFocus(level)
   if(!f)return
   quietTeach()
+  hideGoal()
+  const at=stage.screen(f.at), r=f.radius*stage.factor, b=stage.bounds
+  if(stage.zoom>1&&(at.x-r<b.left||at.x+r>b.right||at.y-r<b.top||at.y+r>b.bottom)){
+    stage.fit();update()
+  }
   unpulse=pulseCard(el('tray'),f.kind,HINT_FOCUS.ms)
   stage.ring(f.at,f.radius)
 }
@@ -342,8 +341,7 @@ function update(what:Change='view'){
       audio.play(kind==='rope'||kind==='band'?'rope':'nail')
       stage.burst(e.points[joined],'snap')
     }
-    // A restore or an idea loads many joints at once: only a single new joint gets its demo.
-    firstDemo(e,what==='drop'&&!!e.part&&!before?.parts.some(p=>p.id===e.part!.id),b.joints.length===(before?.joints.length??0)+1?joined:-1)
+    firstDemo(e,what==='drop'&&!!e.part&&!before?.parts.some(p=>p.id===e.part!.id),wind)
   }
   stage.sync(intro&&introEditor?introEditor:e,intro?intro.frame:tape?.view??run?.frame())
   stage.hushed(quietWanted({running:!!run,replay:!!replay}))
@@ -362,7 +360,11 @@ function update(what:Change='view'){
     // Leave room for both lines of the walkthrough on short landscape boards.
     const top=tip.textContent?tip.offsetTop+tip.offsetHeight+8:0
     handle.style.left=Math.min(bounds.width-handle.offsetWidth,Math.max(0,pt.x-bounds.left-handle.offsetWidth/2))+'px'
-    handle.style.top=Math.min(bounds.height-h,Math.max(0,y<top+h+off?y+off:y-off-h))+'px'
+    // Keep the upward action visible. Keep the toolbar in place when the demo ends.
+    const up=['balloon','stove','cooker','mattress','charpai'].includes(p.kind)
+    const above=off+(up?stage.factor*68:0)
+    const below=y<top+h+off||up&&y+off+h<=bounds.height
+    handle.style.top=Math.min(bounds.height-h,Math.max(0,below?y+off:y-above-h))+'px'
   }
   if(!level.goal){
     action('rain').setAttribute('aria-pressed',String(stage.rain))
@@ -872,6 +874,7 @@ window.addEventListener('keydown',ev=>{
 window.addEventListener('wheel',()=>endIntro(true),{capture:true,passive:true})
 // Any input ends the first-use demo and the hint's pointer at once. They never block the input itself.
 window.addEventListener('pointerdown',()=>quietTeach(),{capture:true,passive:true})
+window.addEventListener('wheel',()=>quietTeach(),{capture:true,passive:true})
 window.addEventListener('keydown',ev=>{if(!['Shift','Control','Alt','Meta'].includes(ev.key))quietTeach()},{capture:true,passive:true})
 window.addEventListener('keydown',ev=>{
   audio.unlock()

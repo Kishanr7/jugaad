@@ -103,18 +103,30 @@ export class PathPreview {
 }
 
 /** The demo's word, for a second, beside where the part landed. */
-export function verbLabel(host: HTMLElement, text: string, at: Point, ms: number) {
+export function verbLabel(host: HTMLElement, text: string, at: Point, ms: number, radius = 18) {
   host.querySelector('#demo-verb')?.remove()
   const b = document.createElement('b')
   b.id = 'demo-verb'; b.className = 'demo-verb'
   b.setAttribute('aria-hidden', 'true')
   b.textContent = text
   host.append(b)
-  const box = host.getBoundingClientRect()
-  b.style.left = Math.min(box.width - 8, Math.max(8, at.x - box.left)) + 'px'
-  b.style.top = Math.min(box.height - 8, Math.max(24, at.y - box.top)) + 'px'
+  // The selection toolbar is positioned later in the same edit. Measure it before the next paint.
+  const frame = requestAnimationFrame(() => {
+    const box = host.getBoundingClientRect(), bar = host.querySelector('#handle')!.getBoundingClientRect()
+    const w = b.offsetWidth, h = b.offsetHeight, gap = radius + 10
+    const places = [
+      [at.x - w / 2, at.y + gap], [at.x + gap, at.y - h / 2],
+      [at.x - gap - w, at.y - h / 2], [at.x - w / 2, at.y - gap - h]
+    ]
+    const [x,y] = places.find(([x,y]) =>
+      x >= box.left + 4 && x + w <= box.right - 4 && y >= box.top + 4 && y + h <= box.bottom - 4 &&
+      (x + w < bar.left || x > bar.right || y + h < bar.top || y > bar.bottom)
+    ) ?? [at.x - w / 2, at.y < bar.top ? bar.top - h - 5 : bar.bottom + 5]
+    b.style.left = Math.min(box.width - w - 4, Math.max(4, x - box.left)) + 'px'
+    b.style.top = Math.min(box.height - h - 4, Math.max(4, y - box.top)) + 'px'
+  })
   const id = window.setTimeout(() => b.remove(), ms)
-  return () => { window.clearTimeout(id); b.remove() }
+  return () => { cancelAnimationFrame(frame); window.clearTimeout(id); b.remove() }
 }
 
 /** A marigold pulse on one tray card for the free hint. */
