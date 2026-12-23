@@ -96,3 +96,12 @@ On 23 December 2026, [PR #5](https://github.com/Kishanr7/jugaad/pull/5) deployed
 TypeScript and 569 unit tests passed. Depth cleared 37 puzzles with Gali 1 exempt. Local browsers passed 116 tests with two existing WebKit skips.
 
 **Live verification failed in both browsers (0/2).** The custom domain served cached HTML for `/assets/stage-CXs5lG7t.js`, blocking Gali 1 and both old share links. The deployment URL served JavaScript. The new titles and save migration passed. Rollback instructions were provided.
+
+## Release · Round eight cache fix
+
+On 23 December 2026, [PR #6](https://github.com/Kishanr7/jugaad/pull/6) restored play from clean main at `24a87e3`. The browser had received cached HTML for the stage module even though HEAD returned JavaScript. Pages now returns 404 for missing files, requests revalidation and serves `stage-B4yu3nTx.js`. The game clears failed stage loads for retry.
+
+- [Preview](https://1063bfa7.jugaad-4q1.pages.dev/) · `1063bfa7-632e-494c-ba01-d0c3e8454d81`
+- [Production](https://43396bce.jugaad-4q1.pages.dev/) · `43396bce-14ae-4620-862e-033de391a87f`
+
+TypeScript, 573 unit tests, 116 browser tests (two existing skips) and both live tests passed. All three asset checks passed without a purge. The previously blocked tab loaded after a normal reload. Pages sent `max-age=0`, while the custom domain sent `max-age=14400` with `must-revalidate` on all 16 assets.
