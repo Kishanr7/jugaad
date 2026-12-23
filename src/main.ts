@@ -52,6 +52,7 @@ let trick='', trickStep=0
 // Round nine: the "what goes wrong" clip. It owns a throwaway run and an editor with an empty build,
 // so the player's build, tries, stars and save are never touched.
 let intro:Intro|undefined, introEditor:Editor|undefined
+let introPending=false
 const introSeen=new Set<string>()
 const introAllowed=import.meta.env.MODE!=='e2e'||new URLSearchParams(location.search).get('intro')==='1'
 // Lost runs skip ahead once nothing on the board moves. The physics still runs every step to the end.
@@ -164,8 +165,12 @@ async function openLevel(l:Level,build?:Build,shared?:'watch'|'stale',breeze?:bo
 // Once per puzzle per visit, before any build: the board runs with the fixtures alone.
 async function playIntro(id:number){
   introSeen.add(key)
-  try {await initPhysics()} catch {if(id===stamp&&showing)showGoal();return}
-  if(id!==stamp||!showing||run||replay||intro)return
+  introPending=true
+  try {await initPhysics()} catch {if(id===stamp)endIntro(true);return}
+  if(id!==stamp||!introPending)return
+  introPending=false
+  if(!showing||run||replay||intro)return
+  if(motion.matches){showGoal();return}
   if(!introMoves(level,createRun)){showGoal();return}
   introEditor=new Editor(level,{parts:[],joints:[]},()=>{})
   intro=startIntro(level,createRun)
@@ -176,6 +181,11 @@ async function playIntro(id:number){
 }
 // Rewind to the editor. A skip or the clip's end shows the goal card (or the walkthrough) as before.
 function endIntro(show:boolean){
+  if(introPending){
+    introPending=false
+    if(show&&showing)showGoal()
+    return
+  }
   if(!intro)return
   intro.free()
   intro=introEditor=undefined
@@ -754,6 +764,13 @@ async function handle(name:string){
 }
 
 window.addEventListener('pointerdown',()=>audio.unlock(),{capture:true})
+// While physics loads the editor is live. Cancel the clip and let this same input reach the editor.
+window.addEventListener('pointerdown',()=>{if(introPending)endIntro(true)},{capture:true})
+window.addEventListener('keydown',ev=>{
+  if(!introPending||ev.ctrlKey||ev.metaKey||ev.altKey||['Shift','Control','Alt','Meta'].includes(ev.key))return
+  endIntro(true)
+},{capture:true})
+motion.addEventListener('change',ev=>{if(ev.matches)endIntro(true)})
 // Any tap skips the clip. A tap on the board only skips, so it neither starts a drag nor hides the
 // goal card that follows; a tap anywhere else carries on as usual, so a part can be dragged at once.
 window.addEventListener('pointerdown',ev=>{
