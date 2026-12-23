@@ -47,7 +47,7 @@
     "id": "chhat2",
     "world": "Chhat",
     "title": "Kite post",
-    "task": "Fly the tiffin over the wall to the neighbour’s roof door.",
+    "task": "Fly the tiffin over the wall to the green spot by the roof door.",
     "budget": 107,
     "stock": {"balloon":2,"fan":1,"bamboo":1},
     "silly": "balloon",
@@ -61,7 +61,7 @@
     "fixtures": [
       {"id":"cargo","kind":"tiffin","x":344,"y":496,"rot":0}
     ],
-    "goal": {"target":"cargo","kind":"deliver","x":800,"y":150,"w":250,"h":244,"place":"doorway","ground":273,"shift":80},
+    "goal": {"target":"cargo","kind":"deliver","x":800,"y":150,"w":250,"h":244,"place":"doorway","ground":273,"shift":48},
     "solutions": {
       "cheap": {
         "parts": [
@@ -230,7 +230,7 @@
     "id": "chhat6",
     "world": "Chhat",
     "title": "Sunset special",
-    "task": "Get the tiffin across to the rooftop dinner before sunset.",
+    "task": "Reach the green spot above the thali with the tiffin before sunset.",
     "budget": 219,
     "stock": {"balloon":3,"bamboo":1,"cooker":1,"fan":2},
     "silly": "cooker",
@@ -243,7 +243,7 @@
     "fixtures": [
       {"id":"cargo","kind":"tiffin","x":269,"y":467,"rot":0}
     ],
-    "goal": {"target":"cargo","kind":"timed","x":734,"y":164,"w":226,"h":256,"place":"thali","ground":292,"shift":152},
+    "goal": {"target":"cargo","kind":"timed","x":734,"y":164,"w":226,"h":256,"place":"thali","ground":292,"shift":104},
     "solutions": {
       "cheap": {
         "parts": [

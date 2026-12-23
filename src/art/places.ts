@@ -30,20 +30,20 @@ export interface Spot {
 }
 export interface Bounds { l: number; t: number; r: number; b: number }
 
-// How each destination reads in a sentence. `to` follows a verb of motion.
-export const placeWords: Record<Place, { to: string, noun: string }> = {
-  thali: { to: 'onto the thali', noun: 'the thali' },
-  stall: { to: 'to the stall', noun: 'the stall' },
-  hand: { to: 'into the waiting hand', noun: 'the waiting hand' },
-  doorway: { to: 'in through the door', noun: 'the door' },
-  bell: { to: 'up to the bell', noun: 'the bell' },
-  window: { to: 'up to the window', noun: 'the window' },
-  tempo: { to: 'onto the tempo', noun: 'the tempo' },
-  switch: { to: 'to the switch', noun: 'the switch' },
-  stumps: { to: 'to the stumps', noun: 'the stumps' },
-  hoop: { to: 'through the marigold hoop', noun: 'the marigold hoop' },
-  cat: { to: 'up where the cat can’t reach', noun: 'the cat' },
-  bed: { to: 'to the bed', noun: 'the bed' }
+// Where the green spot is relative to the drawing.
+export const placeWords: Record<Place, { at: string, noun: string }> = {
+  thali: { at: 'above', noun: 'the thali' },
+  stall: { at: 'at', noun: 'the stall' },
+  hand: { at: 'by', noun: 'the waiting hand' },
+  doorway: { at: 'by', noun: 'the door' },
+  bell: { at: 'on', noun: 'the bell' },
+  window: { at: 'at', noun: 'the window' },
+  tempo: { at: 'on', noun: 'the tempo' },
+  switch: { at: 'on', noun: 'the switch' },
+  stumps: { at: 'by', noun: 'the stumps' },
+  hoop: { at: 'inside', noun: 'the marigold hoop' },
+  cat: { at: 'above', noun: 'the cat' },
+  bed: { at: 'above', noun: 'the bed' }
 }
 
 const ink = '#402319', cream = '#fff3cf', gold = '#ffbd25', marigold = '#f88612'
@@ -80,20 +80,22 @@ function garland(c: C, x0: number, y0: number, x1: number, y1: number, sag: numb
 // --- the drawings ---------------------------------------------------------
 
 // A steel thali on the ledge, with three ladoos already waiting on it.
+// On the narrow roof lip, use a small plate so its centre stays in the spot.
+const thaliRadius = (s: Spot) => s.shift ? 30 : clamp(s.hw * .75, 46, 78)
 function thali(c: C, s: Spot) {
-  const g = s.ground, rx = clamp(s.hw * .75, 46, 78)
+  const g = s.ground, rx = thaliRadius(s)
   oval(c, 0, g - 7, rx, 7, steelDark, ink, 3)
   oval(c, 0, g - 9, rx - 4, 5, steel, '', 0)
   oval(c, 0, g - 9, rx * .66, 3.2, '#bfcacd', '', 0)
   shape(c, `M${n(-rx * .5)} ${n(g - 12)} Q${n(-rx * .2)} ${n(g - 15)} ${n(rx * .1)} ${n(g - 13)}`, '', '#ffffff', 2)
-  const x = rx * .55
+  const x = Math.min(rx * .55, rx - 18)
   for (const [dx, dy] of [[-8, 0], [8, 0], [0, -12]]) {
     oval(c, x + dx, g - 16 + dy, 7.5, 7.5, '#f6a623', ink, 2)
     oval(c, x + dx - 2, g - 18 + dy, 2, 2, '#ffd56b', '', 0)
   }
 }
 function thaliBounds(s: Spot): Bounds {
-  const rx = clamp(s.hw * .75, 46, 78)
+  const rx = thaliRadius(s)
   return { l: -rx - 3, t: s.ground - 38, r: rx + 3, b: s.ground }
 }
 
@@ -158,7 +160,9 @@ function handBounds(s: Spot): Bounds {
 
 // An open front door with a toran over it and the dark room beyond.
 function doorSize(s: Spot) {
-  const w = clamp(2 * s.hw + 26, 110, 160)
+  // Wide spots can fit the whole frame inside, even when shifted onto a roof.
+  const width = s.hw > 80 ? 2 * (s.hw - Math.abs(s.shift) - 20) : 2 * s.hw + 26
+  const w = clamp(width, 110, 160)
   const h = clamp(Math.max(s.ground + s.hh + 40, s.cargo + 60), 150, 220)
   return { w, h, t: s.ground - h }
 }

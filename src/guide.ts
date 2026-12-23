@@ -52,25 +52,18 @@ export function joinKinds(l:Level){
 export function jointName(kind:JointKind){
   return (kind==='band'?'Rubber band':kind[0].toUpperCase()+kind.slice(1))+' · ₹'+JOINTS[kind]
 }
-// Plain words for the goal card, How to play and the cargo's tooltip: where the cargo is
-// going, then the exact rule in one short sentence. The gold bar is the hold gauge under
-// the clock sign; the green spot is the dashed highlight inside the destination.
+// The task tells the story. The card and the inspector explain what actually scores.
 export function objective(l:Level){
   const g=l.goal
   if(!g)return 'Try any combination of parts. Press Chalo! to set them moving.'
   const item=l.fixtures.find(f=>f.id===g.target)!
   const name=item.kind==='marble'?'kancha':PARTS[item.kind].name.toLowerCase()
-  const where=placeWords[g.place??'stall']
-  // The place words say "up to" for high places; drop the "up" when the cargo starts above the goal.
-  const to=g.place?(item.y<g.y?where.to.replace(/^up /,''):where.to):'to the green spot', noun=g.place?where.noun:'the green spot'
-  const stay=(g.holdSteps??1)>=120?'a good while':'a moment'
-  const once='Reaching the green spot once is enough.'
-  switch(g.kind){
-    case 'hold':return `Get the ${name} ${to}. It has to stay in the green spot ${stay}, until the gold bar fills.`
-    case 'carry':return `Bring the ${name} ${to} without tipping it over. ${(g.holdSteps??1)>1?`Keep it in the green spot ${stay}, until the gold bar fills.`:once}`
-    case 'bell':return `Ring ${noun} with the ${name}. One touch of the green spot is enough.`
-    case 'switch':return `${g.place==='bell'?'Ring':'Flick'} ${noun} with the ${name}. One touch of the green spot is enough.`
-    case 'timed':return `Get the ${name} ${to} before time runs out. ${once}`
-    default:return `Get the ${name} ${to}. ${once}`
-  }
+  const place=g.place&&placeWords[g.place]
+  const spot='the green spot'+(place?` ${place.at} ${place.noun}`:'')
+  if(g.kind==='bell'||g.kind==='switch')return `Touch ${spot} once with any part of the ${name}.`
+  const carry=g.kind==='carry'
+  const warning=carry?`Carry the ${name} without tipping it over (35° max tilt). `:''
+  const middle=carry?'its middle':`the middle of the ${name}`
+  if((g.holdSteps??1)>1)return warning+`Keep ${middle} in ${spot} until the gold bar fills.`
+  return warning+`Get ${middle} into ${spot}${g.kind==='timed'?' before time runs out':''}.`
 }
