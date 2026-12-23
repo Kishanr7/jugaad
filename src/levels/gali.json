@@ -293,7 +293,7 @@
       {"id":"goat1","kind":"goat","x":350,"y":510,"rot":0},
       {"id":"goat2","kind":"goat","x":560,"y":510,"rot":0}
     ],
-    "goal": {"kind":"carry","target":"cargo","x":520,"y":110,"w":130,"h":90,"holdSteps":150,"place":"window"},
+    "goal": {"kind":"carry","target":"cargo","x":520,"y":110,"w":130,"h":90,"holdSteps":150,"place":"window","side":"left","shift":-36},
     "solutions": {
       "cheap": {
         "parts": [

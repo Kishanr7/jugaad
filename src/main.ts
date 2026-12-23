@@ -3,7 +3,7 @@ import './bench.css'
 import { levels, dailies } from './levels'
 import { anchor, cost, PARTS } from './parts'
 import { jointAdvice } from './jointAdvice'
-import { badgePosition, gaugePosition } from './fx/goalBadge'
+import { destinationLayout, keepsSign } from './fx/goalBadge'
 import { seconds } from './guide'
 import { coach, goalCard, GOAL_CARD_MS, guided } from './coach'
 import { pacer } from './pace'
@@ -193,33 +193,33 @@ function showGoal(){
   window.clearTimeout(goalTimer)
   goalTimer=window.setTimeout(hideGoal,GOAL_CARD_MS)
 }
-// Prefer a view of the goal, cargo and sign together. Keep the goal and cargo
-// ahead of the sign if no spot fits all three.
+// Try every spot before covering the drawing. On small screens protect the
+// goal and cargo first, then the destination and finally its clock.
 function placeGoalCard(card:HTMLElement){
   const g=level.goal
   if(!g)return
   const box=(x:number,y:number,w:number,h:number)=>({a:stage.screen({x:x-w/2,y:y-h/2}),b:stage.screen({x:x+w/2,y:y+h/2})})
   const cargo=level.fixtures.find(p=>p.id===g.target)
   const goal=box(g.x,g.y,g.w,g.h)
-  const badge=badgePosition(level.id,g)
-  const extra=g.holdSteps?Math.max(0,gaugePosition(g,badge).y+5-badge.y-35):0
+  const {art,badge,gauge}=destinationLayout(level.id,g,cargo?PARTS[cargo.kind].h:0)
+  const drawing=art&&box((art.l+art.r)/2,(art.t+art.b)/2,art.r-art.l,art.b-art.t)
+  const extra=g.holdSteps?Math.max(0,gauge.y+5-badge.y-35):0
   const sign=box(badge.x,badge.y+extra/2,100,70+extra)
   const load=cargo?box(cargo.x,cargo.y,PARTS[cargo.kind].w,PARTS[cargo.kind].h):undefined
   const gap=6
   const clear=(r:DOMRect,{a,b}:{a:{x:number,y:number},b:{x:number,y:number}})=>r.right+gap<a.x||r.left-gap>b.x||r.bottom+gap<a.y||r.top-gap>b.y
-  let both='',fallback=''
+  let best='low',score=-1
   for(const spot of ['top','low','left','right']){
     card.dataset.spot=spot
     const r=card.getBoundingClientRect()
     if(!clear(r,goal))continue
-    fallback||=spot
-    if(!clear(r,sign)){
-      if(!load||clear(r,load))both||=spot
-      continue
-    }
-    if(!load||clear(r,load))return
+    let points=(!drawing||clear(r,drawing)?2:0)+(!keepsSign(g)||clear(r,sign)?1:0)
+    if(points===3){
+      if(!load||clear(r,load))return
+    }else if(!load||clear(r,load))points+=4
+    if(points>score){best=spot;score=points}
   }
-  card.dataset.spot=both||fallback||'low'
+  card.dataset.spot=best
 }
 function hideGoal(){
   window.clearTimeout(goalTimer)

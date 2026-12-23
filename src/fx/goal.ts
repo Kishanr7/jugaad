@@ -3,7 +3,7 @@ import { partArt } from '../art'
 import { PARTS } from '../parts'
 import type { Frame, Goal, Part } from '../types'
 import { bake, cream, ink, sticker, teal } from './paper'
-import { badgePosition, gaugePosition, keepsSign } from './goalBadge'
+import { destinationLayout, keepsSign } from './goalBadge'
 import { drawPlace, drawSpot, placeBounds, spotFor } from '../art/places'
 
 const badges=new Map<string,Texture>()
@@ -96,12 +96,11 @@ export class GoalSign {
     const a=PARTS[part.kind]
     const k=Math.min((w-23)/a.w,(h-19)/a.h,1.2)
     this.stencil=sticker(parent,Texture.from(partArt(part.kind)),(a.w+20)*k,(a.h+20)*k,x,y)
-    const badge=badgePosition(levelId,g)
+    const {badge,gauge}=destinationLayout(levelId,g,a.h)
     this.top=badge.y
     this.badge=sticker(parent,sign(kind),100*SIGN,70*SIGN,badge.x,badge.y)
     this.badge.visible=keepsSign(g)
     if((g.holdSteps??1)>1){
-      const gauge=gaugePosition(g,badge)
       sticker(parent,Texture.WHITE,76,10,gauge.x,gauge.y).tint=ink
       this.fill=sticker(parent,Texture.WHITE,0,6,gauge.x-36,gauge.y)
       this.fill.anchor.x=0

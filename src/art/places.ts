@@ -191,8 +191,9 @@ function doorBounds(s: Spot): Bounds {
 
 // A brass temple bell on a chain from an iron bracket.
 function bellSize(s: Spot) {
-  const r = clamp(Math.min(s.hw, s.hh) * 1.05, 18, 30)
-  const y = Math.max(s.top + 6, -s.hh - 34)
+  // Leave space for the bracket's end cap and the loop on low ceilings.
+  const y = Math.max(s.top + 12, -s.hh - 34)
+  const r = Math.min(clamp(Math.min(s.hw, s.hh) * 1.05, 18, 30), (-y - 6) / 1.1)
   return { r, y }
 }
 function bell(c: C, s: Spot) {
@@ -219,7 +220,8 @@ function windowSize(s: Spot) {
 function windowArt(c: C, s: Spot) {
   const { w, h } = windowSize(s), l = -w / 2, t = -h / 2
   shape(c, `M${n(l)} ${n(t + 18)} Q0 ${n(t - 18)} ${n(-l)} ${n(t + 18)} V${n(-t)} H${n(l)}Z`, '#2f5866')
-  for (const side of [-1, 1]) {
+  // A cup starts just to the right of the street window. Open only its left shutter.
+  for (const side of s.side === 'left' ? [-1] : [-1, 1]) {
     const x = side * w / 2
     shape(c, `M${n(x)} ${n(t + 14)} L${n(x + side * w * .32)} ${n(t + 4)} V${n(-t + 8)} L${n(x)} ${n(-t)}Z`, '#3d9a8c', ink, 2.5)
     shape(c, `M${n(x + side * w * .08)} ${n(t + 20)} L${n(x + side * w * .25)} ${n(t + 14)} M${n(x + side * w * .08)} ${n(t + h * .5)} L${n(x + side * w * .25)} ${n(t + h * .5)}`, '', '#246e64', 2)
@@ -234,7 +236,7 @@ function windowArt(c: C, s: Spot) {
 }
 function windowBounds(s: Spot): Bounds {
   const { w, h } = windowSize(s)
-  return { l: -w / 2 - w * .32 - 4, t: -h / 2 - 22, r: w / 2 + w * .32 + 4, b: h / 2 + 10 }
+  return { l: -w / 2 - w * .32 - 4, t: -h / 2 - 22, r: w / 2 + (s.side === 'left' ? 10 : w * .32 + 4), b: h / 2 + 10 }
 }
 
 // The back of a goods tempo: a low bed facing the spot and the cab on the far side.

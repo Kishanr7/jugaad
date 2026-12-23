@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { beforeAll, describe, expect, test } from 'vitest'
 import { levels, dailies } from '../../src/levels'
 import { PLACES, placeBounds, placeWords, spotFor } from '../../src/art/places'
-import { keepsSign } from '../../src/fx/goalBadge'
+import { destinationLayout, keepsSign } from '../../src/fx/goalBadge'
 import { objective } from '../../src/guide'
 import { FLOOR, PARTS, SIN } from '../../src/parts'
 import { score } from '../../src/progress'
@@ -39,6 +39,34 @@ const box = (p: { x: number, y: number, rot?: number }, w: number, h: number) =>
   const hw = (c * w + s * h) / 2, hh = (s * w + c * h) / 2
   return { l: p.x - hw, r: p.x + hw, t: p.y - hh, b: p.y + hh }
 }
+
+const overlaps = (a: ReturnType<typeof box>, b: ReturnType<typeof box>) =>
+  a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t
+
+test('bell brackets and their end caps stay below the top of the board', () => {
+  for (const { id, goal: g } of puzzles) if (g?.place === 'bell') {
+    expect(g.y + placeBounds('bell', spotFor(g, 0)).t, id).toBeGreaterThan(0)
+  }
+})
+
+test('the street window clears the chai ring and its pointer', () => {
+  const l = levels.find(l => l.id === 'gali7')!, g = l.goal!
+  const cup = l.fixtures.find(f => f.id === g.target)!, { w, h } = PARTS[cup.kind]
+  const { art } = destinationLayout(l.id, g, h)
+  expect(art!.r).toBeLessThan(cup.x - Math.max(22, Math.hypot(w, h) * .45 + 8))
+})
+
+test('the destination leaves the cargo, clock and gold bar visible on every board', () => {
+  for (const l of puzzles) {
+    const g = l.goal!, cargo = l.fixtures.find(f => f.id === g.target)!, { w, h } = PARTS[cargo.kind]
+    const { art, badge, gauge } = destinationLayout(l.id, g, h)
+    expect(overlaps(art!, box(cargo, w, h)), l.id + ' cargo').toBe(false)
+    if (!keepsSign(g)) continue
+    expect(badge.y, l.id).toBeGreaterThanOrEqual(35)
+    expect(overlaps(art!, box(badge, 100, 70)), l.id + ' sign').toBe(false)
+    if ((g.holdSteps ?? 1) > 1) expect(overlaps(art!, box(gauge, 76, 10)), l.id + ' bar').toBe(false)
+  }
+})
 
 // Words a person wouldn't use about a goal: the old box-and-timer phrasing.
 const JARGON = /\bcent(re|er)\b|\bbox(es)?\b|\bsteps?\b|\bseconds?\b|\d\s*s\b|\bzone\b|\btarget\b/i

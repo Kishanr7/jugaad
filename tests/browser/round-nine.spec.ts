@@ -1,4 +1,7 @@
 import { expect, test, type Page } from '../console'
+import { levels } from '../../src/levels'
+import { PARTS } from '../../src/parts'
+import { destinationLayout } from '../../src/fx/goalBadge'
 
 // Round nine: the "what goes wrong" clip, the quiet board while building and the sideways phone layout.
 // The e2e build turns the clip off unless the page asks for it with ?intro=1, so older tests are unchanged.
@@ -120,6 +123,25 @@ test.describe('a quiet board while building', () => {
 
 const overlap = (a: DOMRect, b: DOMRect) => a.left < b.right - .5 && b.left < a.right - .5 && a.top < b.bottom - .5 && b.top < a.bottom - .5
 
+test('the goal card leaves the whole destination drawing in view', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 730 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await open(page)
+  for (const l of levels.slice(2)) {
+    await page.evaluate(id => window.qa.load(id), l.id)
+    const g = l.goal!, cargo = l.fixtures.find(f => f.id === g.target)!
+    const { art } = destinationLayout(l.id, g, PARTS[cargo.kind].h)
+    const board = (await page.locator('#stage>canvas').boundingBox())!
+    const card = page.locator('#goal-card')
+    await expect(card).toBeVisible()
+    const r = (await card.boundingBox())!
+    const x = (v: number) => board.x + board.width * v / 1200
+    const y = (v: number) => board.y + board.height * v / 600
+    expect(r.x < x(art!.r) && r.x + r.width > x(art!.l) &&
+      r.y < y(art!.b) && r.y + r.height > y(art!.t), l.id).toBe(false)
+  }
+})
+
 for (const [width, height] of [[844, 390], [740, 360], [915, 412]]) {
   test(`a sideways phone at ${width}×${height} keeps the board clear and the controls thumb-sized`, async ({ browser }) => {
     const page = await browser.newPage({ hasTouch: true, viewport: { width, height }, reducedMotion: 'reduce' })
@@ -139,7 +161,7 @@ for (const [width, height] of [[844, 390], [740, 360], [915, 412]]) {
     for (const { name, r } of controls) {
       expect(overlap(r, stage), `${name} on the board`).toBe(false)
     }
-    for (const sel of ['.hud button:visible', '#tray .part', 'footer > button:visible']) {
+    for (const sel of ['.hud button:visible', '.hud [role=button]:visible', '#tray .part', 'footer > button:visible']) {
       const sizes = await page.locator(sel).evaluateAll(list => list.map(e => e.getBoundingClientRect().toJSON() as DOMRect))
       for (const r of sizes) expect(Math.min(r.width, r.height), sel).toBeGreaterThanOrEqual(40)
     }

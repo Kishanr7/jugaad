@@ -15,6 +15,7 @@
   .bench .hud{padding-block:3px;gap:6px;border-bottom-width:2px;box-shadow:none}
   /* The level name is on the goal card and in Options. The goal line stays, two lines at most. */
   .bench .hud .mission div{display:none}
+  .bench .hud .mission[role=button]{min-height:44px;display:flex;align-items:center}
   .bench .hud .mission span{font-size:15px;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
   /* A thin ink edge the desk never clips, instead of the offset shadow that cost the board its corners. */
   .bench #desk{padding:2px}
