@@ -6,6 +6,7 @@ import { destinationLayout, keepsSign } from '../../src/fx/goalBadge'
 import { objective } from '../../src/guide'
 import { FLOOR, PARTS, SIN } from '../../src/parts'
 import { score } from '../../src/progress'
+import { stockBefore } from '../../src/levels/replaced'
 import { createRun, initPhysics } from '../../src/sim'
 import type { Build, Level } from '../../src/types'
 import baseline from './round9-baseline.json'
@@ -21,8 +22,10 @@ const canon = (v: unknown): string => v === undefined || v === null ? 'null'
   : Array.isArray(v) ? '[' + v.map(canon).join(',') + ']'
   : typeof v === 'object' ? '{' + Object.keys(v as object).sort().map(k => JSON.stringify(k) + ':' + canon((v as any)[k])).join(',') + '}'
   : JSON.stringify(v)
+// Round ten took decoys out of early trays and records each one in `trimmed`. Adding them
+// back must give the round-nine board exactly, so nothing else about a board can drift.
 const physics = (l: Level) => createHash('sha256').update(canon({
-  budget: l.budget, stock: l.stock, power: l.power, powerAfter: l.powerAfter, limit: l.limit,
+  budget: l.budget, stock: stockBefore(l), power: l.power, powerAfter: l.powerAfter, limit: l.limit,
   platforms: l.platforms, fixtures: l.fixtures, solutions: l.solutions
 })).digest('hex')
 

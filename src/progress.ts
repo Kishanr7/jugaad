@@ -1,6 +1,7 @@
 import { cost, JOINTS, PARTS } from './parts'
 import { legal } from './links'
-import { archivedBoards, replaced, REVISION, usesPreviewLayout } from './levels/replaced'
+import { archivedBoards, replaced, REVISION, stockBefore, trimmed, usesPreviewLayout } from './levels/replaced'
+import { levels } from './levels'
 import type { Build, Kind, Level } from './types'
 
 export const DAILY_EPOCH = '2026-12-18T00:00:00Z'
@@ -23,6 +24,8 @@ export interface RecordBook {
   best: Record<string, Score>
   winners: Record<string, Build>
   bottomTray?: boolean
+  // Round ten: the look-ahead path is on unless this is set. Absent in older saves.
+  pathOff?: boolean
   tries: Record<string, number>
   lastDaily: number
   streak: number
@@ -58,6 +61,8 @@ function checkRecords(book:RecordBook) {
   for(const table of [book.builds,book.winners]){
     for(const [id,b] of Object.entries(table))if(!readable(b))delete table[id]
   }
+  // Settings that are on or off. Anything else (a string, a number) reads as unset.
+  for(const key of ['bottomTray','pathOff'] as const)if(Object.hasOwn(book,key)&&typeof book[key]!=='boolean')delete book[key]
 }
 // Archive the replaced puzzles of every later round, retaining unlocks without awarding
 // their stars or offering their machines on the new boards. All other keys stay put.
@@ -79,6 +84,40 @@ function archive(book:RecordBook,from:number,mixed:boolean) {
     }
   }
 }
+// Round ten trimmed some early trays without changing a board. A draft that needs a part the
+// tray lost keeps everything else: only the parts past the tray's new count of that kind go,
+// with the joints that held them. A best machine can't be part-restored (it would no longer be
+// the machine that scored), so a winner that needs a lost part is dropped whole. Its score,
+// stars, tries and the unlocks they earn stay valid on the unchanged board. Running it again
+// changes nothing, since what is left fits the tray.
+function dropTrimmed(book:RecordBook) {
+  let dropped=false
+  for(const [id,lost] of Object.entries(trimmed)){
+    const level=levels.find(l=>l.id===id)
+    if(!level)continue
+    const before={...level,stock:stockBefore(level)}
+    const stale=(b:Build|undefined)=>!!b&&!legal(level,b)&&legal(before,b)
+    if(stale(book.winners[id])){delete book.winners[id];dropped=true}
+    const draft=book.builds[id]
+    if(!stale(draft))continue
+    const kept=trimDraft(level,lost,draft)
+    if(kept)book.builds[id]=kept
+    else delete book.builds[id]
+    dropped=true
+  }
+  return dropped
+}
+/** A draft without the parts of the trimmed kinds past what the tray holds now, nor their joints. */
+export function trimDraft(level:Level,lost:Partial<Record<Kind,number>>,draft:Build):Build|undefined {
+  const count:Partial<Record<Kind,number>>={},gone=new Set<string>()
+  for(const p of draft.parts){
+    if(!Object.hasOwn(lost,p.kind))continue
+    count[p.kind]=(count[p.kind]??0)+1
+    if(count[p.kind]!>(level.stock[p.kind]??0))gone.add(p.id)
+  }
+  const kept={parts:draft.parts.filter(p=>!gone.has(p.id)),joints:draft.joints.filter(j=>!gone.has(j.a)&&!gone.has(j.b))}
+  return legal(level,kept)?kept:undefined
+}
 export function load(): RecordBook {
   const clean:RecordBook = {builds:{},best:{},winners:{},tries:{},lastDaily:0,streak:0,muted:false,wind:false,rain:false}
   try {
@@ -90,7 +129,8 @@ export function load(): RecordBook {
       checkRecords(book)
       const from=Number(rasoiRevision??revision??2)
       if(from<REVISION)archive(book,from,rasoiRevision!=null&&revision!=null)
-      if(current===null||from<REVISION)save(book)
+      const dropped=dropTrimmed(book)
+      if(current===null||from<REVISION||dropped)save(book)
       return book
     }
     const previous=localStorage.getItem('jugaad.1')

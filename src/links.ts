@@ -1,5 +1,5 @@
 import { cost, JOINTS, PARTS } from './parts'
-import { boardAt, REVISION, usesPreviewLayout } from './levels/replaced'
+import { boardAt, REVISION, stockBefore, usesPreviewLayout } from './levels/replaced'
 import type { Anchor, Build, JointKind, Kind, Level } from './types'
 
 // Each round that replaces a released board bumps this with the save revision.
@@ -84,6 +84,18 @@ export async function decode(hash:string, all:Level[], sandbox:Level) {
     if(!ids.has(a)||!ids.has(b)||a===b||!inRange(i,4)||!inRange(j,4)||!inRange(k,joints.length-1)) invalid()
     return [{a,ai:i as Anchor,b,bi:j as Anchor,kind:joints[k]}]
   })}
-  if((!stale||archived) && !legal(level,build)) invalid()
-  return {level,build,stale,wind:!level.goal && data.w===1}
+  // A current link that needs a part round ten took out of this tray was legal when it
+  // was made. The board is unchanged, so it runs the same, but it can only be watched.
+  const trimmed=!stale && !legal(level,build) && legal({...level,stock:stockBefore(level)},build)
+  if((!stale||archived) && !trimmed && !legal(level,build)) invalid()
+  return {level,build,stale,trimmed,wind:!level.goal && data.w===1}
+}
+
+// How a shared link opens: playable, or watch-only for one of two reasons.
+export type Shared='watch'|'stale'|'trimmed'
+/** The shared card's line for a watch-only link. Only an older board or physics may run differently. */
+export function watchOnly(why:Exclude<Shared,'watch'>){
+  return why==='stale'
+    ? 'An older puzzle or physics version. This preview may run differently. Watch only.'
+    : 'This build uses a part no longer in this puzzle\'s tray. You can watch it, but not edit it.'
 }

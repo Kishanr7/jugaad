@@ -84,7 +84,7 @@
     "title": "Gulel",
     "task": "Flick the ladoo up like a gulel to hit the light switch.",
     "budget": 90,
-    "stock": {"tyre":1,"bamboo":2,"roller":1,"balloon":1,"stove":1},
+    "stock": {"tyre":1,"bamboo":2,"roller":1,"balloon":1},
     "silly": "balloon",
     "power": false,
     "limit": 180,

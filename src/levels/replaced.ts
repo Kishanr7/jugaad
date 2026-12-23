@@ -1,4 +1,4 @@
-import type { Joint, Level, Part } from '../types'
+import type { Joint, Kind, Level, Part } from '../types'
 import boards from './replaced.json' with { type: 'json' }
 
 // Boards a later round replaced, kept outside the picker for old saves and replay links.
@@ -34,4 +34,18 @@ export function usesPreviewLayout(old:Level, parts:Pick<Part,'id'|'kind'>[], joi
   if(parts.some(p=>!old.stock[p.kind]))return true
   const ids=new Set([...old.fixtures,...parts].map(p=>p.id))
   return joints.some(j=>!ids.has(j.a)||!ids.has(j.b))
+}
+
+// Round ten took decoy parts out of early trays without touching the boards, goals or
+// machines, so no board was archived and VERSION stayed put. These are the parts each tray
+// lost. A saved draft or best machine that needs one is dropped on load, keeping the score.
+// A link that needs one still opens on the same board, watch-only.
+export const trimmed: Record<string, Partial<Record<Kind, number>>> = {
+  rasoi3: { stove: 1 },
+}
+// The tray a puzzle had before round ten.
+export function stockBefore(l: Pick<Level, 'id' | 'stock'>): Level['stock'] {
+  const before = { ...l.stock }
+  for (const [k, n] of Object.entries(trimmed[l.id] ?? {}) as [Kind, number][]) before[k] = (before[k] ?? 0) + n
+  return before
 }
