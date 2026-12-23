@@ -21,6 +21,9 @@ import { bake, cream, dpr, ink } from './fx/paper'
 import { solidLayer } from './fx/solid'
 import { BACKDROP } from './solidLook'
 import { QUIET, quietLook, stepQuiet } from './quiet'
+import { Teach } from './fx/teach'
+import type { Demo } from './demo'
+import type { Dot } from './preview'
 
 const rad=Math.PI/12
 export const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -58,6 +61,8 @@ export class Stage {
   private pins=new Container()
   private scraps=new Scraps()
   private trace=new Graphics()
+  // Round ten: the look-ahead path, the first-use demo and the free hint's ring.
+  private teach=new Teach()
   private motion=new Motion()
   private depth=new Depth()
   private flock=new Flock()
@@ -178,6 +183,7 @@ export class Stage {
     this.fit()
     this.scraps.clear()
     this.trace.clear()
+    this.teach.stop();this.teach.path([])
     this.setPlan(l)
     this.wobble=''; this.ticks=0
     this.halo?.destroy({texture:true,textureSource:true})
@@ -186,7 +192,7 @@ export class Stage {
     this.scenery=new Container()
     this.flattened=false;this.set=undefined
     this.board.removeChildren().forEach(s=>{
-      if(![this.props,this.solids,this.hush,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.depth.layer,this.flock,this.streetShade].includes(s as Container)) s.destroy()
+      if(![this.props,this.solids,this.hush,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.teach.layer,this.depth.layer,this.flock,this.streetShade].includes(s as Container)) s.destroy()
     })
     this.props.removeChildren().forEach(s=>s.destroy())
     this.sprites.clear();this.guide=undefined;this.ghosts=[]
@@ -238,7 +244,7 @@ export class Stage {
       }
     }
     this.streetShade.visible=l.world==='Gali'
-    this.board.addChild(this.trace,this.streetShade,this.motion.layer,this.props,this.links,this.pins,this.scraps.layer)
+    this.board.addChild(this.trace,this.streetShade,this.motion.layer,this.props,this.teach.layer,this.links,this.pins,this.scraps.layer)
     if(cargo){
       // Bake the marigold rim once per level. The cutout also works over the 3D camera.
       const art=partArt(cargo.kind,0,false,l.world)
@@ -283,6 +289,8 @@ export class Stage {
   }
   sync(e:Editor,frame?:Frame) {
     this.trace.visible=!frame
+    this.teach.showPath(!frame&&!e.draft)
+    if(frame&&this.teach.active)this.teach.stop()
     if(this.tracking && frame && frame.poses[this.target]){
       // Time the dolly by simulation step so the same movement also works in slow motion.
       const p=frame.poses[this.target]
@@ -416,6 +424,18 @@ export class Stage {
     for(let i=used;i<this.pins.children.length;i++) this.pins.children[i].visible=false
     this.dirty=true
   }
+  /** The dotted look ahead of the cargo, in stage coordinates. */
+  lookahead(dots:Dot[]){this.teach.path(dots);this.dirty=true}
+  /** A one-second faint copy of a part's action. Purely drawn: the build and the run never see it. */
+  demo(d:Demo,part:Pick<Part,'kind'|'rot'|'flip'>&Point,world?:Level['world'],angle=0,still=false){
+    this.teach.play(d,part,still||reduced.matches,angle,world,reduced.matches);this.dirty=true
+  }
+  /** The free hint's ring on the board. */
+  ring(at:Point,radius:number){this.teach.point(at,radius,reduced.matches);this.dirty=true}
+  /** Is the free hint's ring on the board now? */
+  get ringing(){return this.teach.ringing}
+  /** Any input ends the demo and the ring. */
+  quietTeach(){if(this.teach.active){this.teach.stop();this.dirty=true}}
   drop(id:string){
     this.wobble=id;this.ticks=reduced.matches?0:12
   }
@@ -463,6 +483,7 @@ export class Stage {
       }
     }
     if(this.scraps.paint(ms,this.rain,this.low,reduced.matches)) this.dirty=true
+    if(this.teach.paint(ms)) this.dirty=true
     const hush=this.hushWanted&&!this.actors?1:0
     if(this.quiet!==hush){
       this.quiet=stepQuiet(this.quiet,hush,ms,reduced.matches)
@@ -482,7 +503,7 @@ export class Stage {
     try{
       this.fit()
       this.sync(new Editor(editor.level,{parts:[],joints:[]},()=>{}))
-      for(const layer of [this.plan,this.guide,this.pins,this.trace,this.scraps.layer]){
+      for(const layer of [this.plan,this.guide,this.pins,this.trace,this.scraps.layer,this.teach.layer]){
         if(layer)layer.visible=false
       }
       return this.snapshot()
@@ -490,7 +511,7 @@ export class Stage {
       this.offset=offset
       this.zoom=zoom
       this.tracking=tracking
-      this.pins.visible=this.scraps.layer.visible=true
+      this.pins.visible=this.scraps.layer.visible=this.teach.layer.visible=true
       this.sync(editor)
     }
   }

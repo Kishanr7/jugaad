@@ -1,0 +1,29 @@
+/* Round ten. A verb under each tray card's name says what the part does on its own. */
+.part .verb{display:block;max-width:100%;padding:0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:14px;line-height:1.05;font-weight:600;letter-spacing:-.03em;color:#6a4a2f;margin-top:1px}
+#piece-tip .verb,.manual .verb{font-style:normal;font-weight:700;color:#0a6a62}
+#piece-tip .verb{display:block;margin:-2px 0 4px;font-size:15px}
+/* The art takes whatever height the name and the verb leave, on every card size, and keeps its shape. */
+.part:has(.verb) canvas{flex:1 1 0;min-height:0;height:auto;width:96%;max-width:96%;margin:1px auto 0}
+.part:has(.verb) span{line-height:1.05}
+/* The demo's word for a second beside a newly placed part. */
+.demo-verb{position:absolute;z-index:3;translate:-50% -100%;pointer-events:none;white-space:nowrap;
+  background:#fff2d5;color:var(--ink);border:1px solid #412e1f;border-radius:6px;box-shadow:0 2px var(--ink);
+  padding:2px 8px 3px;font-size:15px;font-weight:800;line-height:1.2;animation:demo-verb 1.2s ease-out both}
+@keyframes demo-verb{0%{opacity:0}12%,75%{opacity:1}100%{opacity:0}}
+.running .demo-verb,.intro .demo-verb{display:none}
+/* The free hint's pulse on one tray card: a flat marigold outline, no glow. */
+#tray .part.hint-pulse{outline:4px solid #ffbb36;outline-offset:2px;animation:hint-pulse .65s ease-in-out 4 alternate}
+@keyframes hint-pulse{from{outline-color:#ffbb36;outline-offset:2px}to{outline-color:#402319;outline-offset:5px}}
+@media(prefers-reduced-motion:reduce){.demo-verb,#tray .part.hint-pulse{animation:none}}
+/* Phones. The side tray's cards are as short as 64 px, so the verb moves off them and the art keeps
+   its size; the verb stays in the card's accessible name and in the inspect panel. The bottom
+   tray's 68 px cards keep the verb and lose a little padding instead. */
+@media(max-width:920px),(max-height:540px){
+  #tray .part:has(.verb){padding-block:1px}
+  .part:has(.verb) canvas{margin-top:0;min-height:28px}
+  .part .verb{margin-top:0;line-height:1}
+}
+@media(min-aspect-ratio:19/10) and (min-height:310px) and (max-height:540px){
+  .bench:not(.bottom) #tray .part .verb{display:none}
+}

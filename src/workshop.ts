@@ -5,6 +5,7 @@ import { inventions } from './inventions'
 import { cost, PARTS } from './parts'
 import { clue, first } from './clues'
 import { joinKinds, joints, jointName, objective, pieceTip, seconds } from './guide'
+import { jointVerb, verbFor } from './verbs'
 import { bands, sandbox, starsAt } from './progress'
 import { copy, dialog, panel, root } from './views'
 import type {Level,Kind,JointKind} from './types'
@@ -49,9 +50,9 @@ export function partsGuide(l:Level){
     if(fixtures.some(f=>f.fixed))labels.push('Fixed')
     if(l.stock[k])labels.push('₹'+p.price)
     const label=labels.join(' · ')||'On the board'
-    return `<article><div><strong>${p.name}</strong> · ${label} · ${p.mass} kg<p>${pieceTip(k,l)}</p></div></article>`
+    return `<article><div><strong>${p.name}</strong> <em class="verb">${verbFor(k,l)}</em> · ${label} · ${p.mass} kg<p>${pieceTip(k,l)}</p></div></article>`
   }).join('')
-  const ties=(Object.keys(joints) as JointKind[]).map(k=>`<article><i class="${k}"></i><div><strong>${jointName(k)}</strong><p>${joints[k]}</p></div></article>`).join('')
+  const ties=(Object.keys(joints) as JointKind[]).map(k=>`<article><i class="${k}"></i><div><strong>${jointName(k)}</strong> <em class="verb">${jointVerb[k]}</em><p>${joints[k]}</p></div></article>`).join('')
   dialog('Parts & joints',`<p>Drag a part onto the board. Hover or hold to inspect it. Match two dots to join them.</p>
     <div class="manual">${cards}${ties}</div>
     <div class="actions">${l.goal?btn('hint','Goal','bulb','yellow'):''}${btn('close','Got it','play','green')}</div>`,'parts-book')
@@ -61,7 +62,7 @@ export function partsGuide(l:Level){
 
 // Joins are not in the parts tray, so the tray's Joins card shows how to make one.
 export function joinsGuide(l:Level){
-  const ties=joinKinds(l).map(k=>`<article><i class="${k}"></i><div><strong>${jointName(k)}</strong><p>${joints[k]}</p></div></article>`).join('')
+  const ties=joinKinds(l).map(k=>`<article><i class="${k}"></i><div><strong>${jointName(k)}</strong> <em class="verb">${jointVerb[k]}</em><p>${joints[k]}</p></div></article>`).join('')
   dialog('Join two parts',`<ol class="join-steps">
       <li>Tap a part on the board, then tap <b>Join</b>.</li>
       <li>Pick <b>Rope</b> or <b>Band</b>, or leave it on Auto.</li>

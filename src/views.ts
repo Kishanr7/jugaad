@@ -10,6 +10,7 @@ import {JOINTS,PARTS} from './parts'
 import {joinKinds,objective,pieceTip,seconds} from './guide'
 import {SURROUND} from './solidLook'
 import {goalCard} from './coach'
+import {verbFor} from './verbs'
 import {canFreeLadoo} from './jointAdvice'
 
 export const root=document.querySelector<HTMLElement>('#root')!
@@ -135,7 +136,7 @@ export function bench(l:Level,label:string,book:RecordBook){
       ${!l.goal?`<div class="weather">${tool('wind','Wind','wind')}${tool('rain','Rain','rain')}</div>`:''}
     </div></div>
     <footer>
-      <div id="tray" aria-label="Scrap tray">${(Object.keys(l.stock) as Kind[]).map(k=>`<button class="part${k===l.silly&&l.goal?' silly':''}" data-kind="${k}" aria-description="${pieceTip(k,l)}${k===l.silly&&l.goal?' Use it in a win for Pure Jugaad.':''}" aria-label="${PARTS[k].name}, ₹${PARTS[k].price}"${k===l.silly&&l.goal?' title="Use it in a win for ✦ Pure Jugaad"':''}><strong>₹${PARTS[k].price}</strong><i></i><span>${PARTS[k].name}${k===l.silly&&l.goal?' <b class="badge-mark" aria-hidden="true">✦</b>':''}</span></button>`).join('')}${ties.length?`<button type="button" class="part joins" data-do="joins" title="How to join parts" aria-label="Joins: ${ties.map(k=>`${k==='band'?'Rubber band':k} ₹${JOINTS[k]}`).join(', ')}. How to join two parts"><strong>₹${Math.min(...prices)}–${Math.max(...prices)}</strong><b class="kinds" aria-hidden="true">${ties.map(k=>`<em class="${k}"></em>`).join('')}</b><span>Joins</span></button>`:''}</div>
+      <div id="tray" aria-label="Scrap tray">${(Object.keys(l.stock) as Kind[]).map(k=>`<button class="part${k===l.silly&&l.goal?' silly':''}" data-kind="${k}" aria-description="${pieceTip(k,l)}${k===l.silly&&l.goal?' Use it in a win for Pure Jugaad.':''}" aria-label="${PARTS[k].name}, ${verbFor(k,l)}, ₹${PARTS[k].price}"${k===l.silly&&l.goal?' title="Use it in a win for ✦ Pure Jugaad"':''}><strong>₹${PARTS[k].price}</strong><i></i><span>${PARTS[k].name}${k===l.silly&&l.goal?' <b class="badge-mark" aria-hidden="true">✦</b>':''}</span><small class="verb">${verbFor(k,l)}</small></button>`).join('')}${ties.length?`<button type="button" class="part joins" data-do="joins" title="How to join parts" aria-label="Joins: ${ties.map(k=>`${k==='band'?'Rubber band':k} ₹${JOINTS[k]}`).join(', ')}. How to join two parts"><strong>₹${Math.min(...prices)}–${Math.max(...prices)}</strong><b class="kinds" aria-hidden="true">${ties.map(k=>`<em class="${k}"></em>`).join('')}</b><span>Joins</span></button>`:''}</div>
       <div id="transport">
         ${tool('rewind','Rewind','rewind')}${tool('pause','Pause','pause','yellow')}
         <div class="spool"><div id="timer" role="timer"></div>

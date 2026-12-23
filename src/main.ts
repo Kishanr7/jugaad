@@ -9,7 +9,7 @@ import { coach, goalCard, GOAL_CARD_MS, guided } from './coach'
 import { pacer } from './pace'
 import { missLine, winLine } from './verdict'
 import { bands, dailyFor, dailyText, dayNumber, empty, load, sandbox, save, score, site, unlocked, win } from './progress'
-import { encode, decode } from './links'
+import { encode, decode, watchOnly, type Shared } from './links'
 import { controls, type Change } from './input'
 import { Editor } from './editor'
 import { canRecord, recordClip } from './clip'
@@ -26,8 +26,13 @@ import type { Build, Frame, Kind, Level, Run } from './types'
 import type { Stage } from './stage'
 import { introCaption, introMoves, startIntro, wantsIntro, type Intro } from './intro'
 import { quietWanted } from './quiet'
+import { DEMO, FirstUse } from './demo'
+import { hintFocus, HINT_FOCUS, HintArm } from './hintFocus'
+import { marks, previewPath } from './preview'
+import { PathPreview, pulseCard, verbLabel } from './teach'
 import './design.css'
 import './phone.css'
+import './teach.css'
 
 const book=load()
 const all=[...levels,...dailies,sandbox]
@@ -40,7 +45,7 @@ function warm(){
   return loading??=import('./stage').then(({Stage})=>new Stage().init()).catch(e=>{loading=undefined;throw e})
 }
 let editor:Editor, level:Level, run:Run|undefined, input:AbortController|undefined
-let replay:'watch'|'stale'|undefined
+let replay:Shared|undefined
 let originalFragment=''
 let wind=false, key='', today=0, stamp=0
 let pause=false, picking=false, showing=false, pending=false, finished=false
@@ -55,6 +60,58 @@ let intro:Intro|undefined, introEditor:Editor|undefined
 let introPending=false
 const introSeen=new Set<string>()
 const introAllowed=import.meta.env.MODE!=='e2e'||new URLSearchParams(location.search).get('intro')==='1'
+// Round ten: a faint look ahead of the cargo while building, a first-use demo of each acting part
+// and the free hint's pointer. None of them touches the build, the tries, the stars or the save
+// (apart from the look ahead's own on/off setting).
+const firstUse=new FirstUse()
+const pathAllowed=import.meta.env.MODE!=='e2e'||new URLSearchParams(location.search).get('path')==='1'
+const look=new PathPreview(createRun,dots=>stage?.lookahead(dots))
+let hideVerb:(()=>void)|undefined, unpulse:(()=>void)|undefined
+const hintArm=new HintArm()
+function lookAhead(){
+  const l=level,b=editor.build
+  if(!pathAllowed||book.pathOff||!l.goal||!showing||replay||run||intro||introPending){look.clear();return}
+  void initPhysics().then(()=>{
+    if(showing&&level===l&&editor.build===b&&!run&&!intro&&!introPending&&!replay&&!book.pathOff)look.request(l,b,wind)
+  },()=>{})
+}
+function quietTeach(){
+  stage?.quietTeach();hideVerb?.();hideVerb=undefined
+  unpulse?.();unpulse=undefined
+}
+// The first time in a visit a part that acts on its own lands, show its action for a second.
+function firstDemo(e:Editor,placed:boolean,joined:number){
+  if(intro||run||replay)return
+  const p=e.part
+  // An engine turns only a wheel or tyre it is hinged to, so its demo needs to know.
+  const kinds=new Map(e.items.map(q=>[q.id,q.kind]))
+  const hingedToWheel=!!p&&e.build.joints.some(j=>j.kind==='hinge'&&(j.a===p.id||j.b===p.id)&&['wheel','tyre'].includes(kinds.get(j.a===p.id?j.b:j.a)??''))
+  const d=placed&&p?firstUse.want(p.kind,level,{hingedToWheel,wind}):undefined
+  if(d&&p){
+    quietTeach()
+    stage.demo(d.d,p,level.world,0,d.still)
+    hideVerb=verbLabel(el('stage'),d.words,stage.screen({x:p.x,y:p.y-PARTS[p.kind].h/2-12}),DEMO.ms+200)
+    return
+  }
+  const j=joined>=0?e.build.joints[joined]:undefined
+  const jd=j&&firstUse.wantJoint(j.kind)
+  if(j&&jd){
+    const parts=new Map(e.items.map(q=>[q.id,q])),a=anchor(parts.get(j.a)!,j.ai),z=anchor(parts.get(j.b)!,j.bi)
+    const mid={x:(a.x+z.x)/2,y:(a.y+z.y)/2}
+    quietTeach()
+    stage.demo(jd.d,{kind:'marble',rot:0,...mid},level.world,Math.atan2(z.y-a.y,z.x-a.x),jd.still)
+    hideVerb=verbLabel(el('stage'),jd.words,stage.screen({x:mid.x,y:mid.y-22}),DEMO.ms+200)
+  }
+}
+// The free hint points at one tray card and one board area once its own dialog closes.
+function pointAtHint(id:string){
+  if(!id||!showing||run||replay||!level||level.id!==id)return
+  const f=hintFocus(level)
+  if(!f)return
+  quietTeach()
+  unpulse=pulseCard(el('tray'),f.kind,HINT_FOCUS.ms)
+  stage.ring(f.at,f.radius)
+}
 // Lost runs skip ahead once nothing on the board moves. The physics still runs every step to the end.
 let pace:ReturnType<typeof pacer>|undefined, fast=false
 let last=0,accumulator=0,nextNoise=0
@@ -93,9 +150,11 @@ function afterBar(ok:boolean){
   if(plan.forward){onward.dataset.do=plan.forward.action;relabel(onward,plan.forward.label)}
 }
 // Closing the result card hands focus to the bar's way on, since Chalo! is hidden after a run.
+panel.addEventListener('close',()=>pointAtHint(hintArm.closed(panel.open)))
 panel.addEventListener('close',()=>{if(root.classList.contains('done'))(root.querySelector<HTMLElement>('footer .onward:not([hidden])')??action('reset')).focus()})
 function leave(keepHash=false){
   endIntro(false)
+  look.cancel();hintArm.disarm();quietTeach()
   input?.abort()
   window.clearTimeout(goalTimer)
   stop()
@@ -127,7 +186,7 @@ function label(l:Level) {
   const i=levels.indexOf(l)
   return replay?'Replay':today?`Daily #${today}`:i>=0?`${l.world} ${l.id.slice(l.world.length)}`:''
 }
-async function openLevel(l:Level,build?:Build,shared?:'watch'|'stale',breeze?:boolean){
+async function openLevel(l:Level,build?:Build,shared?:Shared,breeze?:boolean){
   leave(!!shared);picking=false
   replay=shared
   today=dailyFor(dailies,dayNumber())===l?dayNumber():0
@@ -196,6 +255,8 @@ function endIntro(show:boolean){
 // Puzzles after the two walkthroughs open with the goal for a few seconds, then get out of the way.
 let goalTimer=0
 function showGoal(){
+  // Every way out of the opening clip (or past it) ends here, so the look ahead starts here too.
+  lookAhead()
   const card=document.getElementById('goal-card')
   if(!card||!goalCard(level)) return
   card.hidden=false
@@ -243,8 +304,9 @@ function hideGoal(){
   if(card) card.hidden=true
 }
 function replayMenu(){
-  dialog('A shared jugaad',`<p>${replay==='stale'?'An older puzzle or physics version. This preview may run differently. Watch only.':level.title+' · ₹'+cost(editor.build)}</p>
-    <div class="actions">${btn('watch','Watch it run','play','yellow')}${replay==='stale'?'':btn('beat','Try to beat it',undefined,'green')}</div>`)
+  const line=replay&&replay!=='watch'?watchOnly(replay):''
+  dialog('A shared jugaad',`<p>${line||level.title+' · ₹'+cost(editor.build)}</p>
+    <div class="actions">${btn('watch','Watch it run','play','yellow')}${line?'':btn('beat','Try to beat it',undefined,'green')}</div>`)
 }
 function showJointNote(e:Editor){
   const note=document.getElementById('joint-note')
@@ -280,9 +342,12 @@ function update(what:Change='view'){
       audio.play(kind==='rope'||kind==='band'?'rope':'nail')
       stage.burst(e.points[joined],'snap')
     }
+    // A restore or an idea loads many joints at once: only a single new joint gets its demo.
+    firstDemo(e,what==='drop'&&!!e.part&&!before?.parts.some(p=>p.id===e.part!.id),b.joints.length===(before?.joints.length??0)+1?joined:-1)
   }
   stage.sync(intro&&introEditor?introEditor:e,intro?intro.frame:tape?.view??run?.frame())
   stage.hushed(quietWanted({running:!!run,replay:!!replay}))
+  lookAhead()
   showJointNote(e)
   const tip=el('tip')
   if(guided(level)) tip.textContent=run||replay||book.best[key]?'':coach(level,b)
@@ -582,6 +647,7 @@ function options(){
     ${btn('share','Share link','share')}
     ${!run&&!replay&&book.winners[key]?btn('restore','Restore best','rewind','yellow'):''}
     ${matchMedia('(min-aspect-ratio:19/10) and (min-height:310px) and (max-height:540px)').matches?btn('tray-side',book.bottomTray?'Move tray right':'Move tray down'):''}
+    ${level.goal&&!run&&!replay&&pathAllowed?btn('path',book.pathOff?'Show path preview':'Hide path preview','track'):''}
     ${!run&&!replay?btn('clear','Clear build','trash'):''}
     ${run && !level.goal && canRecord?btn('clip','Save clip'):''}
     ${btn('back','Leave level','back')}${btn('close','Resume','play','green')}</div>`)
@@ -598,7 +664,7 @@ function help(){
 }
 async function shareText(daily=false) {
   const text=daily?dailyText(today,editor.build,winTries[key]??book.tries[key])
-    :site+'/'+(replay==='stale'?originalFragment:await encode(level,editor.build,wind))
+    :site+'/'+(replay==='stale'||replay==='trimmed'?originalFragment:await encode(level,editor.build,wind))
   try {
     if(navigator.share) await navigator.share(daily?{text}:{url:text})
     else {
@@ -653,6 +719,8 @@ async function clip(){
 async function handle(name:string){
   if(pending || (recording && name!=='reset' && name!=='back'))return
   audio.play('tap')
+  // The specific hint and the sketch replace the free hint's pointer.
+  if(name==='more-hint'||name==='sketch')hintArm.disarm()
   switch(name){
     case 'play':return wipe(()=>menu(true))
     case 'levels':return wipe(()=>menu(true))
@@ -689,6 +757,10 @@ async function handle(name:string){
       if(stage.tracking)stage.fit()
       else stage.follow(pause)
       update();return
+    case 'path':
+      book.pathOff=!book.pathOff;persist();panel.close()
+      toast(book.pathOff?'Path preview off':'Path preview on')
+      update();return
     case 'tray-side':
       book.bottomTray=!book.bottomTray
       root.classList.toggle('bottom',book.bottomTray)
@@ -698,6 +770,8 @@ async function handle(name:string){
       if(showing&&level.goal&&!replay&&(!run||run.frame().status==='failure')){
         if(run)reset()
         hint(level,'hint',stage.tracing)
+        // Only the free first hint of a campaign puzzle points at the board. It is not the sketch: no star cap.
+        if(levels.includes(level))hintArm.arm(level.id)
       }
       return
     case 'miss':{
@@ -796,6 +870,9 @@ window.addEventListener('keydown',ev=>{
   if(ev.key!=='Tab'){ev.preventDefault();ev.stopPropagation()}
 },{capture:true})
 window.addEventListener('wheel',()=>endIntro(true),{capture:true,passive:true})
+// Any input ends the first-use demo and the hint's pointer at once. They never block the input itself.
+window.addEventListener('pointerdown',()=>quietTeach(),{capture:true,passive:true})
+window.addEventListener('keydown',ev=>{if(!['Shift','Control','Alt','Meta'].includes(ev.key))quietTeach()},{capture:true,passive:true})
 window.addEventListener('keydown',ev=>{
   audio.unlock()
   if(ev.defaultPrevented||ev.target instanceof HTMLElement&&ev.target.matches('button,input,select,textarea,a[href],[contenteditable]'))return
@@ -821,7 +898,7 @@ async function shared(){
     const data=await decode(fragment,all,sandbox)
     if(location.hash!==fragment)return
     originalFragment=fragment
-    await openLevel(data.level,data.build,data.stale?'stale':'watch',data.wind)
+    await openLevel(data.level,data.build,data.stale?'stale':data.trimmed?'trimmed':'watch',data.wind)
   } catch {toast('This shared build cannot be opened.')}
 }
 window.addEventListener('hashchange',()=>void shared())
@@ -861,6 +938,13 @@ if(import.meta.env.MODE==='e2e'){
       return run.frame().status
     },
     current:()=>editor.build,
+    // Round ten: the look ahead as the board last drew it, and computed now for this build.
+    path:()=>look.drawn,
+    pathNow:async()=>{await initPhysics();const p=previewPath(level,editor.build,createRun,wind);return {...p,dots:marks(p)}},
+    pointing:()=>({ring:stage.ringing,pulse:!!root.querySelector('#tray .hint-pulse')}),
+    focus:()=>hintFocus(level),
+    demoSeen:(kind:string)=>firstUse.has(kind),
+    book:()=>({pathOff:!!book.pathOff,tries:book.tries[key]??0,best:book.best[key]??null}),
     intro:()=>!!intro,
     quiet:()=>stage.quiet,
     link:()=>encode(level,editor.build,wind)
