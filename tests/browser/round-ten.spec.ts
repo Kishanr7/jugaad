@@ -90,6 +90,11 @@ test.describe('a first-use demo', () => {
     await expect(page.locator('#demo-verb')).toHaveText('floats up')
     expect(await qa(page).seen('balloon')).toBe(true)
     const placed = await page.evaluate(() => window.qa.current())
+    // Wait for the placement itself to reach storage before comparing the
+    // full saved state across the demo, including the cross-tab write lock.
+    await expect.poll(() => page.evaluate(() =>
+      JSON.parse(localStorage.getItem('jugaad.4') ?? '{}').builds?.chhat1
+    )).toEqual(placed)
     const draft = await saved(page)
     await expect(page.locator('#demo-verb')).toHaveCount(0, { timeout: 2000 })
     // The demo only drew: the part sits where it landed.
