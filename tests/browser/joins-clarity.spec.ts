@@ -36,6 +36,8 @@ for (const [width, height, slots] of [[740, 360, 3], [844, 390, 3], [667, 375, 5
         if (level.id !== 'rasoi2') continue
         await cue.click()
         await expect(page.locator('.join-steps')).toContainText('Auto')
+        await expect(page.getByRole('button', { name: 'Got it' })).toBeInViewport({ratio:.99})
+        await expect(page.locator('.joins-book article').last()).toBeInViewport({ratio:.99})
         await page.getByRole('button', { name: 'Got it' }).click()
         await card.scrollIntoViewIfNeeded()
         await expect(card).toBeInViewport({ ratio: .99 })
