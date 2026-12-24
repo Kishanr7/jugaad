@@ -12,9 +12,17 @@ export interface Shot {
   sun?:readonly [number,number,number]; disc?:readonly [number,number,number]; dusk?:number
 }
 
+// Probe with the real camera. A throwaway WebGL canvas still occupies a
+// browser context until collected, especially during WebKit page transitions.
+let cameraGL:WebGL2RenderingContext|null|undefined
+export function canLight(){
+  if(cameraGL===undefined)cameraGL=document.createElement('canvas').getContext('webgl2',
+    {alpha:true,premultipliedAlpha:false,antialias:false,preserveDrawingBuffer:true})
+  return !!cameraGL
+}
 /** One camera for the menu and game. Geometry and light maps survive camera movement. */
-function studio(canvas:HTMLCanvasElement){
-  const gl=canvas.getContext('webgl2',{alpha:true,premultipliedAlpha:false,antialias:false,preserveDrawingBuffer:true})!
+function studio(gl:WebGL2RenderingContext){
+  const canvas=gl.canvas as HTMLCanvasElement
   function shader(v:string,f:string){
     const prog=gl.createProgram()!
     const locations=new Map<string,WebGLUniformLocation|null>()
@@ -168,6 +176,7 @@ function studio(canvas:HTMLCanvasElement){
 }
 let shared:ReturnType<typeof studio>|undefined
 export function shoot(...args:Parameters<ReturnType<typeof studio>>){
-  shared??=studio(document.createElement('canvas'))
+  if(!canLight())throw new Error('WebGL2 unavailable')
+  shared??=studio(cameraGL!)
   return shared(...args)
 }

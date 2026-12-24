@@ -145,7 +145,7 @@ export class Stage {
   get scale(){return this.bounds.width/1200}
   get factor(){ return this.scale*this.zoom }
   async init() {
-    if(!document.createElement('canvas').getContext('webgl2') && !document.createElement('canvas').getContext('webgl'))
+    if(!canLight() && !document.createElement('canvas').getContext('webgl'))
       throw new Error('WebGL required')
     await this.app.init({preference:'webgl',width:1200,height:600,resolution:dpr,autoStart:false,
       background:'#fbe0a8',eventMode:'none',antialias:false,manageImports:false})

@@ -13,10 +13,7 @@ import { buildCart } from './cart'
 import { framingFor,NEUTRAL,PIVOT,SUN,sunDisc,unit,type Framing } from './framing'
 import type { Level,Platform,WorldName } from '../types'
 
-let capable:boolean|undefined
-export function canLight(){
-  return capable??=!!document.createElement('canvas').getContext('webgl2')
-}
+export { canLight } from './camera'
 
 // The front edge is exactly on the collision plane. Everything behind it
 // can recede in perspective without making a wheel appear to sink or float.
