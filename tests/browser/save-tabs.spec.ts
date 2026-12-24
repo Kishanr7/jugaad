@@ -13,7 +13,7 @@ test('a win and hidden path survive a mute in another tab and a round-nine write
   await expect(page.locator('.stamp.won')).toBeVisible({timeout:18000})
   await other.bringToFront()
   await other.getByRole('button',{name:'Mute sound'}).click()
-  await expect.poll(()=>other.evaluate(()=>JSON.parse(localStorage.getItem('jugaad.4')!).muted)).toBe(true)
+  await expect.poll(()=>other.evaluate(()=>JSON.parse(localStorage.getItem('jugaad.4')??'{}').muted)).toBe(true)
   await other.evaluate(()=>localStorage.setItem('jugaad.3',JSON.stringify({revision:4,muted:true})))
   await page.bringToFront()
   await page.reload()

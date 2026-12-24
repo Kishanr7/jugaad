@@ -194,7 +194,8 @@ test('the look-ahead path follows the build, stops short of the goal and can be 
   await button(page, 'Hide path preview').click()
   await expect.poll(async () => (await ask.path()).length).toBe(0)
   expect((await ask.book()).pathOff).toBe(true)
-  expect(JSON.parse((await page.evaluate(() => localStorage.getItem('jugaad.4')))!).pathOff).toBe(true)
+  // A second tab can hold the save lock. Check the completed write, then reload.
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('jugaad.4') ?? '{}').pathOff)).toBe(true)
   await page.reload()
   await button(page, 'Play').waitFor()
   await page.evaluate(() => window.qa.load('gali2', 'cheap'))
