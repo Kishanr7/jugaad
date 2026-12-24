@@ -64,9 +64,9 @@ export function partsGuide(l:Level){
 export function joinsGuide(l:Level){
   const ties=joinKinds(l).map(k=>`<article><i class="${k}"></i><div><strong>${jointName(k)}</strong> <em class="verb">${jointVerb[k]}</em><p>${joints[k]}</p></div></article>`).join('')
   dialog('Join two parts',`<ol class="join-steps">
-      <li>Tap a part on the board, then tap <b>Join</b>.</li>
-      <li>Pick <b>Rope</b> or <b>Band</b>, or leave it on Auto.</li>
-      <li>Tap a dot on another part or a fixed piece.</li>
+      <li>Tap a free dot on a starting piece. For a part you placed, select it first, then tap a free dot or <b>Join</b> if shown.</li>
+      <li>Keep <b>Auto</b> or pick <b>Rope</b> or <b>Band</b>.</li>
+      <li>Tap a dot on another piece.</li>
     </ol>
     <p>Auto joins touching dots with a nail, or a hinge at a wheel or tyre centre. Dots apart get a rope. Tap a joint to change it.</p>
     <div class="manual">${ties}</div>

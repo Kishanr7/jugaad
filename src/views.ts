@@ -107,6 +107,7 @@ export function boxes(book:RecordBook,levels:Level[]) {
     button.addEventListener('blur',hide)
   })
 }
+let joinsVisibility:IntersectionObserver|undefined
 export function bench(l:Level,label:string,book:RecordBook){
   root.className='bench '+l.world
   // The arrow says where it goes: the level picker for puzzles, home for the rest.
@@ -136,7 +137,13 @@ export function bench(l:Level,label:string,book:RecordBook){
       ${!l.goal?`<div class="weather">${tool('wind','Wind','wind')}${tool('rain','Rain','rain')}</div>`:''}
     </div></div>
     <footer>
-      <div id="tray" aria-label="Scrap tray">${(Object.keys(l.stock) as Kind[]).map(k=>`<button class="part${k===l.silly&&l.goal?' silly':''}" data-kind="${k}" aria-description="${pieceTip(k,l)}${k===l.silly&&l.goal?' Use it in a win for Pure Jugaad.':''}" aria-label="${PARTS[k].name}, ${verbFor(k,l)}, ₹${PARTS[k].price}"${k===l.silly&&l.goal?' title="Use it in a win for ✦ Pure Jugaad"':''}><strong>₹${PARTS[k].price}</strong><i></i><span>${PARTS[k].name}${k===l.silly&&l.goal?' <b class="badge-mark" aria-hidden="true">✦</b>':''}</span><small class="verb">${verbFor(k,l)}</small></button>`).join('')}${ties.length?`<button type="button" class="part joins" data-do="joins" title="How to join parts" aria-label="Joins: ${ties.map(k=>`${k==='band'?'Rubber band':k} ₹${JOINTS[k]}`).join(', ')}. How to join two parts"><strong>₹${Math.min(...prices)}–${Math.max(...prices)}</strong><b class="kinds" aria-hidden="true">${ties.map(k=>`<em class="${k}"></em>`).join('')}</b><span>Joins</span></button>`:''}</div>
+      <div id="tray" aria-label="Scrap tray">${(Object.keys(l.stock) as Kind[]).map(k=>`<button class="part${k===l.silly&&l.goal?' silly':''}" data-kind="${k}" aria-description="${pieceTip(k,l)}${k===l.silly&&l.goal?' Use it in a win for Pure Jugaad.':''}" aria-label="${PARTS[k].name}, ${verbFor(k,l)}, ₹${PARTS[k].price}"${k===l.silly&&l.goal?' title="Use it in a win for ✦ Pure Jugaad"':''}><strong>₹${PARTS[k].price}</strong><i></i><span>${PARTS[k].name}${k===l.silly&&l.goal?' <b class="badge-mark" aria-hidden="true">✦</b>':''}</span><small class="verb">${verbFor(k,l)}</small></button>`).join('')}
+        ${ties.length?`<button type="button" class="part joins" data-do="joins" title="How to join parts" aria-haspopup="dialog" aria-label="Joins: ${ties.map(k=>`${k==='band'?'Rubber band':k} ₹${JOINTS[k]}`).join(', ')}. How to join two parts">
+          <strong>₹${Math.min(...prices)}–${Math.max(...prices)}</strong><span>Joins</span>
+          <b class="kinds" aria-hidden="true">${ties.map(k=>`<em class="${k}"></em>`).join('')}</b><small>How to join</small>
+        </button>`:''}
+      </div>
+      <button type="button" class="cut join-help" aria-haspopup="dialog" hidden>How to join</button>
       <div id="transport">
         ${tool('rewind','Rewind','rewind')}${tool('pause','Pause','pause','yellow')}
         <div class="spool"><div id="timer" role="timer"></div>
@@ -148,6 +155,17 @@ export function bench(l:Level,label:string,book:RecordBook){
       <button type="button" data-do="next" class="cut green go after onward" aria-label="Next level" title="Next level"><span>Next level</span>${icon('next')}</button>
     </footer>
     <div class="landscape">${icon('rotate')}<b>Turn your phone sideways to play</b>${tool('back',levels.includes(l)&&label!=='Replay'?'Levels':'Home','back')}</div>`
+  // Keep a shortcut beside Chalo while the price card is out of view, even after a resize.
+  joinsVisibility?.disconnect()
+  const joins=root.querySelector<HTMLButtonElement>('.joins')
+  if(joins){
+    const help=root.querySelector<HTMLButtonElement>('.join-help')!
+    help.onclick=()=>joins.click()
+    joinsVisibility=new IntersectionObserver(([entry])=>{
+      help.hidden=entry.intersectionRatio>=.99
+    },{root:el('tray'),threshold:.99})
+    joinsVisibility.observe(joins)
+  }
   for(const card of root.querySelectorAll<HTMLButtonElement>('[data-kind]'))
     card.prepend(copy(partArt(card.dataset.kind as Kind)))
   // Wide screens show the world's own backdrop around the board, well behind it and clearly outside play.
