@@ -154,7 +154,7 @@ function reconcile(book:RecordBook,base:string|null,current:string) {
   const {revision,...latest}=JSON.parse(current) as RecordBook & {revision:number}
   checkRecords(latest)
   for(const k of ['muted','wind','rain','bottomTray','pathOff'] as const){
-    if(!!book[k]!==!!before[k])latest[k]=book[k]
+    if(!!book[k]!==!!before[k])latest[k]=!!book[k]
   }
   for(const [id,b] of Object.entries(book.builds)){
     if(JSON.stringify(b)!==JSON.stringify(before.builds?.[id]))latest.builds[id]=b

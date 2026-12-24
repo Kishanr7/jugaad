@@ -344,7 +344,9 @@ function update(what:Change='view'){
   if(!showing) return
   const e=editor, b=e.build
   if(what!=='view' && !replay){
-    const before=book.builds[key]
+    // “Try to beat it” starts with the shared machine. Its IDs may coincide
+    // with unrelated parts in this player's saved draft.
+    const before=what==='drop'?e.past.at(-1):book.builds[key]
     const joined=b.joints.findIndex((j,i)=>j!==before?.joints[i] && !before?.joints.includes(j))
     book.builds[key]=b
     persist()

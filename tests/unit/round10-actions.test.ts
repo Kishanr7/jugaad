@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import { bandGuide, demoPose, FirstUse, jointDemo } from '../../src/demo'
 import { dots, Editor } from '../../src/editor'
+import { PARTS } from '../../src/parts'
 import { empty, sandbox } from '../../src/progress'
 import { marks } from '../../src/preview'
 import type { Kind, Part } from '../../src/types'
@@ -21,7 +22,8 @@ test('starting at either end keeps the band arrows clear of the label', () => {
     expect(bandGuide(a,b)).toEqual({angle,clearance})
     expect(Math.cos(angle)).toBeGreaterThanOrEqual(0)
     for (const arrow of demoPose('pull',{kind:'marble',rot:0},0).arrows) {
-      expect(arrow.x*Math.sin(angle)+arrow.y*Math.cos(angle)+8).toBeLessThan(clearance)
+      expect(Math.abs(arrow.x*Math.sin(angle)+arrow.y*Math.cos(angle))+8).toBeLessThanOrEqual(clearance)
+      expect(Math.abs(arrow.x*Math.cos(angle)-arrow.y*Math.sin(angle))+8).toBeLessThanOrEqual(clearance)
     }
   }
 })
@@ -38,20 +40,42 @@ test('the pull arrows stay beside the band and point inwards', () => {
   }
 })
 
-function place(e: Editor, kind: Kind, x: number, snap = 0) {
+test.each(['mattress', 'charpai'] as const)('%s arrows meet and leave the face at every rotation', kind => {
+  for (let rot = 0; rot < 24; rot++) {
+    const c = Math.cos(rot * Math.PI / 12), s = Math.sin(rot * Math.PI / 12)
+    const { arrows } = demoPose('bounce', { kind, rot }, .5, true)
+    expect(arrows).toHaveLength(2)
+    for (const [i, a] of arrows.entries()) {
+      // Project back onto the long edge and the normal to that edge.
+      expect(a.x*c + a.y*s).toBeCloseTo(i ? 12 : -12)
+      expect(a.y*c - a.x*s).toBeCloseTo(-PARTS[kind].h / 2 - (i ? 16 : 38))
+      expect(a.dx*c + a.dy*s).toBeCloseTo(0)
+      expect(a.dy*c - a.dx*s).toBeCloseTo(i ? -22 : 22)
+    }
+  }
+})
+
+function place(e: Editor, kind: Kind, x: number, snap = 0, y = 260) {
   e.begin(kind)
-  e.move({ x, y: 260 }, snap)
+  e.move({ x, y }, snap)
   expect(e.drop()).toBe(true)
   return e.part!
 }
 
-test('an engine placed alone still shows its first drive when a wheel snaps on', () => {
+test.each([['wheel', false], ['tyre', true]] as const)('a loose engine drives the offset %s in the motor direction', (kind, flip) => {
   const e = new Editor(sandbox, empty(), () => {}), seen = new FirstUse()
-  const motor = place(e, 'engine', 600)
+  place(e, 'engine', 260, 0, 310)
   expect(seen.forEdit(e, true, false)?.d.d).toBe('label')
-  place(e, 'wheel', 600, 8)
-  expect(seen.forEdit(e, true, false)).toMatchObject({ p: motor, d: { d: 'drive' } })
-  expect(seen.want('wheel', sandbox)).toBeUndefined()
+  if (flip) e.modify('flip')
+  const rim = place(e, kind, 303, 8, 310)
+  const demo = seen.forEdit(e, true, false)!
+  expect(demo).toMatchObject({ p: { ...rim, x: 303, y: 310 }, d: { d: 'drive' } })
+  for (const still of [false, true]) {
+    const arc = demoPose(demo.d.d, demo.p!, .5, still).arc!
+    expect(arc.r).toBe(PARTS[kind].w / 2 + 8)
+    expect(Math.sign(arc.sweep)).toBe(flip ? -1 : 1)
+  }
+  expect(seen.want(kind, sandbox)).toBeUndefined()
   e.undo()
   expect(seen.forEdit(e, false, false)).toBeUndefined()
   e.undo(true)

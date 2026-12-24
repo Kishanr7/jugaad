@@ -110,20 +110,22 @@ export function verbLabel(host: HTMLElement, text: string, at: Point, ms: number
   b.setAttribute('aria-hidden', 'true')
   b.textContent = text
   host.append(b)
-  // The selection toolbar is positioned later in the same edit. Measure it before the next paint.
+  // The toolbar and joint price toast settle later in the same edit.
   const frame = requestAnimationFrame(() => {
     const box = host.getBoundingClientRect(), bar = host.querySelector('#handle')!.getBoundingClientRect()
+    const obstacles = [bar, document.getElementById('toast')!.getBoundingClientRect()].filter(r => r.width)
     const w = b.offsetWidth, h = b.offsetHeight, gap = radius + 10
     // On the floor there's no room below. Prefer the side behind the moving part.
     const right = [at.x + gap + Math.max(0, ahead), at.y - h / 2]
     const left = [at.x - gap - w + Math.min(0, ahead), at.y - h / 2]
     const places = [
       [at.x - w / 2, at.y + gap], ...(ahead > 0 ? [left, right] : [right, left]),
-      [at.x - w / 2, at.y - gap - h]
+      [at.x - w / 2, at.y - gap - h],
+      ...obstacles.flatMap(r => [[at.x - w / 2, r.top - h - 5], [at.x - w / 2, r.bottom + 5]])
     ]
     const [x,y] = places.find(([x,y]) =>
       x >= box.left + 4 && x + w <= box.right - 4 && y >= box.top + 4 && y + h <= box.bottom - 4 &&
-      (x + w < bar.left || x > bar.right || y + h < bar.top || y > bar.bottom)
+      obstacles.every(r => x + w <= r.left - 4 || x >= r.right + 4 || y + h <= r.top - 4 || y >= r.bottom + 4)
     ) ?? [at.x - w / 2, at.y < bar.top ? bar.top - h - 5 : bar.bottom + 5]
     b.style.left = Math.min(box.width - w - 4, Math.max(4, x - box.left)) + 'px'
     b.style.top = Math.min(box.height - h - 4, Math.max(4, y - box.top)) + 'px'

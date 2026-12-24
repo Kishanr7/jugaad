@@ -68,7 +68,8 @@ export function jointDemo(kind: JointKind, length = Infinity): DemoPlan | undefi
 export function bandGuide(a: Point, b: Point) {
   const [left,right] = a.x < b.x || (a.x === b.x && a.y <= b.y) ? [a,b] : [b,a]
   const angle = Math.atan2(right.y - left.y, right.x - left.x)
-  return { angle, clearance: 20 + 70 * Math.abs(Math.sin(angle)) }
+  // The label can sit on either side if a toast blocks the space below the arrows.
+  return { angle, clearance: Math.hypot(70, 20) + 8 }
 }
 
 // Match blow() and breeze() at placement. A flipped fan reverses both reach and torque.
@@ -128,7 +129,8 @@ export class FirstUse {
           if (d) {
             // This wheel's first action is the powered turn, not a second roll demo later.
             if (placed && p === rim) this.seen.add(rim.kind)
-            return { d, p: motor }
+            // The rim sets the arc's centre and radius. The engine sets its direction.
+            return { d, p: { ...rim, flip: motor.flip } }
           }
         }
       }
@@ -197,8 +199,12 @@ export function demoPose(d: Demo, p: Pick<Part, 'kind' | 'rot' | 'flip'>, t: num
     case 'roll': return { arrows: [], arc: { r: Math.max(w, h) / 2 + 8, from: -Math.PI * .85, sweep: Math.PI * .6, alpha: a } }
     // A bed bounces what lands on it: a short fixed arrow down onto its face and one back up.
     case 'bounce': {
-      const top = turn(p.rot, 0, -h / 2 - 8)
-      return { arrows: [{ x: top.x - 12, y: top.y - 30, dx: 0, dy: 22, alpha: a }, { x: top.x + 12, y: top.y - 8, dx: 0, dy: -22, alpha: a }] }
+      const face = -h / 2 - 16
+      const down = turn(p.rot, 0, 22)
+      return { arrows: [
+        { ...turn(p.rot, -12, face - 22), dx: down.x, dy: down.y, alpha: a },
+        { ...turn(p.rot, 12, face), dx: -down.x, dy: -down.y, alpha: a }
+      ] }
     }
     // The words alone: nothing on the board would be true without another part.
     case 'label': return { arrows: [] }
