@@ -1,5 +1,6 @@
 import { JOINTS, PARTS } from './parts'
 import type {Level, Kind, JointKind} from './types'
+import { placeWords } from './art/places'
 
 // A puzzle can end on any physics step. Keep repeating decimals out of the HUD.
 export const seconds=(steps:number)=>Number((steps/60).toFixed(2))
@@ -51,16 +52,18 @@ export function joinKinds(l:Level){
 export function jointName(kind:JointKind){
   return (kind==='band'?'Rubber band':kind[0].toUpperCase()+kind.slice(1))+' · ₹'+JOINTS[kind]
 }
+// The task tells the story. The card and the inspector explain what actually scores.
 export function objective(l:Level){
   const g=l.goal
   if(!g)return 'Try any combination of parts. Press Chalo! to set them moving.'
   const item=l.fixtures.find(f=>f.id===g.target)!
-  const name=item.kind==='marble'?'marble':PARTS[item.kind].name.toLowerCase()
-  switch(g.kind){
-    case 'hold':return `Keep the centre of the ${name} inside the green box for ${g.holdSteps!/60} seconds in a row. Leaving the box restarts the count.`
-    case 'carry':return `Get the centre of the ${name} into the green box${(g.holdSteps??1)>1?` and keep it there for ${g.holdSteps!/60} s`:''}. Keep it within 35° of upright the whole way.`
-    case 'bell':return `Make the ${name} touch the green bell zone. One touch is enough.`
-    case 'switch':return `Touch the green switch zone with the ${name}. It does not need to stop there.`
-    default:return `Get the centre of the ${name} inside the green box before time runs out. It can keep moving.`
-  }
+  const name=item.kind==='marble'?'kancha':PARTS[item.kind].name.toLowerCase()
+  const place=g.place&&placeWords[g.place]
+  const spot='the green spot'+(place?` ${place.at} ${place.noun}`:'')
+  if(g.kind==='bell'||g.kind==='switch')return `Touch ${spot} once with any part of the ${name}.`
+  const carry=g.kind==='carry'
+  const warning=carry?`Carry the ${name} without tipping it over (35° max tilt). `:''
+  const middle=carry?'its middle':`the middle of the ${name}`
+  if((g.holdSteps??1)>1)return warning+`Keep ${middle} in ${spot} until the gold bar fills.`
+  return warning+`Get ${middle} into ${spot}${g.kind==='timed'?' before time runs out':''}.`
 }

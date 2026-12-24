@@ -105,6 +105,26 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 7200
+        },
+        "place": {
+          "description": "Decoration only: the destination drawn around the goal (src/art/places.ts). The simulation never reads it.",
+          "enum": ["thali", "stall", "hand", "doorway", "bell", "window", "tempo", "switch", "stumps", "hoop", "cat", "bed"]
+        },
+        "ground": {
+          "description": "Decoration only: the y of the platform top or floor the destination stands on. Defaults to the bottom of the goal.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 600
+        },
+        "side": {
+          "description": "Decoration only: the side the destination faces or reaches in from.",
+          "enum": ["left", "right", "top", "bottom"]
+        },
+        "shift": {
+          "description": "Decoration only: moves the destination drawing sideways, in px, to keep it off a platform.",
+          "type": "number",
+          "minimum": -200,
+          "maximum": 200
         }
       },
       "required": [

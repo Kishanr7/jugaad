@@ -3,7 +3,7 @@
     "id": "gali1",
     "world": "Gali",
     "title": "The missing plank",
-    "task": "Bridge the gap for the ladoo.",
+    "task": "Bridge the gap so the ladoo can roll onto the thali.",
     "budget": 55,
     "stock": {"plank":2,"crate":1,"goat":1},
     "silly": "goat",
@@ -17,7 +17,7 @@
       {"id":"cargo","kind":"ladoo","x":248,"y":74,"rot":0},
       {"id":"post1","kind":"brick","x":474,"y":290,"rot":0,"fixed":true}
     ],
-    "goal": {"kind":"deliver","target":"cargo","x":887,"y":242,"w":144,"h":98},
+    "goal": {"kind":"deliver","target":"cargo","x":887,"y":242,"w":144,"h":98,"place":"thali","ground":279},
     "solutions": {
       "obvious": {
         "parts": [
@@ -42,7 +42,7 @@
     "id": "gali2",
     "world": "Gali",
     "title": "Chai on wheels",
-    "task": "Roll the chai to the stall without tipping it.",
+    "task": "Wheel the chai over to the tea stall without spilling a drop.",
     "budget": 101,
     "stock": {"plank":2,"wheel":2,"goat":1},
     "silly": "goat",
@@ -55,7 +55,7 @@
       {"id":"cargo","kind":"chai","x":342,"y":454,"rot":0},
       {"id":"motor","kind":"goat","x":140,"y":510,"rot":0}
     ],
-    "goal": {"kind":"carry","x":867,"y":462,"w":174,"h":152,"target":"cargo"},
+    "goal": {"kind":"carry","x":867,"y":462,"w":174,"h":152,"target":"cargo","place":"stall","ground":550},
     "solutions": {
       "obvious": {
         "parts": [
@@ -89,7 +89,7 @@
     "id": "gali3",
     "world": "Gali",
     "title": "Sweet flyover",
-    "task": "Send the front ladoo across the gap with a nudge from behind.",
+    "task": "Bridge the long gap so the front ladoo reaches the sweet shop’s thali.",
     "budget": 57,
     "stock": {"plank":3,"bamboo":3,"goat":1},
     "silly": "goat",
@@ -107,7 +107,7 @@
       {"id":"push","kind":"ladoo","x":150,"y":55,"rot":0},
       {"id":"middle","kind":"ladoo","x":225,"y":94,"rot":0}
     ],
-    "goal": {"kind":"deliver","x":1050,"y":233,"w":144,"h":112,"target":"cargo"},
+    "goal": {"kind":"deliver","x":1050,"y":233,"w":144,"h":112,"target":"cargo","place":"thali","ground":284},
     "solutions": {
       "obvious": {
         "parts": [
@@ -139,7 +139,7 @@
     "id": "gali4",
     "world": "Gali",
     "title": "Moving day",
-    "task": "Keep the centre of the almirah in the box for 1 s.",
+    "task": "Moving day! Wheel the almirah over the kerb and in through the door.",
     "budget": 123,
     "stock": {"wheel":2,"tyre":2,"goat":1,"bamboo":1},
     "silly": "goat",
@@ -151,7 +151,7 @@
     "fixtures": [
       {"id":"cargo","kind":"almirah","x":350,"y":425,"rot":0}
     ],
-    "goal": {"kind":"hold","x":705,"y":450,"w":84,"h":45,"target":"cargo","holdSteps":60},
+    "goal": {"kind":"hold","x":705,"y":450,"w":84,"h":45,"target":"cargo","holdSteps":60,"place":"doorway","ground":550,"shift":20},
     "solutions": {
       "obvious": {
         "parts": [
@@ -181,7 +181,7 @@
     "id": "gali5",
     "world": "Gali",
     "title": "The tea round",
-    "task": "Carry the chai over the bumps. Keep it upright!",
+    "task": "Take the chai over the bumps to the uncle’s waiting hand. No spills!",
     "budget": 152,
     "stock": {"bamboo":1,"plank":1,"tyre":2,"fan":1,"wheel":1,"goat":1},
     "silly": "goat",
@@ -195,7 +195,7 @@
     "fixtures": [
       {"id":"cargo","kind":"chai","x":332,"y":466,"rot":0}
     ],
-    "goal": {"kind":"carry","x":984,"y":453,"w":150,"h":110,"target":"cargo"},
+    "goal": {"kind":"carry","x":984,"y":453,"w":150,"h":110,"target":"cargo","place":"hand","side":"right"},
     "solutions": {
       "obvious": {
         "parts": [
@@ -227,7 +227,7 @@
     "id": "gali6",
     "world": "Gali",
     "title": "Doorbell duty",
-    "task": "Lift the kancha to ring the upstairs bell.",
+    "task": "Flick the kancha up to ring the bell upstairs.",
     "budget": 101,
     "stock": {"plank":3,"crate":2,"goat":1,"wheel":2},
     "silly": "goat",
@@ -238,7 +238,7 @@
       {"id":"cargo","kind":"marble","x":315,"y":214,"rot":0},
       {"id":"post1","kind":"brick","x":600,"y":214,"rot":0,"fixed":true}
     ],
-    "goal": {"kind":"bell","x":404,"y":44,"w":58,"h":50,"target":"cargo"},
+    "goal": {"kind":"bell","x":404,"y":44,"w":58,"h":50,"target":"cargo","place":"bell"},
     "solutions": {
       "obvious": {
         "parts": [
@@ -275,7 +275,7 @@
     "id": "gali7",
     "world": "Gali",
     "title": "Hawa-hawai chai",
-    "task": "The paan shop fans never stop. Keep the falling chai upright in the box for 2.5 s.",
+    "task": "The paan shop fans never stop. Catch the falling chai at the window.",
     "budget": 140,
     "stock": {"plank":4,"charpai":3,"crate":1},
     "silly": "charpai",
@@ -293,7 +293,7 @@
       {"id":"goat1","kind":"goat","x":350,"y":510,"rot":0},
       {"id":"goat2","kind":"goat","x":560,"y":510,"rot":0}
     ],
-    "goal": {"kind":"carry","target":"cargo","x":520,"y":110,"w":130,"h":90,"holdSteps":150},
+    "goal": {"kind":"carry","target":"cargo","x":520,"y":110,"w":130,"h":90,"holdSteps":150,"place":"window","side":"left","shift":-36},
     "solutions": {
       "cheap": {
         "parts": [
@@ -329,7 +329,7 @@
     "id": "gali8",
     "world": "Gali",
     "title": "The last mile",
-    "task": "Race the crate across the gap in five seconds.",
+    "task": "Race the mango crate over the gap onto the tempo before it leaves.",
     "budget": 225,
     "stock": {"fan":1,"wheel":2,"plank":2,"bamboo":1,"goat":1,"engine":1},
     "silly": "goat",
@@ -343,7 +343,7 @@
       {"id":"cargo","kind":"crate","x":286,"y":190,"rot":0},
       {"id":"post1","kind":"brick","x":541,"y":317,"rot":0,"fixed":true}
     ],
-    "goal": {"kind":"timed","x":985,"y":222,"w":140,"h":114,"target":"cargo"},
+    "goal": {"kind":"timed","x":985,"y":222,"w":140,"h":114,"target":"cargo","place":"tempo","ground":301},
     "solutions": {
       "obvious": {
         "parts": [

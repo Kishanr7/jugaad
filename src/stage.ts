@@ -2,7 +2,7 @@ import { Application, Container, Graphics, Sprite, Texture } from 'pixi.js'
 import 'pixi.js/unsafe-eval'
 import { background, partArt, supportArt } from './art'
 import { platformFace } from './art/support'
-import { anchor, localAnchor, PARTS } from './parts'
+import { anchor, FLOOR, localAnchor, PARTS } from './parts'
 import { dots, Editor } from './editor'
 import type { Build, Frame, JointKind, Level, Part, Point } from './types'
 import { makePlan } from './fx/plan'
@@ -20,6 +20,7 @@ import { Scraps, type Burst } from './fx/scraps'
 import { bake, cream, dpr, ink } from './fx/paper'
 import { solidLayer } from './fx/solid'
 import { BACKDROP } from './solidLook'
+import { QUIET, quietLook, stepQuiet } from './quiet'
 
 const rad=Math.PI/12
 export const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -45,6 +46,13 @@ export class Stage {
   private stall?:Sprite
   private flattened=false
   private props=new Container()
+  // Round nine: a flat sheet over the painted set while building. Platforms show through it.
+  private hush=new Container()
+  private hushKeep?:Sprite
+  private hushWanted=false
+  private actors=false
+  /** 0 is the full scene, 1 the quiet board. Eases over QUIET.ms. */
+  quiet=0
   private solids=new Container()
   private links=new Graphics()
   private pins=new Container()
@@ -80,6 +88,47 @@ export class Stage {
   private ghosts:{s:Sprite,kind:string,x:number,y:number}[]=[]
   private plan?:Container
   get tracing(){return !!this.plan}
+  /** Ask for the quiet board (building) or the full scene (running, replays, results). */
+  hushed(on:boolean){
+    if(this.hushWanted===on)return
+    this.hushWanted=on
+    this.dirty=true
+  }
+  private applyQuiet(){
+    const look=quietLook(this.quiet)
+    this.hush.alpha=look.layer
+    this.hush.visible=look.layer>0
+    this.flock.alpha=look.flock
+  }
+  private buildHush(l:Level){
+    if(this.hushKeep)this.hushKeep.mask=null
+    this.hush.removeChildren().forEach(c=>c.destroy())
+    this.hushKeep=undefined
+    const veil=new Sprite(Texture.WHITE)
+    // The ground is solid too, so the sheet stops at the floor line and the floor stays as painted.
+    veil.position.set(-60,-60);veil.width=1320;veil.height=FLOOR+60
+    veil.tint=QUIET.tone;veil.alpha=QUIET.veil
+    this.hush.addChild(veil)
+    if(this.set){
+      // The 3D set paints its platforms into the same picture, so lay that picture
+      // back over the sheet, cut to the platforms alone.
+      const shape=new Graphics()
+      for(const p of l.platforms){
+        const a=(p.rot||0)*rad,c=Math.cos(a),s=Math.sin(a),w=p.w/2,h=p.h/2
+        shape.poly([[-w,-h],[w,-h],[w,h],[-w,h]].flatMap(([x,y])=>[p.x+x*c-y*s,p.y+x*s+y*c])).fill(0xffffff)
+      }
+      const keep=new Sprite(this.set.layer.texture)
+      keep.position.copyFrom(this.set.layer.position);keep.scale.copyFrom(this.set.layer.scale)
+      keep.mask=shape
+      this.hush.addChild(shape,keep)
+      this.hushKeep=keep
+    }else{
+      for(const p of l.platforms)
+        this.sprite(Texture.from(platformFace(l.world,p.w,p.h)),p.w+20,p.h+20,p.x,p.y,this.hush).rotation=(p.rot||0)*rad
+    }
+    this.board.addChild(this.hush)
+    this.quiet=0;this.applyQuiet()
+  }
   setPlan(l:Level,b?:Build){
     this.plan?.destroy({children:true,texture:true,textureSource:true})
     this.plan=b?makePlan(l,b):undefined
@@ -137,7 +186,7 @@ export class Stage {
     this.scenery=new Container()
     this.flattened=false;this.set=undefined
     this.board.removeChildren().forEach(s=>{
-      if(![this.props,this.solids,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.depth.layer,this.flock,this.streetShade].includes(s as Container)) s.destroy()
+      if(![this.props,this.solids,this.hush,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.depth.layer,this.flock,this.streetShade].includes(s as Container)) s.destroy()
     })
     this.props.removeChildren().forEach(s=>s.destroy())
     this.sprites.clear();this.guide=undefined;this.ghosts=[]
@@ -170,6 +219,7 @@ export class Stage {
       }
       if(this.low)this.flatten()
     }
+    this.buildHush(l)
     // Platforms and fixed pieces get the solid look above the painted set.
     solidLayer(this.solids,l)
     this.board.addChild(this.solids)
@@ -286,6 +336,13 @@ export class Stage {
       :this.set?.camera(this.offset,this.zoom,shift,rise,this.low,
         follow&&Number.isFinite(time)?time:0,list,follow?frame:undefined)
     if(this.stall&&solid)this.stall.visible=false
+    if(this.hushKeep&&this.set){
+      this.hushKeep.position.copyFrom(this.set.layer.position)
+      this.hushKeep.scale.copyFrom(this.set.layer.scale)
+    }
+    // Solid actors are painted into the set itself, so the sheet must never cover them.
+    this.actors=!!solid
+    if(this.actors&&this.quiet>0){this.quiet=0;this.applyQuiet()}
     this.motion.layer.visible=this.props.visible=this.solids.visible=!solid
     this.goal?.emphasis(solid?Math.max(0,1-arc*2.6):1)
     const byId=new Map(list.map(p=>[p.id,p]))
@@ -406,6 +463,12 @@ export class Stage {
       }
     }
     if(this.scraps.paint(ms,this.rain,this.low,reduced.matches)) this.dirty=true
+    const hush=this.hushWanted&&!this.actors?1:0
+    if(this.quiet!==hush){
+      this.quiet=stepQuiet(this.quiet,hush,ms,reduced.matches)
+      this.applyQuiet()
+      this.dirty=true
+    }
     if(this.ticks && edit) {
       const s=this.sprites.get(this.wobble), p=edit.items.find(p=>p.id===this.wobble)
       if(s && p) s.rotation=p.rot*rad+(this.ticks%6<3?-1:1)*.006*(this.ticks-1)

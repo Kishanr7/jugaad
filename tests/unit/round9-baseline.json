@@ -1,0 +1,431 @@
+{
+ "chhat1": {
+  "goal": {
+   "h": 60,
+   "kind": "bell",
+   "target": "cargo",
+   "w": 54,
+   "x": 537,
+   "y": 210
+  },
+  "physics": "ab71aaa2a0a988cc1c04c170bcc14a8a7a8d3d3a1322d2f98920192756504ef5"
+ },
+ "chhat2": {
+  "goal": {
+   "h": 244,
+   "kind": "deliver",
+   "target": "cargo",
+   "w": 250,
+   "x": 800,
+   "y": 150
+  },
+  "physics": "5f9cdacbcd58aeccdd9c3eb12f0ffa110be4d15a08dd3de037fe1261f6689157"
+ },
+ "chhat3": {
+  "goal": {
+   "h": 50,
+   "kind": "switch",
+   "target": "cargo",
+   "w": 44,
+   "x": 608,
+   "y": 151
+  },
+  "physics": "99698b798a8c3140243df9e31fb2ce95497a9c05fea4ae83b896e68175bef732"
+ },
+ "chhat4": {
+  "goal": {
+   "h": 82,
+   "kind": "deliver",
+   "target": "cargo",
+   "w": 170,
+   "x": 995,
+   "y": 305
+  },
+  "physics": "64fa1660e4b892418aa49a8c946d056568c0c2fbdc44a086abfb60d8f92dcad4"
+ },
+ "chhat5": {
+  "goal": {
+   "h": 70,
+   "holdSteps": 150,
+   "kind": "hold",
+   "target": "cargo",
+   "w": 100,
+   "x": 505,
+   "y": 228
+  },
+  "physics": "1b22f1dff09b8ba98bfdb996325c701d1aeba4ac248025bcf9d9fc35acd44290"
+ },
+ "chhat6": {
+  "goal": {
+   "h": 256,
+   "kind": "timed",
+   "target": "cargo",
+   "w": 226,
+   "x": 734,
+   "y": 164
+  },
+  "physics": "0b9a6a880db8a1bb926f8e72ef90fd647cd2737b9e5cf90d6634f738d5f928e4"
+ },
+ "chhat7": {
+  "goal": {
+   "h": 45,
+   "kind": "bell",
+   "target": "cargo",
+   "w": 65,
+   "x": 858,
+   "y": 37
+  },
+  "physics": "8bf007b651b965a018557c7bbfc5c791075176ee54fb5d1488f8f3dd8587e47d"
+ },
+ "chhat8": {
+  "goal": {
+   "h": 80,
+   "kind": "timed",
+   "target": "cargo",
+   "w": 96,
+   "x": 825,
+   "y": 270
+  },
+  "physics": "8d6e52298023775bef9617d97ec0aa275b6ab7bb0907138e76839eb47816cd11"
+ },
+ "daily1": {
+  "goal": {
+   "h": 64,
+   "kind": "bell",
+   "target": "cargo",
+   "w": 80,
+   "x": 702,
+   "y": 46
+  },
+  "physics": "a720764701fe9bcbc9f1a1f522efabfad0f6641fb48478fccdd828965ee4240d"
+ },
+ "daily10": {
+  "goal": {
+   "h": 110,
+   "kind": "carry",
+   "target": "cargo",
+   "w": 124,
+   "x": 726,
+   "y": 210
+  },
+  "physics": "9e1d51309d9a071ce3cee5342957f56d0209b08f977276b909ef4d67467aed4c"
+ },
+ "daily11": {
+  "goal": {
+   "h": 64,
+   "kind": "carry",
+   "target": "cargo",
+   "w": 136,
+   "x": 275,
+   "y": 460
+  },
+  "physics": "8068e247cfe1a3a3bad46a64e911043acb86cdc6ca9b35c1162bcf4bc09c8e35"
+ },
+ "daily12": {
+  "goal": {
+   "h": 110,
+   "kind": "deliver",
+   "target": "cargo",
+   "w": 150,
+   "x": 440,
+   "y": 192
+  },
+  "physics": "d5b5c69f67f1e0dca6fbe8d5d46becdb5b3a7030606eac2b1f79f0d77f7415b6"
+ },
+ "daily13": {
+  "goal": {
+   "h": 46,
+   "kind": "timed",
+   "target": "cargo",
+   "w": 142,
+   "x": 880,
+   "y": 460
+  },
+  "physics": "b0b97296263367443bcea1a1c5313af5047afc661eb3eeb34e54d45b16bcd6a6"
+ },
+ "daily14": {
+  "goal": {
+   "h": 103,
+   "kind": "carry",
+   "target": "cargo",
+   "w": 164,
+   "x": 997,
+   "y": 224
+  },
+  "physics": "f3e6354ec05a3ceaf5bfd9e8386f78ebcaec4867a6f1bc3115ce4d7b37621ef9"
+ },
+ "daily2": {
+  "goal": {
+   "h": 210,
+   "kind": "deliver",
+   "target": "cargo",
+   "w": 204,
+   "x": 780,
+   "y": 210
+  },
+  "physics": "3916bc4a687366fdecb130a965be60d6e1785f7bdc85b2c1e75015ee5ab4ec20"
+ },
+ "daily3": {
+  "goal": {
+   "h": 80,
+   "kind": "switch",
+   "target": "cargo",
+   "w": 120,
+   "x": 139,
+   "y": 335
+  },
+  "physics": "f46462a6c9612e396ea189c817d289194c9fee0f18cdb619d30badeca5b1673a"
+ },
+ "daily4": {
+  "goal": {
+   "h": 54,
+   "kind": "switch",
+   "target": "cargo",
+   "w": 88,
+   "x": 946,
+   "y": 69
+  },
+  "physics": "6fa1d7debe116b6ca801f17f4c188c7ed568da63579e29fbcedf159716d5f418"
+ },
+ "daily5": {
+  "goal": {
+   "h": 142,
+   "kind": "deliver",
+   "target": "cargo",
+   "w": 160,
+   "x": 198,
+   "y": 440
+  },
+  "physics": "b8c246db52a6e9b01450e4b0ac6d413c59689d46fa5db897338827071982345c"
+ },
+ "daily6": {
+  "goal": {
+   "h": 70,
+   "kind": "switch",
+   "target": "cargo",
+   "w": 160,
+   "x": 347,
+   "y": 177
+  },
+  "physics": "82ff43bf93636db70c1b2e23682c77342a6ffdc7cb6c56cbbd7225255e1aa1e2"
+ },
+ "daily7": {
+  "goal": {
+   "h": 74,
+   "holdSteps": 60,
+   "kind": "hold",
+   "target": "cargo",
+   "w": 166,
+   "x": 897,
+   "y": 268
+  },
+  "physics": "5a905fd1703068be77c5fd2babde5c65ab1e23110252c08bc7a033d720f932b6"
+ },
+ "daily8": {
+  "goal": {
+   "h": 67,
+   "holdSteps": 30,
+   "kind": "carry",
+   "target": "cargo",
+   "w": 145,
+   "x": 185,
+   "y": 432
+  },
+  "physics": "a20dc1af22f7ee524d99fcf31ad3a6bdc4dff67e0537d3a8e65321eb99eea376"
+ },
+ "daily9": {
+  "goal": {
+   "h": 74,
+   "kind": "deliver",
+   "target": "cargo",
+   "w": 90,
+   "x": 927,
+   "y": 235
+  },
+  "physics": "ef3b740ae4d0e4cda5545a922089a4172cffae4700176edf40f6e9e4f00fbc99"
+ },
+ "gali1": {
+  "goal": {
+   "h": 98,
+   "kind": "deliver",
+   "target": "cargo",
+   "w": 144,
+   "x": 887,
+   "y": 242
+  },
+  "physics": "58ef74c56e3d2d7c9952fa165b4da0ad1c0cd5cff3237edfadc7275560ca73db"
+ },
+ "gali2": {
+  "goal": {
+   "h": 152,
+   "kind": "carry",
+   "target": "cargo",
+   "w": 174,
+   "x": 867,
+   "y": 462
+  },
+  "physics": "8d1b249586a44c4ab8b57d0e2e7649a1f3c62931faa4518a81b1d96f0f8d1c30"
+ },
+ "gali3": {
+  "goal": {
+   "h": 112,
+   "kind": "deliver",
+   "target": "cargo",
+   "w": 144,
+   "x": 1050,
+   "y": 233
+  },
+  "physics": "53976575374105ad6058028b0c7addc74a4bd1797ca6c441fb7b066f8a8946e6"
+ },
+ "gali4": {
+  "goal": {
+   "h": 45,
+   "holdSteps": 60,
+   "kind": "hold",
+   "target": "cargo",
+   "w": 84,
+   "x": 705,
+   "y": 450
+  },
+  "physics": "da38698f762b6d8b281ca67d22cef10d45c3abbcae41fd10bfbd61e63a981a96"
+ },
+ "gali5": {
+  "goal": {
+   "h": 110,
+   "kind": "carry",
+   "target": "cargo",
+   "w": 150,
+   "x": 984,
+   "y": 453
+  },
+  "physics": "c96bb7b186dbdad32677f0d6ccecfb73b0d0c59f409425ad03e30412f9ba5019"
+ },
+ "gali6": {
+  "goal": {
+   "h": 50,
+   "kind": "bell",
+   "target": "cargo",
+   "w": 58,
+   "x": 404,
+   "y": 44
+  },
+  "physics": "bcf028954931deafaf10a3e255424aaab7ef0e33203ee83162b4f5c34952e0fd"
+ },
+ "gali7": {
+  "goal": {
+   "h": 90,
+   "holdSteps": 150,
+   "kind": "carry",
+   "target": "cargo",
+   "w": 130,
+   "x": 520,
+   "y": 110
+  },
+  "physics": "85b5de049ecaef947137c364c7c445d4de7e80df30b3df982ff1b9044ca1a00b"
+ },
+ "gali8": {
+  "goal": {
+   "h": 114,
+   "kind": "timed",
+   "target": "cargo",
+   "w": 140,
+   "x": 985,
+   "y": 222
+  },
+  "physics": "a231df634ac1426aeccb49f349dc46478c642d0a7336e23cae1c7232059a62c2"
+ },
+ "rasoi1": {
+  "goal": {
+   "h": 90,
+   "holdSteps": 60,
+   "kind": "hold",
+   "target": "cargo",
+   "w": 200,
+   "x": 487,
+   "y": 403
+  },
+  "physics": "f4d244ddf5341310215342d19d498c4a9b9fa9ae338bd6243c3957413c454886"
+ },
+ "rasoi2": {
+  "goal": {
+   "h": 60,
+   "kind": "switch",
+   "target": "cargo",
+   "w": 52,
+   "x": 930,
+   "y": 250
+  },
+  "physics": "a3f77051216c1b874d3381b09bbc24afc7650f10e7c39c6b08eed4a444ec0969"
+ },
+ "rasoi3": {
+  "goal": {
+   "h": 46,
+   "kind": "switch",
+   "target": "cargo",
+   "w": 52,
+   "x": 530,
+   "y": 140
+  },
+  "physics": "772cbb9e683b41f4f149621efc1c0ac3f4bb48976bb6ea87e81e5bba0d8f5fd4"
+ },
+ "rasoi4": {
+  "goal": {
+   "h": 58,
+   "holdSteps": 1,
+   "kind": "carry",
+   "target": "cargo",
+   "w": 176,
+   "x": 972,
+   "y": 352
+  },
+  "physics": "7bf0bc5da9c48d0054b6daa06f8eacb82f83eedfc477d22c3d6b17682b029d1e"
+ },
+ "rasoi5": {
+  "goal": {
+   "h": 56,
+   "holdSteps": 60,
+   "kind": "hold",
+   "target": "cargo",
+   "w": 80,
+   "x": 555,
+   "y": 407
+  },
+  "physics": "1a18bae68023d3886b983f7eee1c8ac5635b4f85a266b9ab7d232e14f06f2380"
+ },
+ "rasoi6": {
+  "goal": {
+   "h": 40,
+   "holdSteps": 1,
+   "kind": "bell",
+   "target": "cargo",
+   "w": 58,
+   "x": 1100,
+   "y": 457
+  },
+  "physics": "cb4af11ff29f48cb08867e6fb876ff5f5ccfe5a11e11cad0e7e867f19d2e36cb"
+ },
+ "rasoi7": {
+  "goal": {
+   "h": 60,
+   "holdSteps": 60,
+   "kind": "hold",
+   "target": "cargo",
+   "w": 80,
+   "x": 695,
+   "y": 201
+  },
+  "physics": "5a54f784216f239ec2018502862ab1cc05b0f6848dbd1c375901e5a1a4f6bf4b"
+ },
+ "rasoi8": {
+  "goal": {
+   "h": 45,
+   "holdSteps": 1,
+   "kind": "carry",
+   "target": "cargo",
+   "w": 174,
+   "x": 1060,
+   "y": 227
+  },
+  "physics": "62b989fc0bfcde66bc9cd858e9bc2e88d66844600010efdd25755dc6a2114c83"
+ }
+}

@@ -57,7 +57,7 @@ test('campaign hints, Parts and the board trace leave the build and budget alone
 test('nailing the first plank keeps the goal and shows the price breakdown',async({page})=>{
   await page.goto(process.env.JUGAAD_PREVIEW!)
   await page.evaluate(()=>window.qa.load('gali1','cheap'))
-  await expect(page.locator('.mission span')).toHaveText('Bridge the gap for the ladoo.')
+  await expect(page.locator('.mission span')).toHaveText('Bridge the gap so the ladoo can roll onto the thali.')
   await expect(page.locator('#tip')).toContainText('₹12 plank + ₹2 nail = ₹14')
 })
 test('a trace stays in the editor and the daily Guide and Sandbox never offer one',async({page})=>{
@@ -100,7 +100,7 @@ test('the parts explain their uses on hover, focus and the stage',async({page})=
   const stage=await page.locator('#stage>canvas').boundingBox()
   const cargo=await import('../../src/levels').then(m=>m.levels[0].fixtures.find(p=>p.id==='cargo')!)
   await page.mouse.move(stage!.x+stage!.width*cargo.x/1200,stage!.y+stage!.height*cargo.y/600)
-  await expect(tip).toContainText('green box')
+  await expect(tip).toContainText('green spot')
   await page.getByRole('button',{name:/Plank,/}).hover()
   await expect(tip).toContainText('Span a gap')
   expect(await page.evaluate(()=>window.qa.current().parts.length)).toBe(0)

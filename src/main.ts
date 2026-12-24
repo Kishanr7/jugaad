@@ -3,7 +3,7 @@ import './bench.css'
 import { levels, dailies } from './levels'
 import { anchor, cost, PARTS } from './parts'
 import { jointAdvice } from './jointAdvice'
-import { badgePosition, gaugePosition } from './fx/goalBadge'
+import { cargoPointer, destinationLayout, keepsSign } from './fx/goalBadge'
 import { seconds } from './guide'
 import { coach, goalCard, GOAL_CARD_MS, guided } from './coach'
 import { pacer } from './pace'
@@ -24,7 +24,10 @@ import { bench, boxes, dialog, el, home, panel, root, sound, speak, stars } from
 import { createRun, initPhysics } from './sim'
 import type { Build, Frame, Kind, Level, Run } from './types'
 import type { Stage } from './stage'
+import { introCaption, introMoves, startIntro, wantsIntro, type Intro } from './intro'
+import { quietWanted } from './quiet'
 import './design.css'
+import './phone.css'
 
 const book=load()
 const all=[...levels,...dailies,sandbox]
@@ -46,6 +49,12 @@ let recording:AbortController|undefined
 let tape:Review|undefined, slow=false
 let pauseAt=Infinity, resultAt=Infinity
 let trick='', trickStep=0
+// Round nine: the "what goes wrong" clip. It owns a throwaway run and an editor with an empty build,
+// so the player's build, tries, stars and save are never touched.
+let intro:Intro|undefined, introEditor:Editor|undefined
+let introPending=false
+const introSeen=new Set<string>()
+const introAllowed=import.meta.env.MODE!=='e2e'||new URLSearchParams(location.search).get('intro')==='1'
 // Lost runs skip ahead once nothing on the board moves. The physics still runs every step to the end.
 let pace:ReturnType<typeof pacer>|undefined, fast=false
 let last=0,accumulator=0,nextNoise=0
@@ -86,6 +95,7 @@ function afterBar(ok:boolean){
 // Closing the result card hands focus to the bar's way on, since Chalo! is hidden after a run.
 panel.addEventListener('close',()=>{if(root.classList.contains('done'))(root.querySelector<HTMLElement>('footer .onward:not([hidden])')??action('reset')).focus()})
 function leave(keepHash=false){
+  endIntro(false)
   input?.abort()
   window.clearTimeout(goalTimer)
   stop()
@@ -146,8 +156,42 @@ async function openLevel(l:Level,build?:Build,shared?:'watch'|'stale',breeze?:bo
   mission?.addEventListener('click',showGoal,{signal:input.signal})
   mission?.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();showGoal()}},{signal:input.signal})
   for(const id of ['stage','tray']) el(id).addEventListener('pointerdown',hideGoal,{signal:input.signal})
+  // A shared build never replays the problem, not even after "Try to beat it".
+  if(shared)introSeen.add(key)
   if(replay) replayMenu()
+  else if(wantsIntro(l,{replay,reduced:motion.matches,allowed:introAllowed,seen:introSeen,key})) void playIntro(stamp)
   else showGoal()
+}
+// Once per puzzle per visit, before any build: the board runs with the fixtures alone.
+async function playIntro(id:number){
+  introSeen.add(key)
+  introPending=true
+  try {await initPhysics()} catch {if(id===stamp)endIntro(true);return}
+  if(id!==stamp||!introPending)return
+  introPending=false
+  if(!showing||run||replay||intro)return
+  if(motion.matches){showGoal();return}
+  if(!introMoves(level,createRun)){showGoal();return}
+  introEditor=new Editor(level,{parts:[],joints:[]},()=>{})
+  intro=startIntro(level,createRun)
+  hideGoal()
+  root.classList.add('intro')
+  introCaption(el('stage'))
+  stage.sync(introEditor,intro.frame)
+}
+// Rewind to the editor. A skip or the clip's end shows the goal card (or the walkthrough) as before.
+function endIntro(show:boolean){
+  if(introPending){
+    introPending=false
+    if(show&&showing)showGoal()
+    return
+  }
+  if(!intro)return
+  intro.free()
+  intro=introEditor=undefined
+  root.classList.remove('intro')
+  document.getElementById('intro')?.remove()
+  if(show&&showing){update();showGoal()}
 }
 // Puzzles after the two walkthroughs open with the goal for a few seconds, then get out of the way.
 let goalTimer=0
@@ -159,33 +203,39 @@ function showGoal(){
   window.clearTimeout(goalTimer)
   goalTimer=window.setTimeout(hideGoal,GOAL_CARD_MS)
 }
-// Prefer a view of the goal, cargo and sign together. Keep the goal and cargo
-// ahead of the sign if no spot fits all three.
+// Prefer the four edges. Try the corners too before covering a part or a marker.
 function placeGoalCard(card:HTMLElement){
   const g=level.goal
   if(!g)return
   const box=(x:number,y:number,w:number,h:number)=>({a:stage.screen({x:x-w/2,y:y-h/2}),b:stage.screen({x:x+w/2,y:y+h/2})})
   const cargo=level.fixtures.find(p=>p.id===g.target)
   const goal=box(g.x,g.y,g.w,g.h)
-  const badge=badgePosition(level.id,g)
-  const extra=g.holdSteps?Math.max(0,gaugePosition(g,badge).y+5-badge.y-35):0
+  const {art,badge,gauge}=destinationLayout(level.id,g,cargo?PARTS[cargo.kind].h:0)
+  const drawing=art&&box((art.l+art.r)/2,(art.t+art.b)/2,art.r-art.l,art.b-art.t)
+  const extra=g.holdSteps?Math.max(0,gauge.y+5-badge.y-35):0
   const sign=box(badge.x,badge.y+extra/2,100,70+extra)
   const load=cargo?box(cargo.x,cargo.y,PARTS[cargo.kind].w,PARTS[cargo.kind].h):undefined
+  const pointer=cargo&&cargoPointer(cargo,g,art)
+  const tab=pointer&&box(pointer.x,pointer.y,48,54)
+  const ring=cargo&&pointer&&box(cargo.x,cargo.y,pointer.radius*2.3,pointer.radius*2.3)
   const gap=6
   const clear=(r:DOMRect,{a,b}:{a:{x:number,y:number},b:{x:number,y:number}})=>r.right+gap<a.x||r.left-gap>b.x||r.bottom+gap<a.y||r.top-gap>b.y
-  let both='',fallback=''
-  for(const spot of ['top','low','left','right']){
+  let best='low',bestEdge='',score=-1
+  for(const edge of ['','top','bottom'])for(const spot of ['top','low','left','right']){
+    if(edge&&(spot==='top'||spot==='low'))continue
+    card.dataset.edge=edge
     card.dataset.spot=spot
     const r=card.getBoundingClientRect()
-    if(!clear(r,goal))continue
-    fallback||=spot
-    if(!clear(r,sign)){
-      if(!load||clear(r,load))both||=spot
-      continue
-    }
-    if(!load||clear(r,load))return
+    if(r.height>stage.bounds.height||!clear(r,goal))continue
+    let points=(!drawing||clear(r,drawing)?4:0)+(!keepsSign(g)||clear(r,sign)?2:0)
+    if((!tab||clear(r,tab))&&(!ring||clear(r,ring)))points++
+    if(points===7){
+      if(!load||clear(r,load))return
+    }else if(!load||clear(r,load))points+=8
+    if(points>score){best=spot;bestEdge=edge;score=points}
   }
-  card.dataset.spot=both||fallback||'low'
+  card.dataset.edge=bestEdge
+  card.dataset.spot=best
 }
 function hideGoal(){
   window.clearTimeout(goalTimer)
@@ -231,7 +281,8 @@ function update(what:Change='view'){
       stage.burst(e.points[joined],'snap')
     }
   }
-  stage.sync(e,tape?.view??run?.frame())
+  stage.sync(intro&&introEditor?introEditor:e,intro?intro.frame:tape?.view??run?.frame())
+  stage.hushed(quietWanted({running:!!run,replay:!!replay}))
   showJointNote(e)
   const tip=el('tip')
   if(guided(level)) tip.textContent=run||replay||book.best[key]?'':coach(level,b)
@@ -337,6 +388,7 @@ async function chalo(){
   const id=stamp
   try {await initPhysics()} catch {toast('Could not start physics. Please reload.');return}
   if(!showing||run||id!==stamp) return
+  endIntro(false)
   editor.cancel();editor.selected=''
   hideGoal()
   stage.fit()
@@ -388,6 +440,10 @@ function frame(now:number){
     const f=tape.view,ok=f.status==='success'
     if(f===run?.frame()&&!panel.open&&!recording){afterBar(ok);results(f)}
   }
+  if(intro&&introEditor&&!panel.open){
+    if(intro.advance(dt))stage.sync(introEditor,intro.frame)
+    if(intro.done)endIntro(true)
+  }
   if(recording) return
   if(run && tape && !pause && !panel.open){
     const quantum=slow?1000/30:1000/60
@@ -437,6 +493,8 @@ function finish(f:Frame){
   finished=true;audio.blowing(false)
   if(!ok&&!replay)action('hint').hidden=false
   timer(f)
+  // Rasoi's painted bell uses switch physics. True bell goals already ring on impact.
+  if(ok&&level.goal?.kind==='switch'&&level.goal.place==='bell')audio.play('bell')
   audio.play(ok?'win':'lose')
   newBest=false;worldDone=false;celebrate=true
   if(ok)el('toast').textContent=''
@@ -714,6 +772,30 @@ async function handle(name:string){
 }
 
 window.addEventListener('pointerdown',()=>audio.unlock(),{capture:true})
+// While physics loads the editor is live. Cancel the clip and let this same input reach the editor.
+window.addEventListener('pointerdown',()=>{if(introPending)endIntro(true)},{capture:true})
+window.addEventListener('keydown',ev=>{
+  if(!introPending||ev.ctrlKey||ev.metaKey||ev.altKey||['Shift','Control','Alt','Meta'].includes(ev.key))return
+  endIntro(true)
+},{capture:true})
+motion.addEventListener('change',ev=>{if(ev.matches)endIntro(true)})
+// Any tap skips the clip. A tap on the board only skips, so it neither starts a drag nor hides the
+// goal card that follows; a tap anywhere else carries on as usual, so a part can be dragged at once.
+window.addEventListener('pointerdown',ev=>{
+  if(!intro)return
+  const board=(ev.target as Element|null)?.closest?.('#stage')
+  endIntro(true)
+  if(board)ev.stopPropagation()
+},{capture:true})
+window.addEventListener('keydown',ev=>{
+  if(!intro)return
+  // Browser shortcuts (reload, new tab) and bare modifier keys pass straight through.
+  if(ev.ctrlKey||ev.metaKey||ev.altKey||['Shift','Control','Alt','Meta'].includes(ev.key))return
+  endIntro(true)
+  // Tab still moves focus. Any other key only skips, so Space doesn't also start an empty run.
+  if(ev.key!=='Tab'){ev.preventDefault();ev.stopPropagation()}
+},{capture:true})
+window.addEventListener('wheel',()=>endIntro(true),{capture:true,passive:true})
 window.addEventListener('keydown',ev=>{
   audio.unlock()
   if(ev.defaultPrevented||ev.target instanceof HTMLElement&&ev.target.matches('button,input,select,textarea,a[href],[contenteditable]'))return
@@ -726,7 +808,12 @@ document.addEventListener('click',ev=>{
   const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-do]')
   if(b) void handle(b.dataset.do!)
 })
-window.addEventListener('resize',()=>{if(showing){stage.resize();update()}})
+window.addEventListener('resize',()=>{
+  if(!showing)return
+  stage.resize();update()
+  const card=document.getElementById('goal-card')
+  if(card&&!card.hidden)placeGoalCard(card)
+})
 async function shared(){
   if(!location.hash.startsWith('#c='))return
   try {
@@ -774,6 +861,8 @@ if(import.meta.env.MODE==='e2e'){
       return run.frame().status
     },
     current:()=>editor.build,
+    intro:()=>!!intro,
+    quiet:()=>stage.quiet,
     link:()=>encode(level,editor.build,wind)
   }})
 }else{

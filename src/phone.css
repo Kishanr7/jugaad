@@ -1,0 +1,31 @@
+/* Round nine. The "what goes wrong" clip: one quiet line over the board, nothing else on it. */
+.intro-caption{position:absolute;z-index:3;left:50%;top:5%;translate:-50% 0;pointer-events:none;
+  display:flex;align-items:baseline;gap:.75em;white-space:nowrap;
+  background:#fff2d5e8;color:var(--ink);border:1px solid #412e1f38;border-radius:8px;box-shadow:0 3px var(--ink);
+  padding:6px 14px 7px;font-size:18px;line-height:1.2;animation:goal-in .25s ease-out}
+.intro-caption b{font-weight:850;letter-spacing:-.02em}
+.intro-caption span{font-size:15px;font-weight:600;color:#6d4b31}
+.intro :is(#tip,#handle,#goal-card,#joint-note,.hands,#piece-tip){display:none!important}
+.running .intro-caption{display:none}
+@media(prefers-reduced-motion:reduce){.intro-caption{animation:none}}
+
+/* A phone held sideways: the board gets every spare pixel, the bars stay thin and nothing sits on the board. */
+@media(orientation:landscape) and (max-height:540px){
+  /* The top bar keeps 44 px buttons but loses its padding and its drop shadow, which fell on the board's top edge. */
+  .bench .hud{padding-block:3px;gap:6px;border-bottom-width:2px;box-shadow:none}
+  /* The level name is on the goal card and in Options. The goal line stays, two lines at most. */
+  .bench .hud .mission div{display:none}
+  .bench .hud .mission[role=button]{min-height:44px;display:flex;align-items:center}
+  .bench .hud .mission span{font-size:15px;line-height:1.15;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+  /* A thin ink edge the desk never clips, instead of the offset shadow that cost the board its corners. */
+  .bench #desk{padding:2px}
+  .bench #stage{box-shadow:0 0 0 2px var(--ink)}
+  .bench #desk>.surround{display:none}
+  .intro-caption{top:3%;padding:4px 10px 5px;font-size:16px}
+  .intro-caption span{font-size:14px}
+}
+/* The side tray scrolls on its own, with a visible thumb, and settles on whole cards. */
+@media(min-aspect-ratio:19/10) and (min-height:310px) and (max-height:540px){
+  .bench:not(.bottom) #tray{scrollbar-width:thin;scroll-snap-type:y proximity;scroll-padding-block:6px}
+  .bench:not(.bottom) #tray .part{scroll-snap-align:start}
+}
