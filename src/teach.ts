@@ -42,11 +42,12 @@ export class PathPreview {
   last?: Path
   /** The dots on the board now. */
   drawn: Dot[] = []
-  constructor(private make: Make, private onDraw: (dots: Dot[]) => void, private timers: Timers = browserTimers) {}
-  private draw(dots: Dot[]) {
-    if (!dots.length && !this.drawn.length) return
+  constructor(private make: Make, private onDraw: (dots: Dot[], path?: Path) => void, private timers: Timers = browserTimers) {}
+  private draw(dots: Dot[], path?: Path) {
+    // An empty result still has meaning, even if there wasn't a line to erase.
+    if (!path && !dots.length && !this.drawn.length) return
     this.drawn = dots
-    this.onDraw(dots)
+    this.onDraw(dots, path)
   }
   private later(f: () => void, ms?: number) {
     this.pending = ms === undefined ? this.timers.idle(f) : this.timers.after(f, ms)
@@ -91,7 +92,7 @@ export class PathPreview {
   private finish(ahead: Lookahead) {
     this.ahead = undefined
     this.last = ahead.path()
-    this.draw(marks(this.last))
+    this.draw(marks(this.last), this.last)
   }
   /** Drop any pending or half-run look ahead. The line stays until clear() or the next draw. */
   cancel() {

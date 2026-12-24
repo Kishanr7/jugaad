@@ -12,6 +12,10 @@
   padding:2px 8px 3px;font-size:15px;font-weight:800;line-height:1.2;animation:demo-verb 1.2s ease-out both}
 @keyframes demo-verb{0%{opacity:0}12%,75%{opacity:1}100%{opacity:0}}
 .running .demo-verb,.intro .demo-verb{display:none}
+#path-cue{position:absolute;z-index:2;pointer-events:none;max-width:65%;border:2px solid var(--ink);border-radius:6px;
+  background:var(--sheet);color:var(--ink);font-size:15px;line-height:1.2;font-weight:700;padding:5px 9px}
+.running #path-cue,.intro #path-cue{display:none}
+#path-cue.compact{max-width:145px;text-align:center;text-wrap:balance}
 /* The free hint's pulse on one tray card: a flat marigold outline, no glow. */
 #tray .part.hint-pulse{outline:4px solid #ffbb36;outline-offset:2px;animation:hint-pulse .65s ease-in-out 4 alternate}
 @keyframes hint-pulse{from{outline-color:#ffbb36;outline-offset:2px}to{outline-color:#402319;outline-offset:5px}}

@@ -29,6 +29,7 @@ import { quietWanted } from './quiet'
 import { bandGuide, DEMO, FirstUse } from './demo'
 import { hintFocus, HINT_FOCUS, HintArm } from './hintFocus'
 import { marks, previewPath } from './preview'
+import { pathCue } from './pathCue'
 import { PathPreview, pulseCard, verbLabel } from './teach'
 import './design.css'
 import './phone.css'
@@ -65,7 +66,60 @@ const introAllowed=import.meta.env.MODE!=='e2e'||new URLSearchParams(location.se
 // (apart from the look ahead's own on/off setting).
 const firstUse=new FirstUse()
 const pathAllowed=import.meta.env.MODE!=='e2e'||new URLSearchParams(location.search).get('path')==='1'
-const look=new PathPreview(createRun,dots=>stage?.lookahead(dots))
+const look=new PathPreview(createRun,(dots,path)=>{
+  stage?.lookahead(dots)
+  if(path)explainPath(pathCue(level,path,dots))
+})
+// A small key while learning the board. Reappear only when the meaning
+// changes. Keep clear of the cargo, the goal, and the editor's controls.
+let lastCue=''
+function explainPath(text:string){
+  if(!text||text===lastCue||!level.goal||!showing||intro||run||replay||book.pathOff)return
+  const host=el('stage')
+  document.getElementById('path-cue')?.remove()
+  const label=document.createElement('div')
+  label.id='path-cue'
+  label.setAttribute('role','status')
+  label.textContent=text
+  host.append(label)
+  const obstacles=[...host.querySelectorAll('#handle,#goal-card,#tip,#demo-verb,.ties,#joint-note>div,#camera')].map(el=>el.getBoundingClientRect()).filter(r=>r.width)
+  const s=stage.factor
+  const bounds=stage.bounds
+  const beside=obstacles.flatMap(r=>[r.bottom-bounds.top+10,r.top-bounds.top-label.offsetHeight-10])
+  const cargo=level.fixtures.find(p=>p.id===level.goal!.target)
+  const {art,badge,gauge}=destinationLayout(level.id,level.goal,cargo?PARTS[cargo.kind].h:0)
+  if(art){
+    const corner=stage.screen({x:art.l,y:art.t})
+    obstacles.push(new DOMRect(corner.x-4,corner.y-4,(art.r-art.l)*s+8,(art.b-art.t)*s+8))
+  }
+  for(const mark of [badge,gauge]){
+    const {x,y}=stage.screen(mark)
+    obstacles.push(new DOMRect(x-54*s,y-36*s,108*s,72*s))
+  }
+  for(const item of [...level.fixtures,...editor.build.parts,...level.platforms,level.goal]){
+    const {x,y}=stage.screen(item)
+    const {w,h}='w' in item?item:PARTS[item.kind]
+    const pad=item===level.goal||('id' in item&&item.id===level.goal.target)?34:6
+    obstacles.push(new DOMRect(x-w*s/2-pad,y-h*s/2-pad,w*s+2*pad,h*s+2*pad))
+  }
+  for(const compact of [false,true]){
+    label.classList.toggle('compact',compact)
+    const w=label.offsetWidth,h=label.offsetHeight
+    for(const top of [10,bounds.height-h-10,...beside,(bounds.height-h)/2]){
+      if(top<6||top+h>bounds.height-6)continue
+      for(const left of [bounds.width-w-10,10,(bounds.width-w)/2]){
+        if(left<0)continue
+        const r=new DOMRect(bounds.left+left,bounds.top+top,w,h)
+        if(obstacles.some(o=>o.right>r.left&&o.left<r.right&&o.bottom>r.top&&o.top<r.bottom))continue
+        label.style.left=left+'px';label.style.top=top+'px'
+        lastCue=text
+        window.setTimeout(()=>label.remove(),4500)
+        return
+      }
+    }
+  }
+  label.remove()
+}
 let hideVerb:(()=>void)|undefined, unpulse:(()=>void)|undefined
 const hintArm=new HintArm()
 function lookAhead(){
@@ -76,6 +130,7 @@ function lookAhead(){
   },()=>{})
 }
 function quietTeach(){
+  document.getElementById('path-cue')?.remove()
   stage?.quietTeach();hideVerb?.();hideVerb=undefined
   unpulse?.();unpulse=undefined
 }
@@ -169,6 +224,7 @@ panel.addEventListener('close',()=>pointAtHint(hintArm.closed(panel.open)))
 panel.addEventListener('close',()=>{if(root.classList.contains('done'))(root.querySelector<HTMLElement>('footer .onward:not([hidden])')??action('reset')).focus()})
 function leave(keepHash=false){
   endIntro(false)
+  lastCue=''
   look.cancel();hintArm.disarm();quietTeach()
   input?.abort()
   window.clearTimeout(goalTimer)
@@ -277,7 +333,11 @@ function showGoal(){
   card.hidden=false
   placeGoalCard(card)
   window.clearTimeout(goalTimer)
-  goalTimer=window.setTimeout(hideGoal,GOAL_CARD_MS)
+  goalTimer=window.setTimeout(()=>{
+    hideGoal()
+    // A cramped board can make room for the key once the goal folds away.
+    if(!lastCue&&look.last&&!editor.draft)explainPath(pathCue(level,look.last,look.drawn))
+  },GOAL_CARD_MS)
 }
 // Prefer the four edges. Try the corners too before covering a part or a marker.
 function placeGoalCard(card:HTMLElement){
@@ -663,6 +723,7 @@ function options(){
   dialog(level.title,`<p>${level.task} ${level.goal?`${seconds(level.limit)} s · ${power}`:''}</p>
     ${best?`<p>Best ₹${best.rupees} · ${best.count} ${best.count===1?"part":"parts"} ${stars(best.stars)} ${best.badge?'✦ Pure Jugaad':''}</p>`:''}
     ${today?`<p>Daily streak · ${book.lastDaily>=today-1?book.streak:0}</p>`:''}
+    ${level.goal&&!run&&!replay&&pathAllowed&&!book.pathOff?'<p>Dots show up to one second of cargo travel. They stop short of the goal. A short path can hide under the cargo.</p>':''}
     <div class="actions">${btn('help','How to play','help','yellow')}${!run&&!replay?btn('parts','Parts & joints'):''}${sound(book)}
     ${btn('share','Share link','share')}
     ${!run&&!replay&&book.winners[key]?btn('restore','Restore best','rewind','yellow'):''}
@@ -779,6 +840,7 @@ async function handle(name:string){
       update();return
     case 'path':
       book.pathOff=!book.pathOff;persist();panel.close()
+      lastCue=''
       toast(book.pathOff?'Path preview off':'Path preview on')
       update();return
     case 'tray-side':
