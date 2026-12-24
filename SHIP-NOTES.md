@@ -105,3 +105,14 @@ On 23 December 2026, [PR #6](https://github.com/Kishanr7/jugaad/pull/6) restored
 - [Production](https://43396bce.jugaad-4q1.pages.dev/) · `43396bce-14ae-4620-862e-033de391a87f`
 
 TypeScript, 573 unit tests, 116 browser tests (two existing skips) and both live tests passed. All three asset checks passed without a purge. The previously blocked tab loaded after a normal reload. Pages sent `max-age=0`, while the custom domain sent `max-age=14400` with `must-revalidate` on all 16 assets.
+
+## Release · Rounds nine and ten
+
+24 December 2026 UTC · `ce21399` and `5ae3d41`
+
+- [Production](https://d23ce861.jugaad-4q1.pages.dev/) · `d23ce861-3980-4c46-901c-65996e563cc1`
+- [Rollback](https://43396bce.jugaad-4q1.pages.dev/) · `43396bce-14ae-4620-862e-033de391a87f`
+
+TypeScript passed. All 794 unit tests passed, depth exited 0 across 38 puzzles (Gali 1 exempt), and 210 browser tests passed with two existing skips. The build was 1,872,723 B gzipped. All live assets passed without a purge.
+
+Chromium passed the live test, gameplay, save migration and old links. Windows WebKit initially failed to initialise a shader on Daily. All three repeats and all three separate worker runs passed on production. Round eight passed gameplay but failed all three runs on Pages analytics CORS errors only. The shader failure appears intermittent. Real Safari was unavailable.
