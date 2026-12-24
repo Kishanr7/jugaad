@@ -103,11 +103,11 @@ describe('old saves with a trimmed part', () => {
     expect(book.winners.rasoi2).toEqual(old.winners.rasoi2)
     expect(book.muted).toBe(true)
     // Written back, so the next load starts clean, and loading again changes nothing.
-    const written = store.get('jugaad.3')!
+    const written = store.get('jugaad.4')!
     expect(JSON.parse(written).builds.rasoi3).toEqual(book.builds.rasoi3)
     expect(JSON.parse(written).winners.rasoi3).toBeUndefined()
     expect(load()).toEqual(book)
-    expect(store.get('jugaad.3')).toBe(written)
+    expect(store.get('jugaad.4')).toBe(written)
     vi.unstubAllGlobals()
   })
   test('a draft keeps the parts of a trimmed kind the tray still holds, and drops the joints of the rest', () => {

@@ -1,0 +1,26 @@
+import { expect, test } from '../console'
+
+test('a win and hidden path survive a mute in another tab and a round-nine write',async({page,context})=>{
+  const other=await context.newPage(), url=process.env.JUGAAD_PREVIEW!+'?path=1'
+  await other.goto(url)
+  await other.getByRole('button',{name:'Mute sound'}).waitFor()
+  await page.bringToFront()
+  await page.goto(url)
+  await page.evaluate(()=>window.qa.load('gali1','cheap'))
+  await page.getByRole('button',{name:'Options'}).click()
+  await page.getByRole('button',{name:'Hide path preview'}).click()
+  await page.getByRole('button',{name:'Chalo!'}).click()
+  await expect(page.locator('.stamp.won')).toBeVisible({timeout:18000})
+  await other.bringToFront()
+  await other.getByRole('button',{name:'Mute sound'}).click()
+  await expect.poll(()=>other.evaluate(()=>JSON.parse(localStorage.getItem('jugaad.4')!).muted)).toBe(true)
+  await other.evaluate(()=>localStorage.setItem('jugaad.3',JSON.stringify({revision:4,muted:true})))
+  await page.bringToFront()
+  await page.reload()
+  await page.getByRole('button',{name:'Play',exact:true}).click()
+  await expect(page.locator('[data-do=level-gali1]')).toHaveAccessibleName(/3 stars/)
+  await expect(page.getByRole('button',{name:'Turn sound on'})).toBeVisible()
+  await page.locator('[data-do=level-gali1]').click()
+  await page.getByRole('button',{name:'Options'}).click()
+  await expect(page.getByRole('button',{name:'Show path preview'})).toBeVisible()
+})

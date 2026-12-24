@@ -40,9 +40,10 @@ export function unlocked(book:RecordBook,id:string) {
   const cleared=(key:string)=>!!book.best[key]||book.tries[key]>=5
   return cleared(previous)||archivedBoards(previous).some(old=>cleared(old.id))
 }
-// Round seven rewrites its entire book, even for a sound toggle. Import it once
-// and leave that key to old tabs and rollbacks.
-const saveKey='jugaad.3'
+// Older tabs still write their whole book on mute. Import once and leave their
+// key alone. Storage generations are independent of the shared board revision.
+const saveKey='jugaad.4'
+const snapshots=new WeakMap<RecordBook,string|null>()
 function readable(b:Build) {
   const dot=(n:number)=>Number.isInteger(n)&&n>=0&&n<=4
   return Array.isArray(b?.parts)&&b.parts.length<150&&Array.isArray(b.joints)&&b.joints.length<=280
@@ -122,7 +123,7 @@ export function load(): RecordBook {
   const clean:RecordBook = {builds:{},best:{},winners:{},tries:{},lastDaily:0,streak:0,muted:false,wind:false,rain:false}
   try {
     const current=localStorage.getItem(saveKey)
-    const raw=current??localStorage.getItem('jugaad.2')
+    const raw=current??localStorage.getItem('jugaad.3')??localStorage.getItem('jugaad.2')
     if(raw){
       const {revision,rasoiRevision,...records}=JSON.parse(raw)
       const book:RecordBook={...clean,...records}
@@ -130,9 +131,11 @@ export function load(): RecordBook {
       const from=Number(rasoiRevision??revision??2)
       if(from<REVISION)archive(book,from,rasoiRevision!=null&&revision!=null)
       const dropped=dropTrimmed(book)
+      snapshots.set(book,current)
       if(current===null||from<REVISION||dropped)save(book)
       return book
     }
+    snapshots.set(clean,null)
     const previous=localStorage.getItem('jugaad.1')
     if(previous!==null){
       const old=JSON.parse(previous)
@@ -144,8 +147,43 @@ export function load(): RecordBook {
   } catch { /* Storage can be unavailable or hold malformed JSON. */ }
   return clean
 }
+// A second current tab may also have saved since load(). Apply only this tab's
+// edits to that book. Tries accumulate and the best machine follows its score.
+function reconcile(book:RecordBook,base:string|null,current:string) {
+  const before:Partial<RecordBook>=base?JSON.parse(base):{}
+  const {revision,...latest}=JSON.parse(current) as RecordBook & {revision:number}
+  checkRecords(latest)
+  for(const k of ['muted','wind','rain','bottomTray','pathOff'] as const){
+    if(!!book[k]!==!!before[k])latest[k]=book[k]
+  }
+  for(const [id,b] of Object.entries(book.builds)){
+    if(JSON.stringify(b)!==JSON.stringify(before.builds?.[id]))latest.builds[id]=b
+  }
+  for(const [id,n] of Object.entries(book.tries)){
+    const added=n-(before.tries?.[id]??0)
+    if(added>0)latest.tries[id]=(latest.tries[id]??0)+added
+  }
+  for(const [id,result] of Object.entries(book.best)){
+    if(JSON.stringify(result)!==JSON.stringify(before.best?.[id])||
+      JSON.stringify(book.winners[id])!==JSON.stringify(before.winners?.[id]))
+      win(latest,id,result,undefined,book.winners[id])
+  }
+  if(book.lastDaily>latest.lastDaily){
+    latest.streak=book.lastDaily===latest.lastDaily+1?latest.streak+1:book.streak
+    latest.lastDaily=book.lastDaily
+  }
+  return latest
+}
 export function save(book:RecordBook){
-  try { localStorage.setItem(saveKey, JSON.stringify({...book,revision:REVISION})); return true }
+  try {
+    const base=snapshots.get(book), current=localStorage.getItem(saveKey)
+    const next=base!==undefined&&current!==null&&base!==current?reconcile(book,base,current):book
+    const raw=JSON.stringify({...next,revision:REVISION})
+    localStorage.setItem(saveKey,raw)
+    if(next!==book)Object.assign(book,next)
+    snapshots.set(book,raw)
+    return true
+  }
   catch { return false }
 }
 // Three stars for matching the cheapest known fix. Two stars for anything up to the natural first

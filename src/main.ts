@@ -124,7 +124,21 @@ function toast(text:string){
   clearTimeout(toastId)
   toastId=window.setTimeout(()=>t.innerText='',1900)
 }
-function persist(){ if(!save(book)) toast('Storage is full. Progress is in memory only.') }
+// Serialize simultaneous read/merge/write cycles across current tabs. Flush
+// synchronously on navigation, even if this page is still waiting for a lock.
+let dirty=false
+function flushSave(){
+  if(!dirty)return
+  dirty=false
+  if(!save(book)) toast('Storage is full. Progress is in memory only.')
+}
+function persist(){
+  if(dirty)return
+  dirty=true
+  if(navigator.locks)void navigator.locks.request('jugaad-save',flushSave).catch(flushSave)
+  else flushSave()
+}
+window.addEventListener('pagehide',flushSave)
 function stop(){
   recording?.abort()
   recording=undefined
