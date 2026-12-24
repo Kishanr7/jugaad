@@ -9,7 +9,7 @@ import { coach, goalCard, GOAL_CARD_MS, guided } from './coach'
 import { pacer } from './pace'
 import { missLine, winLine } from './verdict'
 import { bands, dailyFor, dailyText, dayNumber, empty, load, sandbox, save, score, site, unlocked, win } from './progress'
-import { encode, decode } from './links'
+import { encode, decode, watchOnly, type Shared } from './links'
 import { controls, type Change } from './input'
 import { Editor } from './editor'
 import { canRecord, recordClip } from './clip'
@@ -26,8 +26,14 @@ import type { Build, Frame, Kind, Level, Run } from './types'
 import type { Stage } from './stage'
 import { introCaption, introMoves, startIntro, wantsIntro, type Intro } from './intro'
 import { quietWanted } from './quiet'
+import { bandGuide, DEMO, FirstUse } from './demo'
+import { hintFocus, HINT_FOCUS, HintArm } from './hintFocus'
+import { marks, previewPath } from './preview'
+import { pathCue } from './pathCue'
+import { PathPreview, pulseCard, verbLabel } from './teach'
 import './design.css'
 import './phone.css'
+import './teach.css'
 
 const book=load()
 const all=[...levels,...dailies,sandbox]
@@ -40,7 +46,7 @@ function warm(){
   return loading??=import('./stage').then(({Stage})=>new Stage().init()).catch(e=>{loading=undefined;throw e})
 }
 let editor:Editor, level:Level, run:Run|undefined, input:AbortController|undefined
-let replay:'watch'|'stale'|undefined
+let replay:Shared|undefined
 let originalFragment=''
 let wind=false, key='', today=0, stamp=0
 let pause=false, picking=false, showing=false, pending=false, finished=false
@@ -55,6 +61,113 @@ let intro:Intro|undefined, introEditor:Editor|undefined
 let introPending=false
 const introSeen=new Set<string>()
 const introAllowed=import.meta.env.MODE!=='e2e'||new URLSearchParams(location.search).get('intro')==='1'
+// Round ten: a faint look ahead of the cargo while building, a first-use demo of each acting part
+// and the free hint's pointer. None of them touches the build, the tries, the stars or the save
+// (apart from the look ahead's own on/off setting).
+const firstUse=new FirstUse()
+const pathAllowed=import.meta.env.MODE!=='e2e'||new URLSearchParams(location.search).get('path')==='1'
+const look=new PathPreview(createRun,(dots,path)=>{
+  stage?.lookahead(dots)
+  if(path)explainPath(pathCue(level,path,dots))
+})
+// A small key while learning the board. Reappear only when the meaning
+// changes. Keep clear of the cargo, the goal, and the editor's controls.
+let lastCue=''
+function explainPath(text:string){
+  if(!text||text===lastCue||!level.goal||!showing||intro||run||replay||book.pathOff)return
+  const host=el('stage')
+  document.getElementById('path-cue')?.remove()
+  const label=document.createElement('div')
+  label.id='path-cue'
+  label.setAttribute('role','status')
+  label.textContent=text
+  host.append(label)
+  const obstacles=[...host.querySelectorAll('#handle,#goal-card,#tip,#demo-verb,.ties,#joint-note>div,#camera')].map(el=>el.getBoundingClientRect()).filter(r=>r.width)
+  const s=stage.factor
+  const bounds=stage.bounds
+  const beside=obstacles.flatMap(r=>[r.bottom-bounds.top+10,r.top-bounds.top-label.offsetHeight-10])
+  const cargo=level.fixtures.find(p=>p.id===level.goal!.target)
+  const {art,badge,gauge}=destinationLayout(level.id,level.goal,cargo?PARTS[cargo.kind].h:0)
+  if(art){
+    const corner=stage.screen({x:art.l,y:art.t})
+    obstacles.push(new DOMRect(corner.x-4,corner.y-4,(art.r-art.l)*s+8,(art.b-art.t)*s+8))
+  }
+  for(const mark of [badge,gauge]){
+    const {x,y}=stage.screen(mark)
+    obstacles.push(new DOMRect(x-54*s,y-36*s,108*s,72*s))
+  }
+  for(const item of [...level.fixtures,...editor.build.parts,...level.platforms,level.goal]){
+    const {x,y}=stage.screen(item)
+    const {w,h}='w' in item?item:PARTS[item.kind]
+    const pad=item===level.goal||('id' in item&&item.id===level.goal.target)?34:6
+    obstacles.push(new DOMRect(x-w*s/2-pad,y-h*s/2-pad,w*s+2*pad,h*s+2*pad))
+  }
+  for(const compact of [false,true]){
+    label.classList.toggle('compact',compact)
+    const w=label.offsetWidth,h=label.offsetHeight
+    for(const top of [10,bounds.height-h-10,...beside,(bounds.height-h)/2]){
+      if(top<6||top+h>bounds.height-6)continue
+      for(const left of [bounds.width-w-10,10,(bounds.width-w)/2]){
+        if(left<0)continue
+        const r=new DOMRect(bounds.left+left,bounds.top+top,w,h)
+        if(obstacles.some(o=>o.right>r.left&&o.left<r.right&&o.bottom>r.top&&o.top<r.bottom))continue
+        label.style.left=left+'px';label.style.top=top+'px'
+        lastCue=text
+        window.setTimeout(()=>label.remove(),4500)
+        return
+      }
+    }
+  }
+  label.remove()
+}
+let hideVerb:(()=>void)|undefined, unpulse:(()=>void)|undefined
+const hintArm=new HintArm()
+function lookAhead(){
+  const l=level,b=editor.build
+  if(!pathAllowed||book.pathOff||!l.goal||!showing||replay||run||intro||introPending){look.clear();return}
+  void initPhysics().then(()=>{
+    if(showing&&level===l&&editor.build===b&&!run&&!intro&&!introPending&&!replay&&!book.pathOff)look.request(l,b,wind)
+  },()=>{})
+}
+function quietTeach(){
+  document.getElementById('path-cue')?.remove()
+  stage?.quietTeach();hideVerb?.();hideVerb=undefined
+  unpulse?.();unpulse=undefined
+}
+// The first time in a visit a part that acts on its own lands, show its action for a second.
+function firstDemo(e:Editor,placed:boolean,breeze:boolean){
+  if(intro||run||replay)return
+  const demo=firstUse.forEdit(e,placed,breeze)
+  if(!demo)return
+  const {d}=demo
+  quietTeach()
+  if(demo.p){
+    const p=demo.p
+    stage.demo(d.d,p,level.world,0,d.still)
+    const ahead=d.d==='walk'||d.d==='blow'?stage.factor*(p.flip?-85:85):0
+    hideVerb=verbLabel(el('stage'),d.words,stage.screen(p),DEMO.ms+200,stage.factor*Math.max(PARTS[p.kind].w,PARTS[p.kind].h)/2,ahead)
+    return
+  }
+  const {start:a,end:z}=demo
+  const mid={x:(a.x+z.x)/2,y:(a.y+z.y)/2}
+  const {angle,clearance}=bandGuide(a,z)
+  stage.demo(d.d,{kind:'marble',rot:0,...mid},level.world,angle,d.still)
+  hideVerb=verbLabel(el('stage'),d.words,stage.screen(mid),DEMO.ms+200,stage.factor*clearance)
+}
+// The free hint points at one tray card and one board area once its own dialog closes.
+function pointAtHint(id:string){
+  if(!id||!showing||run||replay||!level||level.id!==id)return
+  const f=hintFocus(level)
+  if(!f)return
+  quietTeach()
+  hideGoal()
+  const at=stage.screen(f.at), r=f.radius*stage.factor, b=stage.bounds
+  if(stage.zoom>1&&(at.x-r<b.left||at.x+r>b.right||at.y-r<b.top||at.y+r>b.bottom)){
+    stage.fit();update()
+  }
+  unpulse=pulseCard(el('tray'),f.kind,HINT_FOCUS.ms)
+  stage.ring(f.at,f.radius)
+}
 // Lost runs skip ahead once nothing on the board moves. The physics still runs every step to the end.
 let pace:ReturnType<typeof pacer>|undefined, fast=false
 let last=0,accumulator=0,nextNoise=0
@@ -66,7 +179,21 @@ function toast(text:string){
   clearTimeout(toastId)
   toastId=window.setTimeout(()=>t.innerText='',1900)
 }
-function persist(){ if(!save(book)) toast('Storage is full. Progress is in memory only.') }
+// Serialize simultaneous read/merge/write cycles across current tabs. Flush
+// synchronously on navigation, even if this page is still waiting for a lock.
+let dirty=false
+function flushSave(){
+  if(!dirty)return
+  dirty=false
+  if(!save(book)) toast('Storage is full. Progress is in memory only.')
+}
+function persist(){
+  if(dirty)return
+  dirty=true
+  if(navigator.locks)void navigator.locks.request('jugaad-save',flushSave).catch(flushSave)
+  else flushSave()
+}
+window.addEventListener('pagehide',flushSave)
 function stop(){
   recording?.abort()
   recording=undefined
@@ -93,9 +220,12 @@ function afterBar(ok:boolean){
   if(plan.forward){onward.dataset.do=plan.forward.action;relabel(onward,plan.forward.label)}
 }
 // Closing the result card hands focus to the bar's way on, since Chalo! is hidden after a run.
+panel.addEventListener('close',()=>pointAtHint(hintArm.closed(panel.open)))
 panel.addEventListener('close',()=>{if(root.classList.contains('done'))(root.querySelector<HTMLElement>('footer .onward:not([hidden])')??action('reset')).focus()})
 function leave(keepHash=false){
   endIntro(false)
+  lastCue=''
+  look.cancel();hintArm.disarm();quietTeach()
   input?.abort()
   window.clearTimeout(goalTimer)
   stop()
@@ -127,7 +257,7 @@ function label(l:Level) {
   const i=levels.indexOf(l)
   return replay?'Replay':today?`Daily #${today}`:i>=0?`${l.world} ${l.id.slice(l.world.length)}`:''
 }
-async function openLevel(l:Level,build?:Build,shared?:'watch'|'stale',breeze?:boolean){
+async function openLevel(l:Level,build?:Build,shared?:Shared,breeze?:boolean){
   leave(!!shared);picking=false
   replay=shared
   today=dailyFor(dailies,dayNumber())===l?dayNumber():0
@@ -196,12 +326,18 @@ function endIntro(show:boolean){
 // Puzzles after the two walkthroughs open with the goal for a few seconds, then get out of the way.
 let goalTimer=0
 function showGoal(){
+  // Every way out of the opening clip (or past it) ends here, so the look ahead starts here too.
+  lookAhead()
   const card=document.getElementById('goal-card')
   if(!card||!goalCard(level)) return
   card.hidden=false
   placeGoalCard(card)
   window.clearTimeout(goalTimer)
-  goalTimer=window.setTimeout(hideGoal,GOAL_CARD_MS)
+  goalTimer=window.setTimeout(()=>{
+    hideGoal()
+    // A cramped board can make room for the key once the goal folds away.
+    if(!lastCue&&look.last&&!editor.draft)explainPath(pathCue(level,look.last,look.drawn))
+  },GOAL_CARD_MS)
 }
 // Prefer the four edges. Try the corners too before covering a part or a marker.
 function placeGoalCard(card:HTMLElement){
@@ -243,8 +379,9 @@ function hideGoal(){
   if(card) card.hidden=true
 }
 function replayMenu(){
-  dialog('A shared jugaad',`<p>${replay==='stale'?'An older puzzle or physics version. This preview may run differently. Watch only.':level.title+' · ₹'+cost(editor.build)}</p>
-    <div class="actions">${btn('watch','Watch it run','play','yellow')}${replay==='stale'?'':btn('beat','Try to beat it',undefined,'green')}</div>`)
+  const line=replay&&replay!=='watch'?watchOnly(replay):''
+  dialog('A shared jugaad',`<p>${line||level.title+' · ₹'+cost(editor.build)}</p>
+    <div class="actions">${btn('watch','Watch it run','play','yellow')}${line?'':btn('beat','Try to beat it',undefined,'green')}</div>`)
 }
 function showJointNote(e:Editor){
   const note=document.getElementById('joint-note')
@@ -267,7 +404,9 @@ function update(what:Change='view'){
   if(!showing) return
   const e=editor, b=e.build
   if(what!=='view' && !replay){
-    const before=book.builds[key]
+    // “Try to beat it” starts with the shared machine. Its IDs may coincide
+    // with unrelated parts in this player's saved draft.
+    const before=what==='drop'?e.past.at(-1):book.builds[key]
     const joined=b.joints.findIndex((j,i)=>j!==before?.joints[i] && !before?.joints.includes(j))
     book.builds[key]=b
     persist()
@@ -280,9 +419,11 @@ function update(what:Change='view'){
       audio.play(kind==='rope'||kind==='band'?'rope':'nail')
       stage.burst(e.points[joined],'snap')
     }
+    firstDemo(e,what==='drop'&&!!e.part&&!before?.parts.some(p=>p.id===e.part!.id),wind)
   }
   stage.sync(intro&&introEditor?introEditor:e,intro?intro.frame:tape?.view??run?.frame())
   stage.hushed(quietWanted({running:!!run,replay:!!replay}))
+  lookAhead()
   showJointNote(e)
   const tip=el('tip')
   if(guided(level)) tip.textContent=run||replay||book.best[key]?'':coach(level,b)
@@ -297,7 +438,11 @@ function update(what:Change='view'){
     // Leave room for both lines of the walkthrough on short landscape boards.
     const top=tip.textContent?tip.offsetTop+tip.offsetHeight+8:0
     handle.style.left=Math.min(bounds.width-handle.offsetWidth,Math.max(0,pt.x-bounds.left-handle.offsetWidth/2))+'px'
-    handle.style.top=Math.min(bounds.height-h,Math.max(0,y<top+h+off?y+off:y-off-h))+'px'
+    // Keep the upward action visible. Keep the toolbar in place when the demo ends.
+    const up=['balloon','stove','cooker','mattress','charpai'].includes(p.kind)
+    const above=off+(up?stage.factor*68:0)
+    const below=y<top+h+off||up&&y+off+h<=bounds.height
+    handle.style.top=Math.min(bounds.height-h,Math.max(0,below?y+off:y-above-h))+'px'
   }
   if(!level.goal){
     action('rain').setAttribute('aria-pressed',String(stage.rain))
@@ -578,10 +723,12 @@ function options(){
   dialog(level.title,`<p>${level.task} ${level.goal?`${seconds(level.limit)} s · ${power}`:''}</p>
     ${best?`<p>Best ₹${best.rupees} · ${best.count} ${best.count===1?"part":"parts"} ${stars(best.stars)} ${best.badge?'✦ Pure Jugaad':''}</p>`:''}
     ${today?`<p>Daily streak · ${book.lastDaily>=today-1?book.streak:0}</p>`:''}
+    ${level.goal&&!run&&!replay&&pathAllowed&&!book.pathOff?'<p>Dots show up to one second of cargo travel. They stop short of the goal. A short path can hide under the cargo.</p>':''}
     <div class="actions">${btn('help','How to play','help','yellow')}${!run&&!replay?btn('parts','Parts & joints'):''}${sound(book)}
     ${btn('share','Share link','share')}
     ${!run&&!replay&&book.winners[key]?btn('restore','Restore best','rewind','yellow'):''}
     ${matchMedia('(min-aspect-ratio:19/10) and (min-height:310px) and (max-height:540px)').matches?btn('tray-side',book.bottomTray?'Move tray right':'Move tray down'):''}
+    ${level.goal&&!run&&!replay&&pathAllowed?btn('path',book.pathOff?'Show path preview':'Hide path preview','track'):''}
     ${!run&&!replay?btn('clear','Clear build','trash'):''}
     ${run && !level.goal && canRecord?btn('clip','Save clip'):''}
     ${btn('back','Leave level','back')}${btn('close','Resume','play','green')}</div>`)
@@ -598,7 +745,7 @@ function help(){
 }
 async function shareText(daily=false) {
   const text=daily?dailyText(today,editor.build,winTries[key]??book.tries[key])
-    :site+'/'+(replay==='stale'?originalFragment:await encode(level,editor.build,wind))
+    :site+'/'+(replay==='stale'||replay==='trimmed'?originalFragment:await encode(level,editor.build,wind))
   try {
     if(navigator.share) await navigator.share(daily?{text}:{url:text})
     else {
@@ -653,6 +800,8 @@ async function clip(){
 async function handle(name:string){
   if(pending || (recording && name!=='reset' && name!=='back'))return
   audio.play('tap')
+  // The specific hint and the sketch replace the free hint's pointer.
+  if(name==='more-hint'||name==='sketch')hintArm.disarm()
   switch(name){
     case 'play':return wipe(()=>menu(true))
     case 'levels':return wipe(()=>menu(true))
@@ -689,6 +838,11 @@ async function handle(name:string){
       if(stage.tracking)stage.fit()
       else stage.follow(pause)
       update();return
+    case 'path':
+      book.pathOff=!book.pathOff;persist();panel.close()
+      lastCue=''
+      toast(book.pathOff?'Path preview off':'Path preview on')
+      update();return
     case 'tray-side':
       book.bottomTray=!book.bottomTray
       root.classList.toggle('bottom',book.bottomTray)
@@ -698,6 +852,8 @@ async function handle(name:string){
       if(showing&&level.goal&&!replay&&(!run||run.frame().status==='failure')){
         if(run)reset()
         hint(level,'hint',stage.tracing)
+        // Only the free first hint of a campaign puzzle points at the board. It is not the sketch: no star cap.
+        if(levels.includes(level))hintArm.arm(level.id)
       }
       return
     case 'miss':{
@@ -796,6 +952,10 @@ window.addEventListener('keydown',ev=>{
   if(ev.key!=='Tab'){ev.preventDefault();ev.stopPropagation()}
 },{capture:true})
 window.addEventListener('wheel',()=>endIntro(true),{capture:true,passive:true})
+// Any input ends the first-use demo and the hint's pointer at once. They never block the input itself.
+window.addEventListener('pointerdown',()=>quietTeach(),{capture:true,passive:true})
+window.addEventListener('wheel',()=>quietTeach(),{capture:true,passive:true})
+window.addEventListener('keydown',ev=>{if(!['Shift','Control','Alt','Meta'].includes(ev.key))quietTeach()},{capture:true,passive:true})
 window.addEventListener('keydown',ev=>{
   audio.unlock()
   if(ev.defaultPrevented||ev.target instanceof HTMLElement&&ev.target.matches('button,input,select,textarea,a[href],[contenteditable]'))return
@@ -821,7 +981,7 @@ async function shared(){
     const data=await decode(fragment,all,sandbox)
     if(location.hash!==fragment)return
     originalFragment=fragment
-    await openLevel(data.level,data.build,data.stale?'stale':'watch',data.wind)
+    await openLevel(data.level,data.build,data.stale?'stale':data.trimmed?'trimmed':'watch',data.wind)
   } catch {toast('This shared build cannot be opened.')}
 }
 window.addEventListener('hashchange',()=>void shared())
@@ -861,6 +1021,13 @@ if(import.meta.env.MODE==='e2e'){
       return run.frame().status
     },
     current:()=>editor.build,
+    // Round ten: the look ahead as the board last drew it, and computed now for this build.
+    path:()=>look.drawn,
+    pathNow:async()=>{await initPhysics();const p=previewPath(level,editor.build,createRun,wind);return {...p,dots:marks(p)}},
+    pointing:()=>({ring:stage.ringing,pulse:!!root.querySelector('#tray .hint-pulse')}),
+    focus:()=>hintFocus(level),
+    demoSeen:(kind:string)=>firstUse.has(kind),
+    book:()=>({pathOff:!!book.pathOff,tries:book.tries[key]??0,best:book.best[key]??null}),
     intro:()=>!!intro,
     quiet:()=>stage.quiet,
     link:()=>encode(level,editor.build,wind)

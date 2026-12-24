@@ -22,7 +22,7 @@ test('rewind and slow motion revisit the run without another attempt',async({pag
   await button('Review').click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await button('Tweak').click()
-  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jugaad.3')!).tries.gali5)).toBe(1)
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jugaad.4')!).tries.gali5)).toBe(1)
   const machine=await page.evaluate(()=>window.qa.current())
   await button('Options').click()
   await button('Clear build').click()
@@ -58,7 +58,7 @@ test('a failed bridge replays the miss at half speed without charging a try',asy
   await expect(page.getByRole('dialog')).toContainText('Where to start')
   await button('Got it').click()
   await expect(button('Chalo!')).toBeVisible()
-  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jugaad.3')!).tries.gali1)).toBe(1)
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('jugaad.4')!).tries.gali1)).toBe(1)
 })
 test('sandbox machines remain editable, undo restores a hand-built toy',async({page})=>{
   await page.goto(process.env.JUGAAD_PREVIEW!)

@@ -1,6 +1,7 @@
 import { cost, JOINTS, PARTS } from './parts'
 import { legal } from './links'
-import { archivedBoards, replaced, REVISION, usesPreviewLayout } from './levels/replaced'
+import { archivedBoards, replaced, REVISION, stockBefore, trimmed, usesPreviewLayout } from './levels/replaced'
+import { levels } from './levels'
 import type { Build, Kind, Level } from './types'
 
 export const DAILY_EPOCH = '2026-12-18T00:00:00Z'
@@ -23,6 +24,8 @@ export interface RecordBook {
   best: Record<string, Score>
   winners: Record<string, Build>
   bottomTray?: boolean
+  // Round ten: the look-ahead path is on unless this is set. Absent in older saves.
+  pathOff?: boolean
   tries: Record<string, number>
   lastDaily: number
   streak: number
@@ -37,9 +40,10 @@ export function unlocked(book:RecordBook,id:string) {
   const cleared=(key:string)=>!!book.best[key]||book.tries[key]>=5
   return cleared(previous)||archivedBoards(previous).some(old=>cleared(old.id))
 }
-// Round seven rewrites its entire book, even for a sound toggle. Import it once
-// and leave that key to old tabs and rollbacks.
-const saveKey='jugaad.3'
+// Older tabs still write their whole book on mute. Import once and leave their
+// key alone. Storage generations are independent of the shared board revision.
+const saveKey='jugaad.4'
+const snapshots=new WeakMap<RecordBook,string|null>()
 function readable(b:Build) {
   const dot=(n:number)=>Number.isInteger(n)&&n>=0&&n<=4
   return Array.isArray(b?.parts)&&b.parts.length<150&&Array.isArray(b.joints)&&b.joints.length<=280
@@ -58,6 +62,8 @@ function checkRecords(book:RecordBook) {
   for(const table of [book.builds,book.winners]){
     for(const [id,b] of Object.entries(table))if(!readable(b))delete table[id]
   }
+  // Settings that are on or off. Anything else (a string, a number) reads as unset.
+  for(const key of ['bottomTray','pathOff'] as const)if(Object.hasOwn(book,key)&&typeof book[key]!=='boolean')delete book[key]
 }
 // Archive the replaced puzzles of every later round, retaining unlocks without awarding
 // their stars or offering their machines on the new boards. All other keys stay put.
@@ -79,20 +85,57 @@ function archive(book:RecordBook,from:number,mixed:boolean) {
     }
   }
 }
+// Round ten trimmed some early trays without changing a board. A draft that needs a part the
+// tray lost keeps everything else: only the parts past the tray's new count of that kind go,
+// with the joints that held them. A best machine can't be part-restored (it would no longer be
+// the machine that scored), so a winner that needs a lost part is dropped whole. Its score,
+// stars, tries and the unlocks they earn stay valid on the unchanged board. Running it again
+// changes nothing, since what is left fits the tray.
+function dropTrimmed(book:RecordBook) {
+  let dropped=false
+  for(const [id,lost] of Object.entries(trimmed)){
+    const level=levels.find(l=>l.id===id)
+    if(!level)continue
+    const before={...level,stock:stockBefore(level)}
+    const stale=(b:Build|undefined)=>!!b&&!legal(level,b)&&legal(before,b)
+    if(stale(book.winners[id])){delete book.winners[id];dropped=true}
+    const draft=book.builds[id]
+    if(!stale(draft))continue
+    const kept=trimDraft(level,lost,draft)
+    if(kept)book.builds[id]=kept
+    else delete book.builds[id]
+    dropped=true
+  }
+  return dropped
+}
+/** A draft without the parts of the trimmed kinds past what the tray holds now, nor their joints. */
+export function trimDraft(level:Level,lost:Partial<Record<Kind,number>>,draft:Build):Build|undefined {
+  const count:Partial<Record<Kind,number>>={},gone=new Set<string>()
+  for(const p of draft.parts){
+    if(!Object.hasOwn(lost,p.kind))continue
+    count[p.kind]=(count[p.kind]??0)+1
+    if(count[p.kind]!>(level.stock[p.kind]??0))gone.add(p.id)
+  }
+  const kept={parts:draft.parts.filter(p=>!gone.has(p.id)),joints:draft.joints.filter(j=>!gone.has(j.a)&&!gone.has(j.b))}
+  return legal(level,kept)?kept:undefined
+}
 export function load(): RecordBook {
   const clean:RecordBook = {builds:{},best:{},winners:{},tries:{},lastDaily:0,streak:0,muted:false,wind:false,rain:false}
   try {
     const current=localStorage.getItem(saveKey)
-    const raw=current??localStorage.getItem('jugaad.2')
+    const raw=current??localStorage.getItem('jugaad.3')??localStorage.getItem('jugaad.2')
     if(raw){
       const {revision,rasoiRevision,...records}=JSON.parse(raw)
       const book:RecordBook={...clean,...records}
       checkRecords(book)
       const from=Number(rasoiRevision??revision??2)
       if(from<REVISION)archive(book,from,rasoiRevision!=null&&revision!=null)
-      if(current===null||from<REVISION)save(book)
+      const dropped=dropTrimmed(book)
+      snapshots.set(book,current)
+      if(current===null||from<REVISION||dropped)save(book)
       return book
     }
+    snapshots.set(clean,null)
     const previous=localStorage.getItem('jugaad.1')
     if(previous!==null){
       const old=JSON.parse(previous)
@@ -104,8 +147,43 @@ export function load(): RecordBook {
   } catch { /* Storage can be unavailable or hold malformed JSON. */ }
   return clean
 }
+// A second current tab may also have saved since load(). Apply only this tab's
+// edits to that book. Tries accumulate and the best machine follows its score.
+function reconcile(book:RecordBook,base:string|null,current:string) {
+  const before:Partial<RecordBook>=base?JSON.parse(base):{}
+  const {revision,...latest}=JSON.parse(current) as RecordBook & {revision:number}
+  checkRecords(latest)
+  for(const k of ['muted','wind','rain','bottomTray','pathOff'] as const){
+    if(!!book[k]!==!!before[k])latest[k]=!!book[k]
+  }
+  for(const [id,b] of Object.entries(book.builds)){
+    if(JSON.stringify(b)!==JSON.stringify(before.builds?.[id]))latest.builds[id]=b
+  }
+  for(const [id,n] of Object.entries(book.tries)){
+    const added=n-(before.tries?.[id]??0)
+    if(added>0)latest.tries[id]=(latest.tries[id]??0)+added
+  }
+  for(const [id,result] of Object.entries(book.best)){
+    if(JSON.stringify(result)!==JSON.stringify(before.best?.[id])||
+      JSON.stringify(book.winners[id])!==JSON.stringify(before.winners?.[id]))
+      win(latest,id,result,undefined,book.winners[id])
+  }
+  if(book.lastDaily>latest.lastDaily){
+    latest.streak=book.lastDaily===latest.lastDaily+1?latest.streak+1:book.streak
+    latest.lastDaily=book.lastDaily
+  }
+  return latest
+}
 export function save(book:RecordBook){
-  try { localStorage.setItem(saveKey, JSON.stringify({...book,revision:REVISION})); return true }
+  try {
+    const base=snapshots.get(book), current=localStorage.getItem(saveKey)
+    const next=base!==undefined&&current!==null&&base!==current?reconcile(book,base,current):book
+    const raw=JSON.stringify({...next,revision:REVISION})
+    localStorage.setItem(saveKey,raw)
+    if(next!==book)Object.assign(book,next)
+    snapshots.set(book,raw)
+    return true
+  }
   catch { return false }
 }
 // Three stars for matching the cheapest known fix. Two stars for anything up to the natural first

@@ -178,7 +178,7 @@ describe('old saves', () => {
         for (const id of ['gali6', 'rasoi1', 'chhat4', 'day3']) expect(book[field][id]).toEqual(old[field][id])
         expect(book[field]['rasoi1-v2']).toBeUndefined()
       }
-      expect(JSON.parse(store.get('jugaad.3')!).revision).toBe(REVISION)
+      expect(JSON.parse(store.get('jugaad.4')!).revision).toBe(REVISION)
       for (const next of ['gali8', 'chhat6', 'rasoi8']) expect(unlocked(book, next)).toBe(true)
       expect(load()).toEqual(book)
       for (const id of ids) {

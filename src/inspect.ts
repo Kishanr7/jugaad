@@ -4,10 +4,11 @@ import type {Stage} from './stage'
 import { PARTS, JOINTS } from './parts'
 import type {Kind} from './types'
 import {copy} from './views'
+import {jointVerb,verbFor} from './verbs'
 import {partArt} from './art'
 import './guide.css'
 
-type Note={id:string;heading:string;detail:string;tag?:string;kind?:Kind;anchor:DOMRect}
+type Note={id:string;heading:string;detail:string;tag?:string;kind?:Kind;verb?:string;anchor:DOMRect}
 export function inspector(e:Editor,stage:Stage,signal:AbortSignal,active:()=>boolean){
   const root=document.getElementById('root')!,tray=document.getElementById('tray')!,l=e.level
   const note=document.createElement('div')
@@ -22,6 +23,11 @@ export function inspector(e:Editor,stage:Stage,signal:AbortSignal,active:()=>boo
     const title=document.createElement('strong'),words=document.createElement('p')
     title.textContent=item.heading;words.textContent=item.detail
     note.replaceChildren(title,words)
+    if(item.verb){
+      // Round ten: the tray card's verb, so the side tray on a phone can show it here too.
+      const job=document.createElement('em')
+      job.className='verb';job.textContent=item.verb;title.after(job)
+    }
     if(item.kind){
       const img=copy(partArt(item.kind))
       note.prepend(img)
@@ -43,7 +49,7 @@ export function inspector(e:Editor,stage:Stage,signal:AbortSignal,active:()=>boo
   }
   function cardTip(card:HTMLElement):Note{
     const kind=card.dataset.kind as Kind,p=PARTS[kind]
-    return {id:'tray-'+kind,kind,heading:p.name+' · ₹'+p.price,detail:pieceTip(kind,l),
+    return {id:'tray-'+kind,kind,verb:verbFor(kind,l),heading:p.name+' · ₹'+p.price,detail:pieceTip(kind,l),
       tag:p.mass+' kg · '+(e.canAdd(kind)||'Drag to place · Nail +₹'+JOINTS.nail),anchor:card.getBoundingClientRect()}
   }
   function find(ev:PointerEvent):Note|undefined{
@@ -56,13 +62,13 @@ export function inspector(e:Editor,stage:Stage,signal:AbortSignal,active:()=>boo
     const pin=e.nearest(e.points.map((p,i)=>({...p,i})),point,pad)
     if(pin){
       const {kind}=e.build.joints[pin.i]
-      return {id:'pin'+pin.i,heading:jointName(kind),detail:joints[kind],tag:'Tap to change or untie',anchor}
+      return {id:'pin'+pin.i,heading:jointName(kind),verb:jointVerb[kind],detail:joints[kind],tag:'Tap to change or untie',anchor}
     }
     const p=e.hit(point,pad,true),goal=l.goal
     if(p){
       const info=PARTS[p.kind],fixture=l.fixtures.find(f=>f.id===p.id)
       const tag=fixture?.fixed?'Fixed in place · use as an anchor':p.id===goal?.target?'Cargo · '+info.mass+' kg':info.mass+' kg'
-      return {id:'part-'+p.id,heading:info.name,kind:p.kind,tag,anchor,detail:p.id===goal?.target?objective(l):pieceTip(p.kind,l)}
+      return {id:'part-'+p.id,heading:info.name,kind:p.kind,verb:fixture?.fixed?undefined:verbFor(p.kind,l),tag,anchor,detail:p.id===goal?.target?objective(l):pieceTip(p.kind,l)}
     }
     if(goal && Math.abs(point.x-goal.x)<=goal.w/2 && Math.abs(point.y-goal.y)<=goal.h/2){
       return {id:'goal',heading:'Goal · '+(seconds(l.limit))+' s',detail:objective(l),anchor}

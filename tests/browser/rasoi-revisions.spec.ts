@@ -13,7 +13,7 @@ for (const { title, hash } of released) {
     await page.getByRole('button',{name:'Close',exact:true}).click()
     await expect(page.locator('footer .onward')).toBeHidden()
     await expect(page.locator('footer [data-do=reset]')).toHaveAccessibleName('Replay')
-    const book = await page.evaluate(() => JSON.parse(localStorage.getItem('jugaad.3') || '{}'))
+    const book = await page.evaluate(() => JSON.parse(localStorage.getItem('jugaad.4') || '{}'))
     expect(book.best ?? {}).toEqual({})
     expect(book.tries ?? {}).toEqual({})
   })

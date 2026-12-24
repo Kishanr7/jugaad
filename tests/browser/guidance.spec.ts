@@ -28,7 +28,7 @@ test('campaign hints, Parts and the board trace leave the build and budget alone
   await page.goto(process.env.JUGAAD_PREVIEW!)
   await page.evaluate(()=>window.qa.load('gali5'))
   const button=(name:string)=>page.getByRole('button',{name,exact:true})
-  const state=()=>page.evaluate(()=>({build:window.qa.current(),save:localStorage.getItem('jugaad.3')}))
+  const state=()=>page.evaluate(()=>({build:window.qa.current(),save:localStorage.getItem('jugaad.4')}))
   const initial=await state()
   await button('Hint').click()
   await button('Next hint').click()
