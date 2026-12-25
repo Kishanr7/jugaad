@@ -116,3 +116,16 @@ TypeScript, 573 unit tests, 116 browser tests (two existing skips) and both live
 TypeScript passed. All 794 unit tests passed, depth exited 0 across 38 puzzles (Gali 1 exempt), and 210 browser tests passed with two existing skips. The build was 1,872,723 B gzipped. All live assets passed without a purge.
 
 Chromium passed the live test, gameplay, save migration and old links. Windows WebKit initially failed to initialise a shader on Daily. All three repeats and all three separate worker runs passed on production. Round eight passed gameplay but failed all three runs on Pages analytics CORS errors only. The shader failure appears intermittent. Real Safari was unavailable.
+
+## Release · Round eleven
+
+25 December 2026 UTC · `3901f0e` · [PR #9](https://github.com/Kishanr7/jugaad/pull/9)
+
+- [Production](https://e4283f2b.jugaad-4q1.pages.dev/) · `e4283f2b-6e73-4206-8934-a7f0a888b42f`
+- [Rollback](https://d23ce861.jugaad-4q1.pages.dev/) · `d23ce861-3980-4c46-901c-65996e563cc1`
+
+TypeScript passed. All 1,043 unit tests passed, depth exited 0 across 48 puzzles (Gali 1 exempt), and 252 browser tests passed with two existing skips. The build was 1,883,588 B gzipped. All live assets passed on both domains without a purge.
+
+A save made by winning Gali 1 to 4 on the round ten deployment opened on production with every score kept. The Gali 4 score moved to `gali4-v4` and Gali 5 stayed unlocked.
+
+Chromium passed the live test. Windows WebKit passed two of four runs. The other two completed every step but reported a cancelled request for the bill script, which the test leaves behind when it opens the next page. The file is served correctly. Real phones and Safari were unavailable.
