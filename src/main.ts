@@ -727,7 +727,7 @@ function finish(f:Frame){
   }
   if(ok&&!cutaway)stage.react(1,true)
 }
-// Freeze the board on the closest recorded frame, with the cargo's ghost and the chalk note there.
+// Freeze the board on the frame nearMiss picked, with the cargo's ghost and the chalk note there.
 function showMiss(m:NearMiss){
   missShown=true
   const cargo=level.fixtures.find(p=>p.id===level.goal?.target)

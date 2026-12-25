@@ -5,8 +5,8 @@ import type { Kind, Part, Pose, WorldName } from '../types'
 import { notePosition } from './goalBadge'
 import { bake } from './paper'
 
-// Round eleven: after a miss, a faint ghost of the cargo where it came closest and a short chalk
-// note saying why. Flat and calm: a see-through copy, a dashed chalk ring and a slate label.
+// Round eleven: after a miss, a faint ghost of the cargo on the frame the board froze on and a
+// short chalk note saying why. Flat and calm: a see-through copy, a dashed chalk ring and a slate label.
 // No blur, no glow. It only draws: the run, the build and the save never see it.
 export interface MissShow { kind: Kind, pose: Pose, flip?: boolean, world: WorldName, note: string, avoid?: Part[] }
 
