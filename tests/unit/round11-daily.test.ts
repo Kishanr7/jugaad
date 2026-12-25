@@ -20,6 +20,8 @@ describe('the daily pool', () => {
     expect(dailies.slice(0, 14).map(l => l.id)).toEqual(Array.from({ length: 14 }, (_, i) => 'daily' + (i + 1)))
     expect(fresh.map(l => l.id)).toEqual(Array.from({ length: fresh.length }, (_, i) => 'daily' + (i + 15)))
     expect(new Set(dailies.map(l => l.title)).size).toBe(dailies.length)
+    // One spelling for the jump, as in Chhat 8's title.
+    for (const l of all) expect(l.title, l.id).not.toMatch(/chhalaang/)
   })
   test('the new puzzles spread over all three worlds, many part sets and many destinations', () => {
     for (const world of ['Gali', 'Chhat', 'Rasoi']) expect(fresh.filter(l => l.world === world).length).toBeGreaterThanOrEqual(3)
