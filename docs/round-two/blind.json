@@ -1706,5 +1706,414 @@
         "kind": "rope"
       }
     ]
+  },
+  "daily15": {
+    "parts": [
+      {
+        "id": "p1",
+        "kind": "bamboo",
+        "x": 641,
+        "y": 25,
+        "rot": 0
+      },
+      {
+        "id": "p2",
+        "kind": "plank",
+        "x": 839,
+        "y": 25,
+        "rot": 0
+      }
+    ],
+    "joints": [
+      {
+        "kind": "hinge",
+        "a": "post1",
+        "ai": 2,
+        "b": "p1",
+        "bi": 1
+      },
+      {
+        "kind": "nail",
+        "a": "p1",
+        "ai": 2,
+        "b": "p2",
+        "bi": 1
+      }
+    ]
+  },
+  "daily16": {
+    "parts": [
+      {
+        "id": "o1",
+        "kind": "charpai",
+        "x": 244,
+        "y": 330,
+        "rot": 0
+      },
+      {
+        "id": "o2",
+        "kind": "bamboo",
+        "x": 445,
+        "y": 330,
+        "rot": 0
+      },
+      {
+        "id": "o3",
+        "kind": "bucket",
+        "x": 595,
+        "y": 330,
+        "rot": 0
+      }
+    ],
+    "joints": [
+      {
+        "kind": "nail",
+        "a": "post1",
+        "ai": 2,
+        "b": "o1",
+        "bi": 1
+      },
+      {
+        "kind": "nail",
+        "a": "o1",
+        "ai": 2,
+        "b": "o2",
+        "bi": 1
+      },
+      {
+        "kind": "nail",
+        "a": "o2",
+        "ai": 2,
+        "b": "o3",
+        "bi": 1
+      }
+    ]
+  },
+  "daily17": {
+    "parts": [
+      {
+        "id": "b",
+        "kind": "balloon",
+        "x": 900,
+        "y": 458,
+        "rot": 0
+      },
+      {
+        "id": "fan",
+        "kind": "fan",
+        "x": 1000,
+        "y": 506,
+        "rot": 0,
+        "flip": true
+      }
+    ],
+    "joints": []
+  },
+  "daily18": {
+    "parts": [
+      {
+        "id": "b1",
+        "kind": "bamboo",
+        "x": 380,
+        "y": 230,
+        "rot": 0
+      },
+      {
+        "id": "b2",
+        "kind": "bamboo",
+        "x": 596,
+        "y": 230,
+        "rot": 0
+      },
+      {
+        "id": "c",
+        "kind": "charpai",
+        "x": 179,
+        "y": 230,
+        "rot": 0
+      }
+    ],
+    "joints": [
+      {
+        "kind": "hinge",
+        "a": "post1",
+        "ai": 0,
+        "b": "b1",
+        "bi": 0
+      },
+      {
+        "kind": "nail",
+        "a": "b1",
+        "ai": 2,
+        "b": "b2",
+        "bi": 1
+      },
+      {
+        "kind": "rope",
+        "a": "b2",
+        "ai": 2,
+        "b": "cargo",
+        "bi": 3
+      },
+      {
+        "kind": "nail",
+        "a": "b1",
+        "ai": 1,
+        "b": "c",
+        "bi": 2
+      }
+    ]
+  },
+  "daily19": {
+    "parts": [
+      {
+        "id": "r1",
+        "kind": "bamboo",
+        "x": 517.3199892392194,
+        "y": 343.95245687107223,
+        "rot": 1
+      },
+      {
+        "id": "r2",
+        "kind": "plank",
+        "x": 708.5733028444548,
+        "y": 395.19862780137134,
+        "rot": 1
+      }
+    ],
+    "joints": [
+      {
+        "kind": "nail",
+        "a": "post1",
+        "ai": 2,
+        "b": "r1",
+        "bi": 1
+      },
+      {
+        "kind": "nail",
+        "a": "r1",
+        "ai": 2,
+        "b": "r2",
+        "bi": 1
+      }
+    ]
+  },
+  "daily20": {
+    "parts": [
+      {
+        "id": "o1",
+        "kind": "plank",
+        "x": 763,
+        "y": 52,
+        "rot": 0
+      },
+      {
+        "id": "o2",
+        "kind": "plank",
+        "x": 943,
+        "y": 52,
+        "rot": 0
+      },
+      {
+        "id": "o3",
+        "kind": "crate",
+        "x": 1075,
+        "y": 52,
+        "rot": 0
+      }
+    ],
+    "joints": [
+      {
+        "kind": "hinge",
+        "a": "post1",
+        "ai": 2,
+        "b": "o1",
+        "bi": 1
+      },
+      {
+        "kind": "nail",
+        "a": "o1",
+        "ai": 2,
+        "b": "o2",
+        "bi": 1
+      },
+      {
+        "kind": "nail",
+        "a": "o2",
+        "ai": 2,
+        "b": "o3",
+        "bi": 1
+      }
+    ]
+  },
+  "daily21": {
+    "parts": [
+      {
+        "id": "b",
+        "kind": "balloon",
+        "x": 900,
+        "y": 440,
+        "rot": 0
+      },
+      {
+        "id": "fan",
+        "kind": "fan",
+        "x": 1010,
+        "y": 506,
+        "rot": 0,
+        "flip": true
+      }
+    ],
+    "joints": []
+  },
+  "daily22": {
+    "parts": [
+      {
+        "id": "oc",
+        "kind": "crate",
+        "x": 600,
+        "y": 304,
+        "rot": 0
+      },
+      {
+        "id": "ob",
+        "kind": "bamboo",
+        "x": 600,
+        "y": 256,
+        "rot": 0
+      },
+      {
+        "id": "or",
+        "kind": "roller",
+        "x": 600,
+        "y": 235,
+        "rot": 0
+      },
+      {
+        "id": "b2",
+        "kind": "balloon",
+        "x": 672,
+        "y": 304,
+        "rot": 0
+      },
+      {
+        "id": "b3",
+        "kind": "balloon",
+        "x": 528,
+        "y": 304,
+        "rot": 0
+      },
+      {
+        "id": "os",
+        "kind": "stove",
+        "x": 600,
+        "y": 529,
+        "rot": 0
+      }
+    ],
+    "joints": [
+      {
+        "kind": "nail",
+        "a": "cargo",
+        "ai": 3,
+        "b": "oc",
+        "bi": 4
+      },
+      {
+        "kind": "nail",
+        "a": "oc",
+        "ai": 3,
+        "b": "ob",
+        "bi": 4
+      },
+      {
+        "kind": "nail",
+        "a": "ob",
+        "ai": 3,
+        "b": "or",
+        "bi": 4
+      },
+      {
+        "kind": "nail",
+        "a": "oc",
+        "ai": 2,
+        "b": "b2",
+        "bi": 1
+      },
+      {
+        "kind": "nail",
+        "a": "oc",
+        "ai": 1,
+        "b": "b3",
+        "bi": 2
+      }
+    ]
+  },
+  "daily23": {
+    "parts": [
+      {
+        "id": "p1",
+        "kind": "bamboo",
+        "x": 641,
+        "y": 63,
+        "rot": 0
+      },
+      {
+        "id": "p2",
+        "kind": "roller",
+        "x": 806,
+        "y": 63,
+        "rot": 0
+      }
+    ],
+    "joints": [
+      {
+        "kind": "hinge",
+        "a": "post1",
+        "ai": 2,
+        "b": "p1",
+        "bi": 1
+      },
+      {
+        "kind": "nail",
+        "a": "p1",
+        "ai": 2,
+        "b": "p2",
+        "bi": 1
+      }
+    ]
+  },
+  "daily24": {
+    "parts": [
+      {
+        "id": "c1",
+        "kind": "crate",
+        "x": 669,
+        "y": 510,
+        "rot": 0
+      },
+      {
+        "id": "c2",
+        "kind": "crate",
+        "x": 669,
+        "y": 430,
+        "rot": 0
+      },
+      {
+        "id": "ob",
+        "kind": "bucket",
+        "x": 669,
+        "y": 352,
+        "rot": 0
+      },
+      {
+        "id": "ok",
+        "kind": "brick",
+        "x": 589,
+        "y": 534,
+        "rot": 0
+      }
+    ],
+    "joints": []
   }
 }
