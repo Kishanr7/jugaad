@@ -1,17 +1,25 @@
 import {test, expect} from '../console'
 import {dailies,levels} from '../../src/levels'
 import {PARTS} from '../../src/parts'
+import {skipShuru} from './reference'
 
 test.beforeEach(async({page})=>{
   await page.goto(process.env.JUGAAD_PREVIEW!)
   await expect(page.getByRole('button',{name:'Play',exact:true})).toBeVisible()
 })
 
-test('three starting keys, locked handler and next key after a win',async({page})=>{
+test('one starting key, then three after Shuru, locked handler and next key after a win',async({page})=>{
   await page.getByRole('button',{name:'Play',exact:true}).click()
   const keys=page.locator('.numbers button')
-  await expect(keys).toHaveCount(24)
-  await expect(keys.and(page.locator(':enabled'))).toHaveCount(3)
+  await expect(keys).toHaveCount(30)
+  // Round twelve: a new player starts in Shuru. Shuru 6 opens the first key of every other world.
+  await expect(keys.and(page.locator(':enabled'))).toHaveCount(1)
+  await expect(page.locator('[data-do=level-shuru1]')).toBeEnabled()
+  for(const world of ['gali','chhat','rasoi'])await expect(page.locator('[data-do=level-'+world+'1]')).toBeDisabled()
+  await skipShuru(page)
+  await page.reload()
+  await page.getByRole('button',{name:'Play',exact:true}).click()
+  await expect(keys.and(page.locator(':enabled'))).toHaveCount(4)
   for(const world of ['gali','chhat','rasoi']){
     await expect(page.locator('[data-do=level-'+world+'1]')).toBeEnabled()
   }
@@ -33,7 +41,7 @@ test('three starting keys, locked handler and next key after a win',async({page}
   await dialog.getByRole('button',{name:'Next'}).click()
   await expect(page.locator('.mission b')).toHaveText('Gali 2')
   const stage=(await page.locator('#stage>canvas').boundingBox())!
-  for(const part of levels[1].solutions.cheap.parts){
+  for(const part of levels.find(l=>l.id==='gali2')!.solutions.cheap.parts){
     const card=page.getByRole('button',{name:new RegExp('^'+PARTS[part.kind].name+',')})
     const box=(await card.boundingBox())!
     await page.mouse.move(box.x+box.width/2,box.y+box.height/2)
@@ -57,7 +65,7 @@ test('daily success opens the picker without starting Gali',async({page})=>{
   const dialog=page.getByRole('dialog')
   await expect(dialog.getByRole('button',{name:'Share score'})).toBeVisible({timeout:30000})
   await dialog.getByRole('button',{name:'Levels'}).click()
-  await expect(page.locator('.numbers button')).toHaveCount(24)
+  await expect(page.locator('.numbers button')).toHaveCount(30)
 })
 
 test('dismiss a miss and open Hint from the bench without Reset',async({page})=>{

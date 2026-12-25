@@ -32,7 +32,8 @@ test.describe('during the win celebration', () => {
       if (review === 'replay') await button('Resume').click()
       else await scrub.press('End')
       await expect(page.locator('.stamp.won')).toBeVisible({ timeout: 18000 })
-      await expect(page.locator('#report')).toContainText('1 try')
+      // Round twelve: the card no longer counts runs; runs are free.
+      await expect(page.locator('#report')).not.toContainText(/\b\d+ tr(y|ies)\b/)
       await button('Close').click()
       await expect(button('Result')).toBeVisible()
       await expect(button('Next level')).toBeVisible()

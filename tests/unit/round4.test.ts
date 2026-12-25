@@ -37,7 +37,8 @@ describe('stars are visible and fair', () => {
   test('a win after the specific hint or the sketch counts for two stars at most and is never champion', () => {
     for (const l of all) {
       const s = score(l, l.solutions.cheap, true)
-      expect(s.stars, l.id).toBe(2)
+      // Round twelve: a first-steps puzzle's hints are part of the lesson and cap nothing.
+      expect(s.stars, l.id).toBe(l.tutorial ? 3 : 2)
       expect(s.champion, l.id).toBe(false)
     }
     expect(src('workshop.ts')).toContain('The next hint and the sketch cap this puzzle at ★★ on this visit.')

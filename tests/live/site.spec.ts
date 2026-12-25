@@ -1,7 +1,7 @@
 import {test,expect,type Page} from '@playwright/test'
 import {monitorConsole} from '../console'
 import {readFileSync} from 'node:fs'
-import {checkGolden,placeTutorialPlank} from '../browser/reference'
+import {checkGolden,gali1,placeTutorialPlank,skipShuru} from '../browser/reference'
 import {dailies,levels} from '../../src/levels'
 
 const canonical='https://jugaad.kishanr7.com'
@@ -31,6 +31,7 @@ test('deployed game, headers, reference solution, hashes, share and daily',async
     if(prod&&browserName==='chromium')await page.screenshot({path:'docs/live/'+name+'.png',scale:'css'})
   }
   await monitor(page)
+  await skipShuru(page)
   try{
     if(prod&&browserName==='chromium')await page.setViewportSize({width:900,height:520})
     const res=await page.goto('/')
@@ -53,7 +54,7 @@ test('deployed game, headers, reference solution, hashes, share and daily',async
     await play.click()
     await page.getByRole('button',{name:/Gali 1,/}).click()
     await page.locator('#stage>canvas').waitFor({state:'visible'})
-    await expect(page.locator('.mission')).toContainText(levels[0].title)
+    await expect(page.locator('.mission')).toContainText(gali1.title)
     await placeTutorialPlank(page)
     await page.getByRole('button',{name:'Chalo!'}).click()
     await expect(page.getByText('JUGAAD!',{exact:true})).toBeVisible({timeout:18000})

@@ -541,5 +541,71 @@
    "y": 227
   },
   "physics": "62b989fc0bfcde66bc9cd858e9bc2e88d66844600010efdd25755dc6a2114c83"
+ },
+ "shuru1": {
+  "goal": {
+   "h": 150,
+   "kind": "deliver",
+   "target": "cargo",
+   "w": 170,
+   "x": 1000,
+   "y": 470
+  },
+  "physics": "af55ce324329185b5480f2a11875fae79503e89e6154d5fdeb8608b1e2131840"
+ },
+ "shuru2": {
+  "goal": {
+   "h": 98,
+   "kind": "deliver",
+   "target": "cargo",
+   "w": 144,
+   "x": 930,
+   "y": 250
+  },
+  "physics": "38cf1a0a0be26391a71af27987027458d8e45cbbf2d4f2d2f9adb37c1872631f"
+ },
+ "shuru3": {
+  "goal": {
+   "h": 60,
+   "kind": "deliver",
+   "target": "cargo",
+   "w": 80,
+   "x": 395,
+   "y": 205
+  },
+  "physics": "470143a5ee99c946af2d21f3de2762086d156574eed04e94731baa29206cb7e8"
+ },
+ "shuru4": {
+  "goal": {
+   "h": 140,
+   "kind": "deliver",
+   "target": "cargo",
+   "w": 150,
+   "x": 1060,
+   "y": 480
+  },
+  "physics": "43d1d919b14715dcea2ccb197f8401901319610a133996bd7435dff8ac809304"
+ },
+ "shuru5": {
+  "goal": {
+   "h": 90,
+   "kind": "deliver",
+   "target": "cargo",
+   "w": 110,
+   "x": 600,
+   "y": 190
+  },
+  "physics": "32febdad127bcc2d8efbcdf986f82ee012e312adb19a5e84410f2c6953f474c0"
+ },
+ "shuru6": {
+  "goal": {
+   "h": 120,
+   "kind": "deliver",
+   "target": "cargo",
+   "w": 170,
+   "x": 1030,
+   "y": 290
+  },
+  "physics": "5c1a1a8d9502eef9dc00b5a84a7e5af80b5f4cbef605232fcbca66b99beb7177"
  }
 }

@@ -9,7 +9,8 @@ import type { Build, Kind, Level } from '../../src/types'
 // Round ten: playtesters found five parts with unknown jobs noisy. In the first four puzzles
 // of each world the tray holds the parts of the two reference machines and the ✦ part.
 // A decoy is allowed only when it is named here with the lesson it teaches, and only one.
-const DECOYS: Record<string, Kind> = {}
+// Round twelve: Shuru 3 offers a light wheel beside the brick, so a first try shows that weight is what flings.
+const DECOYS: Record<string, Kind> = { shuru3: 'wheel' }
 const early = levels.filter(l => Number(l.id.match(/\d+$/)![0]) <= 4)
 const byId = (id: string) => levels.find(l => l.id === id)!
 const kinds = (b: Build) => b.parts.map(p => p.kind)
@@ -53,7 +54,8 @@ describe.each(early)('$id tray', level => {
     expect(others, 'unexplained decoy').toEqual(DECOYS[level.id] ? [DECOYS[level.id]] : [])
     for (const k of needed) expect(level.stock[k] ?? 0, k).toBeGreaterThanOrEqual(Math.max(most(cheap, k), most(obvious, k), 1))
   })
-  test('only lost the parts recorded in `trimmed`', () => {
+  // Shuru is new in round twelve: round nine released no tray for it.
+  if (!level.tutorial) test('only lost the parts recorded in `trimmed`', () => {
     expect(stockBefore(level)).toEqual(ROUND_NINE[level.id])
     for (const k of Object.keys(trimmed[level.id] ?? {}) as Kind[]) expect(level.stock[k] ?? 0, k).toBe(0)
   })

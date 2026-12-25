@@ -2,7 +2,9 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { levels } from '../../src/levels'
 import { load, save, score, win } from '../../src/progress'
 
-const g=levels[0], cheap=g.solutions.cheap, other=g.solutions.obvious
+// Round twelve put Shuru first in the list, so these name Gali 1 and 2 by id.
+const byId=(id:string)=>levels.find(l=>l.id===id)!
+const g=byId('gali1'), cheap=g.solutions.cheap, other=g.solutions.obvious
 let store:Map<string,string>
 beforeEach(()=>{
   store=new Map()
@@ -36,22 +38,22 @@ test('two current tabs preserve unrelated settings, drafts, tries, daily streak 
   expect(save(first)).toBe(true)
   second.muted=true
   second.tries.gali1=1
-  second.builds.gali2=levels[1].solutions.cheap
+  second.builds.gali2=byId('gali2').solutions.cheap
   win(second,g.id,score(g,other),11,other)
   expect(save(second)).toBe(true)
   first.rain=true
   expect(save(first)).toBe(true)
   expect(load()).toMatchObject({muted:true,pathOff:true,rain:true,tries:{gali1:2},lastDaily:11,streak:1,
-    builds:{gali1:cheap,gali2:levels[1].solutions.cheap},best:{gali1:{stars:3}},winners:{gali1:cheap}})
+    builds:{gali1:cheap,gali2:byId('gali2').solutions.cheap},best:{gali1:{stars:3}},winners:{gali1:cheap}})
 })
 
 test('editing one live draft from a stale tab leaves the other machine intact',()=>{
   const a=load(), b=load()
   a.builds.gali1=cheap
   save(a)
-  b.builds.gali2=levels[1].solutions.obvious
+  b.builds.gali2=byId('gali2').solutions.obvious
   save(b)
   a.builds.gali1=other
   save(a)
-  expect(load().builds).toEqual({gali1:other,gali2:levels[1].solutions.obvious})
+  expect(load().builds).toEqual({gali1:other,gali2:byId('gali2').solutions.obvious})
 })

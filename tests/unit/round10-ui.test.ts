@@ -292,9 +292,10 @@ describe('the look-ahead path', () => {
 })
 
 describe('the free hint points at the board', () => {
-  test('picks a part from the cheapest build, in the tray, and rings the area round it, for all 24 puzzles', async () => {
+  test('picks a part from the cheapest build, in the tray, and rings the area round it, for all 30 puzzles', async () => {
     const { hintFocus, FOCUS_OVERRIDES, HINT_FOCUS } = await import('../../src/hintFocus')
-    expect(levels).toHaveLength(24)
+    // Round twelve added Shuru's six first steps to the 24.
+    expect(levels).toHaveLength(30)
     for (const l of levels) {
       const f = hintFocus(l)!
       expect(f, l.id).toBeTruthy()

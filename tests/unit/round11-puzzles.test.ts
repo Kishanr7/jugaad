@@ -173,7 +173,8 @@ describe('Gali 2 shows one goat', () => {
       expect(trimmed[id], id).toEqual({ goat: 1 })
       expect(src('views.ts')).toMatch(/k===l\.silly&&l\.goal\?' silly':''/)
     }
-    for (const l of levels.filter(l => !['gali1', 'gali2', 'gali3'].includes(l.id))) {
+    // Shuru's first steps (round twelve) have no ✦ part either: each teaches one idea.
+    for (const l of levels.filter(l => !['gali1', 'gali2', 'gali3'].includes(l.id) && !l.tutorial)) {
       expect(l.silly, l.id).toBeTruthy()
       expect(l.stock[l.silly!] ?? 0, l.id).toBeGreaterThan(0)
     }
@@ -268,7 +269,7 @@ describe('street Hinglish, not English puns', () => {
     expect(reaction(byId('gali1'), true, 1)).toMatch(/^Arre wah!/)
   })
   test('the task lines stay plain and the rule still says what to do', () => {
-    expect(objective(gali4)).toBe('Keep the middle of the almirah in the green spot by the door until the gold bar fills.')
+    expect(objective(gali4)).toBe('Keep the middle of the almirah in the green spot by the door until the gold bar fills; if it leaves, the bar resets.')
     expect(gali4.task).toBe('The tempo left the almirah on the road. Get it over the kerb and in.')
   })
 })

@@ -142,7 +142,7 @@ describe('one way to change a joint, said once', () => {
     expect(helpJoins(['nail', 'hinge'])).not.toMatch(/rope|band/)
     expect(helpJoins([...ORDER])).toContain('Tap two dots apart for a ₹3 rope.')
     expect(joinSteps(['nail', 'hinge']).line).toContain(JOIN_RULE)
-    expect(src('inspect.ts')).toMatch(/tag:JOIN_RULE/)
+    expect(src('inspect.ts')).toMatch(/tag:(e\.slotted\?'[^']+':)?JOIN_RULE/)
     // What a tap does in the code: it changes the joint and opens the menu with Untie.
     expect(src('input.ts')).toMatch(/if\(hit\)\{joint\(hit\.index,ev\.shiftKey\);return\}/)
     expect(src('hands.ts')).toMatch(/<button data-hand="untie">Untie<\/button>/)
