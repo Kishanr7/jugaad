@@ -12,7 +12,9 @@ export function missLine(near: {start: number, best: number} | undefined, cargo:
 }
 
 // What a win card says under the stars.
-export function winLine(s: Score, three: number, silly: string, daily: boolean) {
+export function winLine(s: Score, three: number, silly: string, daily: boolean, tutorial = false) {
+  // A first-steps puzzle has one answer, so its stars say only that it worked.
+  if (tutorial) return 'Solved! Every working build earns three stars here.'
   const price = s.champion ? '<strong>Jugaad champion</strong> · cheaper than our best fix'
     : s.stars === 3 ? 'Best price matched'
     : s.rupees <= three ? 'Hint used, so two stars on this visit. Come back later and solve it alone for three.'

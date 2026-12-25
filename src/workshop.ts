@@ -4,7 +4,7 @@ import { btn } from './icons'
 import { inventions } from './inventions'
 import { cost, PARTS } from './parts'
 import { clue, first } from './clues'
-import { joints, jointName, objective, pieceTip, seconds } from './guide'
+import { fixtureName, joints, jointName, objective, pieceTip, seconds } from './guide'
 import { joinKinds, joinSteps } from './joins'
 import { jointVerb, verbFor } from './verbs'
 import { bands, sandbox, starsAt } from './progress'
@@ -33,7 +33,7 @@ export function hint(l:Level,step:'hint'|'more-hint'|'sketch'='hint',tracing=fal
     <p>${objective(l)}</p></div></div>
     <div class="advice"><div><strong>${shown?'One way to build it · ₹'+cost(plan):specific&&!daily?'How to set it up':'Where to start'}</strong>
     <p>${tip}</p></div></div>
-    ${daily?'':`<p class="cap">${specific?'With this hint, this puzzle can earn up to ★★ on this visit.':'The next hint and the sketch cap this puzzle at ★★ on this visit.'}</p>`}
+    ${daily?'':`<p class="cap">${l.tutorial?'Hints are free here: any working build still earns ★★★.':specific?'With this hint, this puzzle can earn up to ★★ on this visit.':'The next hint and the sketch cap this puzzle at ★★ on this visit.'}</p>`}
     <div class="actions">${!specific?btn('more-hint','Next hint','bulb','yellow'):''}
     ${daily?'':shown?btn('trace',tracing?'Hide trace':'Trace on board','bulb','yellow'):btn('sketch','Show sketch')}
     ${btn('parts','Parts')}${btn('close','Got it','play','green')}</div>`,'casebook'+(shown?' drawn':''))
@@ -48,9 +48,12 @@ function offered(l:Level){
   return (card?.dataset.kinds?.split(' ') as JointKind[]|undefined)??joinKinds(l)
 }
 export function partsGuide(l:Level){
-  const kinds=[...new Set([...l.fixtures.map(p=>p.kind),...Object.keys(l.stock) as Kind[]])]
+  // Round twelve: a slot board's fixed post gets its own card, so it never reads as the tray's Brick.
+  const posts=l.fixtures.filter(f=>fixtureName(f,l)==='Post')
+  const kinds=[...new Set([...l.fixtures.filter(f=>!posts.includes(f)).map(p=>p.kind),...Object.keys(l.stock) as Kind[]])]
+  const post=posts.length?`<article><div><strong>Post</strong> · Fixed · ${PARTS[posts[0].kind].mass} kg<p>A fixed post. It never moves, and a spot can pin a part to it.</p></div></article>`:''
   const cards=kinds.map(k=>{
-    const p=PARTS[k],fixtures=l.fixtures.filter(f=>f.kind===k)
+    const p=PARTS[k],fixtures=l.fixtures.filter(f=>f.kind===k&&!posts.includes(f))
     const labels=[]
     if(fixtures.some(f=>f.id===l.goal?.target))labels.push('Cargo')
     if(fixtures.some(f=>f.fixed))labels.push('Fixed')
@@ -59,11 +62,14 @@ export function partsGuide(l:Level){
     return `<article><div><strong>${p.name}</strong> <em class="verb">${verbFor(k,l)}</em> · ${label} · ${p.mass} kg<p>${pieceTip(k,l)}</p></div></article>`
   }).join('')
   const ties=offered(l).map(k=>`<article><i class="${k}"></i><div><strong>${jointName(k)}</strong> <em class="verb">${jointVerb[k]}</em><p>${joints[k]}</p></div></article>`).join('')
-  dialog('Parts & joints',`<p>Drag a part onto the board. Hover or hold to inspect it. Match two dots to join them.</p>
-    <div class="manual">${cards}${ties}</div>
+  const how=l.slots?.length?'Drag a part onto a dashed spot. It snaps in and joins itself. Hover or hold to inspect it.'
+    :'Drag a part onto the board. Hover or hold to inspect it. Match two dots to join them.'
+  dialog('Parts & joints',`<p>${how}</p>
+    <div class="manual">${cards}${post}${ties}</div>
     <div class="actions">${l.goal?btn('hint','Goal','bulb','yellow'):''}${btn('close','Got it','play','green')}</div>`,'parts-book')
   const rows=panel.querySelectorAll('article')
   kinds.forEach((k,i)=>rows[i].prepend(copy(partArt(k))))
+  if(posts.length)rows[kinds.length].prepend(copy(partArt(posts[0].kind)))
 }
 
 // Joins are not in the parts tray, so the tray's Joins card shows how to make one.
@@ -82,8 +88,11 @@ export function joinsGuide(l:Level){
 export function updatePrice(l:Level,total:number,sketched=false){
   const meter=root.querySelector<HTMLElement>('#money')!
   const prices=bands(l), {three,two}=prices
-  const label=`₹${total}${l.goal?` / ₹${l.budget} · ★★★ at ₹${three} or less, ★★ at ₹${two} or less`:''}`+
-    (sketched?' · Hint used, up to ★★ this visit':'')
+  // Round twelve: a first-steps puzzle earns three stars for any win, so its meter shows the
+  // price against the budget only, with no star prices or ticks.
+  const stars=!!l.goal&&!l.tutorial
+  const label=`₹${total}${l.goal?` / ₹${l.budget}`:''}${stars?` · ★★★ at ₹${three} or less, ★★ at ₹${two} or less`:''}`+
+    (sketched&&stars?' · Hint used, up to ★★ this visit':'')
   if(meter.title===label)return
   meter.title=label
   meter.classList.toggle('over',total>l.budget)
@@ -92,19 +101,21 @@ export function updatePrice(l:Level,total:number,sketched=false){
     const limit=document.createElement('span'),bar=document.createElement('i'),rating=document.createElement('em')
     limit.textContent=' / ₹'+l.budget
     bar.style.setProperty('--cost',Math.min(total/l.budget,1)*100+'%')
+    meter.append(limit)
     // Ticks mark the prices for three and two stars, so the target is visible while building.
-    for(const [price,name] of [[three,'three'],[two,'two']] as const){
+    if(stars)for(const [price,name] of [[three,'three'],[two,'two']] as const){
       if(price>=l.budget)continue
       const tick=document.createElement('b')
       tick.className=name
       tick.style.setProperty('--at',price/l.budget*100+'%')
       bar.append(tick)
     }
+    if(!stars){meter.append(bar);return}
     const now=total>l.budget?0:starsAt(total,prices,sketched)
     rating.textContent=total?'★'.repeat(now)+'☆'.repeat(3-now):`★★★ ≤ ₹${three}`
     rating.dataset.stars=total?String(now):'target'
     rating.setAttribute('role','img')
     rating.setAttribute('aria-label',!total?`Three stars at ₹${three} or less`:total>l.budget?'Over budget':`${now} ${now===1?'star':'stars'} if it works at this price`)
-    meter.append(limit,rating,bar)
+    meter.append(rating,bar)
   }
 }

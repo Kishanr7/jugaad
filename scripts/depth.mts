@@ -8,6 +8,7 @@ import { levels, dailies } from '../src/levels/index.ts'
 import { anchor, cost, FLOOR, PARTS, SIN, WIDTH } from '../src/parts.ts'
 import { createRun, initPhysics } from '../src/sim/index.ts'
 import type { Anchor, Build, JointKind, Kind, Level, Part } from '../src/types.ts'
+import { place } from '../src/slots.ts'
 
 // Tutorial levels that are allowed to be solved with one part.
 export const EXEMPT = new Set(['gali1', 'gali2'])
@@ -41,6 +42,14 @@ function clear(level: Level, p: Part) {
 const rots = (k: Kind) => LONG.has(k) ? [0, 2, 4, 20, 22] : [0]
 
 export function shortcut(level: Level): string | null {
+  // Round twelve: a slot board is built only by filling slots, so its floor is one filled slot.
+  if (level.slots?.length) {
+    for (const slot of level.slots) for (const kind of slot.kinds) {
+      const b = place(level, { parts: [], joints: [] }, slot.id, kind)
+      if (typeof b !== 'string' && wins(level, b)) return `one ${kind} in slot ${slot.id}`
+    }
+    return null
+  }
   const fx = level.fixtures.filter(f => f.kind !== 'goat')
   // A) one rope or band between two fixtures, no parts
   for (let i = 0; i < fx.length; i++) for (let j = i + 1; j < fx.length; j++)
@@ -73,7 +82,8 @@ let failed = 0
 for (const level of [...levels, ...dailies].filter(l => !only.length || only.includes(l.id))) {
   const t = Date.now(); runs = 0
   const s = shortcut(level)
-  const bad = s && !EXEMPT.has(level.id)
+  // Round twelve: Shuru's first-steps puzzles (tutorial: true) are meant to take one or two parts.
+  const bad = s && !EXEMPT.has(level.id) && !level.tutorial
   if (bad) failed++
   console.log(`${level.id.padEnd(9)} ${s ? (bad ? 'TOO EASY: ' : 'exempt tutorial: ') + s : 'ok, no one-part win'}  (${runs} runs, ${((Date.now() - t) / 1000).toFixed(1)}s)`)
 }

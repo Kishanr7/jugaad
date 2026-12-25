@@ -1,0 +1,238 @@
+[
+  {
+    "id": "shuru1",
+    "world": "Shuru",
+    "tutorial": true,
+    "title": "Gol hai, chalega",
+    "task": "The chai won’t slide. Snap a wheel on it and it rolls to the stall.",
+    "budget": 60,
+    "stock": {"wheel":1},
+    "power": false,
+    "limit": 600,
+    "platforms": [
+      {"id":"ramp","x":420,"y":460,"w":620,"h":22,"rot":1}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"chai","x":200,"y":344,"rot":0}
+    ],
+    "goal": {"kind":"deliver","target":"cargo","x":1000,"y":470,"w":170,"h":150,"place":"stall","ground":550},
+    "slots": [
+      {"id":"hub","kinds":["wheel"],"x":200,"y":344,"rot":0,"joints":[{"kind":"hinge","dot":0,"to":"cargo","toDot":0}],"hint":"Wheel on the chai"}
+    ],
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"hub","kind":"wheel","x":200,"y":344,"rot":0}
+        ],
+        "joints": [
+          {"kind":"hinge","a":"hub","ai":0,"b":"cargo","bi":0}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"hub","kind":"wheel","x":200,"y":344,"rot":0}
+        ],
+        "joints": [
+          {"kind":"hinge","a":"hub","ai":0,"b":"cargo","bi":0}
+        ]
+      }
+    }
+  },
+  {
+    "id": "shuru2",
+    "world": "Shuru",
+    "tutorial": true,
+    "title": "Gaddha bharo",
+    "task": "Fill the gap with a plank so the ladoo rolls across onto the thali.",
+    "budget": 30,
+    "stock": {"plank":1},
+    "power": false,
+    "limit": 480,
+    "platforms": [
+      {"id":"slope","x":240,"y":245,"w":300,"h":22,"rot":2},
+      {"id":"lip","x":420,"y":300,"w":100,"h":22},
+      {"id":"shelf","x":900,"y":300,"w":500,"h":22},
+      {"id":"peg1","x":482,"y":317,"w":24,"h":12},
+      {"id":"peg2","x":638,"y":317,"w":24,"h":12}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"ladoo","x":130,"y":160,"rot":0}
+    ],
+    "goal": {"kind":"deliver","target":"cargo","x":930,"y":250,"w":144,"h":98,"place":"thali","ground":289},
+    "slots": [
+      {"id":"gap","kinds":["plank"],"x":560,"y":300,"rot":0,"hint":"A plank fills the gap"}
+    ],
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"gap","kind":"plank","x":560,"y":300,"rot":0}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"gap","kind":"plank","x":560,"y":300,"rot":0}
+        ],
+        "joints": []
+      }
+    }
+  },
+  {
+    "id": "shuru3",
+    "world": "Shuru",
+    "tutorial": true,
+    "title": "Upar uchhalo",
+    "task": "Throw the tiffin up through the hoop.",
+    "budget": 50,
+    "stock": {"plank":1,"brick":1,"wheel":1},
+    "power": false,
+    "limit": 360,
+    "platforms": [],
+    "fixtures": [
+      {"id":"cargo","kind":"tiffin","x":330,"y":473,"rot":0},
+      {"id":"post","kind":"brick","x":400,"y":534,"rot":0,"fixed":true}
+    ],
+    "goal": {"kind":"deliver","target":"cargo","x":395,"y":205,"w":80,"h":60,"place":"hoop"},
+    "slots": [
+      {"id":"beam","kinds":["plank"],"x":400,"y":518,"rot":0,"joints":[{"kind":"hinge","dot":0,"to":"post","toDot":3}],"hint":"On the post"},
+      {"id":"drop","kinds":["brick","wheel"],"x":470,"y":60,"rot":0,"hint":"Up high"}
+    ],
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"beam","kind":"plank","x":400,"y":518,"rot":0},
+          {"id":"drop","kind":"brick","x":470,"y":60,"rot":0}
+        ],
+        "joints": [
+          {"kind":"hinge","a":"beam","ai":0,"b":"post","bi":3}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"beam","kind":"plank","x":400,"y":518,"rot":0},
+          {"id":"drop","kind":"brick","x":470,"y":60,"rot":0}
+        ],
+        "joints": [
+          {"kind":"hinge","a":"beam","ai":0,"b":"post","bi":3}
+        ]
+      }
+    }
+  },
+  {
+    "id": "shuru4",
+    "world": "Shuru",
+    "tutorial": true,
+    "title": "Bakri ki disha",
+    "task": "Get the crate through the door.",
+    "budget": 60,
+    "stock": {"goat":1},
+    "power": false,
+    "limit": 600,
+    "platforms": [],
+    "fixtures": [
+      {"id":"cargo","kind":"crate","x":620,"y":510,"rot":0}
+    ],
+    "goal": {"kind":"deliver","target":"cargo","x":1060,"y":480,"w":150,"h":140,"place":"doorway","ground":550},
+    "slots": [
+      {"id":"behind","kinds":["goat"],"x":440,"y":510,"rot":0,"hint":"Left of the crate"},
+      {"id":"ahead","kinds":["goat"],"x":860,"y":510,"rot":0,"flip":true,"hint":"Right of the crate"}
+    ],
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"behind","kind":"goat","x":440,"y":510,"rot":0}
+        ],
+        "joints": []
+      },
+      "cheap": {
+        "parts": [
+          {"id":"behind","kind":"goat","x":440,"y":510,"rot":0}
+        ],
+        "joints": []
+      }
+    }
+  },
+  {
+    "id": "shuru5",
+    "world": "Shuru",
+    "tutorial": true,
+    "title": "Gubbara upar",
+    "task": "Get the tiffin up to the window.",
+    "budget": 40,
+    "stock": {"balloon":1,"brick":1},
+    "power": false,
+    "limit": 360,
+    "platforms": [],
+    "fixtures": [
+      {"id":"cargo","kind":"tiffin","x":600,"y":516,"rot":0}
+    ],
+    "goal": {"kind":"deliver","target":"cargo","x":600,"y":190,"w":110,"h":90,"place":"window"},
+    "slots": [
+      {"id":"lift","kinds":["balloon","brick"],"x":600,"y":400,"rot":0,"joints":[{"kind":"rope","dot":4,"to":"cargo","toDot":3}],"hint":"Tied to the tiffin"}
+    ],
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"lift","kind":"balloon","x":600,"y":400,"rot":0}
+        ],
+        "joints": [
+          {"kind":"rope","a":"lift","ai":4,"b":"cargo","bi":3}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"lift","kind":"balloon","x":600,"y":400,"rot":0}
+        ],
+        "joints": [
+          {"kind":"rope","a":"lift","ai":4,"b":"cargo","bi":3}
+        ]
+      }
+    }
+  },
+  {
+    "id": "shuru6",
+    "world": "Shuru",
+    "tutorial": true,
+    "title": "Dono milake",
+    "task": "Chai to the stall, past the gap.",
+    "budget": 80,
+    "stock": {"wheel":1,"plank":1,"crate":1},
+    "power": false,
+    "limit": 600,
+    "platforms": [
+      {"id":"ramp","x":300,"y":300,"w":420,"h":22,"rot":1},
+      {"id":"lip","x":560,"y":360,"w":120,"h":22},
+      {"id":"shelf","x":990,"y":360,"w":380,"h":22},
+      {"id":"peg1","x":632,"y":377,"w":24,"h":12},
+      {"id":"peg2","x":788,"y":377,"w":24,"h":12}
+    ],
+    "fixtures": [
+      {"id":"cargo","kind":"chai","x":150,"y":203,"rot":0}
+    ],
+    "goal": {"kind":"deliver","target":"cargo","x":1030,"y":290,"w":170,"h":120,"place":"stall","ground":349},
+    "slots": [
+      {"id":"hub","kinds":["wheel","crate"],"x":150,"y":203,"rot":0,"joints":[{"kind":"hinge","dot":0,"to":"cargo","toDot":0}],"hint":"On the chai"},
+      {"id":"gap","kinds":["plank"],"x":710,"y":360,"rot":0,"hint":"Over the gap"}
+    ],
+    "solutions": {
+      "obvious": {
+        "parts": [
+          {"id":"hub","kind":"wheel","x":150,"y":203,"rot":0},
+          {"id":"gap","kind":"plank","x":710,"y":360,"rot":0}
+        ],
+        "joints": [
+          {"kind":"hinge","a":"hub","ai":0,"b":"cargo","bi":0}
+        ]
+      },
+      "cheap": {
+        "parts": [
+          {"id":"hub","kind":"wheel","x":150,"y":203,"rot":0},
+          {"id":"gap","kind":"plank","x":710,"y":360,"rot":0}
+        ],
+        "joints": [
+          {"kind":"hinge","a":"hub","ai":0,"b":"cargo","bi":0}
+        ]
+      }
+    }
+  }
+]
