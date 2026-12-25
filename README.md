@@ -2,7 +2,7 @@
 
 Build a tea cart out of bamboo and scooter tyres, float lunch up to a balcony or ring a bell from the ground. Drag scrap into a paper diorama, connect the pieces and press **Chalo!**. The cheapest working contraption wins, with fewer parts breaking ties.
 
-The game has 24 parts, 24 campaign puzzles across Gali, Chhat and Rasoi, 14 rotating dailies and a free-build sandbox. Start in any world. Solve a puzzle or try it five times to open the next one in that world. Progress stays in local storage. Shared builds travel in the URL fragment. The static site has no user accounts. Cloudflare Web Analytics measures visits without setting cookies.
+The game has 24 parts, 24 campaign puzzles across Gali, Chhat and Rasoi, 24 rotating dailies and a free-build sandbox. A daily win shares its score with a link that lets friends watch the machine and try the same puzzle. Start in any world. Solve a puzzle or try it five times to open the next one in that world. Progress stays in local storage. Shared builds travel in the URL fragment. The static site has no user accounts. Cloudflare Web Analytics measures visits without setting cookies.
 
 ## Gameplay GIF
 
@@ -23,9 +23,9 @@ Read **Goal** at the top. The piece in the marigold ring is your cargo. Each goa
 
 Use **Hint** for a first move, then **Next hint** for setup advice. **Show sketch → Trace on board** puts a removable guide behind your pieces. You still place and connect everything yourself. **Parts** explains the pieces and joints for this puzzle. The daily **Guide** offers a nudge without revealing the solution.
 
-Line up two dots for a ₹2 nail. The centre of a wheel or tyre snaps with a ₹4 hinge so it can turn. Drag the assembly to move it, or drag the rotate handle to pivot it. **Join** lets you pick a rope or rubber band. Tap a joint to change its type or untie it.
+Line up two dots for a ₹2 nail. The centre of a wheel or tyre, or a beam's middle on a fixed piece, snaps with a ₹4 hinge so it can turn. Drag the assembly to move it, or drag the rotate handle to pivot it. The **Joins** card at the end of the tray names each join the puzzle offers. Ropes come in at Chhat 5 and rubber bands at Rasoi 1, and **Join** lets you pick one where the puzzle has it. Without a rope, dots that are apart stay apart: make them touch. Tap a joint to change or untie it.
 
-Press **Chalo!** and try following the cargo. Pause, scrub, rewind or play at half speed. **More → Review** replays a win. **See miss** revisits the closest approach, longest hold or spill. These replays use the recorded frames and cost no tries. Reset returns to the editor. **Options → Restore best** retrieves your lowest-cost successful machine. Undo gets your last edit back.
+Press **Chalo!** and try following the cargo. Pause, scrub, rewind or play at half speed. **More → Review** replays a win. **See miss** revisits the moment that explains the miss: the closest approach, longest hold or spill, or where the cargo ended up if it never got nearer. These replays use the recorded frames and cost no tries. Reset returns to the editor. **Options → Restore best** retrieves your lowest-cost successful machine. Undo gets your last edit back.
 
 In **Sandbox → Ideas**, try catching a ladoo with a flying bucket, loading a train with falling marbles or delivering lunch by balloon. Each machine is editable. Undo after opening a machine to recover your previous build.
 
@@ -46,7 +46,7 @@ The build type-checks the project and enforces a 2,500,000-byte gzip limit for t
 ## Add a puzzle
 
 1. Copy an entry from [gali.json](src/levels/gali.json) into the chosen world array, or add a separate puzzle to [daily.json](src/levels/daily.json). Keep existing IDs and daily order stable. Follow [level.schema.json](src/levels/level.schema.json).
-2. Set a unique `id`, the `world`, title, task, rupee `budget`, `stock` counts, a `silly` badge part and the `power` flag. Optional `powerAfter`, the time `limit` and `goal.holdSteps` count 60 Hz simulation steps. Daily #1 starts on the UTC date in `DAILY_EPOCH` in [progress.ts](src/progress.ts).
+2. Set a unique `id`, the `world`, title, task, rupee `budget`, `stock` counts, the `power` flag and, from the fourth Gali puzzle on, a `silly` badge part from the stock. Optional `powerAfter`, the time `limit` and `goal.holdSteps` count 60 Hz simulation steps. Daily #1 starts on the UTC date in `DAILY_EPOCH` in [progress.ts](src/progress.ts).
 3. Place fixed rectangular `platforms` and pre-supplied `fixtures`. Coordinates are centres on a 1200×600 stage with positive Y down and the floor at 550. Rotation `rot` runs from 0 to 23 in clockwise 15° increments. A fixture moves unless it has `fixed: true`. A goal names a fixture in `target`, a rectangle with `x, y, w, h` and one of `deliver`, `hold`, `bell`, `switch`, `carry` or `timed`. Give it a `place` from [places.ts](src/art/places.ts) so the player sees where the cargo is going. `ground`, `side` and `shift` position that drawing. None of them change the physics. Run `npx tsx scripts/destinations.mts` to see each board's sketch in `docs/round-nine/`.
 4. Supply different `solutions.obvious` and `solutions.cheap` builds. Each has `parts` and `joints` arrays. For example, the first bridge costs ₹12 for the plank and ₹2 for the nail.
 

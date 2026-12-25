@@ -24,10 +24,16 @@ import { QUIET, quietLook, stepQuiet } from './quiet'
 import { Teach } from './fx/teach'
 import type { Demo } from './demo'
 import type { Dot } from './preview'
+import { MissMark, type MissShow } from './fx/miss'
+import { Reaction } from './fx/reaction'
 
 const rad=Math.PI/12
 export const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-const dotColours={dot:cream,chosen:'#ffbd24',nail:'#ffb22e',hinge:'#58dbca',rope:'#eec07e',band:'#ff7b72'}
+// Round eleven: the chosen dot is a white ring with an ink centre, so the gold here means a nail
+// only. White, not the ivory #fff2d3: the dot already sits in a cream (#fff3ce) halo and every
+// other dot is cream, so ivory would be the same colour (contrast 1.00:1) on the quiet board.
+const marigold='#ffbd24'
+const dotColours={dot:cream,chosen:'#ffffff',nail:'#ffb22e',hinge:'#58dbca',rope:'#eec07e',band:'#ff7b72'}
 function dotArt(kind:keyof typeof dotColours) {
   return bake(40,40,c=>{
     c.translate(20,20)
@@ -37,6 +43,7 @@ function dotArt(kind:keyof typeof dotColours) {
     if(kind==='nail') c.stroke(new Path2D('M-6 6L6 -6'))
     else if(kind==='band') c.stroke(new Path2D('M-9 1 -4 -6 3 6 9 -2'))
     else if(kind==='rope') c.stroke(new Path2D('M-8 -6L7 6M6 -7L-8 6'))
+    else if(kind==='chosen'){c.beginPath();c.arc(0,0,8,0,7);c.lineWidth=3;c.stroke();c.beginPath();c.arc(0,0,3,0,7);c.fillStyle=ink;c.fill()}
     else {c.beginPath();c.arc(0,0,kind==='hinge'?6:4,0,7); c.stroke()}
   })
 }
@@ -63,6 +70,9 @@ export class Stage {
   private trace=new Graphics()
   // Round ten: the look-ahead path, the first-use demo and the free hint's ring.
   private teach=new Teach()
+  // Round eleven: the near-miss ghost and note, and the destination's reaction to a win.
+  private missMark=new MissMark()
+  private reaction=new Reaction()
   private motion=new Motion()
   private depth=new Depth()
   private flock=new Flock()
@@ -184,6 +194,7 @@ export class Stage {
     this.scraps.clear()
     this.trace.clear()
     this.teach.stop();this.teach.path([])
+    this.missMark.show(undefined,true)
     this.setPlan(l)
     this.wobble=''; this.ticks=0
     this.halo?.destroy({texture:true,textureSource:true})
@@ -192,7 +203,7 @@ export class Stage {
     this.scenery=new Container()
     this.flattened=false;this.set=undefined
     this.board.removeChildren().forEach(s=>{
-      if(![this.props,this.solids,this.hush,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.teach.layer,this.depth.layer,this.flock,this.streetShade].includes(s as Container)) s.destroy()
+      if(![this.props,this.solids,this.hush,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.teach.layer,this.missMark.layer,this.reaction.layer,this.depth.layer,this.flock,this.streetShade].includes(s as Container)) s.destroy()
     })
     this.props.removeChildren().forEach(s=>s.destroy())
     this.sprites.clear();this.guide=undefined;this.ghosts=[]
@@ -244,7 +255,8 @@ export class Stage {
       }
     }
     this.streetShade.visible=l.world==='Gali'
-    this.board.addChild(this.trace,this.streetShade,this.motion.layer,this.props,this.teach.layer,this.links,this.pins,this.scraps.layer)
+    this.board.addChild(this.trace,this.streetShade,this.motion.layer,this.props,this.reaction.layer,this.teach.layer,this.missMark.layer,this.links,this.pins,this.scraps.layer)
+    this.reaction.mount(l.goal,cargo?PARTS[cargo.kind].h:0)
     if(cargo){
       // Bake the marigold rim once per level. The cutout also works over the 3D camera.
       const art=partArt(cargo.kind,0,false,l.world)
@@ -255,7 +267,7 @@ export class Stage {
           c.drawImage(art,16+4*Math.cos(a),16+4*Math.sin(a),w+20,h+20)
         }
         c.globalCompositeOperation='source-in'
-        c.fillStyle=dotColours.chosen
+        c.fillStyle=marigold
         c.fillRect(0,0,w+52,h+52)
         c.globalCompositeOperation='destination-out'
         c.drawImage(art,16,16,w+20,h+20)
@@ -309,7 +321,7 @@ export class Stage {
       this.offset.y=Math.min(0,Math.max(600*(1-this.zoom),this.offset.y+(y-this.offset.y)*drift))
       this.followStep=frame.step
     }
-    this.goal?.sync(frame,this.zoom)
+    this.goal?.sync(frame,this.zoom,e.items)
     if(this.halo){
       const pose=frame?.poses[this.target]
       this.halo.visible=!!pose
@@ -335,6 +347,7 @@ export class Stage {
     }
     if(this.flock.visible)this.flock.show(this.offset,this.zoom,reduced.matches?0:frame?.step??0,shift,rise)
     this.board.position.copyFrom(this.offset);this.board.scale.set(this.zoom)
+    if(this.missMark.note)this.missMark.fit(this.factor)
     const list=e.draft?e.items.filter(p=>p.id!==e.draft!.id):e.items
     if(e.draft) list.push(e.draft)
     // Slow graphics still track the target at the display frame rate. The
@@ -434,6 +447,14 @@ export class Stage {
   ring(at:Point,radius:number){this.teach.point(at,radius,reduced.matches);this.dirty=true}
   /** Is the free hint's ring on the board now? */
   get ringing(){return this.teach.ringing}
+  /** Round eleven: the near-miss ghost and its chalk note. Undefined clears them. */
+  showMiss(m?:MissShow){this.missMark.show(m,reduced.matches);if(m)this.missMark.fit(this.factor);this.dirty=true}
+  get missing(){return this.missMark.note}
+  /** Round eleven: the destination's win reaction at t (0 to 1). Undefined clears it. */
+  react(t?:number,still=false){this.reaction.draw(t,still);this.dirty=true}
+  /** Where the winning cargo came to rest, so a door only shuts behind one that is through it. */
+  landed(x:number){this.reaction.cargoX=x}
+  get reacting(){return this.reaction.at}
   /** Any input ends the demo and the ring. */
   quietTeach(){if(this.teach.active){this.teach.stop();this.dirty=true}}
   drop(id:string){
@@ -484,6 +505,7 @@ export class Stage {
     }
     if(this.scraps.paint(ms,this.rain,this.low,reduced.matches)) this.dirty=true
     if(this.teach.paint(ms)) this.dirty=true
+    if(this.missMark.paint(ms,reduced.matches)) this.dirty=true
     const hush=this.hushWanted&&!this.actors?1:0
     if(this.quiet!==hush){
       this.quiet=stepQuiet(this.quiet,hush,ms,reduced.matches)
@@ -503,7 +525,7 @@ export class Stage {
     try{
       this.fit()
       this.sync(new Editor(editor.level,{parts:[],joints:[]},()=>{}))
-      for(const layer of [this.plan,this.guide,this.pins,this.trace,this.scraps.layer,this.teach.layer]){
+      for(const layer of [this.plan,this.guide,this.pins,this.trace,this.scraps.layer,this.teach.layer,this.missMark.layer,this.reaction.layer]){
         if(layer)layer.visible=false
       }
       return this.snapshot()
@@ -511,7 +533,7 @@ export class Stage {
       this.offset=offset
       this.zoom=zoom
       this.tracking=tracking
-      this.pins.visible=this.scraps.layer.visible=this.teach.layer.visible=true
+      this.pins.visible=this.scraps.layer.visible=this.teach.layer.visible=this.missMark.layer.visible=this.reaction.layer.visible=true
       this.sync(editor)
     }
   }

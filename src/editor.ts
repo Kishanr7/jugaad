@@ -1,10 +1,12 @@
-import type { Anchor, Build, Joint, JointKind, Kind, Level, Part, Point } from './types'
+import type { Anchor, Build, Fixture, Joint, JointKind, Kind, Level, Part, Point } from './types'
 import { anchor, cost, FLOOR, JOINTS, PARTS, SIN, WIDTH } from './parts'
 import { legal } from './links'
+import { autoKind, joinKinds, nextKind, NO_ROPE } from './joins'
 
 export interface Dot extends Point { id:string; i:Anchor }
-// Wheels and tyres turn on their centre dot, so they snap with a hinge.
-const spins=(k:string|undefined,i:number)=>i===0&&(k==='wheel'||k==='tyre')
+// Auto's pick for two touching dots (src/joins.ts autoKind): a hinge at a wheel or tyre centre, or
+// where a beam's middle meets a fixed piece; otherwise a nail.
+const end=(p:Part|undefined,i:Anchor)=>({kind:p?.kind,fixed:!!(p as Fixture|undefined)?.fixed,i})
 export const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.y-b.y)
 export function dots(p:Part):Dot[]{
   return p.kind==='goat'?[]:([0,1,2,3,4] as const).map(i=>({...anchor(p,i),id:p.id,i}))
@@ -46,7 +48,13 @@ export class Editor {
   private twist=0
   private preview?:Build
   private blocked=''
-  constructor(public level:Level, public build:Build, private notify:(text:string)=>void){}
+  // The kinds the build held when the puzzle opened stay on offer even after a retie or an untie.
+  private held:Joint[]
+  constructor(public level:Level, public build:Build, private notify:(text:string)=>void){
+    this.held=build.joints
+  }
+  /** The joint kinds this puzzle offers now, in nail, hinge, rope, band order. */
+  get kinds(){ return joinKinds(this.level,{joints:[...this.held,...this.build.joints]}) }
   get items(){ return [...this.level.fixtures,...(this.preview??this.build).parts] }
   get previewJoints(){return (this.preview??this.build).joints}
   get part(){ return this.build.parts.find(p=>p.id===this.selected) }
@@ -150,9 +158,10 @@ export class Editor {
       this.snaps=pins.filter(j=>aligned.some(({a,b})=>matches(j,a,b)))
       let left=this.level.budget-cost({parts:this.build.parts,joints:[...keep,...this.snaps]})
       if(!this.part) left-=PARTS[source.kind].price
-      const kinds=new Map([...this.level.fixtures,...this.build.parts,...(this.part?[]:[source])].map(p=>[p.id,p.kind]))
+      const parts=new Map<string,Part>([...this.level.fixtures,...this.build.parts,...(this.part?[]:[source])].map(p=>[p.id,p]))
+      const offered=this.kinds
       for(const {a,b} of aligned){
-        const kind=spins(kinds.get(a.id),a.i)||spins(kinds.get(b.id),b.i)?'hinge':'nail'
+        const kind=autoKind(end(parts.get(a.id),a.i),end(parts.get(b.id),b.i),offered)
         if(this.snaps.length&&(left<JOINTS[kind]||keep.length+this.snaps.length>=280))break
         if(this.snaps.some(j=>touches(j,a.id)&&touches(j,b.id)||
             j.a===a.id&&j.ai===a.i||j.b===a.id&&j.bi===a.i))continue
@@ -234,8 +243,10 @@ export class Editor {
     if(this.build.joints.some(j=>matches(j,a,d))) {
       this.cancel();this.notify('Already joined');return
     }
-    const kindOf=(id:string)=>this.items.find(p=>p.id===id)?.kind
-    const touching=spins(kindOf(a.id),a.i)||spins(kindOf(d.id),d.i)?'hinge':'nail'
+    const partOf=(id:string)=>this.items.find(p=>p.id===id)
+    const touching=autoKind(end(partOf(a.id),a.i),end(partOf(d.id),d.i),this.kinds)
+    // Round eleven: where a puzzle has no rope, dots apart are never tied with one behind the player's back.
+    if(!kind&&distance(a,d)>=1&&!this.kinds.includes('rope')){this.cancel();this.notify(NO_ROPE);return false}
     const j:Joint={a:a.id,ai:a.i,b:d.id,bi:d.i,kind:kind??(distance(a,d)<1?touching:'rope')}
     if(this.commit({...this.build,joints:[...this.build.joints,j]})){
       this.notify(`${j.kind} · ₹${JOINTS[j.kind]}`)
@@ -245,7 +256,8 @@ export class Editor {
   cycle(i:number,remove=false,pick?:JointKind){
     const joints=[...this.build.joints], j=joints[i]
     if(!j) return
-    const kind=pick??({nail:'hinge',hinge:'rope',rope:'band',band:'nail'} as const)[j.kind]
+    // A tap steps through the kinds this puzzle offers: nail, hinge, rope, band where all four are.
+    const kind=pick??nextKind(j.kind,this.kinds)
     if(remove) joints.splice(i,1)
     else joints[i]={...j,kind}
     if(this.commit({...this.build,joints})){

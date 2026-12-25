@@ -81,8 +81,8 @@
   {
     "id": "rasoi3",
     "world": "Rasoi",
-    "title": "Gulel",
-    "task": "Flick the ladoo up like a gulel to hit the light switch.",
+    "title": "Ladoo uchhal!",
+    "task": "Flick the ladoo up off a seesaw to hit the light switch.",
     "budget": 90,
     "stock": {"tyre":1,"bamboo":2,"roller":1,"balloon":1},
     "silly": "balloon",
@@ -127,7 +127,7 @@
   {
     "id": "rasoi4",
     "world": "Rasoi",
-    "title": "Breakfast in bed",
+    "title": "Dadaji ka doodh",
     "task": "Roll the tumbler of milk to Dadaji’s bed without tipping it.",
     "budget": 205,
     "stock": {"tyre":2,"bamboo":1,"balloon":1,"engine":1,"roller":1},
@@ -219,7 +219,7 @@
   {
     "id": "rasoi6",
     "world": "Rasoi",
-    "title": "Whistle stop",
+    "title": "Cooker ki seeti",
     "task": "Roll the tiffin all the way over to ring the far bell.",
     "budget": 350,
     "stock": {"bamboo":1,"tyre":2,"engine":1,"cooker":1},
@@ -266,7 +266,7 @@
   {
     "id": "rasoi7",
     "world": "Rasoi",
-    "title": "Bucket list",
+    "title": "Balti mein ladoo",
     "task": "Fling the ladoo up to the window and keep it there.",
     "budget": 120,
     "stock": {"bamboo":2,"roller":2,"bucket":1,"cooker":1},
@@ -316,7 +316,7 @@
   {
     "id": "rasoi8",
     "world": "Rasoi",
-    "title": "All the tea",
+    "title": "Chai ki savaari",
     "task": "Carry the chai upright across the gap to the other counter.",
     "budget": 310,
     "stock": {"engine":1,"tyre":2,"bamboo":3,"roller":2,"fan":1,"cooker":2},

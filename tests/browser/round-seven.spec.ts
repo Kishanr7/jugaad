@@ -91,7 +91,8 @@ test('the back arrow reads Levels on a laptop and fits as an icon on a sideways 
 
 test('the tray ends with a Joins card that explains rope and band', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await bench(page, 'rasoi2')
+  // Round eleven: a puzzle lists only the joins its solutions use. Rasoi 1 uses both rope and band.
+  await bench(page, 'rasoi1')
   const joins = page.locator('#tray [data-do=joins]')
   await joins.scrollIntoViewIfNeeded()
   await expect(joins).toContainText('Joins')

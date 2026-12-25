@@ -28,7 +28,7 @@ test('unique puzzle ids and full world and daily rosters', () => {
   for (const name of ['Gali', 'Chhat', 'Rasoi']) {
     expect(levels.filter(l => l.world === name).map(l=>l.id)).toEqual(Array.from({length:8},(_,i)=>name.toLowerCase()+(i+1)))
   }
-  expect(dailies.map(l=>l.id)).toEqual(Array.from({length:14},(_,i)=>'daily'+(i+1)))
+  expect(dailies.map(l=>l.id)).toEqual(Array.from({length:24},(_,i)=>'daily'+(i+1)))
 })
 
 function corners(p:Part|Platform){
@@ -86,7 +86,9 @@ describe.each(puzzles)('$id · $title', level => {
     expect(first(level)?.trim()).toBeTruthy()
     if(level.id==='gali1')return
     const stock=(l:Level)=>(Object.keys(l.stock) as Kind[]).filter(k=>l.stock[k]!>0)
-    const past=new Set(levels.filter(l=>l.world===level.world).slice(0,n-1).flatMap(stock))
+    // A part the player watched work on an earlier board, like the free goat in Gali 2, is not new.
+    const helpers=(l:Level)=>l.fixtures.filter(f=>!f.fixed&&f.id!==l.goal?.target).map(f=>f.kind)
+    const past=new Set(levels.filter(l=>l.world===level.world).slice(0,n-1).flatMap(l=>[...stock(l),...helpers(l)]))
     const fresh=stock(level).filter(k=>!past.has(k))
     expect(fresh.length).toBeLessThanOrEqual(n===1?3:1)
     if(n>1){
@@ -114,8 +116,12 @@ describe.each(puzzles)('$id · $title', level => {
     const valid = validate(level)
     expect(valid, JSON.stringify(validate.errors)).toBe(true)
     expect(level.fixtures.some(f => f.id === level.goal!.target && !f.fixed)).toBe(true)
-    expect(['goat','cooker','mattress','charpai','umbrella','balloon']).toContain(level.silly)
-    expect(level.stock[level.silly]).toBeGreaterThan(0)
+    // Round eleven: Gali 1 to 3 have no ✦ part. A goat can't help build a bridge.
+    if (['gali1','gali2','gali3'].includes(level.id)) expect(level.silly).toBeUndefined()
+    else {
+      expect(['goat','cooker','mattress','charpai','umbrella','balloon']).toContain(level.silly)
+      expect(level.stock[level.silly!]).toBeGreaterThan(0)
+    }
     const { cheap, obvious } = level.solutions
     expect(cost(cheap)).toBeLessThan(cost(obvious))
     expect(result(level, { parts: [], joints: [] })).toBe('failure')

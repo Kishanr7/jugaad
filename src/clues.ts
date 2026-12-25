@@ -22,7 +22,17 @@ const daily=[
   "Hinge a wheel to each end of the bamboo so it rolls over the kerb. Mount a cooker on top of the crate facing left.",
   "Give the fan three more things to push. Nail a kancha by its centre to each end dot of the mattress and to its top dot.",
   "Give the stove a low bamboo chassis and one front wheel. The goat can push from behind.",
-  "Mend the gap with a plank. Nail the bucket onto bamboo with a back wheel. Set a fan well behind it."
+  "Mend the gap with a plank. Nail the bucket onto bamboo with a back wheel. Set a fan well behind it.",
+  "Hinge a long bat to the side of the fixed brick. It has to reach the kancha at the bottom of its swing.",
+  "Hold a bucket out from the brick on the left, right where the ladoo lands. It takes more than one pole.",
+  "A balloon alone shoots straight into the sunshade. Weigh the kancha down so the fan can push it clear first.",
+  "Hinge a pole on the post. Tie the bucket to its far end with a rope and hang weight on the short end.",
+  "Extend the counter with a slope from the brick and finish it with a brick tilted up as a kicker.",
+  "Swing a long arm down from the high brick. Give it a heavy end that knocks the tyre at the bottom.",
+  "Too much lift and the ladoo sticks under the wires. Slow it down so the fan carries it past their end.",
+  "Heat only reaches so high above the stove. Make the load too heavy for the balloon alone.",
+  "A pendulum hinged on the high brick can sweep the counter. Weight its end so the ladoo jumps the gap.",
+  "Reach out from the brick with two poles and hang the bucket on a rope where the ladoo falls."
 ]
 export function clue(l:Level){
   return l.id.startsWith('daily')?daily[Number(l.id.slice(5))-1]:hints[l.world].next[Number(l.id.slice(l.world.length))-1]

@@ -6,7 +6,9 @@ import type { Stage } from './stage'
 import type { JointKind, Point } from './types'
 import './hands.css'
 
-const ink='#392315', cream='#fff0c8', gold='#ffbe2e', teal='#07796f'
+// Round eleven: a chosen dot is a white ring, so gold on the board means a nail and nothing else.
+const ink='#392315', cream='#fff0c8', ivory='#ffffff', teal='#07796f'
+const joinColour={nail:'#ffb22e',hinge:'#58dbca',rope:'#eec07e',band:'#ff8277'} as const
 const types=['nail','hinge','rope','band'] as const
 
 // These drawing aids live over the bench, outside the simulation and its recordings.
@@ -38,13 +40,16 @@ export function hands(e:Editor,stage:Stage){
   function menu(at:Point,editing:boolean,pos:(p:Point)=>Point){
     bar.hidden=false
     const current=editing?e.build.joints[state.joint!]?.kind:state.kind??'auto'
-    const key=[editing,current,at.x,at.y,host.clientWidth,host.clientHeight,stage.zoom].join('/')
+    const kinds=e.kinds
+    const key=[editing,current,kinds,at.x,at.y,host.clientWidth,host.clientHeight,stage.zoom].join('/')
     if(key===menuKey)return
     menuKey=key
     bar.setAttribute('aria-label',editing?'Edit joint':'Choose a joint')
     for(const b of buttons){
       const key=b.dataset.hand!
+      // Only the kinds this puzzle offers. Choosing leaves nail and hinge to Auto.
       b.hidden=editing?key==='auto':key==='nail'||key==='hinge'||key==='untie'
+      if((types as readonly string[]).includes(key)&&!kinds.includes(key as JointKind))b.hidden=true
       if(!b.hidden&&key!=='close'&&key!=='untie') b.setAttribute('aria-pressed',String(key===current))
     }
     const h=bar.offsetHeight,w=bar.offsetWidth,bw=host.clientWidth,bh=host.clientHeight
@@ -91,7 +96,7 @@ export function hands(e:Editor,stage:Stage){
     }
     for(const q of parts) for(const d of dots(q)){
       const pos={x:(d.x-focus.x)*scale,y:(d.y-focus.y)*scale}
-      ring(pos,5,distance(d,focus)<.1?gold:cream)
+      ring(pos,5,distance(d,focus)<.1?ivory:cream)
     }
     ring({x:0,y:0},10)
     c.restore()
@@ -110,8 +115,8 @@ export function hands(e:Editor,stage:Stage){
     else bar.hidden=true
     if(start){
       const a=pos(start),to=e.cursor??state.pointer
-      if(to) guide(a,pos(to),state.kind==='band'?'#ff8277':gold)
-      ring(a,10,gold);ring(a,3,ink)
+      if(to) guide(a,pos(to),state.kind?joinColour[state.kind]:ivory)
+      ring(a,12,ivory);ring(a,7);ring(a,3,ink)
       if(e.cursor){ring(pos(e.cursor),11,teal);ring(pos(e.cursor),4,cream)}
     }
     if(editing) ring(pos(editing),15)
@@ -120,7 +125,7 @@ export function hands(e:Editor,stage:Stage){
       const p=e.items.find(q=>q.id===j.a)!
       const a=anchor(p,j.ai)
       if(j===e.snap) focus=a
-      ring(pos(a),15);c.strokeStyle=gold;c.lineWidth=3;c.stroke()
+      ring(pos(a),15);c.strokeStyle=joinColour[j.kind];c.lineWidth=3;c.stroke()
     }
     if(state.pivot&&e.draft){
       const o=pos(state.pivot),angle=e.draft.rot*Math.PI/12
@@ -130,7 +135,7 @@ export function hands(e:Editor,stage:Stage){
         ring({x:o.x+r*Math.cos(a),y:o.y+r*Math.sin(a)},i%6?1.5:3,cream)
       }
       const d={x:o.x+r*Math.cos(angle),y:o.y+r*Math.sin(angle)}
-      ring(d,6,gold)
+      ring(d,6,ivory)
       const x=Math.max(28,Math.min(b.width-28,o.x)),y=o.y>=84?o.y-66:o.y+66
       c.fillStyle=ink;c.beginPath();c.roundRect(x-26,y-13,52,26,8);c.fill()
       c.font='900 16px system-ui';c.fillStyle=cream;c.textAlign='center'

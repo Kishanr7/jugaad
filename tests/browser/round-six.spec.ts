@@ -52,10 +52,9 @@ test('Gali 8 explains a stalled engine and lets the player repair just the drive
 for (const [n, pivot, pole, y] of [[3, 600, 384, 375], [7, 635, 851, 381]]) {
   test(`Rasoi ${n} previews the ladoo nail and can release it without losing the pole joint`, async ({ page }) => {
     await page.setViewportSize({ width: 844, height: 390 })
-    const { drag, xy, button, note } = await bench(page, `rasoi${n}`)
+    const { drag, button, note } = await bench(page, `rasoi${n}`)
     await drag('bamboo', pivot, y)
-    await page.mouse.click(...xy(pivot, y))
-    await page.keyboard.press('Escape')
+    // Round eleven: Auto already hinges a beam's middle on the fixed post, so the pivot needs no tap.
     await drag('bamboo', pole, y, true)
     await expect(note).toContainText('Auto-nail on drop')
     await expect(note.locator('button')).toBeHidden()

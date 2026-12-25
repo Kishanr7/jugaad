@@ -11,7 +11,7 @@ export const use:Record<Kind,string>={
   brick:'A small, heavy block. Use it as a stop or drop it onto a seesaw to launch the other end.',
   crate:'A wide box. Prop up a ramp, block a rolling ball or use it as a counterweight.',
   wheel:'A large, light wheel. Snap its centre to a beam end for a hinge that lets it spin.',
-  tyre:'A rubber wheel with extra bounce. Hinge the centre to a cart so it can roll over bumps.',
+  tyre:'A heavy rubber wheel that grips and barely bounces. Hinge the centre to a cart so it can roll over bumps.',
   roller:'A rolling pin. Slide it underneath a load, or nail one end to make a short ramp.',
   marble:'A glass marble. It rolls downhill and can ring a bell or press a switch on contact.',
   fan:'Blows straight ahead in a widening cone. Move it closer for a stronger push. Flip it to reverse the air.',
@@ -32,7 +32,8 @@ export const use:Record<Kind,string>={
   stove:'Warms balloons directly above it, increasing their lift. Keep the balloon over the stove as it rises.'
 }
 export const joints:Record<JointKind,string>={
-  nail:'Locks the pieces together. Tap once to turn it into a hinge.',
+  // Round eleven: how to change a joint is one sentence (JOIN_RULE in src/joins.ts), said once where it's needed.
+  nail:'Locks the pieces together so they move as one.',
   hinge:'Lets two parts rotate around this pin. Use it for wheels or seesaws.',
   rope:'Limits how far the ends can move apart. Hang a load to let it swing.',
   band:'Stretches between the ends and pulls them together. Use it to launch a load.'
@@ -44,10 +45,6 @@ export function pieceTip(kind:Kind,l:Level){
   if(l.power)return use.fan
   if(l.powerAfter)return `Power comes on after ${l.powerAfter/60} s. ${use.fan}`
   return 'No fan power in this puzzle. The fan still has weight, but it cannot blow.'
-}
-// Levels don't restrict joint kinds, so offer every kind the budget can pay for.
-export function joinKinds(l:Level){
-  return (Object.keys(joints) as JointKind[]).filter(k=>JOINTS[k]<=l.budget)
 }
 export function jointName(kind:JointKind){
   return (kind==='band'?'Rubber band':kind[0].toUpperCase()+kind.slice(1))+' · ₹'+JOINTS[kind]

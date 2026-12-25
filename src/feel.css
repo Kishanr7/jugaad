@@ -1,0 +1,12 @@
+/* Round eleven: the flat ACTION REPLAY band shown over the board after a win. */
+#action-replay{position:absolute;z-index:3;left:0;right:0;top:10px;display:flex;align-items:center;gap:12px;
+  padding:5px 16px;background:#0b2427;color:#fff2d3;border-block:3px solid #ffbb36;pointer-events:none;
+  font:800 clamp(15px,2.6vw,26px)/1.15 "Segoe UI Variable","Segoe UI",system-ui,sans-serif}
+#action-replay[hidden]{display:none}
+#action-replay.low{top:auto;bottom:4px}
+#action-replay b{letter-spacing:.14em;text-transform:uppercase}
+#action-replay i{font-style:normal;font-size:.62em;padding:1px 8px;border-radius:4px;background:#ffbb36;color:#0b2427}
+#action-replay small{margin-left:auto;font-size:.5em;font-weight:600;letter-spacing:.04em}
+#action-replay.in{animation:replay-band .2s ease-out}
+@keyframes replay-band{from{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){#action-replay.in{animation:none}}

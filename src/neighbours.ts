@@ -1,45 +1,47 @@
 import type {Level} from './types'
 
-// The shopkeeper, neighbour and kitchen goat have a line for every delivery.
+// The shopkeeper, neighbour and kitchen goat have a line for every delivery about that puzzle's own
+// scene, never an English pun: a short street Hinglish exclamation, then plain English, so a
+// player who reads only English still gets the cheer.
 const cheers={
   Gali:[
-    'One small plank. One giant leap for ladoos.',
-    'All that traffic and not a drop spilled!',
-    'Sweets in single file, please!',
-    'Lovely. Can we move it two inches left?',
-    'Still hot. You get the first sip.',
-    'The whole lane heard that one.',
-    'Stuck to the wall like a film poster!',
-    'Next time, I’m sending the whole shop.'
+    'Arre wah! The ladoo rolled onto the thali.',
+    'Shabaash! Not a drop spilled.',
+    'Wah! Ladoos in a line, right to the shop.',
+    'Almirah andar! Even the tempo men stared.',
+    'Garam hai! Still hot. First sip is yours.',
+    'Ghanti baji! The aunty upstairs is coming.',
+    'Ekdum time pe! Chai caught at the window.',
+    'Pakad liya! The mangoes made the tempo.'
   ],
   Chhat:[
-    'Even the pigeons clapped.',
-    'Airmail with extra pickle!',
-    'A light touch. With a brick.',
-    'That tyre beat the mechanic here.',
-    'Best kite on the roof, and nobody cut the string!',
-    'Just in time. Pull up a stool.',
-    'The whole roof heard that one.',
-    'Airmail by the dozen!'
+    'Ghanti baj gayi! Even the pujari is happy.',
+    'Tiffin pahuncha! Lunch, with extra pickle.',
+    'Motor chalu! The tank is filling up.',
+    'Howzaat! Right onto the stumps.',
+    'Kya patang! Pinky got her chai.',
+    'Bilkul time pe! Come, pull up a stool.',
+    'Suna? Every roof on the lane heard the bell.',
+    'Kya chhalang! Even the mangoes are amazed.'
   ],
   Rasoi:[
-    'Up there, even the cat can only stare.',
-    'Let’s see a biscuit do that.',
-    'That ladoo deserves the spotlight.',
-    'How much for a ride home?',
-    'Pulled from both ends and still smiling.',
-    'Whistle downstairs. Doorbell upstairs.',
-    'One bucket, one ladoo, zero for the cat.',
-    'Two counters, one cup. We’re open!'
+    'Billi dekhti reh gayi! The cat can only stare.',
+    'Wah! The bell rang and the ladoo is safe.',
+    'Batti jal gayi! What a flick.',
+    'Dadaji khush! Not a drop of milk spilled.',
+    'Chintu ne pakda! Now share it fairly.',
+    'Seeti baji! Whistle down here, bell up there.',
+    'Balti mein! One ladoo, nothing for the cat.',
+    'Dukaan khuli! Counter to counter, chai served.'
   ]
 }
 const retry={
-  Gali:['I kept the offcuts for you.','A bit more string? I know a guy.','Tea break? I’ll watch the shop.'],
-  Chhat:['I’ll ask the wind for a favour.','One more go before the sun sets?','The pigeons want another look.'],
-  Rasoi:['One biscuit break, then we go again.','I’ll keep the chai warm.','I know where we keep the good spoons.']
+  Gali:['Koi baat nahi. I kept the offcuts. Again?','Ek phatta aur? Try a plank or a wheel.','Chai pi lo. We’ll watch the shop.'],
+  Chhat:['Hawa se baat karenge. One more go.','Ek aur try? The sun hasn’t set yet.','Phir se! The pigeons want another look.'],
+  Rasoi:['Ek biscuit break! Then we go again.','Chai garam hai. Have a sip, then try again.','Achhe chammach nikalo! Time for the good spoons.']
 }
 export function reaction(level:Level,won:boolean,tries:number){
   if(!won)return retry[level.world][Math.max(0,tries-1)%3]
-  if(level.id.startsWith('daily'))return 'Same time tomorrow? I’ll bring snacks.'
-  return cheers[level.world][Number(level.id.slice(level.world.length))-1]??'Tea is on me!'
+  if(level.id.startsWith('daily'))return 'Kal phir? Same time tomorrow. Samosas on us.'
+  return cheers[level.world][Number(level.id.slice(level.world.length))-1]??'Chai humari taraf se! Tea is on us.'
 }

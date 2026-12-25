@@ -9,7 +9,7 @@ export const verb: Record<Kind, string> = {
   brick: 'weight', //        3.2 kg in a 66 px box, grips (.85)
   crate: 'big block', //     2 kg, 84×80 px
   wheel: 'rolls', //         ball collider, grips (.94)
-  tyre: 'bouncy wheel', // ball collider, bounce .36
+  tyre: 'grippy wheel', // ball collider, friction 1, bounce .36: dropped 364 px onto the floor it hops back 9
   roller: 'short beam', //   a box collider in the sim: it slides, it does not roll
   marble: 'rolls', //        a light ball, bounce .36
   fan: 'blows', //           pushes mobile parts in a cone up to 520 px ahead

@@ -30,7 +30,8 @@ export interface Level {
   task: string
   budget: number
   stock: Partial<Record<Kind,number>>
-  silly: Kind
+  // The ✦ Pure Jugaad part. Gali 1 to 3 have none: a goat can't help build a bridge.
+  silly?: Kind
   power: boolean
   powerAfter?: number
   limit: number

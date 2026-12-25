@@ -47,7 +47,7 @@ describe.each(early)('$id tray', level => {
   const { cheap, obvious } = level.solutions
   const stocked = (Object.keys(level.stock) as Kind[]).filter(k => level.stock[k]! > 0)
   test('holds the reference parts and the ✦ part, plus at most one named decoy', () => {
-    const needed = new Set([...kinds(cheap), ...kinds(obvious), level.silly])
+    const needed = new Set([...kinds(cheap), ...kinds(obvious), ...(level.silly ? [level.silly] : [])])
     const others = stocked.filter(k => !needed.has(k))
     expect(others.length).toBeLessThanOrEqual(1)
     expect(others, 'unexplained decoy').toEqual(DECOYS[level.id] ? [DECOYS[level.id]] : [])

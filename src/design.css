@@ -215,14 +215,43 @@ dialog header h2{transform:none}
 .bench .go.green{background:var(--green);--lip:#0b4444;color:#fff6dc}
 .bench.done.won .go[data-do=reset]{background:var(--ivory);--lip:#b89262}
 footer .after:not(.go){min-height:clamp(58px,9vh,102px);font-size:17px;padding:0 14px;gap:6px}
-#tray .joins{touch-action:manipulation;padding:0 0 4px}
-#tray .joins span{margin-left:44px;line-height:21px}
+/* Round eleven: the Joins card names each join on offer: its mark, name, price and word. One or two
+   joins stack; three or four sit in two columns, so the card is never taller than a part card. */
+#tray .joins{touch-action:manipulation;width:auto;min-width:clamp(103px,9.1vw,155px);padding:3px 8px 4px;justify-content:space-between;letter-spacing:-.02em}
+#tray .joins .title{line-height:1.1}
 #tray .joins small{font-size:14px;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:#0a6a62}
-#tray .joins .kinds{display:flex;gap:5px;margin:auto 0}
-#tray .joins em{width:15px;height:15px;border-radius:50%;border:3px solid var(--ink);background:#ffbd24}
-#tray .joins em.hinge{background:#58dbca}
-#tray .joins em.rope{background:#eec07e}
-#tray .joins em.band{background:#ff7b72}
+#tray .joins .kinds{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;gap:1px 10px;justify-content:center}
+#tray .joins .kinds b{display:flex;align-items:center;gap:4px;white-space:nowrap;line-height:1.1}
+#tray .joins .kinds b span{font-size:14px;font-weight:750}
+#tray .joins .kinds .n{font-weight:900}
+#tray .joins .kinds .v{color:#0a6a62;font-weight:700}
+#tray .joins em{flex:none;width:14px;height:14px;border-radius:50%;border:3px solid var(--ink);background:#ffb22e}
+#tray .joins .hinge em{background:#58dbca}
+#tray .joins .rope em{background:#eec07e}
+#tray .joins .band em{background:#ff7b72}
+@media(max-width:920px),(max-height:540px){
+  /* Phone cards are 68 px tall: the rows and "How to join" say it, so the title goes. */
+  #tray .joins .title{display:none}
+}
+@media(min-aspect-ratio:19/10) and (min-height:310px) and (max-height:540px){
+  /* The side tray's cards are as narrow as the tray: names only, and prices while they fit.
+     The words stay in the card's accessible name, its title and the Joins dialog. */
+  .bench:not(.bottom) #tray .joins{width:calc(100% - 14px);min-width:0;padding-inline:3px}
+  .bench:not(.bottom) #tray .joins .kinds{column-gap:6px}
+  .bench:not(.bottom) #tray .joins .kinds .v,.bench:not(.bottom) #tray .joins .many .p{display:none}
+}
+/* Round eleven: a rope or band met for the first time gets one line at the foot of the board. */
+#join-new{position:absolute;z-index:2;right:8px;bottom:8px;max-width:min(460px,72%);pointer-events:none;
+  background:#fff2d5f0;color:var(--ink);border:2px solid var(--ink);border-radius:8px;box-shadow:0 3px var(--ink);
+  padding:6px 12px;font-size:16px;line-height:1.25;animation:goal-in .25s ease-out}
+#join-new p{margin:0;display:flex;align-items:baseline;gap:8px}
+#join-new p+p{margin-top:4px}
+#join-new b{font-weight:850}
+#join-new em{flex:none;align-self:center;width:14px;height:14px;border-radius:50%;border:3px solid var(--ink);background:#eec07e}
+#join-new .band em{background:#ff7b72}
+.running #join-new,.intro #join-new{display:none}
+@media(max-height:540px){#join-new{font-size:14px;padding:4px 8px;right:4px;bottom:4px}}
+@media(prefers-reduced-motion:reduce){#join-new{animation:none}}
 .join-steps{margin:12px 0 4px;padding-left:1.4em;font-weight:650;line-height:1.45}
 .join-steps b{font-weight:900}
 .joins-book article{padding-block:8px}

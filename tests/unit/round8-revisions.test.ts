@@ -33,10 +33,11 @@ function storage(entries: [string, string][]) {
 
 describe('the replaced boards are kept by revision', () => {
   test('one map per round, and the share version and save revision move together', () => {
-    expect([...replaced.keys()].sort()).toEqual([3, 4])
+    // Later rounds add their own maps (round eleven's is pinned in round11-puzzles.test.ts).
+    expect([...replaced.keys()].sort().slice(0, 2)).toEqual([3, 4])
     expect([...replaced.get(3)!.keys()]).toEqual(['rasoi1', 'rasoi5'])
     expect([...replaced.get(4)!.keys()]).toEqual([...ids])
-    expect(REVISION).toBe(4)
+    expect(REVISION).toBeGreaterThanOrEqual(4)
     expect(VERSION).toBe(REVISION)
   })
   test('each archived board is the released one under its own id, outside the picker', () => {

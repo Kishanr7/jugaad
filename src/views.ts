@@ -4,14 +4,16 @@ import {background, partArt, platformArt, puppet} from './art'
 import {canLight,diorama} from './models/sets'
 import {logo} from './sign'
 import {btn,tool,icon} from './icons'
-import type {Kind,Level,WorldName} from './types'
+import type {Build,Kind,Level,WorldName} from './types'
 import {bands,unlocked,type RecordBook} from './progress'
-import {JOINTS,PARTS} from './parts'
-import {joinKinds,objective,pieceTip,seconds} from './guide'
+import {PARTS} from './parts'
+import {objective,pieceTip,seconds} from './guide'
+import {joinKinds,joinRows,joinSaid} from './joins'
 import {SURROUND} from './solidLook'
 import {goalCard} from './coach'
 import {verbFor} from './verbs'
 import {canFreeLadoo} from './jointAdvice'
+import {dailyButton} from './daily'
 
 export const root=document.querySelector<HTMLElement>('#root')!
 export const panel=document.querySelector('dialog')!
@@ -50,7 +52,7 @@ export function home(book:RecordBook) {
         <li>${icon('play')}Press Chalo! and watch.</li>
       </ol>
       <nav aria-label="Main menu">${btn('play','Play','play','yellow hero')}
-      <div>${btn('daily','Daily Jugaad','daily')}${btn('sandbox','Sandbox','sandbox')}</div></nav>
+      <div>${dailyButton(book)}${btn('sandbox','Sandbox','sandbox')}</div></nav>
     </div>`
   root.querySelector('h1')!.append(logo())
   // Frame the cart and its driver as they appear before the very first step.
@@ -108,11 +110,12 @@ export function boxes(book:RecordBook,levels:Level[]) {
   })
 }
 let joinsVisibility:IntersectionObserver|undefined
-export function bench(l:Level,label:string,book:RecordBook){
+export function bench(l:Level,label:string,book:RecordBook,build?:Build){
   root.className='bench '+l.world
   // The arrow says where it goes: the level picker for puzzles, home for the rest.
   const away=levels.includes(l)&&label!=='Replay'?'Levels':'Home'
-  const ties=joinKinds(l), prices=ties.map(k=>JOINTS[k])
+  // Round eleven: only the joins this puzzle needs (and any its build already holds), each in words.
+  const ties=joinKinds(l,build)
   root.innerHTML=`<header class="hud">
     ${btn('back',away,'back','square named')}
     <div class="mission${l.goal?' objective':''}"${goalCard(l)?' role="button" tabindex="0" aria-controls="goal-card" title="Show the goal"':''}><div><b>${label}</b> ${l.title}${l.goal?`<small>${seconds(l.limit)} s</small>`:''}</div><span>${l.task}</span></div>
@@ -138,9 +141,8 @@ export function bench(l:Level,label:string,book:RecordBook){
     </div></div>
     <footer>
       <div id="tray" aria-label="Scrap tray">${(Object.keys(l.stock) as Kind[]).map(k=>`<button class="part${k===l.silly&&l.goal?' silly':''}" data-kind="${k}" aria-description="${pieceTip(k,l)}${k===l.silly&&l.goal?' Use it in a win for Pure Jugaad.':''}" aria-label="${PARTS[k].name}, ${verbFor(k,l)}, ₹${PARTS[k].price}"${k===l.silly&&l.goal?' title="Use it in a win for ✦ Pure Jugaad"':''}><strong>₹${PARTS[k].price}</strong><i></i><span>${PARTS[k].name}${k===l.silly&&l.goal?' <b class="badge-mark" aria-hidden="true">✦</b>':''}</span><small class="verb">${verbFor(k,l)}</small></button>`).join('')}
-        ${ties.length?`<button type="button" class="part joins" data-do="joins" title="How to join parts" aria-haspopup="dialog" aria-label="Joins: ${ties.map(k=>`${k==='band'?'Rubber band':k} ₹${JOINTS[k]}`).join(', ')}. How to join two parts">
-          <strong>₹${Math.min(...prices)}–${Math.max(...prices)}</strong><span>Joins</span>
-          <b class="kinds" aria-hidden="true">${ties.map(k=>`<em class="${k}"></em>`).join('')}</b><small>How to join</small>
+        ${ties.length?`<button type="button" class="part joins" data-do="joins" data-kinds="${ties.join(' ')}" title="How to join parts" aria-haspopup="dialog" aria-label="Joins: ${ties.map(joinSaid).join(', ')}. How to join two parts">
+          ${joinRows(ties)}
         </button>`:''}
       </div>
       <button type="button" class="cut join-help" aria-haspopup="dialog" hidden>How to join</button>

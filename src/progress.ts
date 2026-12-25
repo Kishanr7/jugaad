@@ -2,14 +2,24 @@ import { cost, JOINTS, PARTS } from './parts'
 import { legal } from './links'
 import { archivedBoards, replaced, REVISION, stockBefore, trimmed, usesPreviewLayout } from './levels/replaced'
 import { levels } from './levels'
-import type { Build, Kind, Level } from './types'
+import type { Build, JointKind, Kind, Level } from './types'
 
 export const DAILY_EPOCH = '2026-12-18T00:00:00Z'
 export const site = (import.meta.env.VITE_SITE_URL || 'https://jugaad.kishanr7.com').replace(/\/+$/, '')
 export const empty = (): Build => ({parts:[], joints:[]})
 export const dayNumber = (now = Date.now()) => 1 + Math.floor((now - Date.parse(DAILY_EPOCH)) / 86400000)
+// Day n plays puzzle n while the pool lasts, so past days and their saved results keep their
+// puzzle. After the last one the pool repeats in the same order: every puzzle comes back exactly
+// pool.length days later, the longest gap any rotation can give, so with 15 or more puzzles none
+// repeats within 14 days and no two days in a row ever share one. Odd input (a clock before the
+// epoch, a fraction, NaN) still lands on a real puzzle.
+export function dailyIndex(count: number, number: number) {
+  if (!(count > 0)) return -1
+  const n = Number.isFinite(number) ? Math.floor(number) : 1
+  return ((n - 1) % count + count) % count
+}
 export function dailyFor(pool: Level[], number: number) {
-  return pool[((number - 1) % pool.length + pool.length) % pool.length]
+  return pool[dailyIndex(pool.length, number)]
 }
 export const sandbox: Level = {
   id:'sandbox', title:'Sandbox', world:'Gali', task:'Build anything', budget:30000,
@@ -26,6 +36,8 @@ export interface RecordBook {
   bottomTray?: boolean
   // Round ten: the look-ahead path is on unless this is set. Absent in older saves.
   pathOff?: boolean
+  // Round eleven: the rope and band kinds whose one-time "New join" line this save has seen. Absent in older saves.
+  joinsMet?: JointKind[]
   tries: Record<string, number>
   lastDaily: number
   streak: number
@@ -64,23 +76,56 @@ function checkRecords(book:RecordBook) {
   }
   // Settings that are on or off. Anything else (a string, a number) reads as unset.
   for(const key of ['bottomTray','pathOff'] as const)if(Object.hasOwn(book,key)&&typeof book[key]!=='boolean')delete book[key]
+  // A list of joint kinds. Unknown entries go; anything that isn't a list reads as unset.
+  if(Object.hasOwn(book,'joinsMet')){
+    if(Array.isArray(book.joinsMet))book.joinsMet=[...new Set(book.joinsMet.filter(k=>typeof k==='string'&&Object.hasOwn(JOINTS,k)))]
+    else delete book.joinsMet
+  }
 }
 // Archive the replaced puzzles of every later round, retaining unlocks without awarding
 // their stars or offering their machines on the new boards. All other keys stay put.
 // The oldest revision goes first, so a record moves to the board that was live when it was saved.
-function archive(book:RecordBook,from:number,mixed:boolean) {
+// With `base`, the book is what an older tab wrote over this tab's current save (see reconcile):
+// it carries this tab's current-board records too. Those, equal to the ones in `base`, stay put,
+// and only the tries past base's count move. What the older tab changed moves to the old board.
+function archive(book:RecordBook,from:number,mixed:boolean,base?:Partial<RecordBook>) {
   for(const revision of [...replaced.keys()].sort((a,b)=>a-b)){
     if(revision<=from)continue
     for(const [id,old] of replaced.get(revision)!){
-      const machine=book.winners[id]??book.builds[id]
+      const same=(key:'builds'|'winners'|'best')=>!!base&&JSON.stringify(base[key]?.[id])===JSON.stringify(book[key][id])
+      const machine=(same('winners')?undefined:book.winners[id])??(same('builds')?undefined:book.builds[id])
       // Early round-eight previews shared the key. A round-seven save could
       // retain a newer win with familiar kinds but more pieces than it stocked.
       if(machine&&(usesPreviewLayout(old,machine.parts,machine.joints)||(mixed&&!legal(old,machine))))continue
-      const tables:Record<string,Build|Score|number>[]=[book.builds,book.winners,book.best,book.tries]
-      for(const records of tables){
-        if(!Object.hasOwn(records,id))continue
-        records[old.id]=records[id]
-        delete records[id]
+      if(!base){
+        const tables:Record<string,Build|Score|number>[]=[book.builds,book.winners,book.best,book.tries]
+        for(const records of tables){
+          if(!Object.hasOwn(records,id))continue
+          records[old.id]=records[id]
+          delete records[id]
+        }
+        continue
+      }
+      if(Object.hasOwn(book.builds,id)&&!same('builds')){
+        book.builds[old.id]=book.builds[id]
+        if(base.builds?.[id])book.builds[id]=base.builds[id]
+        else delete book.builds[id]
+      }
+      // The best score and its machine move together, keeping the better of two old-board records.
+      if((Object.hasOwn(book.best,id)||Object.hasOwn(book.winners,id))&&!(same('best')&&same('winners'))){
+        const result=book.best[id],machine=book.winners[id]
+        if(result&&book.best[old.id])win(book,old.id,result,undefined,machine)
+        else if(result){book.best[old.id]=result;if(machine)book.winners[old.id]=machine}
+        else if(machine&&!book.winners[old.id])book.winners[old.id]=machine
+        delete book.best[id];delete book.winners[id]
+        if(base.best?.[id])book.best[id]=base.best[id]
+        if(base.winners?.[id])book.winners[id]=base.winners[id]
+      }
+      const tries=(book.tries[id]??0)-(base.tries?.[id]??0)
+      if(tries>0){
+        book.tries[old.id]=(book.tries[old.id]??0)+tries
+        if(base.tries?.[id])book.tries[id]=base.tries[id]
+        else delete book.tries[id]
       }
     }
   }
@@ -119,6 +164,16 @@ export function trimDraft(level:Level,lost:Partial<Record<Kind,number>>,draft:Bu
   const kept={parts:draft.parts.filter(p=>!gone.has(p.id)),joints:draft.joints.filter(j=>!gone.has(j.a)&&!gone.has(j.b))}
   return legal(level,kept)?kept:undefined
 }
+// What load does to a stored book before using it: clean damaged entries, move records saved
+// against an older board to its archived id, and drop machines that need a part a tray lost.
+// Save's merge runs the same steps on what another tab wrote, since that tab may still run an
+// older build that writes an older revision after this one migrated.
+function migrate(book:RecordBook,revision:unknown,rasoiRevision:unknown,base?:Partial<RecordBook>){
+  checkRecords(book)
+  const from=Number(rasoiRevision??revision??2)
+  if(from<REVISION)archive(book,from,rasoiRevision!=null&&revision!=null,base)
+  return {from,dropped:dropTrimmed(book)}
+}
 export function load(): RecordBook {
   const clean:RecordBook = {builds:{},best:{},winners:{},tries:{},lastDaily:0,streak:0,muted:false,wind:false,rain:false}
   try {
@@ -127,10 +182,7 @@ export function load(): RecordBook {
     if(raw){
       const {revision,rasoiRevision,...records}=JSON.parse(raw)
       const book:RecordBook={...clean,...records}
-      checkRecords(book)
-      const from=Number(rasoiRevision??revision??2)
-      if(from<REVISION)archive(book,from,rasoiRevision!=null&&revision!=null)
-      const dropped=dropTrimmed(book)
+      const {from,dropped}=migrate(book,revision,rasoiRevision)
       snapshots.set(book,current)
       if(current===null||from<REVISION||dropped)save(book)
       return book
@@ -151,11 +203,14 @@ export function load(): RecordBook {
 // edits to that book. Tries accumulate and the best machine follows its score.
 function reconcile(book:RecordBook,base:string|null,current:string) {
   const before:Partial<RecordBook>=base?JSON.parse(base):{}
-  const {revision,...latest}=JSON.parse(current) as RecordBook & {revision:number}
-  checkRecords(latest)
+  const {revision,rasoiRevision,...latest}=JSON.parse(current) as RecordBook & {revision?:number,rasoiRevision?:number}
+  // A tab still on an older build may have written since: migrate what it wrote, like load does.
+  migrate(latest,revision,rasoiRevision,before)
   for(const k of ['muted','wind','rain','bottomTray','pathOff'] as const){
     if(!!book[k]!==!!before[k])latest[k]=!!book[k]
   }
+  // A join met in either tab stays met.
+  if(book.joinsMet?.some(k=>!latest.joinsMet?.includes(k)))latest.joinsMet=[...new Set([...latest.joinsMet??[],...book.joinsMet])]
   for(const [id,b] of Object.entries(book.builds)){
     if(JSON.stringify(b)!==JSON.stringify(before.builds?.[id]))latest.builds[id]=b
   }
