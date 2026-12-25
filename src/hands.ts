@@ -4,6 +4,7 @@ import { icon } from './icons'
 import { anchor, JOINTS, PARTS } from './parts'
 import type { Stage } from './stage'
 import type { JointKind, Point } from './types'
+import { drawAim } from './fx/aim'
 import './hands.css'
 
 // Round eleven: a chosen dot is a white ring, so gold on the board means a nail and nothing else.
@@ -127,6 +128,8 @@ export function hands(e:Editor,stage:Stage){
       if(j===e.snap) focus=a
       ring(pos(a),15);c.strokeStyle=joinColour[j.kind];c.lineWidth=3;c.stroke()
     }
+    // Round twelve: a held part that acts on its own shows which way, with its turn and flip.
+    if(e.draft)drawAim(c,e.draft,e.level,pos,z)
     if(state.pivot&&e.draft){
       const o=pos(state.pivot),angle=e.draft.rot*Math.PI/12
       const r=46
