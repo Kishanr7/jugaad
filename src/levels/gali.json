@@ -2,11 +2,10 @@
   {
     "id": "gali1",
     "world": "Gali",
-    "title": "The missing plank",
+    "title": "Ek phatta kam",
     "task": "Bridge the gap so the ladoo can roll onto the thali.",
     "budget": 55,
-    "stock": {"plank":2,"crate":1,"goat":1},
-    "silly": "goat",
+    "stock": {"plank":2,"crate":1},
     "power": false,
     "limit": 540,
     "platforms": [
@@ -41,11 +40,10 @@
   {
     "id": "gali2",
     "world": "Gali",
-    "title": "Chai on wheels",
-    "task": "Wheel the chai over to the tea stall without spilling a drop.",
+    "title": "Chai ki gaadi",
+    "task": "Wheel the chai to the stall. The goat already here pushes it for free.",
     "budget": 101,
-    "stock": {"plank":2,"wheel":2,"goat":1},
-    "silly": "goat",
+    "stock": {"plank":2,"wheel":2},
     "power": false,
     "limit": 600,
     "platforms": [
@@ -88,11 +86,10 @@
   {
     "id": "gali3",
     "world": "Gali",
-    "title": "Sweet flyover",
+    "title": "Ladoo line mein",
     "task": "Bridge the long gap so the front ladoo reaches the sweet shop’s thali.",
     "budget": 57,
-    "stock": {"plank":3,"bamboo":3,"goat":1},
-    "silly": "goat",
+    "stock": {"plank":3,"bamboo":3},
     "power": false,
     "limit": 300,
     "platforms": [
@@ -138,8 +135,8 @@
   {
     "id": "gali4",
     "world": "Gali",
-    "title": "Moving day",
-    "task": "Moving day! Wheel the almirah over the kerb and in through the door.",
+    "title": "Shifting day",
+    "task": "The tempo left the almirah on the road. Get it over the kerb and in.",
     "budget": 123,
     "stock": {"wheel":2,"tyre":2,"goat":1,"bamboo":1},
     "silly": "goat",
@@ -151,7 +148,7 @@
     "fixtures": [
       {"id":"cargo","kind":"almirah","x":350,"y":425,"rot":0}
     ],
-    "goal": {"kind":"hold","x":705,"y":450,"w":84,"h":45,"target":"cargo","holdSteps":60,"place":"doorway","ground":550,"shift":20},
+    "goal": {"kind":"hold","x":705,"y":450,"w":84,"h":70,"target":"cargo","holdSteps":60,"place":"doorway","ground":550,"shift":20},
     "solutions": {
       "obvious": {
         "parts": [
@@ -180,7 +177,7 @@
   {
     "id": "gali5",
     "world": "Gali",
-    "title": "The tea round",
+    "title": "Uncle ki cutting",
     "task": "Take the chai over the bumps to the uncle’s waiting hand. No spills!",
     "budget": 152,
     "stock": {"bamboo":1,"plank":1,"tyre":2,"fan":1,"wheel":1,"goat":1},
@@ -226,7 +223,7 @@
   {
     "id": "gali6",
     "world": "Gali",
-    "title": "Doorbell duty",
+    "title": "Ghanti bajao",
     "task": "Flick the kancha up to ring the bell upstairs.",
     "budget": 101,
     "stock": {"plank":3,"crate":2,"goat":1,"wheel":2},
@@ -328,7 +325,7 @@
   {
     "id": "gali8",
     "world": "Gali",
-    "title": "The last mile",
+    "title": "Tempo nikal jayega!",
     "task": "Race the mango crate over the gap onto the tempo before it leaves.",
     "budget": 225,
     "stock": {"fan":1,"wheel":2,"plank":2,"bamboo":1,"goat":1,"engine":1},

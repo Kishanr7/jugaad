@@ -7,7 +7,10 @@ import boards from './replaced.json' with { type: 'json' }
 // before it move that puzzle's records to the old board's id. Separate ids keep their
 // scenery cache and archived scores apart from the new puzzles.
 // Round seven (3) replaced Rasoi 1 and 5 from e74e39b. Round eight (4) replaced Gali 7,
-// Chhat 5 and Rasoi 7, unchanged from e74e39b to 502303d.
+// Chhat 5 and Rasoi 7, unchanged from e74e39b to 502303d. Round eleven (5) replaced the
+// Gali 4 goal released in c876c76 (archived as gali4-v4). Only the doorway's goal box changed,
+// from 45 to 70 px tall. On the old box, the wheeled cart that Gali 2 teaches carried the
+// almirah 2 px too high to count as in the door; on the taller box it counts.
 export const replaced = new Map<number, Map<string, Level>>(
   Object.entries(boards as Record<string, Level[]>).map(([revision, list]) =>
     [Number(revision), new Map(list.map(l => [l.id.replace(/-v\d+$/, ''), l]))])
@@ -40,8 +43,11 @@ export function usesPreviewLayout(old:Level, parts:Pick<Part,'id'|'kind'>[], joi
 // machines, so no board was archived and VERSION stayed put. These are the parts each tray
 // lost. A saved draft or best machine that needs one is dropped on load, keeping the score.
 // A link that needs one still opens on the same board, watch-only.
+// Round eleven took the ✦ goat out of Gali 1 to 3 the same way: it could never help a bridge,
+// and in Gali 2 it sat in the tray beside the free goat already on the board.
 export const trimmed: Record<string, Partial<Record<Kind, number>>> = {
   rasoi3: { stove: 1 },
+  gali1: { goat: 1 }, gali2: { goat: 1 }, gali3: { goat: 1 },
 }
 // The tray a puzzle had before round ten.
 export function stockBefore(l: Pick<Level, 'id' | 'stock'>): Level['stock'] {

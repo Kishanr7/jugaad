@@ -6,7 +6,7 @@ import { destinationLayout, keepsSign } from '../../src/fx/goalBadge'
 import { objective } from '../../src/guide'
 import { FLOOR, PARTS, SIN } from '../../src/parts'
 import { score } from '../../src/progress'
-import { stockBefore } from '../../src/levels/replaced'
+import { boardAt, stockBefore } from '../../src/levels/replaced'
 import { createRun, initPhysics } from '../../src/sim'
 import type { Build, Level } from '../../src/types'
 import baseline from './round9-baseline.json'
@@ -91,11 +91,15 @@ describe.each(puzzles)('$id reads as a story', level => {
     }
   })
   test('the destination changes no physics', () => {
-    const { place, ground, side, shift, ...rect } = g
+    // A board a later round replaced is pinned by its archive, the board round nine shipped
+    // (share version 4). Round eleven made Gali 4's doorway taller and archived the old one.
+    const shipped = boardAt(level.id, 4) ?? level
+    const { place, ground, side, shift, ...rect } = shipped.goal!
     expect(rect).toEqual(original[level.id].goal)
-    expect(physics(level)).toBe(original[level.id].physics)
+    expect(physics(shipped)).toBe(original[level.id].physics)
     // The same machine plays out identically with and without the decoration.
-    const plain = { ...level, goal: rect }
+    const { place: _p, ground: _g, side: _s, shift: _h, ...now } = g
+    const plain = { ...level, goal: now }
     const a = end(level, level.solutions.cheap), b = end(plain as Level, level.solutions.cheap)
     expect(a.status).toBe('success')
     expect([a.step, a.status, a.held]).toEqual([b.step, b.status, b.held])

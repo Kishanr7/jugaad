@@ -2,7 +2,7 @@
   {
     "id": "chhat1",
     "world": "Chhat",
-    "title": "High notes",
+    "title": "Mandir ki ghanti",
     "task": "Float the brick up to ring the temple bell.",
     "budget": 52,
     "stock": {"balloon":2,"bamboo":1},
@@ -46,7 +46,7 @@
   {
     "id": "chhat2",
     "world": "Chhat",
-    "title": "Kite post",
+    "title": "Deewar ke paar",
     "task": "Fly the tiffin over the wall to the green spot by the roof door.",
     "budget": 107,
     "stock": {"balloon":2,"fan":1,"bamboo":1},
@@ -90,7 +90,7 @@
   {
     "id": "chhat3",
     "world": "Chhat",
-    "title": "Laundry crane",
+    "title": "Motor chalu karo",
     "task": "Swing the brick on the right up to flick the water pump switch.",
     "budget": 97,
     "stock": {"brick":2,"bamboo":1,"balloon":2,"fan":1},
@@ -135,7 +135,7 @@
   {
     "id": "chhat4",
     "world": "Chhat",
-    "title": "Roof race",
+    "title": "Chhat pe cricket",
     "task": "Bowl the tyre down onto the far roof, right up to the stumps.",
     "budget": 192,
     "stock": {"bamboo":3,"charpai":2,"fan":2},
@@ -229,7 +229,7 @@
   {
     "id": "chhat6",
     "world": "Chhat",
-    "title": "Sunset special",
+    "title": "Shaam se pehle",
     "task": "Reach the green spot above the thali with the tiffin before sunset.",
     "budget": 219,
     "stock": {"balloon":3,"bamboo":1,"cooker":1,"fan":2},
@@ -280,7 +280,7 @@
   {
     "id": "chhat7",
     "world": "Chhat",
-    "title": "Laundry day",
+    "title": "Kapde sukh rahe hain",
     "task": "Swing the crate up high enough to ring the bell.",
     "budget": 109,
     "stock": {"bamboo":3,"brick":2,"cooker":1},
@@ -331,7 +331,7 @@
   {
     "id": "chhat8",
     "world": "Chhat",
-    "title": "The great mango jump",
+    "title": "Aam ki chhalang",
     "task": "Jump the mango crate through the marigold hoop, fast!",
     "budget": 202,
     "stock": {"wheel":2,"bamboo":1,"fan":2,"balloon":1,"cooker":1},
