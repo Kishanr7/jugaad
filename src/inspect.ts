@@ -5,6 +5,7 @@ import { PARTS, JOINTS } from './parts'
 import type {Kind} from './types'
 import {copy} from './views'
 import {jointVerb,verbFor} from './verbs'
+import {JOIN_RULE} from './joins'
 import {partArt} from './art'
 import './guide.css'
 
@@ -62,7 +63,7 @@ export function inspector(e:Editor,stage:Stage,signal:AbortSignal,active:()=>boo
     const pin=e.nearest(e.points.map((p,i)=>({...p,i})),point,pad)
     if(pin){
       const {kind}=e.build.joints[pin.i]
-      return {id:'pin'+pin.i,heading:jointName(kind),verb:jointVerb[kind],detail:joints[kind],tag:'Tap to change or untie',anchor}
+      return {id:'pin'+pin.i,heading:jointName(kind),verb:jointVerb[kind],detail:joints[kind],tag:JOIN_RULE,anchor}
     }
     const p=e.hit(point,pad,true),goal=l.goal
     if(p){

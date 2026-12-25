@@ -4,7 +4,8 @@ import { btn } from './icons'
 import { inventions } from './inventions'
 import { cost, PARTS } from './parts'
 import { clue, first } from './clues'
-import { joinKinds, joints, jointName, objective, pieceTip, seconds } from './guide'
+import { joints, jointName, objective, pieceTip, seconds } from './guide'
+import { joinKinds, joinSteps } from './joins'
 import { jointVerb, verbFor } from './verbs'
 import { bands, sandbox, starsAt } from './progress'
 import { copy, dialog, panel, root } from './views'
@@ -41,6 +42,11 @@ export function hint(l:Level,step:'hint'|'more-hint'|'sketch'='hint',tracing=fal
   else panel.querySelector('.advice')!.append(copy(puppet(l.world)))
 }
 
+// The kinds the tray's Joins card shows: the ones this puzzle offers, kept in step with the build.
+function offered(l:Level){
+  const card=root.querySelector<HTMLElement>('#tray .joins')
+  return (card?.dataset.kinds?.split(' ') as JointKind[]|undefined)??joinKinds(l)
+}
 export function partsGuide(l:Level){
   const kinds=[...new Set([...l.fixtures.map(p=>p.kind),...Object.keys(l.stock) as Kind[]])]
   const cards=kinds.map(k=>{
@@ -52,7 +58,7 @@ export function partsGuide(l:Level){
     const label=labels.join(' · ')||'On the board'
     return `<article><div><strong>${p.name}</strong> <em class="verb">${verbFor(k,l)}</em> · ${label} · ${p.mass} kg<p>${pieceTip(k,l)}</p></div></article>`
   }).join('')
-  const ties=(Object.keys(joints) as JointKind[]).map(k=>`<article><i class="${k}"></i><div><strong>${jointName(k)}</strong> <em class="verb">${jointVerb[k]}</em><p>${joints[k]}</p></div></article>`).join('')
+  const ties=offered(l).map(k=>`<article><i class="${k}"></i><div><strong>${jointName(k)}</strong> <em class="verb">${jointVerb[k]}</em><p>${joints[k]}</p></div></article>`).join('')
   dialog('Parts & joints',`<p>Drag a part onto the board. Hover or hold to inspect it. Match two dots to join them.</p>
     <div class="manual">${cards}${ties}</div>
     <div class="actions">${l.goal?btn('hint','Goal','bulb','yellow'):''}${btn('close','Got it','play','green')}</div>`,'parts-book')
@@ -62,13 +68,14 @@ export function partsGuide(l:Level){
 
 // Joins are not in the parts tray, so the tray's Joins card shows how to make one.
 export function joinsGuide(l:Level){
-  const ties=joinKinds(l).map(k=>`<article><i class="${k}"></i><div><strong>${jointName(k)}</strong> <em class="verb">${jointVerb[k]}</em><p>${joints[k]}</p></div></article>`).join('')
+  const kinds=offered(l), {step,line}=joinSteps(kinds)
+  const ties=kinds.map(k=>`<article><i class="${k}"></i><div><strong>${jointName(k)}</strong> <em class="verb">${jointVerb[k]}</em><p>${joints[k]}</p></div></article>`).join('')
   dialog('Join two parts',`<ol class="join-steps">
       <li>Tap a free dot on a starting piece. For a part you placed, select it first, then tap a free dot or <b>Join</b> if shown.</li>
-      <li>Keep <b>Auto</b> or pick <b>Rope</b> or <b>Band</b>.</li>
+      <li>${step}</li>
       <li>Tap a dot on another piece.</li>
     </ol>
-    <p>Auto joins touching dots with a nail, or a hinge at a wheel or tyre centre. Dots apart get a rope. Tap a joint to change it.</p>
+    <p>${line}</p>
     <div class="manual">${ties}</div>
     <div class="actions">${btn('close','Got it','play','green')}</div>`,'parts-book joins-book')
 }

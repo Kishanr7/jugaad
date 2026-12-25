@@ -155,19 +155,25 @@ describe('the cargo start marker', () => {
 
 describe('joins in the tray', () => {
   test('every puzzle lists the joint kinds it allows, with prices', async () => {
-    const { joinKinds } = await import('../../src/guide')
-    for (const l of [...levels, ...dailies, sandbox]) expect(joinKinds(l), l.id).toEqual(['nail', 'hinge', 'rope', 'band'])
+    // Round eleven: what a puzzle offers is joinKinds in src/joins.ts. Dailies and the sandbox keep
+    // every kind the budget pays for; campaign puzzles offer theirs (tests/unit/round11-joins.test.ts).
+    const { joinKinds } = await import('../../src/joins')
+    for (const l of [...dailies, sandbox]) expect(joinKinds(l), l.id).toEqual(['nail', 'hinge', 'rope', 'band'])
+    for (const l of levels) expect(joinKinds(l).slice(0, 2), l.id).toEqual(['nail', 'hinge'])
     expect(joinKinds({ ...sandbox, budget: 3 })).toEqual(['nail', 'rope'])
     expect(JOINTS).toEqual({ nail: 2, hinge: 4, rope: 3, band: 5 })
   })
-  test('the tray ends with a Joins card that explains how to join', () => {
+  test('the tray ends with a Joins card that explains how to join', async () => {
     const views = src('views.ts'), main = src('main.ts'), workshop = src('workshop.ts')
     expect(views).toMatch(/class="part joins" data-do="joins"/)
     expect(views).toMatch(/aria-label="Joins: \$\{ties\.map/)
     expect(main).toMatch(/case 'joins':joinsGuide\(level\);return/)
     expect(workshop).toContain('Tap a free dot on a starting piece.')
     expect(workshop).toContain('For a part you placed, select it first, then tap a free dot or <b>Join</b> if shown.')
-    expect(workshop).toContain('Keep <b>Auto</b> or pick <b>Rope</b> or <b>Band</b>.')
-    expect(workshop).toMatch(/joinKinds\(l\)\.map/)
+    // Round eleven: step two names the kinds the puzzle offers (src/joins.ts), not always rope and band.
+    const { joinSteps } = await import('../../src/joins')
+    expect(joinSteps(['nail', 'hinge', 'rope', 'band']).step).toBe('Keep <b>Auto</b> or pick <b>Rope</b> or <b>Band</b>.')
+    expect(workshop).toMatch(/const kinds=offered\(l\), \{step,line\}=joinSteps\(kinds\)/)
+    expect(workshop).toMatch(/kinds\.map\(k=>`<article>/)
   })
 })

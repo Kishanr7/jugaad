@@ -78,7 +78,8 @@ test.each(['rasoi3', 'rasoi7'])('%s catches the extra nail on a double snap and 
   const [pivot, pole] = level.solutions.cheap.parts
   const e = new Editor(level, empty(), () => {})
   drop(e, 'bamboo', pivot.x, pivot.y)
-  e.cycle(0)
+  // Round eleven: Auto hinges a beam's middle on the fixed post, so no tap is needed for the pivot.
+  expect(e.build.joints.map(j => j.kind)).toEqual(['hinge'])
   drop(e, 'bamboo', pole.x, pole.y)
   expect(e.build.joints).toHaveLength(3)
   const stuck = e.build
