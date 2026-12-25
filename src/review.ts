@@ -15,6 +15,14 @@ export class Review {
   get latest(){return this.run.frame().step}
   get earliest(){return Math.max(0,this.latest-this.capacity+1)}
   get view(){return this.frames[this.cursor%this.capacity]}
+  /** A recorded frame, without moving the cursor. */
+  at(step:number){return this.frames[Math.max(this.earliest,Math.min(this.latest,Math.round(step)))%this.capacity]}
+  /** Every frame still held, oldest first. */
+  all(){
+    const out:Frame[]=[]
+    for(let i=this.earliest;i<=this.latest;i++)out.push(this.frames[i%this.capacity])
+    return out
+  }
   seek(step:number){
     this.cursor=Math.max(this.earliest,Math.min(this.latest,Math.round(step)))
     return this.view

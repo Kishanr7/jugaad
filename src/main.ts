@@ -8,8 +8,9 @@ import { seconds } from './guide'
 import { coach, goalCard, GOAL_CARD_MS, guided } from './coach'
 import { pacer } from './pace'
 import { missLine, winLine } from './verdict'
-import { bands, dailyFor, dailyText, dayNumber, empty, load, sandbox, save, score, site, unlocked, win } from './progress'
+import { bands, dailyFor, dayNumber, empty, load, sandbox, save, score, site, unlocked, win } from './progress'
 import { encode, decode, watchOnly, type Shared } from './links'
+import { beatLine, dailyShare, isDaily, tomorrow } from './daily'
 import { controls, type Change } from './input'
 import { Editor } from './editor'
 import { canRecord, recordClip } from './clip'
@@ -17,6 +18,7 @@ import { Soundscape } from './audio'
 import { btn, icon } from './icons'
 import { Review } from './review'
 import { reaction } from './neighbours'
+import { powerNote } from './lines'
 import { hint, joinsGuide, loadToy, partsGuide, sketch, updatePrice, workshop } from './workshop'
 import { after } from './after'
 import { inventions, trickWorked, trayLoad } from './inventions'
@@ -31,9 +33,13 @@ import { hintFocus, HINT_FOCUS, HintArm } from './hintFocus'
 import { marks, previewPath } from './preview'
 import { pathCue } from './pathCue'
 import { PathPreview, pulseCard, verbLabel } from './teach'
+import { announceJoins, helpJoins, newJoins, syncJoinsCard } from './joins'
 import './design.css'
 import './phone.css'
 import './teach.css'
+import './feel.css'
+import { nearMiss, type NearMiss } from './nearMiss'
+import { ActionReplay, actionBand, replayWindow, skipOnInput } from './replayWin'
 
 const book=load()
 const all=[...levels,...dailies,sandbox]
@@ -66,6 +72,12 @@ const introAllowed=import.meta.env.MODE!=='e2e'||new URLSearchParams(location.se
 // (apart from the look ahead's own on/off setting).
 const firstUse=new FirstUse()
 const pathAllowed=import.meta.env.MODE!=='e2e'||new URLSearchParams(location.search).get('path')==='1'
+// Round eleven: a failed run freezes on its near miss with a ghost and a chalk note; a win plays
+// its last moments again under an ACTION REPLAY band. Both only draw recorded frames. The e2e
+// build keeps the win replay off unless the page asks for it with ?actionreplay=1.
+const actionReplayAllowed=import.meta.env.MODE!=='e2e'||new URLSearchParams(location.search).get('actionreplay')==='1'
+let lastMiss:NearMiss|undefined, missShown=false
+let cutaway:{play:ActionReplay,band:ReturnType<typeof actionBand>}|undefined
 const look=new PathPreview(createRun,(dots,path)=>{
   stage?.lookahead(dots)
   if(path)explainPath(pathCue(level,path,dots))
@@ -82,7 +94,7 @@ function explainPath(text:string){
   label.setAttribute('role','status')
   label.textContent=text
   host.append(label)
-  const obstacles=[...host.querySelectorAll('#handle,#goal-card,#tip,#demo-verb,.ties,#joint-note>div,#camera')].map(el=>el.getBoundingClientRect()).filter(r=>r.width)
+  const obstacles=[...host.querySelectorAll('#handle,#goal-card,#tip,#demo-verb,.ties,#joint-note>div,#camera,#join-new')].map(el=>el.getBoundingClientRect()).filter(r=>r.width)
   const s=stage.factor
   const bounds=stage.bounds
   const beside=obstacles.flatMap(r=>[r.bottom-bounds.top+10,r.top-bounds.top-label.offsetHeight-10])
@@ -198,6 +210,8 @@ function stop(){
   recording?.abort()
   recording=undefined
   run?.free()
+  endCutaway(false);stage?.react()
+  lastMiss=undefined;missShown=false
   tape=undefined;run=undefined; finished=false; pause=false;slow=false;pauseAt=resultAt=Infinity
   snap=bill=undefined; audio.blowing(false)
   root.classList.remove('done','won','lost')
@@ -272,7 +286,7 @@ async function openLevel(l:Level,build?:Build,shared?:Shared,breeze?:boolean){
     return
   }
   void initPhysics().catch(()=>toast('Physics could not load. Reload to try again.'))
-  bench(l,label(l),book)
+  bench(l,label(l),book,editor.build)
   root.classList.toggle('bottom',!!book.bottomTray)
   stage.mount(el('stage'),l)
   stage.setTrace([])
@@ -285,7 +299,7 @@ async function openLevel(l:Level,build?:Build,shared?:Shared,breeze?:boolean){
   const mission=root.querySelector<HTMLElement>('.mission[aria-controls=goal-card]')
   mission?.addEventListener('click',showGoal,{signal:input.signal})
   mission?.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();showGoal()}},{signal:input.signal})
-  for(const id of ['stage','tray']) el(id).addEventListener('pointerdown',hideGoal,{signal:input.signal})
+  for(const id of ['stage','tray']) el(id).addEventListener('pointerdown',()=>hideGoal(),{signal:input.signal})
   // A shared build never replays the problem, not even after "Try to beat it".
   if(shared)introSeen.add(key)
   if(replay) replayMenu()
@@ -329,7 +343,7 @@ function showGoal(){
   // Every way out of the opening clip (or past it) ends here, so the look ahead starts here too.
   lookAhead()
   const card=document.getElementById('goal-card')
-  if(!card||!goalCard(level)) return
+  if(!card||!goalCard(level)){meetJoins();return}
   card.hidden=false
   placeGoalCard(card)
   window.clearTimeout(goalTimer)
@@ -373,15 +387,29 @@ function placeGoalCard(card:HTMLElement){
   card.dataset.edge=bestEdge
   card.dataset.spot=best
 }
-function hideGoal(){
+// A run that is starting folds the goal away without the "New join" line, which would sit over the
+// running board and count as seen. The line waits until the board is idle again (Tweak, a tap).
+function hideGoal(meet=true){
   window.clearTimeout(goalTimer)
   const card=document.getElementById('goal-card')
   if(card) card.hidden=true
+  if(meet)meetJoins()
+}
+// Round eleven: once the goal is out of the way, a rope or band this puzzle brings in for the first
+// time in this save gets one line on the board, and the tray's Joins card pulses.
+function meetJoins(){
+  if(!showing||run||replay||intro||introPending||panel.open||!level.goal)return
+  const kinds=newJoins(level,book.joinsMet)
+  if(!kinds.length)return
+  book.joinsMet=[...book.joinsMet??[],...kinds]
+  persist()
+  announceJoins(el('stage'),el('tray'),kinds)
 }
 function replayMenu(){
   const line=replay&&replay!=='watch'?watchOnly(replay):''
-  dialog('A shared jugaad',`<p>${line||level.title+' · ₹'+cost(editor.build)}</p>
-    <div class="actions">${btn('watch','Watch it run','play','yellow')}${line?'':btn('beat','Try to beat it',undefined,'green')}</div>`)
+  const daily=isDaily(level)
+  dialog(daily?'A shared daily':'A shared jugaad',`<p>${line||(daily?`${level.title} · ${beatLine(editor.build)}`:level.title+' · ₹'+cost(editor.build))}</p>
+    <div class="actions">${btn('watch','Watch it run','play','yellow')}${line?'':btn('beat',daily?'Try this daily':'Try to beat it',undefined,'green')}</div>`)
 }
 function showJointNote(e:Editor){
   const note=document.getElementById('joint-note')
@@ -404,6 +432,7 @@ function update(what:Change='view'){
   if(!showing) return
   const e=editor, b=e.build
   if(what!=='view' && !replay){
+    stage.showMiss()
     // “Try to beat it” starts with the shared machine. Its IDs may coincide
     // with unrelated parts in this player's saved draft.
     const before=what==='drop'?e.past.at(-1):book.builds[key]
@@ -460,6 +489,7 @@ function update(what:Change='view'){
       trick==='dabba-air'?'Tip the sweet into the bucket.':level.task
   }
   updatePrice(level,e.previewCost(),!replay&&sketched.has(key))
+  syncJoinsCard(document.getElementById('tray'),e.kinds)
   const ideas=root.querySelector<HTMLElement>('.ideas')
   if(ideas)ideas.hidden=!!replay||!!run&&run.frame().status!=='failure'
   action('undo').disabled=!e.past.length||!!replay
@@ -480,6 +510,7 @@ function reset(){
   root.classList.remove('running')
   update()
   if(replay) replayMenu()
+  else meetJoins()
 }
 function timer(f:Frame){
   if(trick==='kancha-express'&&!level.goal) {
@@ -516,6 +547,14 @@ function seek(step:number,stopped=true) {
   if(trickStep>f.step){trickStep=0;el('payoff').replaceChildren()}
   nextNoise=f.step;pace=run?pacer(level,editor.build):undefined;fast=false
   playState(stopped);stage.sync(editor,f);timer(f)
+  winPose(f)
+}
+// Reviewing a won run: the destination waits at rest on earlier frames and shows its still
+// reaction only on the winning frame, so scrubbing back to the start doesn't show the door shut.
+function winPose(f:Frame){
+  if(!finished||cutaway)return
+  if(f.status==='success'&&f.step>=tape!.latest)stage.react(1,true)
+  else stage.react()
 }
 root.addEventListener('input',ev=>{
   if((ev.target as HTMLElement).id==='scrub')seek(Number((ev.target as HTMLInputElement).value))
@@ -535,9 +574,10 @@ async function chalo(){
   if(!showing||run||id!==stamp) return
   endIntro(false)
   editor.cancel();editor.selected=''
-  hideGoal()
+  hideGoal(false)
   stage.fit()
   stage.setTrace([])
+  stage.showMiss()
   run=createRun(level,editor.build,wind)
   tape=new Review(run)
   trickStep=0;pace=pacer(level,editor.build);fast=false
@@ -621,11 +661,31 @@ function frame(now:number){
       }else if(f.status!=='running'){
         playState(true)
         if(!finished)finish(f)
+        else winPose(f)
       }
     }
   }
+  if(cutaway)rollCutaway(dt)
   stage.paint(dt,run?undefined:editor)
 }
+function rollCutaway(dt:number){
+  if(!cutaway||!tape)return
+  const s=cutaway.play.advance(dt)
+  if(s.rolling)cutaway.band.show()
+  stage.sync(editor,tape.at(s.step))
+  stage.react(s.reaction)
+  if(s.done)endCutaway(true)
+}
+// Ending the replay (its end, a skip, or leaving) puts the finished frame back. Only a real end or
+// a skip brings the stamp on.
+function endCutaway(reveal:boolean){
+  if(!cutaway)return
+  cutaway.band.remove();cutaway=undefined
+  if(!reveal)return
+  if(run){stage.sync(editor,run.frame());stage.react(1)}
+  resultAt=performance.now()
+}
+skipOnInput(()=>!!cutaway,()=>endCutaway(true))
 let newBest=false, worldDone=false
 // Puzzles where the specific hint or the sketch was opened during this visit. Wins there count for two stars at most.
 const sketched=new Set<string>()
@@ -660,6 +720,20 @@ function finish(f:Frame){
     if(b) b.disabled=false
   }).catch(()=>toast('Could not print the bill.'))
   resultAt=performance.now()+(motion.matches?0:ok?1250:580)
+  lastMiss=!ok&&tape?nearMiss(level,tape.all(),cargoName()):undefined
+  if(ok&&tape&&actionReplayAllowed&&!motion.matches){
+    const {from,to}=replayWindow(tape.earliest,tape.latest)
+    if(to-from>=6){cutaway={play:new ActionReplay(from,to),band:actionBand(el('stage'))};resultAt=Infinity}
+  }
+  if(ok&&!cutaway)stage.react(1,true)
+}
+// Freeze the board on the closest recorded frame, with the cargo's ghost and the chalk note there.
+function showMiss(m:NearMiss){
+  missShown=true
+  const cargo=level.fixtures.find(p=>p.id===level.goal?.target)
+  if(!cargo||!tape)return
+  seek(m.step)
+  stage.showMiss({kind:cargo.kind,pose:m.pose,flip:cargo.flip,world:level.world,note:m.note})
 }
 function popStars(n:number,animate:boolean){
   return `<span class="stars${animate?' pop':''}" role="img" aria-label="${n} of 3 stars">${[0,1,2].map(i=>`<b class="${i<n?'on':'off'}">${i<n?'★':'☆'}</b>`).join('')}</span>`
@@ -680,9 +754,10 @@ function results(f:Frame){
   const highlight=!ok && level.goal?tape?.highlight(level.goal):undefined
   const held=highlight?.held
   const cue=!ok&&!replay?jointAdvice(level,editor.build):undefined
-  const miss=held&&level.goal?.holdSteps
+  const miss=lastMiss?.line??(held&&level.goal?.holdSteps
     ? `Held for ${(Math.floor(held/6)/10).toFixed(1)} s. Aim for ${level.goal.holdSteps/60} s.`
-    : progressLine(f)??f.reason?.replace(/^Chai tipped/,()=>PARTS[level.fixtures.find(p=>p.id===level.goal!.target)!.kind].name+' tipped')
+    : progressLine(f)??f.reason?.replace(/^Chai tipped/,()=>PARTS[level.fixtures.find(p=>p.id===level.goal!.target)!.kind].name+' tipped'))
+  if(!ok&&lastMiss&&!missShown)showMiss(lastMiss)
   const review=highlight&&highlight.step>0?btn('miss','See miss','rewind'):btn('rewind','Review','rewind')
   const share=btn('share','Share link','link')
   const files=btn('bill','Bill PNG')+(canRecord?btn('clip','Save clip'):'')
@@ -705,7 +780,7 @@ function results(f:Frame){
     <p>${newBest?'<strong>New best!</strong> ':''}₹${s.rupees} · ${s.count} ${s.count===1?'part':'parts'}${replay?'':` · ${tries} ${tries===1?'try':'tries'}`}</p>
     ${!ok?`<p>${miss}</p>`:`<p>${winLine(s,bands(level).three,level.silly?PARTS[level.silly].name.toLowerCase():'',!!today)}</p>`}
     ${cue?`<p>${cue.message}${cue.change?' Tweak → '+cue.action+'.':''}</p>`:''}
-    ${ok&&today&&!replay?`<p>Daily streak · ${book.streak}</p>`:''}
+    ${ok&&today&&!replay?`<p>Daily streak · ${book.streak}</p><p class="kal">${tomorrow(dailies,today)}</p>`:''}
     </div><div class="actions">${actions}</div>
     ${replay?'':`<button class="show-more" data-do="result-more" aria-controls="extras" aria-expanded="false">More</button>
       <div class="actions" id="extras" hidden>${ok?review:''}${files}</div>`}`,'result')
@@ -719,8 +794,8 @@ function results(f:Frame){
 }
 function options(){
   const best=book.best[key]
-  const power=level.power?'Fan power on':level.powerAfter?`Power after ${level.powerAfter/60} s`:'Fan power off'
-  dialog(level.title,`<p>${level.task} ${level.goal?`${seconds(level.limit)} s · ${power}`:''}</p>
+  const power=powerNote(level)
+  dialog(level.title,`<p>${level.task} ${level.goal?`${seconds(level.limit)} s${power?' · '+power:''}`:''}</p>
     ${best?`<p>Best ₹${best.rupees} · ${best.count} ${best.count===1?"part":"parts"} ${stars(best.stars)} ${best.badge?'✦ Pure Jugaad':''}</p>`:''}
     ${today?`<p>Daily streak · ${book.lastDaily>=today-1?book.streak:0}</p>`:''}
     ${level.goal&&!run&&!replay&&pathAllowed&&!book.pathOff?'<p>Dots show up to one second of cargo travel. They stop short of the goal. A short path can hide under the cargo.</p>':''}
@@ -736,15 +811,14 @@ function options(){
 function help(){
   dialog('How to play',`${level.goal?`<p><strong>${level.task}</strong> Look for the piece in the marigold ring and the green target. Tap the bulb for a first move.</p>`:''}
     <p>Hover over a part or press and hold it to learn what it does. Drag it onto the stage to use it.</p>
-    <p>Match two dots for a ₹2 nail. Wheel and tyre centres snap with a ₹4 hinge so they spin. Tap two dots apart for a ₹3 rope.</p>
-    <p>Tap a joint to cycle nail → hinge ₹4 → rope → band ₹5. Drag to move a build. Use Join to connect dots, or untie a joint. Pinch to zoom and pan.</p>
+    ${helpJoins(editor.kinds)}
     <p>Tab to a part and press Enter. Arrows move it, Shift makes small steps. R rotates, F flips, X selects the next piece. Space runs or resets.</p>
     <p>J picks an anchor. Use arrows and Enter to connect it. K cycles joints. Ctrl+Z undoes.</p>
     <p>${editor.part?PARTS[editor.part.kind].line:'The cheapest fix wins. Spend less and use fewer pieces to break ties.'}</p>
     <div class="actions">${btn('close','Got it','play','yellow')}</div>`)
 }
 async function shareText(daily=false) {
-  const text=daily?dailyText(today,editor.build,winTries[key]??book.tries[key])
+  const text=daily?dailyShare(today,editor.build,winTries[key]??book.tries[key],await encode(level,editor.build))
     :site+'/'+(replay==='stale'||replay==='trimmed'?originalFragment:await encode(level,editor.build,wind))
   try {
     if(navigator.share) await navigator.share(daily?{text}:{url:text})
@@ -858,7 +932,8 @@ async function handle(name:string){
       return
     case 'miss':{
       if(!level.goal||!tape||!finished)return
-      const moment=tape.highlight(level.goal).step
+      // The near miss the board froze on, when there is one; otherwise the closest the cargo came.
+      const moment=lastMiss?.step??tape.highlight(level.goal).step
       panel.close();rate(true);seek(moment-75,false)
       pauseAt=moment+30
       return
@@ -874,7 +949,7 @@ async function handle(name:string){
     case 'watch':await chalo();return
     case 'beat':
       panel.close()
-      return openLevel(level,editor.build,undefined,wind)
+      return openLevel(level,isDaily(level)?undefined:editor.build,undefined,wind)
   }
   if(name.startsWith('level-')){
     const pick=levels.find(l=>l.id===name.slice(6))
@@ -1030,7 +1105,11 @@ if(import.meta.env.MODE==='e2e'){
     book:()=>({pathOff:!!book.pathOff,tries:book.tries[key]??0,best:book.best[key]??null}),
     intro:()=>!!intro,
     quiet:()=>stage.quiet,
-    link:()=>encode(level,editor.build,wind)
+    link:()=>encode(level,editor.build,wind),
+    // Round eleven: the near-miss note on the board, the win replay and the destination's reaction.
+    miss:()=>stage.missing,
+    cutaway:()=>!!cutaway,
+    reacting:()=>stage.reacting??null
   }})
 }else{
   Object.defineProperty(window,'qa',{value:Object.freeze({hashes})})

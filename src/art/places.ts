@@ -100,7 +100,7 @@ function thaliBounds(s: Spot): Bounds {
 }
 
 // A street stall's striped awning and painted sign, open over the spot.
-function stallSize(s: Spot) {
+export function stallSize(s: Spot) {
   const w = clamp(2 * s.hw + 36, 150, 230)
   const y = Math.max(s.top + 30, Math.min(-s.hh - 26, s.ground - 150))
   return { w, y }
@@ -159,7 +159,7 @@ function handBounds(s: Spot): Bounds {
 }
 
 // An open front door with a toran over it and the dark room beyond.
-function doorSize(s: Spot) {
+export function doorSize(s: Spot) {
   // Wide spots can fit the whole frame inside, even when shifted onto a roof.
   const width = s.hw > 80 ? 2 * (s.hw - Math.abs(s.shift) - 20) : 2 * s.hw + 26
   const w = clamp(width, 110, 160)
@@ -194,7 +194,7 @@ function doorBounds(s: Spot): Bounds {
 }
 
 // A brass temple bell on a chain from an iron bracket.
-function bellSize(s: Spot) {
+export function bellSize(s: Spot) {
   // Leave space for the bracket's end cap and the loop on low ceilings.
   const y = Math.max(s.top + 12, -s.hh - 34)
   const r = Math.min(clamp(Math.min(s.hw, s.hh) * 1.05, 18, 30), (-y - 6) / 1.1)
@@ -244,7 +244,7 @@ function windowBounds(s: Spot): Bounds {
 }
 
 // The back of a goods tempo: a low bed facing the spot and the cab on the far side.
-function tempoSize(s: Spot) { return { bed: clamp(2 * s.hw + 10, 130, 190) } }
+export function tempoSize(s: Spot) { return { bed: clamp(2 * s.hw + 10, 130, 190) } }
 function tempo(c: C, s: Spot) {
   const { bed } = tempoSize(s), g = s.ground, flip = s.side === 'left' ? -1 : 1
   c.save(); c.scale(flip, 1)
@@ -304,7 +304,7 @@ function stumpsBounds(s: Spot): Bounds {
 }
 
 // A marigold hoop hung on two strings, wide open around the spot.
-function hoopSize(s: Spot) { return { rx: s.hw + 12, ry: s.hh + 12, y: Math.max(s.top + 2, -s.hh - 70) } }
+export function hoopSize(s: Spot) { return { rx: s.hw + 12, ry: s.hh + 12, y: Math.max(s.top + 2, -s.hh - 70) } }
 function hoop(c: C, s: Spot) {
   const { rx, ry, y } = hoopSize(s)
   for (const side of [-1, 1]) shape(c, `M${n(side * rx * .5)} ${n(y)} L${n(side * rx * .7)} ${n(-ry * .72)}`, '', '#7a4a1e', 1.5)
