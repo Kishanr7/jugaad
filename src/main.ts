@@ -711,7 +711,7 @@ function finish(f:Frame){
     if(!book.muted)navigator.vibrate?.([30,50,70])
     persist()
   }
-  if(ok) stage.burst(level.goal!,'confetti')
+  if(ok){stage.landed(f.poses[level.goal!.target].x);stage.burst(level.goal!,'confetti')}
   const snapshot=snap||stage.snapshot()
   void import('./bill').then(m=>m.drawBill(level,editor.build,snapshot,ok)).then(file=>{
     if(stamp!==id||run?.frame()!==f)return
@@ -733,7 +733,9 @@ function showMiss(m:NearMiss){
   const cargo=level.fixtures.find(p=>p.id===level.goal?.target)
   if(!cargo||!tape)return
   seek(m.step)
-  stage.showMiss({kind:cargo.kind,pose:m.pose,flip:cargo.flip,world:level.world,note:m.note})
+  // The note keeps off the pieces and off the outlines that Tweak brings back.
+  const outlines=guided(level)||stage.tracing?level.solutions.cheap.parts:[]
+  stage.showMiss({kind:cargo.kind,pose:m.pose,flip:cargo.flip,world:level.world,note:m.note,avoid:[...editor.items.filter(p=>p!==cargo),...outlines]})
 }
 function popStars(n:number,animate:boolean){
   return `<span class="stars${animate?' pop':''}" role="img" aria-label="${n} of 3 stars">${[0,1,2].map(i=>`<b class="${i<n?'on':'off'}">${i<n?'★':'☆'}</b>`).join('')}</span>`

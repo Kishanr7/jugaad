@@ -15,11 +15,11 @@ const ink = '#402319', cream = '#fff3cf', gold = '#ffbd25', marigold = '#f88612'
 const clamp = (v: number) => Math.max(0, Math.min(1, v))
 const ease = (t: number) => { const u = clamp(t); return u * u * (3 - 2 * u) }
 
-// The front door swings shut behind the cargo.
-function doorway(s: Spot, t: number): Mark[] {
-  const e = ease(t)
-  if (e <= 0) return []
-  const { w, t: top } = doorSize(s), g = s.ground, flip = s.side === 'left' ? -1 : 1
+// The front door swings shut behind the cargo. It waits open while the cargo's middle is still outside.
+function doorway(s: Spot, t: number, _still: boolean, cargoX: number): Mark[] {
+  const e = ease(t), { w, t: top } = doorSize(s)
+  if (e <= 0 || Math.abs(cargoX) > w / 2 - 10) return []
+  const g = s.ground, flip = s.side === 'left' ? -1 : 1
   const hinge = w / 2 - 4, free = (w / 2 - 30) + (-w / 2 + 3 - (w / 2 - 30)) * e
   const ty = top + 18 - 15 * e, by = g - 10 + 9 * e
   const pts = [hinge, top + 4, free, ty, free, by, hinge, g].map((v, i) => i % 2 ? v : v * flip)
@@ -31,17 +31,18 @@ function doorway(s: Spot, t: number): Mark[] {
   ]
 }
 
-// The waiting hand closes its fingers. Drawn reaching left from the spot's right edge, then
-// turned to the level's side, exactly like the hand in places.ts.
+// The waiting hand beckons twice and opens again: the cargo wins beside it, so it never grabs.
+// Drawn reaching left from the spot's right edge, then turned to the level's side, exactly like
+// the hand in places.ts.
 function handPoint(s: Spot, x: number, y: number): [number, number] {
   if (s.side === 'left') return [-s.hw - 2 - x, y]
   if (s.side === 'bottom') return [-y, s.hh + 2 + x]
   if (s.side === 'top') return [-y, -s.hh - 2 - x]
   return [s.hw + 2 + x, y]
 }
-function hand(s: Spot, t: number): Mark[] {
-  const e = ease(t)
-  if (e <= 0) return []
+function hand(s: Spot, t: number, still: boolean): Mark[] {
+  const e = still ? .5 : .8 * Math.sin(2 * Math.PI * clamp(t)) ** 2
+  if (e <= .02) return []
   const at = (pts: number[]) => pts.flatMap((v, i) => i % 2 ? [] : handPoint(s, v, pts[i + 1]))
   // Cover the open fingertips, then curl one row of fingers up towards the thumb.
   const palm = at([-4, -10, 22, -11, 24, 11, -2, 9])
@@ -127,7 +128,7 @@ function stall(s: Spot, t: number, still: boolean): Mark[] {
   return marks
 }
 
-const reactions: Partial<Record<Place, (s: Spot, t: number, still: boolean) => Mark[]>> = {
+const reactions: Partial<Record<Place, (s: Spot, t: number, still: boolean, cargoX: number) => Mark[]>> = {
   doorway, hand, bell, hoop, switch: switchboard, tempo, stall
 }
 export const REACTS = Object.keys(reactions) as Place[]
@@ -135,10 +136,11 @@ export const reacts = (place?: Place) => !!place && place in reactions
 
 /**
  * The marks for one moment of a place's reaction. `t` runs 0 to 1 over the reaction, and a
- * finished reaction (a shut door, a closed hand) stays put at 1. `still` is the reduced-motion
- * pose: one calm frame that shows the reaction without any movement.
+ * finished reaction (a shut door, a lit switch) stays put at 1. `still` is the reduced-motion
+ * pose: one calm frame that shows the reaction without any movement. `cargoX` is where the cargo
+ * came to rest across the spot.
  */
-export function reaction(place: Place | undefined, s: Spot, t: number, still = false): Mark[] {
+export function reaction(place: Place | undefined, s: Spot, t: number, still = false, cargoX = 0): Mark[] {
   const draw = place && reactions[place]
-  return draw ? draw(s, still ? 1 : clamp(t), still) : []
+  return draw ? draw(s, still ? 1 : clamp(t), still, cargoX) : []
 }

@@ -1,7 +1,7 @@
 import { beforeAll, expect, test } from 'vitest'
-import { badgePosition, gaugePosition } from '../../src/fx/goalBadge'
+import { badgePosition, destinationLayout, gaugePosition, keepsSign, tickPosition } from '../../src/fx/goalBadge'
 import { levels, dailies } from '../../src/levels'
-import { PARTS } from '../../src/parts'
+import { PARTS, WIDTH } from '../../src/parts'
 import { createRun, initPhysics } from '../../src/sim'
 
 beforeAll(initPhysics)
@@ -52,5 +52,15 @@ test('all other signs and gauges keep their original positions', () => {
     const {x,y,h}=l.goal, badge=badgePosition(l.id,l.goal)
     expect(badge).toEqual({x,y:Math.max(35,y-h/2-35)})
     if(l.goal.holdSteps)expect(gaugePosition(l.goal,badge)).toEqual({x,y:y-h/2})
+  }
+})
+
+test('the win tick of a signless goal stays on the board and off the drawing', () => {
+  for(const l of [...levels,...dailies]){
+    if(!l.goal||keepsSign(l.goal))continue
+    const {art,badge}=destinationLayout(l.id,l.goal,PARTS[l.fixtures.find(p=>p.id===l.goal!.target)!.kind].h)
+    const {x,y}=tickPosition(badge,art)
+    expect(y+28<=art!.t||x-40>=art!.r||x+40<=art!.l,l.id).toBe(true)
+    expect(x>=40&&x<=WIDTH-40&&y>=28,l.id).toBe(true)
   }
 })

@@ -12,11 +12,14 @@ export class Reaction {
   private spot?: Spot
   /** Where the reaction is now: undefined when nothing is drawn. */
   at?: number
+  /** Where the winning cargo came to rest across the board. */
+  cargoX?: number
   constructor() {
     this.layer.addChild(this.g)
     this.layer.eventMode = 'none'
   }
   mount(goal: Goal | null, cargoHeight: number) {
+    this.cargoX = undefined
     this.goal = goal && reacts(goal.place) ? goal : undefined
     this.spot = this.goal && spotFor(this.goal, cargoHeight)
     this.draw(undefined)
@@ -28,7 +31,7 @@ export class Reaction {
     if (t === undefined || !this.goal || !this.spot) return
     this.at = t
     const ox = this.goal.x + this.spot.shift, oy = this.goal.y
-    for (const m of reaction(this.goal.place, this.spot, t, still)) paint(g, m, ox, oy)
+    for (const m of reaction(this.goal.place, this.spot, t, still, (this.cargoX ?? ox) - ox)) paint(g, m, ox, oy)
   }
 }
 

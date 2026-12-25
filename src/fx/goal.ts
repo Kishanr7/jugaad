@@ -1,9 +1,9 @@
 import { Container, Texture, type Sprite } from 'pixi.js'
 import { partArt } from '../art'
 import { PARTS } from '../parts'
-import type { Frame, Goal, Part } from '../types'
+import type { Frame, Goal, Part, Point } from '../types'
 import { bake, cream, ink, sticker, teal } from './paper'
-import { cargoPointer, destinationLayout, keepsSign, signKind } from './goalBadge'
+import { cargoPointer, destinationLayout, keepsSign, signKind, tickPosition } from './goalBadge'
 import { drawPlace, drawSpot, placeBounds, spotFor } from '../art/places'
 
 const badges=new Map<string,Texture>()
@@ -83,6 +83,8 @@ export class GoalSign {
   private ringSize:number
   private fill?:Sprite
   private top:number
+  private tick:Point
+  private rest:Point
   private won=false
   private finishedAt=0
   constructor(parent:Container,private g:Goal,part:Part,levelId:string){
@@ -98,6 +100,8 @@ export class GoalSign {
     this.stencil=sticker(parent,Texture.from(partArt(part.kind)),(a.w+20)*k,(a.h+20)*k,x,y)
     const {art,badge,gauge}=destinationLayout(levelId,g,a.h)
     this.top=badge.y
+    this.rest=badge
+    this.tick=keepsSign(g)?badge:tickPosition(badge,art)
     this.badge=sticker(parent,sign(signKind(g)),100*SIGN,70*SIGN,badge.x,badge.y)
     this.badge.visible=keepsSign(g)
     if((g.holdSteps??1)>1){
@@ -146,6 +150,8 @@ export class GoalSign {
       this.badge.texture=sign(won?'done':signKind(this.g))
       // Signless goals still show the tick when they are won.
       this.badge.visible=won||keepsSign(this.g)
+      const at=won?this.tick:this.rest
+      this.badge.x=at.x;this.badge.y=this.top=at.y
     }
   }
   emphasis(strength:number){

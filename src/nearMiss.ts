@@ -1,4 +1,4 @@
-import { PARTS } from './parts'
+import { HEIGHT, PARTS, WIDTH } from './parts'
 import { placeWords } from './art/places'
 import type { Frame, Level, Pose } from './types'
 
@@ -9,7 +9,7 @@ export type MissWhy = 'tipped' | 'hold' | 'reached' | 'high' | 'low' | 'short-ne
   | 'past' | 'over' | 'under' | 'below' | 'hardly' | 'time' | 'short'
 export interface NearMiss {
   why: MissWhy
-  /** The recorded frame the board freezes on. */
+  /** The recorded frame the board freezes on: the closest, or the last one for a cargo that hardly moved. */
   step: number
   /** The cargo's pose on that frame, where its ghost is drawn. */
   pose: Pose
@@ -79,7 +79,17 @@ export function nearMiss(level: Pick<Level, 'goal' | 'fixtures'>, frames: readon
       ? make('past-near', closest, `a finger past ${noun}`, `So close! The ${cargo} stopped a finger past ${noun}.`)
       : make('short-near', closest, `a finger short of ${noun}`, `So close! The ${cargo} stopped a finger short of ${noun}.`)
   }
-  if (share !== undefined && share < 15) return make('hardly', closest, 'hardly moved', `The ${cargo} hardly moved toward the goal.`)
+  if (share !== undefined && share < 15) {
+    // The closest frame is the start here, so freeze where the machine ended up, while the cargo is still in view.
+    const seen = recorded.filter(f => {
+      const { x, y } = f.poses[g.target]
+      return x >= 0 && x <= WIDTH && y >= 0 && y <= HEIGHT
+    }).at(-1) ?? closest
+    const across = Math.abs(start.dx) > start.gap / 5 ? start.dx < 0 ? 'right' : 'left' : ''
+    const way = start.dy > start.gap / 5 ? across ? `up and ${across}` : 'up' : across || 'down'
+    const harder = gaps.at(-1)!.gap < start.gap * .99 ? 'harder ' : ''
+    return make('hardly', seen, 'hardly moved', `The ${cargo} hardly moved toward the goal. It needs a ${harder}push ${way}.`)
+  }
 
   // It crossed the goal's columns from one side to the other without ever being inside.
   const side = sign(start.dx)

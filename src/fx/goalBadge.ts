@@ -23,6 +23,25 @@ export function gaugePosition(g:Goal,badge:Point) {
 export const signKind=(g:Goal)=> (g.holdSteps??1)>1?'hold':g.kind
 export const keepsSign=(g:Goal)=>!g.place||signKind(g)==='hold'||g.kind==='timed'
 
+// A signless goal only shows its tick once it is won. Keep that off the drawing: above it, or beside it under the top edge.
+export function tickPosition(badge:Point,art:ReturnType<typeof destinationLayout>['art']):Point {
+  if(!art||badge.y+28<=art.t||badge.x+40<=art.l||badge.x-40>=art.r)return badge
+  if(art.t>=70)return {x:badge.x,y:art.t-30}
+  return {x:art.r+50<=WIDTH-50?art.r+50:art.l-50,y:Math.max(45,art.t+30)}
+}
+
+/** The near-miss note goes beside the ghost: above it, else right, left or below, whichever first keeps off the pieces and their dots. */
+export function notePosition({ x, y }: Point, r: number, hw: number, hh: number, avoid: readonly Part[] = []): Point {
+  const spots = [[x, y - r - hh], [x + r + hw, y], [x - r - hw, y], [x, y + r + hh]]
+    .map(([sx, sy], i) => ({ x: i % 3 ? sx : Math.max(hw + 6, Math.min(WIDTH - hw - 6, sx)), y: i % 3 ? Math.max(hh + 6, Math.min(HEIGHT - hh - 6, sy)) : sy }))
+    .filter(s => s.x >= hw + 6 && s.x <= WIDTH - hw - 6 && s.y >= hh + 6 && s.y <= HEIGHT - hh - 6)
+  const clear = spots.find(s => avoid.every(p => {
+    const { w, h } = PARTS[p.kind], a = p.rot * Math.PI / 12, c = Math.abs(Math.cos(a)), n = Math.abs(Math.sin(a))
+    return Math.abs(p.x - s.x) >= hw + (w * c + h * n) / 2 + 8 || Math.abs(p.y - s.y) >= hh + (w * n + h * c) / 2 + 8
+  }))
+  return clear ?? spots[0] ?? { x: Math.max(hw + 6, Math.min(WIDTH - hw - 6, x)), y: Math.max(hh + 6, Math.min(HEIGHT - hh - 6, y + r + hh)) }
+}
+
 // The goal card and renderer need the same bounds. A doorway, stall or hoop
 // can extend above the spot. Lift the clock and its bar together to clear it.
 export function destinationLayout(id:string,g:Goal,cargoHeight:number){

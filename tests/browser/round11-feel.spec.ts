@@ -50,7 +50,9 @@ test('an edit clears the note', async ({ page }) => {
   await page.evaluate(() => window.qa.load('chhat1'))
   await button(page, 'Chalo!').click()
   await expect(page.getByText('TRY AGAIN', { exact: true })).toBeVisible({ timeout: 8000 })
-  await expect(page.locator('#report')).toContainText('The brick hardly moved toward the goal.')
+  await expect(page.locator('#report')).toContainText('The brick hardly moved toward the goal. It needs a push up.')
+  // Nothing got closer, so the board shows where the machine ended up: the scrubber is at its end.
+  await expect(page.locator('#scrub')).toHaveValue(await page.locator('#scrub').getAttribute('max') ?? '')
   expect(await qa(page).miss()).toBe('hardly moved')
   await page.getByRole('dialog').getByRole('button', { name: 'Tweak' }).click()
   await button(page, 'Options').click()

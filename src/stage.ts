@@ -452,6 +452,8 @@ export class Stage {
   get missing(){return this.missMark.note}
   /** Round eleven: the destination's win reaction at t (0 to 1). Undefined clears it. */
   react(t?:number,still=false){this.reaction.draw(t,still);this.dirty=true}
+  /** Where the winning cargo came to rest, so a door only shuts behind one that is through it. */
+  landed(x:number){this.reaction.cargoX=x}
   get reacting(){return this.reaction.at}
   /** Any input ends the demo and the ring. */
   quietTeach(){if(this.teach.active){this.teach.stop();this.dirty=true}}

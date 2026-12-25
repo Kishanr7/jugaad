@@ -2,14 +2,15 @@ import { readFileSync } from 'node:fs'
 import { beforeAll, describe, expect, test } from 'vitest'
 import { dailies, levels } from '../../src/levels'
 import { nearMiss, type NearMiss } from '../../src/nearMiss'
+import { notePosition } from '../../src/fx/goalBadge'
 import { ACTION_REPLAY, ActionReplay, actionBand, replayWindow, skipOnInput } from '../../src/replayWin'
 import { REACTS, reaction, reacts } from '../../src/art/reactions'
 import { doorSize, PLACES, spotFor } from '../../src/art/places'
 import { Review } from '../../src/review'
 import { createRun, initPhysics } from '../../src/sim'
-import { PARTS } from '../../src/parts'
+import { HEIGHT, PARTS, WIDTH } from '../../src/parts'
 import { missLine } from '../../src/verdict'
-import type { Build, Frame, Goal, Level } from '../../src/types'
+import type { Build, Frame, Goal, Level, Part } from '../../src/types'
 
 // Round eleven: the near miss on the board, and the win's action replay.
 const src = (f: string) => readFileSync(new URL('../../src/' + f, import.meta.url), 'utf8')
@@ -88,10 +89,20 @@ describe('a miss says why, from the recorded frames', () => {
     expect(m.line).toBe("The ladoo didn't stay long enough. Held for 0.5 s, aim for 1 s.")
     expect(m.step).toBe(50)
   })
-  test('barely moving keeps the old words, so the card still says "hardly moved toward the goal"', () => {
+  test('barely moving keeps the old words, says which way to push, and freezes where the machine ended up', () => {
     const m = why(still([100, 300], 60))
     expect(m.note).toBe('hardly moved')
-    expect(m.line).toBe('The ladoo hardly moved toward the goal.')
+    expect(m.line).toBe('The ladoo hardly moved toward the goal. It needs a push right.')
+    expect(m.step).toBe(59)
+    const way = (path: Step[]) => why(path).line.replace(/.*It needs a /, '')
+    expect(way([...line([100, 300], [130, 300], 10), ...still([130, 300], 30)])).toBe('harder push right.')
+    expect(way(still([1000, 500], 30))).toBe('push up and left.')
+    expect(way(still([600, 560], 30))).toBe('push up.')
+    expect(way(still([600, 20], 30))).toBe('push down.')
+    // Rolling off the board the wrong way freezes on the last frame with the ladoo still in view.
+    const off = why(line([100, 300], [-200, 300], 30))
+    expect(off.why).toBe('hardly')
+    expect(off.pose.x).toBe(0)
   })
   test('a goal without a drawn place falls back to "the goal", and a win has no miss', () => {
     expect(why([...line([100, 400], [900, 400], 60)], { ...door, place: undefined }).note).toBe('rolled past the goal')
@@ -130,8 +141,9 @@ describe('real runs, read back from the tape without running the sim again', () 
   })
   test('the Chhat 1 brick on an empty board still hardly moved toward the goal', () => {
     const l = level('chhat1'), { miss, tape } = run(l, { parts: [], joints: [] })
-    expect(miss?.line).toBe('The brick hardly moved toward the goal.')
-    expect(missLine(tape.progress(l.goal!), 'brick')).toBe(miss?.line)
+    expect(miss?.line).toBe('The brick hardly moved toward the goal. It needs a push up.')
+    expect(miss?.line).toContain(missLine(tape.progress(l.goal!), 'brick'))
+    expect(miss?.step).toBe(tape.latest)
   })
   test('the Daily 8 tumbler shoved hard tips past the carry rule', () => {
     const l = level('daily8'), s = l.solutions.obvious
@@ -164,6 +176,20 @@ describe('the board shows the near miss and the card matches it', () => {
     expect(show).toMatch(/seek\(m\.step\)/)
     expect(show).toMatch(/stage\.showMiss\(\{kind:cargo\.kind,pose:m\.pose/)
     expect(stage).toMatch(/showMiss\(m\?:MissShow\)\{this\.missMark\.show\(m,reduced\.matches\)/)
+  })
+  test('the note sits beside the ghost, off the pieces and the outlines', () => {
+    const plank = (x: number, y: number): Part => ({ id: 'p', kind: 'plank', x, y, rot: 0 })
+    const { w, h } = PARTS.plank, r = 43, hw = 95, hh = 16
+    expect(notePosition({ x: 600, y: 300 }, r, hw, hh)).toEqual({ x: 600, y: 300 - r - hh })
+    // Gali 1: the ladoo passes just under the plank's outline.
+    const at = notePosition({ x: 600, y: 300 }, r, hw, hh, [plank(600, 245)])
+    expect(at.x - hw > 600 + w / 2 || Math.abs(at.y - 245) >= hh + h / 2 + 8).toBe(true)
+    // At every edge, and with nowhere clear, it stays on the board.
+    for (const x of [-20, 20, 600, WIDTH]) for (const y of [-20, 10, 300, HEIGHT]) for (const avoid of [[], [plank(x, y), plank(x, y - 60), plank(x, y + 60)]]) {
+      const p = notePosition({ x, y }, r, hw, hh, avoid)
+      expect(p.x - hw >= 0 && p.x + hw <= WIDTH && p.y - hh >= 0 && p.y + hh <= HEIGHT, `${x},${y}`).toBe(true)
+    }
+    expect(main).toMatch(/guided\(level\)\|\|stage\.tracing\?level\.solutions\.cheap\.parts:\[\]/)
   })
   test('the next edit or the next run clears it', () => {
     expect(main).toMatch(/if\(what!=='view' && !replay\)\{\n\s*stage\.showMiss\(\)/)
@@ -294,11 +320,25 @@ describe('the destination reacts during the replay', () => {
     const left = reaction('doorway', { ...spot, side: 'left' }, 1)[0] as { pts: number[] }
     expect(Math.max(...left.pts.filter((_, i) => i % 2 === 0))).toBeCloseTo(w / 2 - 3)
   })
-  test('the hand curls its fingers up as it closes', () => {
+  test('the door waits open while the cargo is still outside it', () => {
+    const shuts = (id: string) => {
+      const l = all.find(l => l.id === id)!, g = l.goal!, r = createRun(l, l.solutions.cheap)
+      let f = r.frame()
+      while (f.status === 'running') f = r.step()
+      r.free()
+      const spot = spotFor(g, PARTS[l.fixtures.find(p => p.id === g.target)!.kind].h)
+      return reaction('doorway', spot, 1, true, f.poses[g.target].x - g.x - spot.shift).length > 0
+    }
+    expect(shuts('chhat2')).toBe(false)
+    expect(shuts('gali4')).toBe(true)
+    expect(src('main.ts')).toMatch(/if\(ok\)\{stage\.landed\(f\.poses\[level\.goal!\.target\]\.x\)/)
+  })
+  test('the hand beckons and opens again, so it never closes on nothing', () => {
     const spot = spotFor(door, 44)
     const tip = (t: number) => { const f = reaction('hand', spot, t)[1] as { pts: number[] }; return f.pts.at(-1)! }
-    expect(reaction('hand', spot, 0)).toEqual([])
-    expect(tip(1)).toBeLessThan(tip(.2))
+    for (const t of [0, .5, 1]) expect(reaction('hand', spot, t)).toEqual([])
+    expect(tip(.25)).toBeLessThan(tip(.1))
+    expect(tip(.75)).toBeCloseTo(tip(.25))
   })
   test('every drawn destination in the game gives finite marks at any moment, and a still pose for reduced motion', () => {
     for (const l of all) {

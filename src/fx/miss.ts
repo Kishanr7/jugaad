@@ -1,13 +1,14 @@
 import { Container, Graphics, Sprite, Texture } from 'pixi.js'
 import { partArt } from '../art'
-import { HEIGHT, PARTS, WIDTH } from '../parts'
-import type { Kind, Pose, WorldName } from '../types'
+import { PARTS } from '../parts'
+import type { Kind, Part, Pose, WorldName } from '../types'
+import { notePosition } from './goalBadge'
 import { bake } from './paper'
 
 // Round eleven: after a miss, a faint ghost of the cargo where it came closest and a short chalk
 // note saying why. Flat and calm: a see-through copy, a dashed chalk ring and a slate label.
 // No blur, no glow. It only draws: the run, the build and the save never see it.
-export interface MissShow { kind: Kind, pose: Pose, flip?: boolean, world: WorldName, note: string }
+export interface MissShow { kind: Kind, pose: Pose, flip?: boolean, world: WorldName, note: string, avoid?: Part[] }
 
 const CHALK = 0xfff3cf, SLATE = '#133639', IVORY = '#fff2d3'
 const FONT = '600 17px "Segoe UI Variable","Segoe UI",system-ui,sans-serif'
@@ -99,9 +100,8 @@ export class MissMark {
     label.width = note.w * k; label.height = note.h * k
     const a = PARTS[m.kind], r = Math.hypot(a.w, a.h) / 2 + 12
     const hw = label.width / 2, hh = label.height / 2
-    let y = m.pose.y - r - hh
-    if (y - hh < 6) y = m.pose.y + r + hh
-    label.position.set(Math.max(hw + 6, Math.min(WIDTH - hw - 6, m.pose.x)), Math.max(hh + 6, Math.min(HEIGHT - hh - 6, y)))
+    const at = notePosition(m.pose, r, hw, hh, m.avoid)
+    label.position.set(at.x, at.y)
     this.layer.alpha = this.fade
   }
   /** Fade the mark in. True while it needs a redraw. */
