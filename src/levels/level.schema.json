@@ -10,6 +10,7 @@
     },
     "world": {
       "enum": [
+        "Shuru",
         "Gali",
         "Chhat",
         "Rasoi"
@@ -108,7 +109,20 @@
         },
         "place": {
           "description": "Decoration only: the destination drawn around the goal (src/art/places.ts). The simulation never reads it.",
-          "enum": ["thali", "stall", "hand", "doorway", "bell", "window", "tempo", "switch", "stumps", "hoop", "cat", "bed"]
+          "enum": [
+            "thali",
+            "stall",
+            "hand",
+            "doorway",
+            "bell",
+            "window",
+            "tempo",
+            "switch",
+            "stumps",
+            "hoop",
+            "cat",
+            "bed"
+          ]
         },
         "ground": {
           "description": "Decoration only: the y of the platform top or floor the destination stands on. Defaults to the bottom of the goal.",
@@ -118,7 +132,12 @@
         },
         "side": {
           "description": "Decoration only: the side the destination faces or reaches in from.",
-          "enum": ["left", "right", "top", "bottom"]
+          "enum": [
+            "left",
+            "right",
+            "top",
+            "bottom"
+          ]
         },
         "shift": {
           "description": "Decoration only: moves the destination drawing sideways, in px, to keep it off a platform.",
@@ -135,6 +154,16 @@
         "kind",
         "target"
       ]
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/slot"
+      },
+      "maxItems": 24
+    },
+    "tutorial": {
+      "type": "boolean"
     },
     "solutions": {
       "type": "object",
@@ -364,6 +393,92 @@
         "b",
         "ai",
         "bi"
+      ]
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,35}$"
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/kind"
+          },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "rot": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 23
+        },
+        "flip": {
+          "type": "boolean"
+        },
+        "joints": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/slotJoint"
+          },
+          "maxItems": 10
+        },
+        "hint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        }
+      },
+      "required": [
+        "id",
+        "kinds",
+        "x",
+        "y",
+        "rot"
+      ]
+    },
+    "slotJoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "nail",
+            "hinge",
+            "rope",
+            "band"
+          ]
+        },
+        "dot": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,35}$"
+        },
+        "toDot": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "kind",
+        "dot",
+        "to",
+        "toDot"
       ]
     }
   }

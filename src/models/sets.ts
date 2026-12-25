@@ -1,4 +1,5 @@
 import { PARTS } from '../parts'
+import { look } from '../look'
 import { curtain } from './curtain'
 import { nearStall } from './near'
 import { road } from './road'
@@ -45,7 +46,7 @@ const cart=['almirah','plank','tyre','goat'] as const
 const air=['balloon','fan','tiffin'] as const
 export function cast(level:Level):readonly string[]{
   const target=level.fixtures.find(f=>f.id===level.goal?.target)
-  if(target?.kind==='almirah'&&level.world==='Gali')return cart
+  if(target?.kind==='almirah'&&look(level.world)==='Gali')return cart
   if(target?.kind==='tiffin'&&level.world==='Chhat')return air
   return []
 }
@@ -90,7 +91,8 @@ function scenery(m:Model,world:WorldName,f:Framing){
   }),0,f.tilt,f.scale)
 }
 /** The whole set for a puzzle: framed scenery, then the board exactly as before. */
-export function buildSet(world:WorldName,level?:Level,hero=false,f=hero?NEUTRAL(world):framingFor(world,level?.id)){
+export function buildSet(shown:WorldName,level?:Level,hero=false,f=hero?NEUTRAL(shown):framingFor(shown,level?.id)){
+  const world=look(shown)
   const roof=world==='Chhat'
   const m=new Model()
   scenery(m,world,f)
@@ -112,7 +114,8 @@ export function buildSet(world:WorldName,level?:Level,hero=false,f=hero?NEUTRAL(
   }
   return m
 }
-export function diorama(world:WorldName,opts:Shot,level?:Level,hero=false){
+export function diorama(shown:WorldName,opts:Shot,level?:Level,hero=false){
+  const world=look(shown)
   const f=hero?NEUTRAL(world):framingFor(world,level?.id)
   const light:Shot=f.sun===SUN[world]&&!f.dusk?{}:{sun:unit(f.sun),disc:sunDisc(world,f),dusk:f.dusk}
   return shoot(world+(hero?'-cart':level?.id??'-preview'),()=>buildSet(world,level,hero,f),world==='Chhat',{...opts,...light})

@@ -1,4 +1,4 @@
-import {jointName,joints,objective,pieceTip,seconds} from './guide'
+import {fixtureName,jointName,joints,objective,pieceTip,seconds} from './guide'
 import type {Editor} from './editor'
 import type {Stage} from './stage'
 import { PARTS, JOINTS } from './parts'
@@ -51,7 +51,7 @@ export function inspector(e:Editor,stage:Stage,signal:AbortSignal,active:()=>boo
   function cardTip(card:HTMLElement):Note{
     const kind=card.dataset.kind as Kind,p=PARTS[kind]
     return {id:'tray-'+kind,kind,verb:verbFor(kind,l),heading:p.name+' · ₹'+p.price,detail:pieceTip(kind,l),
-      tag:p.mass+' kg · '+(e.canAdd(kind)||'Drag to place · Nail +₹'+JOINTS.nail),anchor:card.getBoundingClientRect()}
+      tag:p.mass+' kg · '+(e.canAdd(kind)||(e.slotted?'Drag onto a dashed spot':'Drag to place · Nail +₹'+JOINTS.nail)),anchor:card.getBoundingClientRect()}
   }
   function find(ev:PointerEvent):Note|undefined{
     const el=ev.target as HTMLElement
@@ -63,13 +63,16 @@ export function inspector(e:Editor,stage:Stage,signal:AbortSignal,active:()=>boo
     const pin=e.nearest(e.points.map((p,i)=>({...p,i})),point,pad)
     if(pin){
       const {kind}=e.build.joints[pin.i]
-      return {id:'pin'+pin.i,heading:jointName(kind),verb:jointVerb[kind],detail:joints[kind],tag:JOIN_RULE,anchor}
+      // A slot board makes its joins itself, so there is nothing to tap or change.
+      return {id:'pin'+pin.i,heading:jointName(kind),verb:jointVerb[kind],detail:joints[kind],tag:e.slotted?'Made by its spot':JOIN_RULE,anchor}
     }
     const p=e.hit(point,pad,true),goal=l.goal
     if(p){
       const info=PARTS[p.kind],fixture=l.fixtures.find(f=>f.id===p.id)
-      const tag=fixture?.fixed?'Fixed in place · use as an anchor':p.id===goal?.target?'Cargo · '+info.mass+' kg':info.mass+' kg'
-      return {id:'part-'+p.id,heading:info.name,kind:p.kind,verb:fixture?.fixed?undefined:verbFor(p.kind,l),tag,anchor,detail:p.id===goal?.target?objective(l):pieceTip(p.kind,l)}
+      const post=!!fixture&&fixtureName(fixture,l)==='Post'
+      const tag=fixture?.fixed?(e.slotted?'Fixed in place':'Fixed in place · use as an anchor'):p.id===goal?.target?'Cargo · '+info.mass+' kg':info.mass+' kg'
+      const detail=p.id===goal?.target?objective(l):post?'A fixed post. It never moves, and a spot can pin a part to it.':pieceTip(p.kind,l)
+      return {id:'part-'+p.id,heading:fixture?fixtureName(fixture,l):info.name,kind:p.kind,verb:fixture?.fixed?undefined:verbFor(p.kind,l),tag,anchor,detail}
     }
     if(goal && Math.abs(point.x-goal.x)<=goal.w/2 && Math.abs(point.y-goal.y)<=goal.h/2){
       return {id:'goal',heading:'Goal · '+(seconds(l.limit))+' s',detail:objective(l),anchor}

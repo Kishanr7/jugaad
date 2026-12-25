@@ -1,9 +1,10 @@
 import type {Level} from './types'
+import * as Shuru from './hints/shuru'
 import * as Gali from './hints/gali'
 import * as Chhat from './hints/chhat'
 import * as Rasoi from './hints/rasoi'
 
-const hints={Gali,Chhat,Rasoi}
+const hints={Shuru,Gali,Chhat,Rasoi}
 export function first(l:Level){
   return hints[l.world].tips[Number(l.id.slice(l.world.length))-1]
 }

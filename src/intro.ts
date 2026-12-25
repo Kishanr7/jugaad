@@ -15,6 +15,10 @@ export const INTRO = {
   skip: 'Tap to skip',
   skipKeys: 'Click or press a key to skip'
 } as const
+// Round twelve: a few clips need longer to show what goes wrong. Shuru 2's ladoo only reaches the
+// gap after about three seconds, so its clip runs four (240 steps) to show it falling in.
+export const INTRO_LONGER: Readonly<Record<string, number>> = { shuru2: 240 }
+export const introSteps = (l: Pick<Level, 'id'>) => INTRO_LONGER[l.id] ?? INTRO.steps
 
 export interface IntroGate {
   // Watch-only links and "Try to beat it" never replay the problem.
@@ -42,7 +46,7 @@ export function introMoves(l: Level, make: (l: Level, b: Build, wind: boolean) =
     let f = run.frame()
     const start = target ? f.poses[target] : undefined
     let far = 0
-    while (f.status === 'running' && f.step < INTRO.steps) {
+    while (f.status === 'running' && f.step < introSteps(l)) {
       f = run.step()
       const p = target ? f.poses[target] : undefined
       if (start && p) far = Math.max(far, Math.hypot(p.x - start.x, p.y - start.y))
@@ -58,8 +62,8 @@ export class Intro {
   done = false
   private clock = 0
   private held = 0
-  constructor(readonly run: Run) { this.frame = run.frame() }
-  get over() { return this.frame.status !== 'running' || this.frame.step >= INTRO.steps }
+  constructor(readonly run: Run, readonly steps: number = INTRO.steps) { this.frame = run.frame() }
+  get over() { return this.frame.status !== 'running' || this.frame.step >= this.steps }
   /** Moves the clip on by real time. True when a new frame needs drawing. */
   advance(ms: number) {
     if (this.done) return false
@@ -81,7 +85,7 @@ export class Intro {
 
 /** The clip always runs the puzzle's fixtures alone, whatever the player has saved, with no wind. */
 export function startIntro(l: Level, make: (l: Level, b: Build, wind: boolean) => Run) {
-  return new Intro(make(l, introBuild(), false))
+  return new Intro(make(l, introBuild(), false), introSteps(l))
 }
 
 export function introCaption(host: HTMLElement) {

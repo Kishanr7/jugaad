@@ -1,0 +1,6 @@
+/* Round twelve: the slot board's overlay sits over the workbench and never takes a pointer. */
+.slot-layer,.slot-layer>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.slot-layer{z-index:2}
+.running .slot-layer,.intro .slot-layer{display:none}
+/* Slot boards place, join and turn parts by themselves: no turn and flip handle, no joins card. */
+.slotted :is(#handle,#tray .joins,.join-help,#joint-note,#join-new){display:none!important}

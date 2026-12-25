@@ -21,22 +21,23 @@ export interface Framing {
 
 export const PIVOT:Vec=[600,550,0]
 // The lighting every world had before round eight.
-export const SUN:Record<WorldName,Vec>={Gali:[-.54,-.87,-.51],Rasoi:[-.54,-.87,-.51],Chhat:[-.73,-.64,-.235]}
+export const SUN:Record<WorldName,Vec>={Shuru:[-.54,-.87,-.51],Gali:[-.54,-.87,-.51],Rasoi:[-.54,-.87,-.51],Chhat:[-.73,-.64,-.235]}
 const SUN_DISC:Vec=[355,-215,1900]
 
 export const SAFE={
   // Chhat keeps its walls near the 2D sunset silhouettes; Rasoi keeps its
   // painted counters near where round seven checked them.
-  pan:{Gali:160,Chhat:80,Rasoi:90} as Record<WorldName,number>,
+  pan:{Shuru:160,Gali:160,Chhat:80,Rasoi:90} as Record<WorldName,number>,
   tilt:.03, scale:[.92,1.14] as const, dusk:[0,.8] as const, tint:[.86,1.08] as const,
   // Normalised sun. Gali's light stays on the left so the 2D street shadows
   // (which always fall to the right) agree with the painted ones.
   sun:{
+    Shuru:{x:[-.8,-.25],y:[-.92,-.4],z:[-.7,-.3]},
     Gali:{x:[-.8,-.25],y:[-.92,-.4],z:[-.7,-.3]},
     Rasoi:{x:[-.8,.5],y:[-.92,-.4],z:[-.7,-.3]},
     Chhat:{x:[-.85,.5],y:[-.85,-.4],z:[-.5,-.15]}
   } as Record<WorldName,Record<'x'|'y'|'z',readonly [number,number]>>,
-  props:{Gali:['auto','mango','roadster'],Chhat:['kiteEast','kiteWest'],Rasoi:[]} as Record<WorldName,readonly Prop[]>
+  props:{Shuru:['auto','mango','roadster'],Gali:['auto','mango','roadster'],Chhat:['kiteEast','kiteWest'],Rasoi:[]} as Record<WorldName,readonly Prop[]>
 }
 
 export const NEUTRAL=(world:WorldName):Framing=>({look:'the original view',pan:0,tilt:0,scale:1,sun:SUN[world],tint:[1,1,1],dusk:0})

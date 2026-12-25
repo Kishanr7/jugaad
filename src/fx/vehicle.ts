@@ -1,6 +1,7 @@
 import { Container, type Sprite, type Texture } from 'pixi.js'
 import { FLOOR, PARTS } from '../parts'
 import type { Frame, Joint, Level, Part, Point } from '../types'
+import { look } from '../look'
 import { earlier } from './contact'
 import { bake, cream, ink, sticker } from './paper'
 
@@ -167,7 +168,7 @@ export class Vehicle {
         const first=j.a===beam.id
         if(!first && j.b!==beam.id) continue
         const id=first?j.b:j.a
-        const cargoMount=level.world==='Gali' && !level.goal && (first?j.ai:j.bi)===3 && (first?j.bi:j.ai)===4
+        const cargoMount=look(level.world)==='Gali' && !level.goal && (first?j.ai:j.bi)===3 && (first?j.bi:j.ai)===4
         if(j.kind==='nail' && (id===level.goal?.target || cargoMount)) load=parts.find(p=>p.id===id)
         if(j.kind!=='hinge' || (first?j.bi:j.ai)!==0) continue
         const wheel=parts.find(p=>p.id===id)
@@ -184,7 +185,7 @@ export class Vehicle {
       }
       this.detail.visible=true
       const weight=load?clamp(PARTS[load.kind].mass/15):0
-      const market=level.world==='Gali'?(this.market??=marketArt()):undefined
+      const market=look(level.world)==='Gali'?(this.market??=marketArt()):undefined
       const mounted=market && load?.kind==='almirah' && beam.kind!=='engine' && joints.some(j=>
         j.kind==='nail' && (j.a===beam.id && j.ai===3 && j.b===load.id && j.bi===4 ||
           j.b===beam.id && j.bi===3 && j.a===load.id && j.ai===4))

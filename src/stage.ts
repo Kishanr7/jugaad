@@ -5,6 +5,7 @@ import { platformFace } from './art/support'
 import { anchor, FLOOR, localAnchor, PARTS } from './parts'
 import { dots, Editor } from './editor'
 import type { Build, Frame, JointKind, Level, Part, Point } from './types'
+import { look } from './look'
 import { makePlan } from './fx/plan'
 import { GoalSign } from './fx/goal'
 import { Motion } from './fx/motion'
@@ -211,7 +212,7 @@ export class Stage {
     const sheet=(tex:Texture,w:number,h:number,x=600,y=300)=>this.sprite(tex,w,h,x,y,this.scenery)
     if(this.stall)this.stall.visible=false
     if(canLight()){
-      if(!this.stall&&l.world==='Gali'&&l.goal?.kind==='deliver')
+      if(!this.stall&&look(l.world)==='Gali'&&l.goal?.kind==='deliver')
         this.stall=this.app.stage.addChild(passingStall())
       const width=Math.round(Math.min(900,Math.max(540,720*this.scale*dpr)))*2
       this.set=new SetView(l,width)
@@ -254,7 +255,7 @@ export class Stage {
         this.ghosts.push({s,kind:p.kind,x:p.x,y:p.y})
       }
     }
-    this.streetShade.visible=l.world==='Gali'
+    this.streetShade.visible=look(l.world)==='Gali'
     this.board.addChild(this.trace,this.streetShade,this.motion.layer,this.props,this.reaction.layer,this.teach.layer,this.missMark.layer,this.links,this.pins,this.scraps.layer)
     this.reaction.mount(l.goal,cargo?PARTS[cargo.kind].h:0)
     if(cargo){
@@ -309,7 +310,7 @@ export class Stage {
       if(this.followStart===-1)this.followStart=frame.step
       const elapsed=this.followStep===-1 ? 1 : frame.step-this.followStep
       if(elapsed<0||elapsed>6)this.followStart=-Infinity
-      const longShot=e.level.world==='Gali'&&e.level.goal?.kind==='deliver'
+      const longShot=look(e.level.world)==='Gali'&&e.level.goal?.kind==='deliver'
       const t=reduced.matches ? 1 : Math.min(1,(frame.step-this.followStart+3)/(longShot?139:75))
       const ease=t*t*(3-2*t)
       this.zoom=1+(longShot?.85:.73)*ease
@@ -338,7 +339,7 @@ export class Stage {
     const shift=(e.level.world==='Chhat'?28:-166)*arc
     const rise=(e.level.world==='Chhat'?Math.max(-82,Math.min(190,(time-1.62)*360)):62)*arc
     if(this.stall){
-      this.stall.visible=follow&&e.level.world==='Gali'&&e.level.goal?.kind==='deliver'&&time>=0&&time<2.41
+      this.stall.visible=follow&&look(e.level.world)==='Gali'&&e.level.goal?.kind==='deliver'&&time>=0&&time<2.41
       if(this.stall.visible){
         const approach=Math.min(1,time/1.36)
         const pass=Math.max(0,(time-1.36)/1.05)
@@ -395,7 +396,7 @@ export class Stage {
       }
     }
     this.depth.layer.visible=!solid
-    this.streetShade.visible=e.level.world==='Gali'&&!solid
+    this.streetShade.visible=look(e.level.world)==='Gali'&&!solid
     if(!solid)this.depth.sync(list,this.sprites,this.offset,this.zoom,reduced.matches,this.low)
     this.motion.sync(e.level,list,this.sprites,frame,this.wind,this.low,reduced.matches,e.build.joints)
     if(this.streetShade.visible)this.streetShade.sync(list,this.sprites,frame,e.build.joints)
@@ -416,7 +417,8 @@ export class Stage {
       s.updateLocalTransform()
       return m.apply({x:v.x/Math.abs(s.scale.x),y:v.y/s.scale.y})
     }
-    if(!frame){
+    // Round twelve: slot levels join by themselves, so their parts show no dots to match.
+    if(!frame&&!e.slotted){
       for(const p of list){
         const show=p.id===e.selected || !!e.start || !!e.draft
         for(const d of dots(p)){

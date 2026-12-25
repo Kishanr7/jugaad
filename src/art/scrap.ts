@@ -1,4 +1,5 @@
 import type { Kind, WorldName } from '../types'
+import { look } from '../look'
 import { PARTS } from '../parts'
 import { bake, Paper, ink, cream, gold, red, teal } from './paper'
 import { rubyBalloon, steelLunch, sunset } from './sunlit'
@@ -342,7 +343,8 @@ const art:Record<Kind,(p:Paper)=>void> = {
   cooker, balloon, umbrella, bucket, mattress, goat, ladoo, tiffin, chai,
   almirah, charpai, tumbler, engine, blade, stove
 }
-export function partArt(kind:Kind,frame=0,hero=false,world?:WorldName,scale=1) {
+export function partArt(kind:Kind,frame=0,hero=false,shown?:WorldName,scale=1) {
+  const world=shown&&look(shown)
   const {w,h} = PARTS[kind]
   if(hero){
     const phase=kind==='fan'?frame%12:0

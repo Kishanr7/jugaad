@@ -1,5 +1,6 @@
 import { JOINTS, PARTS } from './parts'
-import type {Level, Kind, JointKind} from './types'
+import type {Fixture, Level, Kind, JointKind} from './types'
+import { verb } from './verbs'
 import { placeWords } from './art/places'
 
 // A puzzle can end on any physics step. Keep repeating decimals out of the HUD.
@@ -38,7 +39,31 @@ export const joints:Record<JointKind,string>={
   rope:'Limits how far the ends can move apart. Hang a load to let it swing.',
   band:'Stretches between the ends and pulls them together. Use it to launch a load.'
 }
+// Round twelve: on a slot board the player only fills spots, so its notes name no control
+// (flip, turn, snap, join) and no part the board doesn't have (a stove, a cart). Each says what the
+// part does by itself, from its behaviour in the sim.
+const slotUse:Partial<Record<Kind,string>>={
+  wheel:'A light wheel. It rolls, and turns on its pin, so what it is pinned to can roll along.',
+  plank:'A sturdy board. It bridges a gap, or tips like a seesaw on a pin.',
+  brick:'A small, heavy block. Dropped from up high, it lands hard.',
+  crate:'A wide box. It slides and stops. It does not roll.',
+  balloon:'Floats up and lifts about 2 kg. A rope ties it to what it lifts.',
+  goat:'A toy goat. It walks the way it faces and pushes whatever is in front of it.',
+  ladoo:'A round sweet. It rolls downhill.',
+  tiffin:'A lunch box. It goes where it is pushed, pulled or flung.',
+  chai:'A cup of tea. It cannot roll by itself.'
+}
+export function slotTip(kind:Kind,l:Level){
+  if(kind==='chai'&&l.goal?.kind==='carry')return use.chai
+  return slotUse[kind]??`${PARTS[kind].name}: ${verb[kind]}.`
+}
+/** What a fixture is called on the board. A fixed brick on a slot board is a post, so it never
+ *  reads as the tray's Brick. Display only: the sim still sees a brick. */
+export function fixtureName(f:Fixture,l:Pick<Level,'slots'>){
+  return f.fixed&&f.kind==='brick'&&l.slots?.length?'Post':PARTS[f.kind].name
+}
 export function pieceTip(kind:Kind,l:Level){
+  if(l.slots?.length&&kind!=='fan')return slotTip(kind,l)
   // Goats placed by the puzzle itself aren't the player's to flip, so their tip says what they do.
   if(kind==='goat'&&!l.stock.goat&&l.fixtures.some(f=>f.kind==='goat'))return 'These goats drive right along the floor and shove whatever stands in their way.'
   if(kind!=='fan')return use[kind]
@@ -61,6 +86,8 @@ export function objective(l:Level){
   const carry=g.kind==='carry'
   const warning=carry?`Carry the ${name} without tipping it over (35° max tilt). `:''
   const middle=carry?'its middle':`the middle of the ${name}`
-  if((g.holdSteps??1)>1)return warning+`Keep ${middle} in ${spot} until the gold bar fills.`
-  return warning+`Get ${middle} into ${spot}${g.kind==='timed'?' before time runs out':''}.`
+  // Round twelve: say plainly whether the cargo has to stay (the sim counts steps in a row inside
+  // the spot and starts again when it leaves) or only arrive (one step inside wins at once).
+  if((g.holdSteps??1)>1)return warning+`Keep ${middle} in ${spot} until the gold bar fills; if it leaves, the bar resets.`
+  return warning+`Get ${middle} into ${spot}${g.kind==='timed'?' before time runs out':''}; just passing through counts.`
 }

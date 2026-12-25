@@ -3,6 +3,7 @@ import type { Stage } from './stage'
 import { Editor, distance, dots, type Dot } from './editor'
 import { hands } from './hands'
 import { inspector } from './inspect'
+import { slotControls } from './slotPlay'
 
 export type Change='edit'|'view'|'drop'
 type Gesture={
@@ -30,6 +31,8 @@ function nextDot(list:Dot[],origin:Dot,dir:Point){
 }
 
 export function controls(e:Editor,stage:Stage,change:(what:Change)=>void,playing:()=>boolean,signal:AbortSignal){
+  // Round twelve: a level with slots is played by filling them, with its own pointer and keys.
+  if(e.slotted){slotControls(e,stage,change,playing,signal);return}
   const pointers=new Map<number,Point>()
   let drag:Gesture|undefined
   let pinch:{world:Point;scale:number}|undefined
