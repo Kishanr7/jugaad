@@ -321,7 +321,7 @@ export class Stage {
       this.offset.y=Math.min(0,Math.max(600*(1-this.zoom),this.offset.y+(y-this.offset.y)*drift))
       this.followStep=frame.step
     }
-    this.goal?.sync(frame,this.zoom)
+    this.goal?.sync(frame,this.zoom,e.items)
     if(this.halo){
       const pose=frame?.poses[this.target]
       this.halo.visible=!!pose

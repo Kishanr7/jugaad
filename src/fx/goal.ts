@@ -3,7 +3,7 @@ import { partArt } from '../art'
 import { PARTS } from '../parts'
 import type { Frame, Goal, Part, Point } from '../types'
 import { bake, cream, ink, sticker, teal } from './paper'
-import { cargoPointer, destinationLayout, keepsSign, signKind, tickPosition } from './goalBadge'
+import { cargoPointer, destinationLayout, keepsSign, landed, signKind, tickPosition } from './goalBadge'
 import { drawPlace, drawSpot, placeBounds, spotFor } from '../art/places'
 
 const badges=new Map<string,Texture>()
@@ -83,8 +83,8 @@ export class GoalSign {
   private ringSize:number
   private fill?:Sprite
   private top:number
-  private tick:Point
   private rest:Point
+  private art:ReturnType<typeof destinationLayout>['art']
   private won=false
   private finishedAt=0
   constructor(parent:Container,private g:Goal,part:Part,levelId:string){
@@ -99,9 +99,9 @@ export class GoalSign {
     const k=Math.min((w-23)/a.w,(h-19)/a.h,1.2)
     this.stencil=sticker(parent,Texture.from(partArt(part.kind)),(a.w+20)*k,(a.h+20)*k,x,y)
     const {art,badge,gauge}=destinationLayout(levelId,g,a.h)
+    this.art=art
     this.top=badge.y
     this.rest=badge
-    this.tick=keepsSign(g)?badge:tickPosition(badge,art)
     this.badge=sticker(parent,sign(signKind(g)),100*SIGN,70*SIGN,badge.x,badge.y)
     this.badge.visible=keepsSign(g)
     if((g.holdSteps??1)>1){
@@ -131,7 +131,7 @@ export class GoalSign {
     this.here=sticker(parent,badges.get('pointer')!,44,48,pointer.x,this.hereY)
     this.here.rotation=pointer.rotation
   }
-  sync(frame?:Frame,zoom=1){
+  sync(frame?:Frame,zoom=1,items:readonly Part[]=[]){
     this.ring.visible=this.here.visible=!frame
     const p=frame?.poses[this.g.target]
     const gap=p?Math.max(Math.abs(p.x-this.g.x)-this.g.w/2,Math.abs(p.y-this.g.y)-this.g.h/2):120
@@ -150,7 +150,7 @@ export class GoalSign {
       this.badge.texture=sign(won?'done':signKind(this.g))
       // Signless goals still show the tick when they are won.
       this.badge.visible=won||keepsSign(this.g)
-      const at=won?this.tick:this.rest
+      const at=won&&!keepsSign(this.g)?tickPosition(this.rest,this.art,landed(items,frame!)):this.rest
       this.badge.x=at.x;this.badge.y=this.top=at.y
     }
   }

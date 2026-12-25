@@ -1,8 +1,9 @@
 import { beforeAll, expect, test } from 'vitest'
-import { badgePosition, destinationLayout, gaugePosition, keepsSign, tickPosition } from '../../src/fx/goalBadge'
+import { badgePosition, destinationLayout, gaugePosition, keepsSign, landed, tickPosition } from '../../src/fx/goalBadge'
 import { levels, dailies } from '../../src/levels'
 import { PARTS, WIDTH } from '../../src/parts'
 import { createRun, initPhysics } from '../../src/sim'
+import { readFileSync } from 'node:fs'
 
 beforeAll(initPhysics)
 
@@ -64,3 +65,30 @@ test('the win tick of a signless goal stays on the board and off the drawing', (
     expect(x>=40&&x<=WIDTH-40&&y>=28,l.id).toBe(true)
   }
 })
+
+test('no finished machine hides the win tick of a signless goal', () => {
+  for(const l of [...levels,...dailies]){
+    if(!l.goal||keepsSign(l.goal))continue
+    const {art,badge}=destinationLayout(l.id,l.goal,PARTS[l.fixtures.find(p=>p.id===l.goal!.target)!.kind].h)
+    for(const [name,build] of Object.entries(l.solutions)){
+      const run=createRun(l,build)
+      try{
+        let f=run.frame()
+        while(f.status==='running')f=run.step()
+        const pieces=landed([...l.fixtures,...build.parts],f), t=tickPosition(badge,art,pieces)
+        for(const p of pieces){
+          // The share of the 80 x 56 tick under this piece, sampled every 4 px.
+          const {w,h}=PARTS[p.kind], a=p.rot*Math.PI/12, c=Math.cos(a), s=Math.sin(a)
+          let under=0, all=0
+          for(let x=t.x-40;x<=t.x+40;x+=4)for(let y=t.y-28;y<=t.y+28;y+=4){
+            const dx=x-p.x, dy=y-p.y
+            all++
+            if(Math.abs(c*dx+s*dy)<w/2&&Math.abs(c*dy-s*dx)<h/2)under++
+          }
+          expect(under/all,`${l.id} ${name} ${p.kind}`).toBeLessThan(p.id===l.goal.target?.01:.2)
+        }
+      }finally{run.free()}
+    }
+  }
+  expect(readFileSync(new URL('../../src/stage.ts',import.meta.url),'utf8')).toContain('this.goal?.sync(frame,this.zoom,e.items)')
+}, 30000)
