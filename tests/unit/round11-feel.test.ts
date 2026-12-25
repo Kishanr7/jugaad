@@ -204,7 +204,7 @@ describe('the action replay after a win', () => {
     expect(main).toMatch(/const actionReplayAllowed=import\.meta\.env\.MODE!=='e2e'\|\|new URLSearchParams\(location\.search\)\.get\('actionreplay'\)==='1'/)
     expect(main).toMatch(/if\(ok&&tape&&actionReplayAllowed&&!motion\.matches\)\{/)
     // While it plays, the stamp waits; its end or a skip brings the stamp on.
-    expect(main).toMatch(/cutaway=\{play:new ActionReplay\(from,to\),band:actionBand\(el\('stage'\)\)\};resultAt=Infinity/)
+    expect(main).toMatch(/cutaway=\{play:new ActionReplay\(from,to\),band:actionBand\(el\('stage'\),level\.goal!\.y<HEIGHT\/2\)\};resultAt=Infinity/)
     expect(main).toMatch(/skipOnInput\(\(\)=>!!cutaway,\(\)=>endCutaway\(true\)\)/)
   })
   test('it only draws: no stars, tries, saves or run changes while it plays', () => {
@@ -262,6 +262,9 @@ describe('the action replay after a win', () => {
       band.show()
       expect(el.hidden).toBe(false)
       expect(el.classes.has('in')).toBe(true)
+      expect(el.classes.has('low')).toBe(false)
+      actionBand(host as unknown as HTMLElement, true)
+      expect(host.children[1].classes.has('low')).toBe(true)
       band.remove()
       expect(el.removed).toBe(true)
     } finally { g.document = before }

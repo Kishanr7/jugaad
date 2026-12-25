@@ -47,12 +47,13 @@ export class ActionReplay {
   }
 }
 
-/** The flat band across the top of the board. It never takes input: a tap anywhere skips. */
-export function actionBand(host: HTMLElement) {
+/** The flat band across the board, at the bottom (`low`) when the destination is high up, so it never hides the win. It never takes input: a tap anywhere skips. */
+export function actionBand(host: HTMLElement, low = false) {
   const band = document.createElement('div')
   band.id = 'action-replay'
   band.setAttribute('role', 'status')
   band.hidden = true
+  if (low) band.classList.add('low')
   const title = document.createElement('b')
   title.textContent = 'Action replay'
   const speed = document.createElement('i')

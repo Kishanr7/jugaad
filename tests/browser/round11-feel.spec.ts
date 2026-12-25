@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '../console'
+import { levels } from '../../src/levels'
 
 // Round eleven: the near miss on the board, and the win's action replay. The e2e build keeps the
 // replay off unless the page asks for it with ?actionreplay=1, so older specs keep their timing.
@@ -97,6 +98,20 @@ test.describe('with motion', () => {
     await button(page, 'Close').click()
     await expect(button(page, 'Next level')).toBeVisible()
   })
+
+  // Gali 6's bell hangs at the top of the board, and Gali 5's hand reaches in near the bottom.
+  for (const id of ['gali6', 'gali5']) {
+    test(`the band leaves the destination in view on ${id}`, async ({ page }) => {
+      await open(page, '?actionreplay=1')
+      await page.evaluate(id => window.qa.load(id, 'cheap'), id)
+      await button(page, 'Chalo!').click()
+      const band = page.locator('#action-replay')
+      await expect(band).toBeVisible({ timeout: 18000 })
+      const strip = (await band.boundingBox())!, board = (await page.locator('#stage>canvas').boundingBox())!
+      const goal = levels.find(l => l.id === id)!.goal!, y = (v: number) => board.y + board.height * v / 600
+      expect(y(goal.y + goal.h / 2) <= strip.y || y(goal.y - goal.h / 2) >= strip.y + strip.height).toBe(true)
+    })
+  }
 
   test('a key skips straight to the stamp without also running or resetting', async ({ page }) => {
     await open(page, '?actionreplay=1')

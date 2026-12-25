@@ -1,7 +1,7 @@
 import './style.css'
 import './bench.css'
 import { levels, dailies } from './levels'
-import { anchor, cost, PARTS } from './parts'
+import { anchor, cost, HEIGHT, PARTS } from './parts'
 import { jointAdvice } from './jointAdvice'
 import { cargoPointer, destinationLayout, keepsSign } from './fx/goalBadge'
 import { seconds } from './guide'
@@ -723,7 +723,7 @@ function finish(f:Frame){
   lastMiss=!ok&&tape?nearMiss(level,tape.all(),cargoName()):undefined
   if(ok&&tape&&actionReplayAllowed&&!motion.matches){
     const {from,to}=replayWindow(tape.earliest,tape.latest)
-    if(to-from>=6){cutaway={play:new ActionReplay(from,to),band:actionBand(el('stage'))};resultAt=Infinity}
+    if(to-from>=6){cutaway={play:new ActionReplay(from,to),band:actionBand(el('stage'),level.goal!.y<HEIGHT/2)};resultAt=Infinity}
   }
   if(ok&&!cutaway)stage.react(1,true)
 }
