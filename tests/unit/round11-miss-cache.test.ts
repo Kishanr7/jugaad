@@ -11,13 +11,16 @@ vi.mock('../../src/fx/paper', () => ({
 }))
 vi.mock('../../src/art', () => ({ partArt: () => ({}) }))
 
-beforeAll(() => {
+// Loading Pixi can take longer than a test's 5 s on a cold start, so it happens here.
+let miss: typeof import('../../src/fx/miss')
+beforeAll(async () => {
   vi.stubGlobal('document', { createElement: () => ({ getContext: () => ({ font: '', measureText: (t: string) => ({ width: t.length * 8 }) }) }) })
-})
+  miss = await import('../../src/fx/miss')
+}, 60000)
 afterAll(() => vi.unstubAllGlobals())
 
-test('at most NOTE_CACHE labels stay baked; the oldest is destroyed, the newest kept', async () => {
-  const { slate, NOTE_CACHE, notesBaked } = await import('../../src/fx/miss')
+test('at most NOTE_CACHE labels stay baked; the oldest is destroyed, the newest kept', () => {
+  const { slate, NOTE_CACHE, notesBaked } = miss
   expect(NOTE_CACHE).toBe(32)
   const made = (n: number) => { const s = slate(`${n} cm short`); (s.texture as unknown as { label: string }).label = `${n} cm short`; return s }
   const first = made(0)

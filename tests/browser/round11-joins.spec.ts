@@ -103,7 +103,8 @@ test('Chhat 5 names the rope once per save', async ({ page }) => {
   await expect(line).toContainText('New join: Rope ₹3')
   await expect(line).toContainText('stops drifting apart')
   await expect(page.locator('#tray .joins')).toHaveAccessibleName(/rope ₹3/)
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('jugaad.4')!).joinsMet)).toEqual(['rope'])
+  // The save waits for its lock, so it can land just after the line does.
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('jugaad.4') ?? '{}').joinsMet)).toEqual(['rope'])
   await page.reload()
   await button(page, 'Play').waitFor()
   await page.evaluate(() => window.qa.load('chhat5'))
