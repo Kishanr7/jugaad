@@ -6,10 +6,10 @@ import type { Frame, Level, Pose } from './types'
 // Nothing here runs the simulation again. The note is the short chalk line on the board and
 // the line is the result card's sentence, so both always say the same thing.
 export type MissWhy = 'tipped' | 'hold' | 'reached' | 'high' | 'low' | 'short-near' | 'past-near'
-  | 'past' | 'over' | 'under' | 'below' | 'hardly' | 'time' | 'short'
+  | 'past' | 'over' | 'under' | 'below' | 'hardly' | 'away' | 'time' | 'short'
 export interface NearMiss {
   why: MissWhy
-  /** The recorded frame the board freezes on: the closest, or the last one for a cargo that hardly moved. */
+  /** The recorded frame the board freezes on: the closest, or the last one in view for a cargo that never got nearer. */
   step: number
   /** The cargo's pose on that frame, where its ghost is drawn. */
   pose: Pose
@@ -18,6 +18,8 @@ export interface NearMiss {
 }
 
 const TILT = 35
+// A cargo that ended up this far from its start did move, just not toward the goal.
+const MOVED = 80
 const ROUND = new Set(['marble', 'ladoo', 'wheel', 'tyre', 'roller'])
 const sign = (v: number) => v < 0 ? -1 : v > 0 ? 1 : 0
 const degrees = (a: number) => {
@@ -85,10 +87,18 @@ export function nearMiss(level: Pick<Level, 'goal' | 'fixtures'>, frames: readon
       const { x, y } = f.poses[g.target]
       return x >= 0 && x <= WIDTH && y >= 0 && y <= HEIGHT
     }).at(-1) ?? closest
-    const across = Math.abs(start.dx) > start.gap / 5 ? start.dx < 0 ? 'right' : 'left' : ''
-    const way = start.dy > start.gap / 5 ? across ? `up and ${across}` : 'up' : across || 'down'
-    const harder = gaps.at(-1)!.gap < start.gap * .99 ? 'harder ' : ''
-    return make('hardly', seen, 'hardly moved', `The ${cargo} hardly moved toward the goal. It needs a ${harder}push ${way}.`)
+    const from = recorded[0].poses[g.target], to = seen.poses[g.target], mx = to.x - from.x, my = to.y - from.y
+    const went = Math.hypot(mx, my) < MOVED ? '' : Math.abs(my) >= Math.abs(mx) ? my > 0 ? 'down' : 'up' : mx > 0 ? 'right' : 'left'
+    // Push from where it ended up. After a fall that is just the street, so push from the start instead.
+    const e = excess(to), end = { ...e, gap: Math.hypot(e.dx, e.dy) }, need = went === 'down' ? start : end
+    const across = Math.abs(need.dx) > need.gap / 5 ? need.dx < 0 ? 'right' : 'left' : ''
+    const way = need.dy > need.gap / 5 ? across ? `up and ${across}` : 'up' : across || 'down'
+    const push = `It needs a ${end.gap < start.gap * .99 ? 'harder ' : ''}push ${way}.`
+    if (!went) return make('hardly', seen, 'hardly moved', `The ${cargo} hardly moved toward the goal. ${push}`)
+    // The right way, but a long way to go.
+    if (way.includes(went)) return make('short', closest, 'fell short', `The ${cargo} fell short${share ? away : ' of ' + noun}. ${push}`)
+    const note = went === 'down' ? 'fell down' : went === 'up' && end.dy < 0 ? 'went too high' : `went ${went}`
+    return make('away', seen, note, `The ${cargo} ${note}. It needs a push ${way}.`)
   }
 
   // It crossed the goal's columns from one side to the other without ever being inside.

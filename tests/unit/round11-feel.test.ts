@@ -101,8 +101,20 @@ describe('a miss says why, from the recorded frames', () => {
     expect(way(still([600, 20], 30))).toBe('push down.')
     // Rolling off the board the wrong way freezes on the last frame with the ladoo still in view.
     const off = why(line([100, 300], [-200, 300], 30))
-    expect(off.why).toBe('hardly')
     expect(off.pose.x).toBe(0)
+    expect(off.line).toBe('The ladoo went left. It needs a push right.')
+  })
+  test('a cargo that travelled says where it went, never "hardly moved", and pushes from where it ended up', () => {
+    const fell = why(line([100, 150], [100, 560], 40))
+    expect(fell.note).toBe('fell down')
+    // It fell from above the door's height, so it needs only a push right, not up as well.
+    expect(fell.line).toBe('The ladoo fell down. It needs a push right.')
+    // It started below the door and floated above it, so it no longer needs a push up.
+    const high = why(line([200, 500], [200, 200], 40))
+    expect(high.note).toBe('went too high')
+    expect(high.line).toBe('The ladoo went too high. It needs a push right.')
+    const far = why(line([100, 300], [220, 300], 40), { ...door, x: 1100 })
+    expect(far.line).toBe('The ladoo fell short, 13% of the way there. It needs a harder push right.')
   })
   test('a goal without a drawn place falls back to "the goal", and a win has no miss', () => {
     expect(why([...line([100, 400], [900, 400], 60)], { ...door, place: undefined }).note).toBe('rolled past the goal')
@@ -144,6 +156,21 @@ describe('real runs, read back from the tape without running the sim again', () 
     expect(miss?.line).toBe('The brick hardly moved toward the goal. It needs a push up.')
     expect(miss?.line).toContain(missLine(tape.progress(l.goal!), 'brick'))
     expect(miss?.step).toBe(tape.latest)
+  })
+  test('on real broken builds, "hardly moved" is only pinned to a cargo that stayed near its start', () => {
+    const notes = new Set<string>()
+    for (const id of ['daily1', 'daily2', 'gali6', 'chhat4']) {
+      const l = level(id), start = l.fixtures.find(p => p.id === l.goal!.target)!
+      const s = l.solutions.cheap
+      for (const b of [...builds(l), ...s.parts.map(d => ({ parts: s.parts.filter(p => p !== d), joints: s.joints.filter(j => j.a !== d.id && j.b !== d.id) }))]) {
+        const { miss } = run(l, b)
+        if (!miss) continue
+        notes.add(miss.note)
+        if (miss.why === 'hardly') expect(Math.hypot(miss.pose.x - start.x, miss.pose.y - start.y), id).toBeLessThan(80)
+      }
+    }
+    expect(notes).toContain('hardly moved')
+    expect(notes).toContain('fell down')
   })
   test('the Daily 8 tumbler shoved hard tips past the carry rule', () => {
     const l = level('daily8'), s = l.solutions.obvious
