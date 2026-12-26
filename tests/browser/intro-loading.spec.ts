@@ -1,5 +1,5 @@
 import { expect, test } from '../console'
-import { placeTutorialPlank } from './reference'
+import { placeTutorialPlank, skipShuru } from './reference'
 
 test.use({ reducedMotion: 'no-preference' })
 
@@ -13,6 +13,7 @@ test('a first drag while Rapier loads keeps the tutorial board in the editor', a
     await route.continue()
   })
   try {
+    await skipShuru(page)
     await page.goto(process.env.JUGAAD_PREVIEW! + '?intro=1')
     await page.getByRole('button', { name: 'Play', exact: true }).click()
     await page.getByRole('button', { name: /Gali 1,/ }).click()

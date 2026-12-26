@@ -93,6 +93,7 @@ describe.each(puzzles)('$id reads as a story', level => {
   test('the destination changes no physics', () => {
     // A board a later round replaced is pinned by its archive, the board round nine shipped
     // (share version 4). Round eleven made Gali 4's doorway taller and archived the old one.
+    // Round twelve added Shuru's six boards to the baseline as they first shipped.
     const shipped = boardAt(level.id, 4) ?? level
     const { place, ground, side, shift, ...rect } = shipped.goal!
     expect(rect).toEqual(original[level.id].goal)

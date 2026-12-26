@@ -16,7 +16,9 @@ const KNOWN: Record<string, string[]> = {
 }
 
 const kinds = Object.keys(JOINTS) as JointKind[]
-const puzzles = [...levels, ...dailies].filter(l => !TUTORIALS.has(l.id))
+// Round twelve: Shuru's first steps (tutorial) join themselves in fixed slots, so a missing or
+// cheaper join and a shifted pose are not the player's to choose. They are left out too.
+const puzzles = [...levels, ...dailies].filter(l => !TUTORIALS.has(l.id) && !l.tutorial)
 beforeAll(initPhysics)
 
 function wins(level: Level, build: Build) {

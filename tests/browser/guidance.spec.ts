@@ -98,7 +98,7 @@ test('the parts explain their uses on hover, focus and the stage',async({page})=
   await expect(tip).toContainText('widening cone')
   await page.evaluate(()=>window.qa.load('gali1'))
   const stage=await page.locator('#stage>canvas').boundingBox()
-  const cargo=await import('../../src/levels').then(m=>m.levels[0].fixtures.find(p=>p.id==='cargo')!)
+  const cargo=await import('../../src/levels').then(m=>m.levels.find(l=>l.id==='gali1')!.fixtures.find(p=>p.id==='cargo')!)
   await page.mouse.move(stage!.x+stage!.width*cargo.x/1200,stage!.y+stage!.height*cargo.y/600)
   await expect(tip).toContainText('green spot')
   await page.getByRole('button',{name:/Plank,/}).hover()

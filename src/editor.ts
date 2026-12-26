@@ -2,8 +2,10 @@ import type { Anchor, Build, Fixture, Joint, JointKind, Kind, Level, Part, Point
 import { anchor, cost, FLOOR, JOINTS, PARTS, SIN, WIDTH } from './parts'
 import { legal } from './links'
 import { autoKind, joinKinds, nextKind, NO_ROPE } from './joins'
+import { fits, slotted } from './slots'
 
 export interface Dot extends Point { id:string; i:Anchor }
+export const SLOT_ONLY='Put parts on the dashed spots.'
 // Auto's pick for two touching dots (src/joins.ts autoKind): a hinge at a wheel or tyre centre, or
 // where a beam's middle meets a fixed piece; otherwise a nail.
 const end=(p:Part|undefined,i:Anchor)=>({kind:p?.kind,fixed:!!(p as Fixture|undefined)?.fixed,i})
@@ -50,7 +52,7 @@ export class Editor {
   private blocked=''
   // The kinds the build held when the puzzle opened stay on offer even after a retie or an untie.
   private held:Joint[]
-  constructor(public level:Level, public build:Build, private notify:(text:string)=>void){
+  constructor(public level:Level, public build:Build, readonly notify:(text:string)=>void){
     this.held=build.joints
   }
   /** The joint kinds this puzzle offers now, in nail, hinge, rope, band order. */
@@ -86,7 +88,17 @@ export class Editor {
     if(cost(this.build)+PARTS[kind].price>this.level.budget) return 'Over budget!'
     return ''
   }
+  // Round twelve: a level with slots is built only by filling them (src/slots.ts, src/slotPlay.ts).
+  get slotted(){return slotted(this.level)}
+  /** Show a build that is not committed, with one part held: slot levels drag and snap with this. */
+  showPreview(next:Build,id:string){
+    this.cancel()
+    this.preview=next
+    this.draft=next.parts.find(p=>p.id===id)
+    this.selected=this.draft?id:''
+  }
   begin(kind:Kind, existing?:Part){
+    if(this.slotted){this.notify(SLOT_ONLY);return false}
     const reason=existing?'':this.canAdd(kind)
     if(reason){ this.notify(reason); return false }
     let n=this.build.parts.length
@@ -179,6 +191,7 @@ export class Editor {
   }
   commit(next:Build){
     this.cancel()
+    if(this.slotted&&!fits(this.level,next)){this.notify(SLOT_ONLY);return false}
     if(!legal(this.level,next)){this.notify(next.joints.length>280?'Too many joints':'Over budget!');return false}
     this.past.push(this.build)
     if(this.past.length>80) this.past.shift()
@@ -222,7 +235,7 @@ export class Editor {
   }
   modify(action:'flip'|'rotate'|'rotate-back'|'delete',angle?:number){
     const p=this.part
-    if(!p) return
+    if(!p||this.slotted&&action!=='delete') return
     if(action==='delete'){
       this.selected=''
       return this.commit({parts:this.build.parts.filter(q=>q!==p),joints:this.build.joints.filter(j=>j.a!==p.id && j.b!==p.id)})
@@ -238,6 +251,7 @@ export class Editor {
     return this.commit({parts:this.build.parts.map(b=>b===p?{...p,flip:!p.flip}:b),joints})
   }
   connect(d:Dot,kind?:JointKind){
+    if(this.slotted){this.cancel();return false}
     const a=this.start
     if(!a || a.id===d.id){ this.start=d;this.cursor=undefined;return }
     if(this.build.joints.some(j=>matches(j,a,d))) {
@@ -254,6 +268,7 @@ export class Editor {
     }
   }
   cycle(i:number,remove=false,pick?:JointKind){
+    if(this.slotted)return
     const joints=[...this.build.joints], j=joints[i]
     if(!j) return
     // A tap steps through the kinds this puzzle offers: nail, hinge, rope, band where all four are.

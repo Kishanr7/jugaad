@@ -96,14 +96,16 @@ describe.each(puzzles)('$id · $title', level => {
     }
   })
   if(level.id!=='gali1')test('every cheap part earns its place',()=>{
-    expect(cheap.parts.length).toBeGreaterThanOrEqual(daily?3:n===8?5:n>=6?4:n>=3?3:0)
+    // Round twelve: Shuru's first steps (tutorial) take one to three parts, one per slot.
+    expect(cheap.parts.length).toBeGreaterThanOrEqual(level.tutorial?1:daily?3:n===8?5:n>=6?4:n>=3?3:0)
     for(const p of cheap.parts){
       const parts=cheap.parts.filter(q=>q!==p)
       const joints=cheap.joints.filter(j=>j.a!==p.id&&j.b!==p.id)
       expect(result(level,{parts,joints}),p.id).toBe('failure')
     }
   })
-  if(!['gali1','gali2'].includes(level.id))test('free assemblies survive at least three ten-pixel shifts',()=>{
+  // A slot (round twelve, tutorial levels) sets each part's pose exactly, so nothing to shift.
+  if(!['gali1','gali2'].includes(level.id)&&!level.tutorial)test('free assemblies survive at least three ten-pixel shifts',()=>{
     for(const group of freeGroups(level,cheap)){
       const wins=[[10,0],[-10,0],[0,10],[0,-10]].filter(([dx,dy])=>{
         const parts=cheap.parts.map(p=>group.has(p.id)?{...p,x:p.x+dx,y:p.y+dy}:p)
@@ -117,13 +119,15 @@ describe.each(puzzles)('$id · $title', level => {
     expect(valid, JSON.stringify(validate.errors)).toBe(true)
     expect(level.fixtures.some(f => f.id === level.goal!.target && !f.fixed)).toBe(true)
     // Round eleven: Gali 1 to 3 have no ✦ part. A goat can't help build a bridge.
-    if (['gali1','gali2','gali3'].includes(level.id)) expect(level.silly).toBeUndefined()
+    if (['gali1','gali2','gali3'].includes(level.id) || level.tutorial) expect(level.silly).toBeUndefined()
     else {
       expect(['goat','cooker','mattress','charpai','umbrella','balloon']).toContain(level.silly)
       expect(level.stock[level.silly!]).toBeGreaterThan(0)
     }
     const { cheap, obvious } = level.solutions
-    expect(cost(cheap)).toBeLessThan(cost(obvious))
+    // A tutorial has one machine, so its obvious and cheap builds are the same one.
+    if (level.tutorial) expect(obvious).toEqual(cheap)
+    else expect(cost(cheap)).toBeLessThan(cost(obvious))
     expect(result(level, { parts: [], joints: [] })).toBe('failure')
   })
 

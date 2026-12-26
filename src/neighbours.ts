@@ -4,6 +4,14 @@ import type {Level} from './types'
 // scene, never an English pun: a short street Hinglish exclamation, then plain English, so a
 // player who reads only English still gets the cheer.
 const cheers={
+  Shuru:[
+    'Chal padi! The chai rolled all the way.',
+    'Wah! One plank and the ladoo is home.',
+    'Uchhal gaya! Right through the hoop.',
+    'Shabaash bakri! Mangoes at the door.',
+    'Upar pahuncha! Lunch at the window.',
+    'Ekdum jugaad! Wheel and plank, both.'
+  ],
   Gali:[
     'Arre wah! The ladoo rolled onto the thali.',
     'Shabaash! Not a drop spilled.',
@@ -36,6 +44,7 @@ const cheers={
   ]
 }
 const retry={
+  Shuru:['Koi baat nahi. Swap a part and go again.','Phir se! Try the other spot or the other part.','Ek aur baar. Watch where it goes wrong.'],
   Gali:['Koi baat nahi. I kept the offcuts. Again?','Ek phatta aur? Try a plank or a wheel.','Chai pi lo. We’ll watch the shop.'],
   Chhat:['Hawa se baat karenge. One more go.','Ek aur try? The sun hasn’t set yet.','Phir se! The pigeons want another look.'],
   Rasoi:['Ek biscuit break! Then we go again.','Chai garam hai. Have a sip, then try again.','Achhe chammach nikalo! Time for the good spoons.']

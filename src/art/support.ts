@@ -1,4 +1,5 @@
 import type { WorldName } from '../types'
+import { look } from '../look'
 import { bake, Paper } from './paper'
 export { platformFace } from './platformFace'
 
@@ -34,7 +35,8 @@ function enamel(p:Paper) {
 
 // The bracket layer shares the shelf's centre and rotation. Its muted inks and
 // lack of a cream cut edge distinguish scenery from the actual contact surface.
-export function supportArt(world:WorldName,w:number,h:number) {
+export function supportArt(shown:WorldName,w:number,h:number) {
+  const world=look(shown)
   return bake('brace'+world+w+'x'+h,w+48,h+128,p=>p.at(24,64+h,()=>{
     const depth=15
     const cast=`M0 -${h-1} H${w} V0 L${w-18} ${depth} H-17 V${depth-h}Z`

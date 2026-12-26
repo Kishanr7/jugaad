@@ -94,7 +94,8 @@ test.describe('with motion', () => {
     await expect(band).toHaveCount(0, { timeout: 5000 })
     await expect(page.locator('.stamp.won')).toBeVisible()
     await expect(page.locator('.result .stars.pop b.on')).toHaveCount(3)
-    await expect(page.locator('#report')).toContainText('1 try')
+    // Round twelve: the card no longer counts runs; runs are free.
+    await expect(page.locator('#report')).not.toContainText(/\b\d+ tr(y|ies)\b/)
     expect(await qa(page).reacting()).toBe(1)
     expect(await qa(page).tries()).toBe(1)
     await button(page, 'Close').click()
@@ -134,6 +135,7 @@ test.describe('with motion', () => {
     await expect(page.locator('#action-replay')).toBeVisible({ timeout: 18000 })
     await page.locator('#stage>canvas').click({ position: { x: 40, y: 40 } })
     await expect(page.locator('.stamp.won')).toBeVisible({ timeout: 1000 })
-    await expect(page.locator('#report')).toContainText('1 try')
+    // Round twelve: the card no longer counts runs; runs are free.
+    await expect(page.locator('#report')).not.toContainText(/\b\d+ tr(y|ies)\b/)
   })
 })

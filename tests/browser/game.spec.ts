@@ -1,7 +1,7 @@
 import {test,expect} from '../console'
 import {mkdirSync} from 'node:fs'
 import {levels,dailies} from '../../src/levels'
-import {checkGolden,placeTutorialPlank} from './reference'
+import {checkGolden,gali1,placeTutorialPlank,skipShuru} from './reference'
 import type {Build} from '../../src/types'
 
 declare global {
@@ -44,10 +44,12 @@ test('load level one, run its reference solution and save the bill',async({page}
     expect(await file.failure()).toBeNull()
   }
   await page.getByRole('button',{name:'Tweak'}).click()
-  expect(await page.evaluate(()=>window.qa.current())).toEqual(levels[0].solutions.cheap)
+  expect(await page.evaluate(()=>window.qa.current())).toEqual(gali1.solutions.cheap)
 })
 test('build the tutorial by hand, undo, redo and replay its link',async({page,browserName})=>{
   await page.screenshot({path:screens+'home-'+browserName+'.png'})
+  await skipShuru(page)
+  await page.reload()
   await page.getByRole('button',{name:'Play',exact:true}).click()
   await page.screenshot({path:screens+'levels-'+browserName+'.png'})
   await page.getByRole('button',{name:/Gali 1,/}).click()
@@ -85,6 +87,7 @@ test('keyboard build and landscape sandbox',async({page,browserName})=>{
 test('touch placement on a landscape phone',async({browser,browserName,watchConsole})=>{
   const page=await browser.newPage({hasTouch:true,viewport:{width:844,height:390},deviceScaleFactor:2,reducedMotion:'reduce'})
   watchConsole(page)
+  await skipShuru(page)
   await page.goto(process.env.JUGAAD_PREVIEW!)
   await page.getByRole('button',{name:'Play',exact:true}).tap()
   await page.screenshot({path:screens+'phone-select-'+browserName+'.png'})
@@ -95,7 +98,7 @@ test('touch placement on a landscape phone',async({browser,browserName,watchCons
     const c=(await card.boundingBox())!,r=(await page.locator('#stage>canvas').boundingBox())!
     const driver=await page.context().newCDPSession(page)
     const x=c.x+c.width/2, y=c.y+c.height/2
-    const piece=levels[0].solutions.cheap.parts[0]
+    const piece=gali1.solutions.cheap.parts[0]
     for(let i=0;i<=12;i++){
       await driver.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{
         x:x+(r.x+r.width*piece.x/1200-x)*i/12,y:y+(r.y+r.height*piece.y/600-y)*i/12

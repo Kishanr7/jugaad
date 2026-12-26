@@ -3,9 +3,10 @@ import './bench.css'
 import { levels, dailies } from './levels'
 import { anchor, cost, HEIGHT, PARTS } from './parts'
 import { jointAdvice } from './jointAdvice'
+import { clue } from './clues'
 import { cargoPointer, destinationLayout, keepsSign } from './fx/goalBadge'
 import { seconds } from './guide'
-import { coach, goalCard, GOAL_CARD_MS, guided } from './coach'
+import { coach, goalCard, GOAL_CARD_MS, guided, starNote } from './coach'
 import { pacer } from './pace'
 import { missLine, winLine } from './verdict'
 import { bands, dailyFor, dayNumber, empty, load, sandbox, save, score, site, unlocked, win } from './progress'
@@ -40,6 +41,9 @@ import './teach.css'
 import './feel.css'
 import { nearMiss, type NearMiss } from './nearMiss'
 import { ActionReplay, actionBand, replayWindow, skipOnInput } from './replayWin'
+import { fitTo } from './slots'
+import { SLOT_HELP } from './slotPlay'
+import { FREE_MISS, markFreeRuns } from './freeRuns'
 
 const book=load()
 const all=[...levels,...dailies,sandbox]
@@ -80,13 +84,15 @@ let lastMiss:NearMiss|undefined, missShown=false
 let cutaway:{play:ActionReplay,band:ReturnType<typeof actionBand>}|undefined
 const look=new PathPreview(createRun,(dots,path)=>{
   stage?.lookahead(dots)
-  if(path)explainPath(pathCue(level,path,dots))
+  if(path)explainPath(pathCue(level,path,dots,editor.build.parts.map(p=>p.kind)))
 })
 // A small key while learning the board. Reappear only when the meaning
 // changes. Keep clear of the cargo, the goal, and the editor's controls.
 let lastCue=''
 function explainPath(text:string){
-  if(!text||text===lastCue||!level.goal||!showing||intro||run||replay||book.pathOff)return
+  // Nothing worth saying: take down an older key rather than leave it describing another build.
+  if(!text){document.getElementById('path-cue')?.remove();lastCue='';return}
+  if(text===lastCue||!level.goal||!showing||intro||run||replay||book.pathOff)return
   const host=el('stage')
   document.getElementById('path-cue')?.remove()
   const label=document.createElement('div')
@@ -278,7 +284,8 @@ async function openLevel(l:Level,build?:Build,shared?:Shared,breeze?:boolean){
   key=today?`day${today}`:l.id
   level=l
   wind=!l.goal && (breeze??book.wind)
-  editor=new Editor(l,build??book.builds[key]??empty(),toast)
+  // Round twelve: a slot board keeps only what its slots can hold of a stored or shared build.
+  editor=new Editor(l,fitTo(l,build??book.builds[key]??empty()),toast)
   try { stage=await warm() } catch {
     loading=undefined
     menu()
@@ -287,6 +294,7 @@ async function openLevel(l:Level,build?:Build,shared?:Shared,breeze?:boolean){
   }
   void initPhysics().catch(()=>toast('Physics could not load. Reload to try again.'))
   bench(l,label(l),book,editor.build)
+  markFreeRuns(root)
   root.classList.toggle('bottom',!!book.bottomTray)
   stage.mount(el('stage'),l)
   stage.setTrace([])
@@ -350,7 +358,7 @@ function showGoal(){
   goalTimer=window.setTimeout(()=>{
     hideGoal()
     // A cramped board can make room for the key once the goal folds away.
-    if(!lastCue&&look.last&&!editor.draft)explainPath(pathCue(level,look.last,look.drawn))
+    if(!lastCue&&look.last&&!editor.draft)explainPath(pathCue(level,look.last,look.drawn,editor.build.parts.map(p=>p.kind)))
   },GOAL_CARD_MS)
 }
 // Prefer the four edges. Try the corners too before covering a part or a marker.
@@ -399,6 +407,7 @@ function hideGoal(meet=true){
 // time in this save gets one line on the board, and the tray's Joins card pulses.
 function meetJoins(){
   if(!showing||run||replay||intro||introPending||panel.open||!level.goal)return
+  if(editor.slotted)return
   const kinds=newJoins(level,book.joinsMet)
   if(!kinds.length)return
   book.joinsMet=[...book.joinsMet??[],...kinds]
@@ -431,6 +440,8 @@ function showJointNote(e:Editor){
 function update(what:Change='view'){
   if(!showing) return
   const e=editor, b=e.build
+  // On a slot board the last miss's flag would sit on the very spot the held part goes to.
+  if(e.slotted&&e.draft&&stage.missing)stage.showMiss()
   if(what!=='view' && !replay){
     stage.showMiss()
     // “Try to beat it” starts with the shared machine. Its IDs may coincide
@@ -455,9 +466,9 @@ function update(what:Change='view'){
   lookAhead()
   showJointNote(e)
   const tip=el('tip')
-  if(guided(level)) tip.textContent=run||replay||book.best[key]?'':coach(level,b)
+  if(guided(level)) tip.textContent=run||replay||book.best[key]?'':coach(level,b)+starNote(level,b)
   const handle=el('handle'),p=e.part
-  handle.hidden=!p||!!e.draft||!!e.start||!!run||!!replay
+  handle.hidden=!p||!!e.draft||!!e.start||!!run||!!replay||e.slotted
   if(!handle.hidden && p){
     action('rotate').hidden=action('rotate-back').hidden=p.kind==='goat'
     handle.querySelector<HTMLButtonElement>('[data-hand=join]')!.hidden=
@@ -697,6 +708,8 @@ function finish(f:Frame){
   const ok=f.status==='success',id=stamp
   finished=true;audio.blowing(false)
   if(!ok&&!replay)action('hint').hidden=false
+  // Round twelve: a miss offers Tweak straight away, before the result card comes up.
+  if(!ok&&!replay&&level.goal)relabel(action('reset'),'Tweak')
   timer(f)
   // Rasoi's painted bell uses switch physics. True bell goals already ring on impact.
   if(ok&&level.goal?.kind==='switch'&&level.goal.place==='bell')audio.play('bell')
@@ -759,6 +772,9 @@ function results(f:Frame){
   const miss=lastMiss?.line??(held&&level.goal?.holdSteps
     ? `Held for ${(Math.floor(held/6)/10).toFixed(1)} s. Aim for ${level.goal.holdSteps/60} s.`
     : progressLine(f)??f.reason?.replace(/^Chai tipped/,()=>PARTS[level.fixtures.find(p=>p.id===level.goal!.target)!.kind].name+' tipped'))
+  // Round twelve: a first-steps miss says what happened, then the level's own next hint, not a
+  // generic push direction that may point away from the one answer.
+  const said=level.tutorial?[lastMiss?.line.split(/(?<=[.!?])\s+/)[0],clue(level)].filter(Boolean).join(' '):miss
   if(!ok&&lastMiss&&!missShown)showMiss(lastMiss)
   const review=highlight&&highlight.step>0?btn('miss','See miss','rewind'):btn('rewind','Review','rewind')
   const share=btn('share','Share link','link')
@@ -779,8 +795,8 @@ function results(f:Frame){
   dialog('',`<div id="report">
     ${worldDone?`<p class="world-done">${level.world} complete! All ${levels.filter(l=>l.world===level.world).length} puzzles solved.</p>`:''}
     ${ok?popStars(s.stars,celebrate):''}
-    <p>${newBest?'<strong>New best!</strong> ':''}₹${s.rupees} · ${s.count} ${s.count===1?'part':'parts'}${replay?'':` · ${tries} ${tries===1?'try':'tries'}`}</p>
-    ${!ok?`<p>${miss}</p>`:`<p>${winLine(s,bands(level).three,level.silly?PARTS[level.silly].name.toLowerCase():'',!!today)}</p>`}
+    <p>${newBest?'<strong>New best!</strong> ':''}₹${s.rupees} · ${s.count} ${s.count===1?'part':'parts'}</p>
+    ${!ok?`<p>${said}</p>${replay?'':`<p class="free-runs">${FREE_MISS}</p>`}`:`<p>${winLine(s,bands(level).three,level.silly?PARTS[level.silly].name.toLowerCase():'',!!today,level.tutorial)}</p>`}
     ${cue?`<p>${cue.message}${cue.change?' Tweak → '+cue.action+'.':''}</p>`:''}
     ${ok&&today&&!replay?`<p>Daily streak · ${book.streak}</p><p class="kal">${tomorrow(dailies,today)}</p>`:''}
     </div><div class="actions">${actions}</div>
@@ -812,11 +828,11 @@ function options(){
 }
 function help(){
   dialog('How to play',`${level.goal?`<p><strong>${level.task}</strong> Look for the piece in the marigold ring and the green target. Tap the bulb for a first move.</p>`:''}
-    <p>Hover over a part or press and hold it to learn what it does. Drag it onto the stage to use it.</p>
-    ${helpJoins(editor.kinds)}
+    <p>Hover over a part or press and hold it to learn what it does.${editor.slotted?'':' Drag it onto the stage to use it.'}</p>
+    ${editor.slotted?SLOT_HELP:`${helpJoins(editor.kinds)}
     <p>Tab to a part and press Enter. Arrows move it, Shift makes small steps. R rotates, F flips, X selects the next piece. Space runs or resets.</p>
-    <p>J picks an anchor. Use arrows and Enter to connect it. K cycles joints. Ctrl+Z undoes.</p>
-    <p>${editor.part?PARTS[editor.part.kind].line:'The cheapest fix wins. Spend less and use fewer pieces to break ties.'}</p>
+    <p>J picks an anchor. Use arrows and Enter to connect it. K cycles joints. Ctrl+Z undoes.</p>`}
+    <p>${editor.part?PARTS[editor.part.kind].line:level.tutorial?'Any build that works earns three stars here.':'The cheapest fix wins. Spend less and use fewer pieces to break ties.'}</p>
     <div class="actions">${btn('close','Got it','play','yellow')}</div>`)
 }
 async function shareText(daily=false) {
@@ -1098,6 +1114,13 @@ if(import.meta.env.MODE==='e2e'){
       return run.frame().status
     },
     current:()=>editor.build,
+    // Round twelve: open a level that is not in the game's lists (a slot test board), and read the build.
+    open:async(l:Level,solution?:'obvious'|'cheap')=>{
+      panel.close()
+      await openLevel(l,solution?l.solutions[solution]:empty())
+      await initPhysics()
+      stage.paint(0)
+    },
     // Round ten: the look ahead as the board last drew it, and computed now for this build.
     path:()=>look.drawn,
     pathNow:async()=>{await initPhysics();const p=previewPath(level,editor.build,createRun,wind);return {...p,dots:marks(p)}},

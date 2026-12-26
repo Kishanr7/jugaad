@@ -6,7 +6,7 @@ for (const [width, height] of [[390, 844], [844, 390], [1440, 900]]) {
     await page.goto(process.env.JUGAAD_PREVIEW!)
     const steps = page.locator('ol li')
     await expect(steps).toHaveCount(3)
-    const copy = ['Drag scrap onto the board.', 'Put two dots together to join them.', 'Press Chalo! and watch.']
+    const copy = ['Drag scrap onto the board.', 'Snap it into place, or join two dots.', 'Press Chalo! and watch.']
     for (const [i, line] of copy.entries()) await expect(steps.nth(i)).toContainText(line)
     for (const item of [
       page.getByText('Fix everyday problems with scrap. Build a contraption, press Chalo!, and let real physics decide.', { exact: true }),

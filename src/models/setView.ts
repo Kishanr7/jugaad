@@ -1,6 +1,7 @@
 import {Sprite,Texture} from 'pixi.js'
 import {cast,diorama} from './sets'
 import type {Level,Point,Frame,Part} from '../types'
+import { look } from '../look'
 
 export class SetView {
   private sprite:Sprite
@@ -23,7 +24,7 @@ export class SetView {
     this.previous=key
     const width=zoom===1?this.width:Math.min(this.width,low?800:1152)
     const sweep=players&&time<3.15?Math.sin(Math.PI*time/3.15)**2:0
-    const street=this.level.world==='Gali'
+    const street=look(this.level.world)==='Gali'
     // Let the balloon pass beside the pavilion. A second swing opens
     // the view across its roof as the lunch reaches the fan.
     const cross=Math.max(0,Math.min(1,(time-1.05)/1.17))

@@ -18,7 +18,7 @@ import {dailyButton} from './daily'
 export const root=document.querySelector<HTMLElement>('#root')!
 export const panel=document.querySelector('dialog')!
 export const el=(id:string)=>document.getElementById(id)!
-const themes:WorldName[]=['Gali','Chhat','Rasoi']
+const themes:WorldName[]=['Shuru','Gali','Chhat','Rasoi']
 export function copy(cv:HTMLCanvasElement,style=''){
   const out=document.createElement('canvas')
   out.className=style;out.width=cv.width;out.height=cv.height
@@ -48,7 +48,7 @@ export function home(book:RecordBook) {
       <p>Fix everyday problems with scrap. Build a contraption, press Chalo!, and let real physics decide.</p>
       <ol>
         <li>${icon('sandbox')}Drag scrap onto the board.</li>
-        <li>${icon('link')}Put two dots together to join them.</li>
+        <li>${icon('link')}Snap it into place, or join two dots.</li>
         <li>${icon('play')}Press Chalo! and watch.</li>
       </ol>
       <nav aria-label="Main menu">${btn('play','Play','play','yellow hero')}
@@ -78,11 +78,12 @@ export function boxes(book:RecordBook,levels:Level[]) {
   const total=levels.reduce((n,l)=>n+(book.best[l.id]?.stars||0),0)
   root.innerHTML=`<header>${tool('back','Home','back')}<h1>${next?'Pick a level':'All stars!'} <span class="tally" aria-label="${total} out of ${levels.length*3} stars">★ ${total}/${levels.length*3}</span></h1>${sound(book)}</header>
   <div class="worlds">${themes.map((w,i)=>`<section class="box ${w}">
-    <div class="scene" id="scene${i}"><h2>${w}<span>${['Market street','Kite rooftops','Home kitchen'][i]}</span></h2></div>
+    <div class="scene" id="scene${i}"><h2>${w}<span>${['First steps','Market street','Kite rooftops','Home kitchen'][i]}</span></h2></div>
     <div class="numbers">${levels.filter(l=>l.world===w).map((l,j)=>{
       const score=book.best[l.id]
       if(!unlocked(book,l.id)){
-        const reason=`Solve ${w} ${j} or try it five times`
+        // Round twelve: each world's first puzzle waits for the end of Shuru.
+        const reason=j?`Solve ${w} ${j} or try it five times`:'Finish Shuru first, or try Shuru 6 five times'
         return `<button disabled data-do="level-${l.id}" class="cut" title="${reason}" aria-label="${w} ${j+1}, locked. ${reason}">${j+1}${icon('lock')}</button>`
       }
       return `<button data-do="level-${l.id}" class="cut${l===next?' yellow upcoming':''}" aria-label="${w} ${j+1}, ${l.title}, ${score?.stars||0} stars">${j+1}${score?.badge?'<b aria-label="Pure Jugaad">✦</b>':''}${stars(score?.stars||0)}</button>`
@@ -134,7 +135,7 @@ export function bench(l:Level,label:string,book:RecordBook,build?:Build){
         <i aria-hidden="true"></i>
         <div><span role="status"></span><button class="cut yellow" data-do="adjust-joint"></button></div>
       </div>`:''}
-      ${goalCard(l)?`<div id="goal-card" role="status" hidden><b>Goal</b><strong>${l.task}</strong><span>${objective(l)}</span><em>★★★ at ₹${bands(l).three} or less</em></div>`:''}
+      ${goalCard(l)?`<div id="goal-card" role="status" hidden><b>Goal</b><strong>${l.task}</strong><span>${objective(l)}</span>${l.tutorial?'':`<em>★★★ at ₹${bands(l).three} or less</em>`}</div>`:''}
       <div id="handle">${tool('rotate-back','Rotate back 15°','rotateBack','yellow')}${tool('rotate','Rotate 15°','rotate','yellow')}${tool('flip','Flip','flip')}${tool('delete','Delete','trash','red')}</div>
       <div id="camera">${tool('fit','Reset zoom','fit')}</div>
       ${!l.goal?`<div class="weather">${tool('wind','Wind','wind')}${tool('rain','Rain','rain')}</div>`:''}
@@ -160,7 +161,8 @@ export function bench(l:Level,label:string,book:RecordBook,build?:Build){
   // Keep a shortcut beside Chalo while the price card is out of view, even after a resize.
   joinsVisibility?.disconnect()
   const joins=root.querySelector<HTMLButtonElement>('.joins')
-  if(joins){
+  // A slot board has no Joins card on show, so it needs no shortcut to one.
+  if(joins&&!l.slots?.length){
     const help=root.querySelector<HTMLButtonElement>('.join-help')!
     help.onclick=()=>joins.click()
     joinsVisibility=new IntersectionObserver(([entry])=>{

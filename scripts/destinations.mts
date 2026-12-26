@@ -76,7 +76,7 @@ function board(c: Raster, l: Level) {
   c.restore()
 }
 const sheets: [string, Level[]][] = [
-  ...(['Gali', 'Chhat', 'Rasoi'] as const).map(w => [w.toLowerCase(), levels.filter(l => l.world === w)] as [string, Level[]]),
+  ...(['Shuru', 'Gali', 'Chhat', 'Rasoi'] as const).map(w => [w.toLowerCase(), levels.filter(l => l.world === w)] as [string, Level[]]),
   ['daily', dailies]
 ]
 for (const [name, pool] of sheets) {

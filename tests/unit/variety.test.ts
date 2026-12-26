@@ -36,7 +36,8 @@ describe.each(groups)('%s variety', (_, pool) => {
 describe.each([...levels, ...dailies])('$id surprise and timing', level => {
   const { cheap, obvious } = level.solutions
   const daily = level.id.startsWith('daily')
-  if (daily || n(level) >= 3) test('the obvious build costs at least 30% more and is a different idea', () => {
+  // Round twelve: a tutorial has one machine, used as both its obvious and its cheap build.
+  if ((daily || n(level) >= 3) && !level.tutorial) test('the obvious build costs at least 30% more and is a different idea', () => {
     expect(cost(obvious)).toBeGreaterThanOrEqual(Math.ceil(cost(cheap) * 1.3))
     const left = obvious.parts.map(p => p.kind)
     const subset = cheap.parts.every(p => { const i = left.indexOf(p.kind); if (i < 0) return false; left.splice(i, 1); return true })

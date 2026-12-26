@@ -1,4 +1,5 @@
 import type { WorldName } from '../types'
+import { look } from '../look'
 import { bake } from './paper'
 import { neighbourhood, outdoors, pavement, street } from './outdoors'
 import { garden, tiles, kitchen } from './kitchen'
@@ -7,7 +8,8 @@ import { neighbour } from './puppets'
 export { partArt, platformArt } from './scrap'
 export { supportArt } from './support'
 
-export function background(world:WorldName, layer:'near'|'middle'|'back'|'far'):HTMLCanvasElement {
+export function background(shown:WorldName, layer:'near'|'middle'|'back'|'far'):HTMLCanvasElement {
+  const world=look(shown)
   // Keep the two-sheet API for static thumbnails without caching a fourth full-size layer.
   if(layer==='far') {
     const back=background(world,'back')
@@ -35,7 +37,8 @@ export function background(world:WorldName, layer:'near'|'middle'|'back'|'far'):
   })
 }
 
-export function puppet(world:WorldName) {
+export function puppet(shown:WorldName) {
+  const world=look(shown)
   return bake('puppet'+world,140,160,p=>neighbour(p,world),true)
 }
 

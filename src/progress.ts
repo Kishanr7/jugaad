@@ -45,11 +45,24 @@ export interface RecordBook {
   wind: boolean
   rain: boolean
 }
+// Round twelve: Shuru comes first. Its last puzzle, solved or tried five times, opens the first
+// puzzle of Gali, Chhat and Rasoi. A save that already holds a result, a try or a build on any Gali, Chhat
+// or Rasoi board (archived ones too) predates Shuru: it keeps every world open as before and may
+// play Shuru's puzzles in any order. Dailies and the sandbox don't count, so a new player who
+// tries the daily first still starts in Shuru.
+export const SHURU_LAST='shuru6'
+export function veteran(book:RecordBook) {
+  const campaign=(table:Record<string,unknown>)=>Object.keys(table).some(id=>/^(gali|chhat|rasoi)\d+(-v\d+)?$/.test(id))
+  // A build left on a campaign board, even one never run, also marks a save from before Shuru.
+  return campaign(book.best)||campaign(book.tries)||campaign(book.builds)
+}
 export function unlocked(book:RecordBook,id:string) {
-  const key=/^(gali|chhat|rasoi)(\d+)$/.exec(id)
-  if(!key||key[2]==='1')return true
-  const previous=key[1]+(Number(key[2])-1)
+  const key=/^(shuru|gali|chhat|rasoi)(\d+)$/.exec(id)
+  if(!key)return true
   const cleared=(key:string)=>!!book.best[key]||book.tries[key]>=5
+  if(key[2]==='1')return key[1]==='shuru'||veteran(book)||cleared(SHURU_LAST)
+  if(key[1]==='shuru'&&veteran(book))return true
+  const previous=key[1]+(Number(key[2])-1)
   return cleared(previous)||archivedBoards(previous).some(old=>cleared(old.id))
 }
 // Older tabs still write their whole book on mute. Import once and leave their
@@ -252,8 +265,10 @@ export function starsAt(rupees:number, {three,two}:ReturnType<typeof bands>, ske
 }
 export function score(level: Level, b: Build, sketched = false): Score {
   const rupees = cost(b), prices = bands(level)
-  const stars = starsAt(rupees,prices,sketched)
-  return {rupees, count:b.parts.length, stars, badge:b.parts.some(p=>p.kind===level.silly), champion:rupees<prices.three && !sketched}
+  // A first-steps puzzle has one way to win, so any win earns all three stars. Its hints are
+  // part of the lesson, so neither the next hint nor the sketch caps it.
+  const stars = level.tutorial ? 3 : starsAt(rupees,prices,sketched)
+  return {rupees, count:b.parts.length, stars, badge:b.parts.some(p=>p.kind===level.silly), champion:!level.tutorial && rupees<prices.three && !sketched}
 }
 export function win(book:RecordBook, id:string, result:Score, day?:number, build?:Build) {
   const prev=book.best[id]

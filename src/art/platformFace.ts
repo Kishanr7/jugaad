@@ -1,4 +1,5 @@
 import type { WorldName } from '../types'
+import { look } from '../look'
 import { bake, Paper } from './paper'
 
 const ink='#38192a'
@@ -72,6 +73,7 @@ function fold(p:Paper,world:WorldName,w:number,h:number) {
   })
 }
 
-export function platformFace(world:WorldName,w:number,h:number) {
+export function platformFace(shown:WorldName,w:number,h:number) {
+  const world=look(shown)
   return bake('fold'+world+w+'x'+h,w+20,h+20,p=>p.at(10,10,()=>fold(p,world,w,h)))
 }

@@ -16,7 +16,8 @@ test('the goal card names the three-star price and keeps clear of the goal on ev
     const l=dailies.find(l=>l.id===id)??levels.find(l=>l.id===id)!, g=l.goal!
     const card=page.locator('#goal-card')
     await expect(card).toBeVisible()
-    await expect(card).toContainText(`★★★ at ₹${cost(l.solutions.cheap)} or less`)
+    // Round twelve: any win in Shuru earns three stars, so its card names no price.
+    if(!l.slots?.length)await expect(card).toContainText(`★★★ at ₹${cost(l.solutions.cheap)} or less`)
     const board=(await page.locator('#stage>canvas').boundingBox())!, c=(await card.boundingBox())!
     const goal={x:board.x+board.width*(g.x-g.w/2)/1200,y:board.y+board.height*(g.y-g.h/2)/600,w:board.width*g.w/1200,h:board.height*g.h/600}
     const overlap=c.x<goal.x+goal.w&&goal.x<c.x+c.width&&c.y<goal.y+goal.h&&goal.y<c.y+c.height

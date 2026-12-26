@@ -90,7 +90,9 @@ button:not(:disabled):not([aria-disabled=true]):hover{translate:none}
 .pick header{display:flex;align-items:center;justify-content:space-between}
 .pick h1{display:flex;align-items:center;font-size:clamp(24px,3vw,54px);letter-spacing:-.035em}
 .pick .tally{rotate:0;background:none;color:#ffcd72;font-size:clamp(16px,1.5vw,28px);padding:0 0 0 .9em;margin-left:.9em;border-left:1px solid #fff3}
-.worlds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,36px)}
+.worlds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,36px)}
+/* Round twelve: Shuru's six first steps sit in two rows of three. */
+.box.Shuru .numbers{grid-template-columns:repeat(3,minmax(44px,1fr))}
 .box{min-width:0}
 .scene{position:relative;height:clamp(160px,43vh,535px);overflow:hidden;border-radius:8px;isolation:isolate}
 .scene>canvas{width:100%;height:100%;object-fit:cover}
@@ -134,7 +136,7 @@ button:not(:disabled):not([aria-disabled=true]):hover{translate:none}
   .numbers .cut{height:clamp(44px,13.5vh,65px);gap:1px}
 }
 @media(max-width:750px) and (orientation:landscape){
-  .worlds{overflow-x:auto;grid-template-columns:repeat(3,minmax(238px,1fr));padding:4px 0 9px}
+  .worlds{overflow-x:auto;grid-template-columns:repeat(4,minmax(238px,1fr));padding:4px 0 9px}
 }
 @media(orientation:portrait){
   #root.pick{justify-content:safe center;gap:2.1vh;padding:12px 0}

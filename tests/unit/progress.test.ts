@@ -55,7 +55,11 @@ test('replay round-trip, sandbox wind, missing levels and rejected overspend',as
 })
 test('a solve or five attempts opens only the next key in its world',()=>{
   const book=load()
-  for(const id of ['gali1','chhat1','rasoi1','sandbox','daily12'])expect(unlocked(book,id)).toBe(true)
+  // Round twelve: a new save opens Shuru 1. Shuru 6 then opens the first puzzle of every other world.
+  for(const id of ['shuru1','sandbox','daily12'])expect(unlocked(book,id)).toBe(true)
+  for(const id of ['gali1','chhat1','rasoi1'])expect(unlocked(book,id)).toBe(false)
+  book.tries.shuru6=5
+  for(const id of ['gali1','chhat1','rasoi1'])expect(unlocked(book,id)).toBe(true)
   book.tries.gali1=4
   expect(unlocked(book,'gali2')).toBe(false)
   book.tries.gali1++

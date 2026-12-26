@@ -1,0 +1,137 @@
+{
+ "id": "slottest",
+ "world": "Gali",
+ "title": "Ek phatta, ek jagah",
+ "task": "Put the plank in its spot so the ladoo rolls onto the thali.",
+ "budget": 60,
+ "stock": {
+  "plank": 1,
+  "brick": 1
+ },
+ "power": false,
+ "limit": 540,
+ "tutorial": true,
+ "platforms": [
+  {
+   "id": "shelf1",
+   "x": 333.5,
+   "y": 191.5,
+   "w": 332,
+   "h": 22,
+   "rot": 2
+  },
+  {
+   "id": "shelf2",
+   "x": 848,
+   "y": 290,
+   "w": 342,
+   "h": 22
+  }
+ ],
+ "fixtures": [
+  {
+   "id": "cargo",
+   "kind": "ladoo",
+   "x": 248,
+   "y": 74,
+   "rot": 0
+  },
+  {
+   "id": "post1",
+   "kind": "brick",
+   "x": 474,
+   "y": 290,
+   "rot": 0,
+   "fixed": true
+  }
+ ],
+ "goal": {
+  "kind": "deliver",
+  "target": "cargo",
+  "x": 887,
+  "y": 242,
+  "w": 144,
+  "h": 98,
+  "place": "thali",
+  "ground": 279
+ },
+ "slots": [
+  {
+   "id": "deck",
+   "kinds": [
+    "plank"
+   ],
+   "x": 597,
+   "y": 290,
+   "rot": 0,
+   "joints": [
+    {
+     "kind": "nail",
+     "dot": 1,
+     "to": "post1",
+     "toDot": 2
+    }
+   ]
+  },
+  {
+   "id": "bump",
+   "kinds": [
+    "brick"
+   ],
+   "x": 597,
+   "y": 263,
+   "rot": 0,
+   "hint": "blocks",
+   "joints": [
+    {
+     "kind": "nail",
+     "dot": 4,
+     "to": "deck",
+     "toDot": 3
+    }
+   ]
+  }
+ ],
+ "solutions": {
+  "obvious": {
+   "parts": [
+    {
+     "id": "deck",
+     "kind": "plank",
+     "x": 597,
+     "y": 290,
+     "rot": 0
+    }
+   ],
+   "joints": [
+    {
+     "kind": "nail",
+     "a": "deck",
+     "ai": 1,
+     "b": "post1",
+     "bi": 2
+    }
+   ]
+  },
+  "cheap": {
+   "parts": [
+    {
+     "id": "deck",
+     "kind": "plank",
+     "x": 597,
+     "y": 290,
+     "rot": 0
+    }
+   ],
+   "joints": [
+    {
+     "kind": "nail",
+     "a": "deck",
+     "ai": 1,
+     "b": "post1",
+     "bi": 2
+    }
+   ]
+  }
+ }
+}
