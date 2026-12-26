@@ -10,7 +10,8 @@ for (const [width, height, slots] of [[740, 360, 3], [844, 390, 3], [667, 375, 5
       await page.goto(process.env.JUGAAD_PREVIEW!)
       await page.getByRole('button', { name: 'Play', exact: true }).waitFor()
       const tray = page.locator('#tray'), card = tray.locator('.joins'), shortcut = page.locator('.join-help')
-      for (const level of levels) {
+      // Round twelve: Shuru's slot boards join by themselves and have no Joins card.
+      for (const level of levels.filter(l => !l.slots?.length)) {
         await page.evaluate(id => window.qa.load(id), level.id)
         const initial = await tray.evaluate(tray => {
           const box = tray.getBoundingClientRect()

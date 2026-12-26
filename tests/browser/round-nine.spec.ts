@@ -127,7 +127,8 @@ test('the goal card leaves the whole destination drawing in view', async ({ page
   await page.setViewportSize({ width: 1536, height: 730 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await open(page)
-  for (const l of levels.slice(2)) {
+  // The two walkthroughs have no goal card.
+  for (const l of levels.filter(l => l.id !== 'gali1' && l.id !== 'gali2')) {
     await page.evaluate(id => window.qa.load(id), l.id)
     const g = l.goal!, cargo = l.fixtures.find(f => f.id === g.target)!
     const { art } = destinationLayout(l.id, g, PARTS[cargo.kind].h)
