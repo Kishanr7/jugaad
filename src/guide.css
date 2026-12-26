@@ -14,6 +14,8 @@
 .running #tracing{display:none}
 #tracing button{padding-inline:8px;gap:4px;font-size:16px}
 #tip{white-space:pre;text-align:center;translate:none;transform:translateX(-50%)}
+.bench #tip.aim{transform:translate(-50%,calc(-100% - 12px))}
+#tip.aim:before{top:auto;bottom:-10px;left:calc(50% - 8px + var(--aim,0px));transform:rotate(225deg)}
 @media(max-width:920px){
   #tracing svg{display:none}
 }
