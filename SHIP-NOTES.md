@@ -116,3 +116,31 @@ TypeScript, 573 unit tests, 116 browser tests (two existing skips) and both live
 TypeScript passed. All 794 unit tests passed, depth exited 0 across 38 puzzles (Gali 1 exempt), and 210 browser tests passed with two existing skips. The build was 1,872,723 B gzipped. All live assets passed without a purge.
 
 Chromium passed the live test, gameplay, save migration and old links. Windows WebKit initially failed to initialise a shader on Daily. All three repeats and all three separate worker runs passed on production. Round eight passed gameplay but failed all three runs on Pages analytics CORS errors only. The shader failure appears intermittent. Real Safari was unavailable.
+
+## Release · Round eleven
+
+25 December 2026 UTC · `3901f0e` · [PR #9](https://github.com/Kishanr7/jugaad/pull/9)
+
+- [Production](https://e4283f2b.jugaad-4q1.pages.dev/) · `e4283f2b-6e73-4206-8934-a7f0a888b42f`
+- [Rollback](https://d23ce861.jugaad-4q1.pages.dev/) · `d23ce861-3980-4c46-901c-65996e563cc1`
+
+TypeScript passed. All 1,043 unit tests passed, depth exited 0 across 48 puzzles (Gali 1 exempt), and 252 browser tests passed with two existing skips. The build was 1,883,588 B gzipped. All live assets passed on both domains without a purge.
+
+A save made by winning Gali 1 to 4 on the round ten deployment opened on production with every score kept. The Gali 4 score moved to `gali4-v4` and Gali 5 stayed unlocked.
+
+Chromium passed the live test. Windows WebKit passed two of four runs. The other two completed every step but reported a cancelled request for the bill script, which the test leaves behind when it opens the next page. The file is served correctly. Real phones and Safari were unavailable.
+
+## Release · Round twelve
+
+26 December 2026 UTC · `3ab22cd` · [PR #10](https://github.com/Kishanr7/jugaad/pull/10)
+
+- [Production](https://3a0dab8d.jugaad-4q1.pages.dev/) · `3a0dab8d-7ef2-4b92-a47a-616e99c74b5e`
+- [Rollback](https://e4283f2b.jugaad-4q1.pages.dev/) · `e4283f2b-6e73-4206-8934-a7f0a888b42f`
+
+Adds Shuru, a first world of six puzzles on slot boards, plus free runs and direction arrows. The simulation, part values and every Gali, Chhat, Rasoi and daily puzzle are unchanged.
+
+TypeScript passed. All 1,208 unit tests passed, and 276 browser tests passed with two existing skips. Depth exited 0 across 54 puzzles (Shuru and Gali 1 and 2 exempt). It ran before the final fixes, which changed no physics, prices or solutions. The build was 1,891,568 B gzipped. All live assets passed on both domains without a purge.
+
+A fresh save on production won all six Shuru puzzles at 844×390, then opened Gali 1. A save with wins on Gali 1 to 4 kept them and its unlocks, with all of Shuru open.
+
+Chromium passed the live test. **Windows WebKit failed all three runs.** Two completed every step but reported the same cancelled request for the bill script as round eleven. The file is served correctly, and it loaded in WebKit after a Shuru 1 win with no page change. The other run, with several browsers open, timed out waiting for a shared build's replay to finish. Both later runs finished it. Real phones and Safari were unavailable.
