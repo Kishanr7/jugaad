@@ -8,7 +8,7 @@ import { decode, encode } from '../../src/links'
 import { cost } from '../../src/parts'
 import { bands, empty as nothing, sandbox, score, starsAt } from '../../src/progress'
 import { createRun, initPhysics } from '../../src/sim'
-import { accepting, empty, fits, fitTo, jointSpots, nearest, place, slotAt, slotJoints, slotLabel, slotted, tapKind } from '../../src/slots'
+import { accepting, empty, fits, fitTo, jointSpots, labelAt, nearest, place, slotAt, slotJoints, slotLabel, slotted, tapKind } from '../../src/slots'
 import { aimFor } from '../../src/fx/aim'
 import { FREE_MISS, FREE_TITLE } from '../../src/freeRuns'
 import { demoPose } from '../../src/demo'
@@ -224,5 +224,23 @@ describe('which way a held part acts', () => {
     expect(aimFor({ kind: 'wheel', rot: 0 }, power)).toBeUndefined()
     expect(aimFor({ kind: 'fan', rot: 0 }, { power: false })).toBeUndefined()
     expect(aimFor({ kind: 'fan', rot: 0 }, { power: false, powerAfter: 60 })?.word).toBe('blows')
+  })
+})
+
+describe('where a spot label goes', () => {
+  const half = { w: 30, h: 10 }, size = { w: 60, h: 20 }, canvas = { w: 400, h: 300 }, at = { x: 200, y: 150 }
+  const under = { l: 180, r: 220, t: 162, b: 190 }, over = { l: 160, r: 190, t: 110, b: 140 }
+  test('under the spot, or above it when a fixture is under it', () => {
+    expect(labelAt(at, half, size, canvas, [])).toEqual({ x: 170, y: 168 })
+    expect(labelAt(at, half, size, canvas, [under])).toEqual({ x: 170, y: 112 })
+  })
+  test('beside it when a fixture is under it and another above it (Shuru 3: the post and the tiffin)', () => {
+    expect(labelAt(at, half, size, canvas, [under, over])).toEqual({ x: 238, y: 140 })
+  })
+  test('never off the canvas', () => {
+    expect(labelAt({ x: 200, y: 285 }, half, size, canvas, [])).toEqual({ x: 170, y: 247 })
+    expect(labelAt({ x: 10, y: 150 }, half, size, canvas, []).x).toBe(2)
+    // No room beside: it stays with whichever of the other two hides less.
+    expect(labelAt({ x: 340, y: 150 }, half, size, canvas, [{ ...under, l: 320, r: 360 }, { ...over, l: 320, r: 330 }]).y).toBe(112)
   })
 })

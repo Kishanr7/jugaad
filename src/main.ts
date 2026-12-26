@@ -440,6 +440,8 @@ function showJointNote(e:Editor){
 function update(what:Change='view'){
   if(!showing) return
   const e=editor, b=e.build
+  // On a slot board the last miss's flag would sit on the very spot the held part goes to.
+  if(e.slotted&&e.draft&&stage.missing)stage.showMiss()
   if(what!=='view' && !replay){
     stage.showMiss()
     // “Try to beat it” starts with the shared machine. Its IDs may coincide

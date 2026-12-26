@@ -161,7 +161,8 @@ export function bench(l:Level,label:string,book:RecordBook,build?:Build){
   // Keep a shortcut beside Chalo while the price card is out of view, even after a resize.
   joinsVisibility?.disconnect()
   const joins=root.querySelector<HTMLButtonElement>('.joins')
-  if(joins){
+  // A slot board has no Joins card on show, so it needs no shortcut to one.
+  if(joins&&!l.slots?.length){
     const help=root.querySelector<HTMLButtonElement>('.join-help')!
     help.onclick=()=>joins.click()
     joinsVisibility=new IntersectionObserver(([entry])=>{

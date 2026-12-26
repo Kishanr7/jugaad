@@ -42,6 +42,10 @@ test('a slot board draws its spots, hides turning and joining, and marks Chalo! 
   await expect(page.locator('#tray .joins')).toBeHidden()
   await expect(page.locator('#handle')).toBeHidden()
   await expect(button(page, 'Chalo!').locator('.free')).toHaveText('free')
+  // The Joins card is hidden here, so its shortcut must stay away: it takes the sticker's place.
+  await page.waitForTimeout(300)
+  await expect(button(page, 'Chalo!').locator('.free')).toBeVisible()
+  await expect(page.locator('.join-help')).toHaveAttribute('hidden', '')
   await expect(button(page, 'Chalo!')).toHaveAttribute('title', /Runs are free/)
 })
 

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import fixture from './fixtures/slot-level.json'
+import shuru from '../../src/levels/shuru.json'
 import type { Build, Level, Point } from '../../src/types'
 
 // Round twelve: the slot board's pointer and keys, driven through a small stand-in for the page.
@@ -92,12 +93,12 @@ let p: Page
 let changes: string[]
 let said: string[]
 let abort: AbortController
-async function start(build: Build = none, playing = () => false, still = true) {
+async function start(build: Build = none, playing = () => false, still = true, l = level) {
   p = page(still)
   const { Editor } = await import('../../src/editor')
   const { slotControls } = await import('../../src/slotPlay')
   said = []; changes = []
-  const e = new Editor(level, build, t => said.push(t))
+  const e = new Editor(l, build, t => said.push(t))
   abort = new AbortController()
   slotControls(e, p.stage as never, what => changes.push(what), playing, abort.signal)
   return e
@@ -174,6 +175,39 @@ describe('slot play through the pointer and keys', () => {
     const e = await start()
     down(p.canvas, { x: 597, y: 292 }); up(p.canvas, { x: 597, y: 292 })
     expect(e.build).toEqual(solved)
+  })
+  test('over a filled spot the held part stands in for the one it would replace, and letting go swaps them', async () => {
+    const three = (shuru as unknown as Level[]).find(l => l.id === 'shuru3')!, drop = three.slots!.find(s => s.id === 'drop')!
+    const { place } = await import('../../src/slots')
+    const wheel = place(three, place(three, none, 'beam', 'plank') as Build, 'drop', 'wheel') as Build
+    const e = await start(wheel, () => false, true, three)
+    const card = p.cards.brick, near = { x: drop.x + 18, y: drop.y + 14 }
+    down(card, centre(card)); move(card, near)
+    // One part with the spot's id, and it is the held one: two would draw as one, the held part unseen.
+    expect(e.items.filter(i => i.id === 'drop').map(i => i.kind)).toEqual(['brick'])
+    p.frames.shift()!(0)
+    up(card, near)
+    expect(e.build).toEqual(three.solutions.cheap)
+  })
+  test('the held part\'s arrow is drawn before the spot labels, so it never crosses "Let go to snap"', async () => {
+    const five = (shuru as unknown as Level[]).find(l => l.id === 'shuru5')!, lift = five.slots![0]
+    const e = await start(none, () => false, true, five)
+    const words: string[] = [], at = { x: lift.x + 10, y: lift.y + 10 }
+    const plain = p.canvas.getContext()
+    // The overlay's own canvas is the last one added to the stage.
+    vi.spyOn(El.prototype, 'getContext').mockReturnValue(new Proxy(plain, { get: (c, k) => k === 'fillText' ? (t: string) => words.push(t) : Reflect.get(c, k) }))
+    abort.abort()
+    const { slotControls } = await import('../../src/slotPlay')
+    abort = new AbortController()
+    slotControls(e, p.stage as never, () => {}, () => false, abort.signal)
+    vi.restoreAllMocks()
+    const card = p.cards.plank
+    card.dataset.kind = 'balloon'
+    down(card, centre(card)); move(card, at)
+    p.frames.at(-1)!(0)
+    expect(words).toContain('Let go to snap')
+    expect(words.indexOf('floats up')).toBeGreaterThanOrEqual(0)
+    expect(words.indexOf('floats up')).toBeLessThan(words.indexOf('Let go to snap'))
   })
   test('dragging a placed part off the board takes it off; back onto its spot changes nothing', async () => {
     const e = await start(solved)

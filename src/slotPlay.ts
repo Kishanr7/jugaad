@@ -5,7 +5,7 @@ import { inspector } from './inspect'
 import { PARTS } from './parts'
 import { verbFor } from './verbs'
 import { drawAim } from './fx/aim'
-import { accepting, empty, joinWord, jointSpots, movable, nearest, outlineKind, place, slotAt, slotLabel, slotOf, slotPart, tapKind, type Refusal } from './slots'
+import { accepting, empty, joinWord, jointSpots, labelAt, movable, nearest, outlineKind, place, slotAt, slotLabel, slotOf, slotPart, tapKind, type Refusal } from './slots'
 import type { Build, Kind, Part, Point, Slot } from './types'
 import './slots.css'
 
@@ -77,7 +77,9 @@ export function slotControls(e: Editor, stage: Stage, change: (what: Change) => 
     if (target && typeof place(l, base, target.id, kind) === 'string') target = undefined
     const x = Math.round(at.x), y = Math.round(at.y)
     const part: Part = target ? { ...slotPart(target, kind), x, y } : { id: from ?? HELD, kind, x, y, rot: 0 }
-    e.showPreview({ parts: [...base.parts, part], joints: base.joints }, part.id)
+    // Over a filled spot the held part stands in for the one it would replace.
+    const rest = empty(l, base, part.id)
+    e.showPreview({ parts: [...rest.parts, part], joints: rest.joints }, part.id)
   }
   function commit(next: Build, id: string, what: Change) {
     e.cancel()
@@ -290,16 +292,21 @@ export function slotControls(e: Editor, stage: Stage, change: (what: Change) => 
     const holding = choosing?.kind ?? (e.draft ? e.draft.kind : undefined)
     const marked = choosing?.list ?? held
     const hot = choosing ? choosing.list[choosing.index] : target
+    // The arrow goes under the spots' labels, so a balloon's never crosses "Let go to snap".
+    if (e.draft) drawAim(c, e.draft, l, pos, z)
     for (const s of l.slots ?? []) {
       const filled = e.build.parts.find(p => p.id === s.id)
-      if (filled) { if (cursor === s.id) outline(s, filled.kind, pos, z, 'cursor'); continue }
+      if (filled && s !== hot) {
+        // A filled spot that would swap its part for the held one is marked too, round the part it holds.
+        if (cursor === s.id || marked.includes(s)) outline(s, filled.kind, pos, z, 'cursor')
+        continue
+      }
       // The part a slot shows while a matching part is held is that part, at its real size.
       const kind = holding && s.kinds.includes(holding) ? holding : outlineKind(l, s)
       outline(s, kind, pos, z, s === hot ? 'hot' : marked.includes(s) ? 'open' : holding ? 'dim' : 'idle')
       for (const j of jointSpots(l, s, kind)) { mark(pos(j), j.kind === 'hinge' ? hingeTeal : gold, z); word(pos(j), joinWord[j.kind], z) }
       label(s, kind, pos, z, s === hot)
     }
-    if (e.draft) drawAim(c, e.draft, l, pos, z)
   }
   type Look = 'idle' | 'dim' | 'open' | 'hot' | 'cursor'
   function outline(s: Slot, kind: Kind, pos: (p: Point) => Point, z: number, look: Look) {
@@ -342,19 +349,12 @@ export function slotControls(e: Editor, stage: Stage, change: (what: Change) => 
   function label(s: Slot, kind: Kind, pos: (p: Point) => Point, z: number, hot: boolean) {
     const text = hot && !choosing ? 'Let go to snap' : slotLabel(s, k => verbFor(k, l), l.stock)
     const { w, h } = PARTS[kind], a = s.rot * Math.PI / 12
-    const half = (Math.abs(Math.sin(a)) * w + Math.abs(Math.cos(a)) * h) / 2
+    const sin = Math.abs(Math.sin(a)), cos = Math.abs(Math.cos(a)), dpr = Math.min(devicePixelRatio, 2)
     const at = pos(s), size = Math.round(Math.max(12, Math.min(15, 13 * z)))
     c.font = `800 ${size}px system-ui`
     const tw = c.measureText(text).width + 14, th = size + 9
-    const x = Math.max(2, Math.min(cv.width / Math.min(devicePixelRatio, 2) - tw - 2, at.x - tw / 2))
-    const under = at.y + half * z + 8, over = at.y - half * z - 8 - th
-    // Below the spot, unless that hides more of the fixtures than above would (Shuru 3's post
-    // sits under its beam, so its label goes above).
-    const covered = (y: number) => boxes(pos, z).reduce((sum, f) =>
-      sum + Math.max(0, Math.min(f.r, x + tw) - Math.max(f.l, x)) * Math.max(0, Math.min(f.b, y + th) - Math.max(f.t, y)), 0)
-    const fits = under + th + 2 < cv.height / Math.min(devicePixelRatio, 2) - 2
-    const below = fits && !(over > 2 && covered(over) < covered(under))
-    const y = below ? under : over
+    const { x, y } = labelAt(at, { w: (cos * w + sin * h) / 2 * z, h: (sin * w + cos * h) / 2 * z }, { w: tw, h: th },
+      { w: cv.width / dpr, h: cv.height / dpr }, boxes(pos, z))
     c.fillStyle = hot ? teal : ink; c.beginPath(); c.roundRect(x, y, tw, th, 7); c.fill()
     c.fillStyle = cream; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x + tw / 2, y + th / 2 + 1)
   }

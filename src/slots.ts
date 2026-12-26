@@ -66,6 +66,19 @@ export function place(l: Level, b: Build, slotId: string, kind: Kind): Build | R
 export function empty(l: Pick<Level, 'slots' | 'fixtures'>, b: Build, slotId: string): Build {
   return rejoin(l, b.parts.filter(p => p.id !== slotId))
 }
+type Box = { l: number; r: number; t: number; b: number }
+/**
+ * Where a spot's label goes on the canvas: under the spot, or above it or beside it when that hides
+ * less of the fixtures (Shuru 3's post sits under its beam and its tiffin above it).
+ */
+export function labelAt(at: Point, half: { w: number; h: number }, size: { w: number; h: number }, canvas: { w: number; h: number }, fixtures: Box[]): Point {
+  const x = Math.max(2, Math.min(canvas.w - size.w - 2, at.x - size.w / 2)), above = at.y - half.h - 8 - size.h
+  const under = { x, y: at.y + half.h + 8 }, over = { x, y: above }, beside = { x: at.x + half.w + 8, y: at.y - size.h / 2 }
+  const covered = (p: Point) => fixtures.reduce((sum, f) =>
+    sum + Math.max(0, Math.min(f.r, p.x + size.w) - Math.max(f.l, p.x)) * Math.max(0, Math.min(f.b, p.y + size.h) - Math.max(f.t, p.y)), 0)
+  const spots = [under, over, beside].filter(p => p.y > 2 && p.y + size.h + 4 < canvas.h && p.x + size.w + 2 <= canvas.w)
+  return spots.reduce((best, p) => covered(p) < covered(best) ? p : best, spots[0] ?? over)
+}
 /** Is this build one a player could make by filling slots? Exact parts, poses and joints. */
 export function fits(l: Level, b: Build) {
   if (!slotted(l)) return true
