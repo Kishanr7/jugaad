@@ -467,6 +467,18 @@ function update(what:Change='view'){
   showJointNote(e)
   const tip=el('tip')
   if(guided(level)) tip.textContent=run||replay||book.best[key]?'':coach(level,b)+starNote(level,b)
+  // Gali 2 opens by naming the chai, so that tip sits over it, above the marker, and points down at it.
+  const chai=level.id==='gali2'&&tip.textContent&&!b.parts.length?level.fixtures.find(f=>f.id==='cargo'):undefined
+  tip.classList.toggle('aim',!!chai)
+  if(chai){
+    const at=stage.screen(chai), bounds=stage.bounds, x=at.x-bounds.left
+    // On the smallest boards the tip stops at the edge, and only its arrow goes on to the chai.
+    const left=Math.max(tip.offsetWidth/2+4,x)
+    // Shares of the board, since the heading can still wrap and resize it after this.
+    tip.style.left=left/bounds.width*100+'%'
+    tip.style.setProperty('--aim',x-left+'px')
+    tip.style.top=(at.y-bounds.top-stage.factor*88)/bounds.height*100+'%'
+  }else tip.style.left=tip.style.top=''
   const handle=el('handle'),p=e.part
   handle.hidden=!p||!!e.draft||!!e.start||!!run||!!replay||e.slotted
   if(!handle.hidden && p){
