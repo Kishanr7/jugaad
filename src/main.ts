@@ -6,7 +6,7 @@ import { jointAdvice } from './jointAdvice'
 import { clue } from './clues'
 import { cargoPointer, destinationLayout, keepsSign } from './fx/goalBadge'
 import { seconds } from './guide'
-import { coach, goalCard, GOAL_CARD_MS, guided } from './coach'
+import { coach, goalCard, GOAL_CARD_MS, guided, starNote } from './coach'
 import { pacer } from './pace'
 import { missLine, winLine } from './verdict'
 import { bands, dailyFor, dayNumber, empty, load, sandbox, save, score, site, unlocked, win } from './progress'
@@ -466,7 +466,7 @@ function update(what:Change='view'){
   lookAhead()
   showJointNote(e)
   const tip=el('tip')
-  if(guided(level)) tip.textContent=run||replay||book.best[key]?'':coach(level,b)
+  if(guided(level)) tip.textContent=run||replay||book.best[key]?'':coach(level,b)+starNote(level,b)
   const handle=el('handle'),p=e.part
   handle.hidden=!p||!!e.draft||!!e.start||!!run||!!replay||e.slotted
   if(!handle.hidden && p){

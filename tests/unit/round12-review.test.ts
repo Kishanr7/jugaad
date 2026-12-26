@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, test, vi, afterEach } from 'vitest'
 import { levels, dailies } from '../../src/levels'
 import { clue, first } from '../../src/clues'
+import { starNote } from '../../src/coach'
 import { fixtureName, objective, pieceTip } from '../../src/guide'
 import { INTRO, introSteps, startIntro } from '../../src/intro'
 import { look } from '../../src/look'
@@ -74,6 +75,8 @@ describe('slot spots say where, not what', () => {
     }
     expect(byId('shuru6').slots!.find(s => s.id === 'hub')!.hint).toBe('On the chai')
     expect(byId('shuru1').slots![0].hint).toBe('Wheel on the chai')
+    // Shuru 3 says what the two spots do together: one tips, the other lands on it.
+    expect(byId('shuru3').slots!.map(s => s.hint)).toEqual(['Seesaw on the post', 'Falls on the seesaw'])
   })
   test('tasks from Shuru 3 on give the goal, not the part; first and next hints still help', () => {
     for (const l of shuru.slice(2)) {
@@ -89,6 +92,13 @@ describe('slot spots say where, not what', () => {
     const kinds = shuru.flatMap(l => l.slots!.flatMap(s => jointSpots(l, s).map(j => j.kind)))
     expect(new Set(kinds)).toEqual(new Set(['hinge', 'rope']))
   })
+})
+
+test('Gali 1, the first puzzle priced for stars, says so once the plank is joined, and only there', () => {
+  const g1 = byId('gali1')
+  expect(starNote(g1, nothing())).toBe('')
+  expect(starNote(g1, g1.solutions.cheap)).toBe('\n₹14 or less wins ★★★')
+  for (const l of [...levels, ...dailies]) if (l.id !== 'gali1') expect(starNote(l, l.solutions.cheap), l.id).toBe('')
 })
 
 describe('notes on a slot board', () => {

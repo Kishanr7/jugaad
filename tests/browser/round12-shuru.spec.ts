@@ -103,3 +103,19 @@ test('Shuru 5: after a miss, picking up the next part clears the miss flag off i
   await page.mouse.up()
   await expect.poll(async () => (await qa(page).current()).parts.map(p => p.kind)).toEqual(['balloon'])
 })
+
+test('Gali 1: the joined plank tip gives the star price and fits a small phone, clear of the toolbar', async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 375 })
+  await page.goto(process.env.JUGAAD_PREVIEW!)
+  await button(page, 'Play').waitFor()
+  await qa(page).load('gali1')
+  const tip = page.locator('#tip')
+  await expect(tip).toHaveText('Drag the plank here')
+  await drag(page, await centre(page, '#tray [data-kind=plank]'), await board(page, byId('gali1').solutions.cheap.parts[0]))
+  await expect(tip).toContainText('₹14 or less wins ★★★')
+  const box = (await tip.boundingBox())!, stage = (await page.locator('#stage').boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(stage.x)
+  expect(box.x + box.width).toBeLessThanOrEqual(stage.x + stage.width)
+  const bar = await page.locator('#handle').boundingBox()
+  if (bar) expect(box.y + box.height).toBeLessThanOrEqual(bar.y)
+})

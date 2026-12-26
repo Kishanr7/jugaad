@@ -94,8 +94,8 @@
     ],
     "goal": {"kind":"deliver","target":"cargo","x":395,"y":205,"w":80,"h":60,"place":"hoop"},
     "slots": [
-      {"id":"beam","kinds":["plank"],"x":400,"y":518,"rot":0,"joints":[{"kind":"hinge","dot":0,"to":"post","toDot":3}],"hint":"On the post"},
-      {"id":"drop","kinds":["brick","wheel"],"x":470,"y":60,"rot":0,"hint":"Up high"}
+      {"id":"beam","kinds":["plank"],"x":400,"y":518,"rot":0,"joints":[{"kind":"hinge","dot":0,"to":"post","toDot":3}],"hint":"Seesaw on the post"},
+      {"id":"drop","kinds":["brick","wheel"],"x":470,"y":60,"rot":0,"hint":"Falls on the seesaw"}
     ],
     "solutions": {
       "obvious": {

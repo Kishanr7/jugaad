@@ -1,4 +1,5 @@
 import { cost, JOINTS, PARTS } from './parts'
+import { bands } from './progress'
 import type { Build, Joint, Kind, Level } from './types'
 
 // Only the first two puzzles walk the player through the build step by step.
@@ -52,3 +53,7 @@ export function coach(l: Level, b: Build): string {
   }
   return `Ready! Press Chalo!\nBuilt for ₹${cost(b)}`
 }
+
+// Gali 1 is the first puzzle where the price decides the stars, so its last tip says so.
+export const starNote = (l: Level, b: Build) =>
+  l.id === 'gali1' && coach(l, b).includes('Chalo!') ? `\n₹${bands(l).three} or less wins ★★★` : ''
