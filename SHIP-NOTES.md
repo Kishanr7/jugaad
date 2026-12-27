@@ -144,3 +144,26 @@ TypeScript passed. All 1,208 unit tests passed, and 276 browser tests passed wit
 A fresh save on production won all six Shuru puzzles at 844×390, then opened Gali 1. A save with wins on Gali 1 to 4 kept them and its unlocks, with all of Shuru open.
 
 Chromium passed the live test. **Windows WebKit failed all three runs.** Two completed every step but reported the same cancelled request for the bill script as round eleven. The file is served correctly, and it loaded in WebKit after a Shuru 1 win with no page change. The other run, with several browsers open, timed out waiting for a shared build's replay to finish. Both later runs finished it. Real phones and Safari were unavailable.
+
+## Release · Round thirteen
+
+27 December 2026 UTC · `16c868c` · [PR #13](https://github.com/Kishanr7/jugaad/pull/13)
+
+- [Production](https://93ea5986.jugaad-4q1.pages.dev/) · `93ea5986-ecbf-4bca-8084-fd40222980a9`
+- [Rollback](https://e9092f42.jugaad-4q1.pages.dev/) · `e9092f42-0e7e-4b7d-bd35-72de3c44368d`
+
+The rollback is round twelve plus the Gali 2 tip fix (`f4db415`, [PR #12](https://github.com/Kishanr7/jugaad/pull/12)), live since 26 December.
+
+- **Shuru:** each puzzle asks a real choice, and stars follow the price. A miss gives the first hint, and the next one waits for the third miss or the Hint button.
+- **Fairer catches:** Gali 7 has a window jamb and a moved goal. Dailies 7, 16 and 21 change too.
+- **Visible forces:** wind streaks, a tilt gauge, a hold ring, slow motion near the goal and a short settle after a win.
+- **Coming back:** a solved puzzle reopens clean with a ghost of the best build and **Load my best**. A friend's link to today's daily keeps their price to beat.
+- **Saves and links:** the puzzle revision is now 6. Old scores on the nine changed puzzles move to `<id>-v5` and keep their unlocks. Old links to those puzzles open watch-only.
+
+The simulation and part values are unchanged.
+
+TypeScript passed. All 1,297 unit tests passed, and 318 browser tests passed with two existing skips. Depth exited 0 across 54 puzzles on merged main. The build was 1,901,103 B gzipped. All live assets passed on both domains without a purge.
+
+On production, a fresh save missed Shuru 1 with the crate and won it with the wheel. Gali 7's reference build won three stars and reopened with **Load my best**. A round twelve style save with a Gali 7 win kept Gali 8 open. At 667×375, Shuru 6 showed every part and its goal card kept off the spot labels. Friend prices were checked on a preview, not on production.
+
+Chromium passed the live test. Windows WebKit passed one of two runs. The other reported the same cancelled request for the bill script as rounds eleven and twelve. Real phones and Safari were unavailable.

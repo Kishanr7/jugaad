@@ -1,7 +1,7 @@
 # Jugaad
 
-- [Production](https://jugaad.kishanr7.com/) uses direct Pages uploads from clean main. Rounds one to twelve are merged, and round twelve has been live since 26 December 2026. Use Node 22.12+.
-- The game has 30 campaign puzzles and 24 dailies, with two solutions each outside Shuru. New players start with the six Shuru puzzles, whose slot boards place and join parts by themselves. Any Shuru win earns three stars. Merge or deploy only when Kishan says so.
+- [Production](https://jugaad.kishanr7.com/) uses direct Pages uploads from clean main. Rounds one to thirteen are merged, and round thirteen has been live since 27 December 2026. Use Node 22.12+.
+- The game has 30 campaign puzzles and 24 dailies, with two solutions each outside Shuru. New players start with the six Shuru puzzles, whose slot boards place and join parts by themselves. Shuru stars follow the price, and hints never cap them. Merge or deploy only when Kishan says so.
 - Keep the fixed-step simulation and part values stable. Check `npm test`, `npm run test:depth`, `npm run build` and `npm run test:e2e`. Only Shuru and Gali 1 and 2 are exempt from depth.
 - Hover, Tab or hold to inspect. Every puzzle has a goal and a first move. Campaign Hint → Show sketch → Trace on board guides the player without changing the build. Daily Guide keeps solutions private.
 - Try Follow cargo on Gali 5, Gali 8 and Chhat 6. V2 saves import only preferences. Older shared builds open watch-only.
