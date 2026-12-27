@@ -5,6 +5,7 @@ import type { Frame, Goal, Part, Point } from '../types'
 import { bake, cream, ink, sticker, teal } from './paper'
 import { cargoPointer, destinationLayout, keepsSign, landed, signKind, tickPosition } from './goalBadge'
 import { drawPlace, drawSpot, placeBounds, spotFor } from '../art/places'
+import { holdShare } from './hold'
 
 const badges=new Map<string,Texture>()
 const gold='#ffbd25'
@@ -142,7 +143,8 @@ export class GoalSign {
     this.stencil.alpha=frame?0:.32
     const size=frame?Math.max(.45,1/zoom):1
     this.badge.width=100*SIGN*size;this.badge.height=70*SIGN*size
-    if(this.fill) this.fill.width=72*Math.min(1,(frame?.held||0)/this.g.holdSteps!)
+    // Round thirteen: the same share as the ring round the cargo (fx/hold.ts).
+    if(this.fill) this.fill.width=72*holdShare(frame?.held||0,this.g.holdSteps)
     const won=frame?.status==='success'
     if(won!==this.won){
       this.won=won
