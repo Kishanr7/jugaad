@@ -66,7 +66,7 @@ export function place(l: Level, b: Build, slotId: string, kind: Kind): Build | R
 export function empty(l: Pick<Level, 'slots' | 'fixtures'>, b: Build, slotId: string): Build {
   return rejoin(l, b.parts.filter(p => p.id !== slotId))
 }
-type Box = { l: number; r: number; t: number; b: number }
+export type Box = { l: number; r: number; t: number; b: number }
 /**
  * Where a spot's label goes on the canvas: under the spot, or above it or beside it when that hides
  * less of the fixtures (Shuru 3's post sits under its beam and its tiffin above it).
@@ -160,6 +160,9 @@ export function spotShape(l: Pick<Level, 'stock'>, s: Slot, holding?: Kind): Spo
   if (kinds.length === 1) return { kind: kinds[0], w: PARTS[kinds[0]].w, h: PARTS[kinds[0]].h }
   return { w: Math.max(...kinds.map(k => PARTS[k].w)), h: Math.max(...kinds.map(k => PARTS[k].h)) }
 }
+/** The empty spots' outlines on the board, for keeping a marker off them. A spot on `cargo` itself is left out. */
+export const spotBoxes = (l: Pick<Level, 'slots' | 'stock'>, cargo: Point): Box[] => (l.slots ?? []).filter(s => s.x !== cargo.x || s.y !== cargo.y)
+  .map(s => { const { w, h } = spotShape(l, s); return { l: s.x - w / 2 - 6, r: s.x + w / 2 + 6, t: s.y - h / 2 - 6, b: s.y + h / 2 + 6 } })
 /**
  * How far a drop may land from a slot's centre and still snap, in stage px: half the part's long
  * side, at least 48, and at least 40 screen px however small the board is drawn (`factor` is the

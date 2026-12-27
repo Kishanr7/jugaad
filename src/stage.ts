@@ -29,6 +29,7 @@ import type { Dot } from './preview'
 import { MissMark, type MissShow } from './fx/miss'
 import { Reaction } from './fx/reaction'
 import { Forces } from './fx/forces'
+import { spotBoxes } from './slots'
 
 const rad=Math.PI/12
 export const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -257,7 +258,7 @@ export class Stage {
     this.flock.visible=l.world==='Chhat'
     this.board.addChild(this.flock,this.depth.layer)
     const cargo=l.fixtures.find(p=>p.id===l.goal?.target)
-    this.goal=l.goal && cargo?new GoalSign(this.board,l.goal,cargo,l.id):undefined
+    this.goal=l.goal && cargo?new GoalSign(this.board,l.goal,cargo,l.id,spotBoxes(l,cargo)):undefined
     if(guided(l)){
       // Faint outlines show where each part of the tutorial build goes.
       this.guide=new Container()

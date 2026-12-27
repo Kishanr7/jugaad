@@ -3,7 +3,7 @@ import './bench.css'
 import { levels, dailies } from './levels'
 import { anchor, cost, HEIGHT, PARTS } from './parts'
 import { jointAdvice } from './jointAdvice'
-import { clue } from './clues'
+import { missHint } from './clues'
 import { cargoPointer, destinationLayout, keepsSign } from './fx/goalBadge'
 import { seconds } from './guide'
 import { coach, goalCard, GOAL_CARD_MS, guided, starNote } from './coach'
@@ -41,7 +41,7 @@ import './teach.css'
 import './feel.css'
 import { nearMiss, type NearMiss } from './nearMiss'
 import { ActionReplay, actionBand, replayWindow, skipOnInput } from './replayWin'
-import { fitTo, spotShape } from './slots'
+import { fitTo, spotBoxes, spotShape } from './slots'
 import { SLOT_HELP } from './slotPlay'
 import { FREE_MISS, markFreeRuns } from './freeRuns'
 import { keepOutcome, SettleBeat, SlowMo, type Outcome } from './settle'
@@ -319,7 +319,7 @@ async function openLevel(l:Level,build?:Build,shared?:Shared,breeze?:boolean){
   stage.rain=!l.goal && book.rain
   showing=true
   input=new AbortController()
-  controls(editor,stage,update,()=>!!run||!!replay||pending,input.signal)
+  slotLabels=controls(editor,stage,update,()=>!!run||!!replay||pending,input.signal)?.labels
   update()
   const mission=root.querySelector<HTMLElement>('.mission[aria-controls=goal-card]')
   mission?.addEventListener('click',showGoal,{signal:input.signal})
@@ -378,6 +378,7 @@ function showGoal(){
     if(!lastCue&&look.last&&!editor.draft)explainPath(pathCue(level,look.last,look.drawn,editor.build.parts.map(p=>p.kind)))
   },GOAL_CARD_MS)
 }
+let slotLabels:(()=>{a:{x:number,y:number},b:{x:number,y:number}}[])|undefined
 // Prefer the four edges. Try the corners too before covering a part or a marker.
 function placeGoalCard(card:HTMLElement){
   const g=level.goal
@@ -390,13 +391,13 @@ function placeGoalCard(card:HTMLElement){
   const extra=g.holdSteps?Math.max(0,gauge.y+5-badge.y-35):0
   const sign=box(badge.x,badge.y+extra/2,100,70+extra)
   const load=cargo?box(cargo.x,cargo.y,PARTS[cargo.kind].w,PARTS[cargo.kind].h):undefined
-  const pointer=cargo&&cargoPointer(cargo,g,art)
+  const pointer=cargo&&cargoPointer(cargo,g,art,spotBoxes(level,cargo))
   const tab=pointer&&box(pointer.x,pointer.y,48,54)
   const ring=cargo&&pointer&&box(cargo.x,cargo.y,pointer.radius*2.3,pointer.radius*2.3)
   // Round thirteen: a slot board's spots are its puzzle, so the card keeps off them where it can.
   const slots=(level.slots??[]).map(s=>{const {w,h}=spotShape(level,s);return box(s.x,s.y,w,h)})
-  const gap=6
-  const clear=(r:DOMRect,{a,b}:{a:{x:number,y:number},b:{x:number,y:number}})=>r.right+gap<a.x||r.left-gap>b.x||r.bottom+gap<a.y||r.top-gap>b.y
+  const labels=slotLabels?.()??[]
+  const clear=(r:DOMRect,{a,b}:{a:{x:number,y:number},b:{x:number,y:number}},gap=6)=>r.right+gap<a.x||r.left-gap>b.x||r.bottom+gap<a.y||r.top-gap>b.y
   let best='low',bestEdge='',score=-1
   for(const edge of ['','top','bottom'])for(const spot of ['top','low','left','right']){
     if(edge&&(spot==='top'||spot==='low'))continue
@@ -407,10 +408,12 @@ function placeGoalCard(card:HTMLElement){
     let points=(!drawing||clear(r,drawing)?4:0)+(!keepsSign(g)||clear(r,sign)?2:0)
     if((!tab||clear(r,tab))&&(!ring||clear(r,ring)))points++
     const open=slots.every(s=>clear(r,s))
-    if(points===7&&open){
+    const readable=labels.every(s=>clear(r,s,2))
+    if(points===7&&open&&readable){
       if(!load||clear(r,load))return
     }else if(!load||clear(r,load))points+=8
     if(open)points+=.5
+    if(readable)points+=.25
     if(points>score){best=spot;bestEdge=edge;score=points}
   }
   card.dataset.edge=bestEdge
@@ -775,6 +778,8 @@ skipOnInput(()=>!!settle&&!cutaway,endSettle)
 let newBest=false, worldDone=false
 // Puzzles where the specific hint or the sketch was opened during this visit. Wins there count for two stars at most.
 const sketched=new Set<string>()
+// Misses on each puzzle during this visit: a first-steps miss card starts with the gentle hint.
+const misses:Record<string,number>={}
 // Set when a run has just ended, so reopening the result card doesn't replay the star pop.
 let celebrate=false
 // Tries it took to win each daily, so a later share doesn't count runs made after the win.
@@ -782,7 +787,7 @@ const winTries:Record<string,number>={}
 function finish(f:Frame){
   const ok=f.status==='success',id=stamp
   finished=true;audio.blowing(false)
-  if(!ok&&!replay)action('hint').hidden=false
+  if(!ok&&!replay){misses[key]=(misses[key]||0)+1;action('hint').hidden=false}
   // Round twelve: a miss offers Tweak straight away, before the result card comes up.
   if(!ok&&!replay&&level.goal)relabel(action('reset'),'Tweak')
   timer(f)
@@ -852,9 +857,9 @@ function results(f:Frame){
   const miss=lastMiss?.line??(held&&level.goal?.holdSteps
     ? `Held for ${(Math.floor(held/6)/10).toFixed(1)} s. Aim for ${level.goal.holdSteps/60} s.`
     : progressLine(f)??f.reason?.replace(/^Chai tipped/,()=>PARTS[level.fixtures.find(p=>p.id===level.goal!.target)!.kind].name+' tipped'))
-  // Round twelve: a first-steps miss says what happened, then the level's own next hint, not a
+  // Round twelve: a first-steps miss says what happened, then the level's own hint (src/clues.ts), not a
   // generic push direction that may point away from the one answer.
-  const said=level.tutorial?[lastMiss?.line.split(/(?<=[.!?])\s+/)[0],clue(level)].filter(Boolean).join(' '):miss
+  const said=level.tutorial?[lastMiss?.line.split(/(?<=[.!?])\s+/)[0],missHint(level,misses[key]||0)].filter(Boolean).join(' '):miss
   if(!ok&&lastMiss&&!missShown)showMiss(lastMiss)
   const review=highlight&&highlight.step>0?btn('miss','See miss','rewind'):btn('rewind','Review','rewind')
   const share=btn('share','Share link','link')
@@ -1024,6 +1029,8 @@ async function handle(name:string){
     case 'retry-hint':case 'hint':
       if(showing&&level.goal&&!replay&&(!run||run.frame().status==='failure')){
         if(run)reset()
+        // A first-steps miss card has already given the first hint, so Hint opens on the next one.
+        if(level.tutorial&&misses[key]){hint(level,'more-hint',stage.tracing);return}
         hint(level,'hint',stage.tracing)
         // Only the free first hint of a campaign puzzle points at the board. It is not the sketch: no star cap.
         if(levels.includes(level))hintArm.arm(level.id)
@@ -1238,6 +1245,7 @@ if(import.meta.env.MODE==='e2e'){
     reacting:()=>stage.reacting??null,
     // Round thirteen: the best's ghost on a clean solved board, and the friend prices kept.
     ghost:()=>stage.ghosting,
+    labels:()=>slotLabels?.(),
     rivals:()=>structuredClone(book.rivals??{})
   }})
 }else{

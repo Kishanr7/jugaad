@@ -32,7 +32,7 @@ function nextDot(list:Dot[],origin:Dot,dir:Point){
 
 export function controls(e:Editor,stage:Stage,change:(what:Change)=>void,playing:()=>boolean,signal:AbortSignal){
   // Round twelve: a level with slots is played by filling them, with its own pointer and keys.
-  if(e.slotted){slotControls(e,stage,change,playing,signal);return}
+  if(e.slotted)return slotControls(e,stage,change,playing,signal)
   const pointers=new Map<number,Point>()
   let drag:Gesture|undefined
   let pinch:{world:Point;scale:number}|undefined

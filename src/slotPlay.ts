@@ -366,8 +366,7 @@ export function slotControls(e: Editor, stage: Stage, change: (what: Change) => 
     return { text, hot, size, ask: { at: pos(s), half: { w: w / 2 * z, h: h / 2 * z }, size: { w: c.measureText(text).width + 14, h: size + 9 } } }
   }
   function drawLabels(labels: Label[], pos: (p: Point) => Point, z: number) {
-    const dpr = Math.min(devicePixelRatio, 2)
-    const spots = labelSpots(labels.map(t => t.ask), { w: cv.width / dpr, h: cv.height / dpr }, boxes(pos, z))
+    const spots = labelSpots(labels.map(t => t.ask), { w: stage.bounds.width, h: stage.bounds.height }, boxes(pos, z))
     labels.forEach(({ text, hot, size, ask }, i) => {
       const { x, y } = spots[i], { w: tw, h: th } = ask.size
       c.font = `800 ${size}px system-ui`
@@ -377,5 +376,15 @@ export function slotControls(e: Editor, stage: Stage, change: (what: Change) => 
   }
   requestAnimationFrame(draw)
   // The editor's changes from elsewhere (undo, restore, clear, a run ending) redraw on the next frame.
-  return { redraw: () => { dirty = true } }
+  return {
+    redraw: () => { dirty = true },
+    /** The empty spots' labels in page px, for keeping the goal card off them. */
+    labels() {
+      const b = stage.bounds, z = stage.factor, pos = (p: Point) => { const s = stage.screen(p); return { x: s.x - b.left, y: s.y - b.top } }
+      const asks = (l.slots ?? []).filter(s => !e.build.parts.some(p => p.id === s.id)).map(s => label(s, pos, z, false).ask)
+      return labelSpots(asks, { w: b.width, h: b.height }, boxes(pos, z)).map((p, i) => ({
+        a: { x: b.left + p.x, y: b.top + p.y }, b: { x: b.left + p.x + asks[i].size.w, y: b.top + p.y + asks[i].size.h }
+      }))
+    }
+  }
 }

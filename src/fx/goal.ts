@@ -1,6 +1,7 @@
 import { Container, Texture, type Sprite } from 'pixi.js'
 import { partArt } from '../art'
 import { PARTS } from '../parts'
+import type { Box } from '../slots'
 import type { Frame, Goal, Part, Point } from '../types'
 import { bake, cream, ink, sticker, teal } from './paper'
 import { cargoPointer, destinationLayout, keepsSign, landed, signKind, tickPosition } from './goalBadge'
@@ -88,7 +89,7 @@ export class GoalSign {
   private art:ReturnType<typeof destinationLayout>['art']
   private won=false
   private finishedAt=0
-  constructor(parent:Container,private g:Goal,part:Part,levelId:string){
+  constructor(parent:Container,private g:Goal,part:Part,levelId:string,spots:readonly Box[]=[]){
     const {x,y,w,h}=g
     this.place=destination(parent,g,PARTS[part.kind].h)
     const key=[w,h].join('/')
@@ -112,7 +113,7 @@ export class GoalSign {
       this.fill.tint=0xffc326
     }
     // The cargo's start: a marigold ring with a pointer tab, like the goal's enamel sign, not a sunburst.
-    const pointer=cargoPointer(part,g,art)
+    const pointer=cargoPointer(part,g,art,spots)
     if(!badges.has('ring')) badges.set('ring',bake(128,128,c=>{
       c.translate(64,64)
       const circle=()=>{c.beginPath();c.arc(0,0,RING,0,Math.PI*2)}

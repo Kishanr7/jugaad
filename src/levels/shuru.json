@@ -95,8 +95,8 @@
     "goal": {"kind":"deliver","target":"cargo","x":395,"y":205,"w":80,"h":60,"place":"hoop"},
     "slots": [
       {"id":"beam","kinds":["plank"],"x":400,"y":518,"rot":0,"joints":[{"kind":"hinge","dot":0,"to":"post","toDot":3}],"hint":"On the post"},
-      {"id":"dropL","kinds":["brick","wheel"],"x":330,"y":60,"rot":0,"hint":"Left end"},
-      {"id":"dropR","kinds":["brick","wheel"],"x":470,"y":60,"rot":0,"hint":"Right end"}
+      {"id":"dropL","kinds":["brick","wheel"],"x":330,"y":60,"rot":0,"hint":"Plank’s left end"},
+      {"id":"dropR","kinds":["brick","wheel"],"x":470,"y":60,"rot":0,"hint":"Plank’s right end"}
     ],
     "solutions": {
       "obvious": {

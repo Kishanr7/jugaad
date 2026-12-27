@@ -4,3 +4,12 @@
 .running .slot-layer,.intro .slot-layer{display:none}
 /* Slot boards place, join and turn parts by themselves: no turn and flip handle, no joins card. */
 .slotted :is(#handle,#tray .joins,.join-help,#joint-note,#join-new){display:none!important}
+/* On a phone a side goal card gives a little more room to the spots' labels (Shuru 5). */
+@media(max-height:540px) and (orientation:landscape){
+  .slotted #goal-card:is([data-spot=left],[data-spot=right]){width:36%}
+}
+/* The parts are the puzzle here, so a phone's side tray shrinks its cards until all of them show (Shuru 6 has four). */
+@media(min-aspect-ratio:19/10) and (min-height:310px) and (max-height:540px){
+  .slotted:not(.bottom) #tray{gap:6px}
+  .slotted:not(.bottom) #tray .part{height:auto;flex:0 1 clamp(64px,18vh,80px);min-height:46px}
+}

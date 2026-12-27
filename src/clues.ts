@@ -35,6 +35,8 @@ const daily=[
   "A pendulum hinged on the high brick can sweep the counter. Weight its end so the ladoo jumps the gap.",
   "Reach out from the brick with two poles and hang the bucket on a rope where the ladoo falls."
 ]
+/** What a miss card adds on a first-steps board: the nudge, and only from the third miss the hint that may name the part. */
+export const missHint=(l:Level,misses:number)=>misses>=3?clue(l):first(l)
 export function clue(l:Level){
   return l.id.startsWith('daily')?daily[Number(l.id.slice(5))-1]:hints[l.world].next[Number(l.id.slice(l.world.length))-1]
 }
