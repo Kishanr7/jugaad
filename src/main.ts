@@ -399,8 +399,9 @@ function placeGoalCard(card:HTMLElement){
   const labels=slotLabels?.()??[]
   const clear=(r:DOMRect,{a,b}:{a:{x:number,y:number},b:{x:number,y:number}},gap=6)=>r.right+gap<a.x||r.left-gap>b.x||r.bottom+gap<a.y||r.top-gap>b.y
   let best='low',bestEdge='',score=-1
-  for(const edge of ['','top','bottom'])for(const spot of ['top','low','left','right']){
-    if(edge&&(spot==='top'||spot==='low'))continue
+  // Last, a slot board may lay the card flat along the bottom, under its spots' labels.
+  for(const edge of ['','top','bottom',...slots.length?['flat']:[]])for(const spot of ['top','low','left','right']){
+    if(edge==='flat'?spot!=='low':edge&&(spot==='top'||spot==='low'))continue
     card.dataset.edge=edge
     card.dataset.spot=spot
     const r=card.getBoundingClientRect()

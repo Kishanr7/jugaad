@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '../console'
 import { clue, first } from '../../src/clues'
 import { levels } from '../../src/levels'
+import { REVISION } from '../../src/levels/replaced'
 import type { Point } from '../../src/types'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
@@ -33,8 +34,10 @@ test('Shuru 1: two misses give only the first hint, the third gives the next, an
   }
 })
 
-for (const [width, height] of [[844, 390], [740, 360], [667, 375]]) test(`at ${width}×${height} Shuru 6 shows every tray part, and the goal card keeps off Shuru 3's and 5's labels`, async ({ page }) => {
+for (const [width, height] of [[844, 390], [740, 360], [667, 375]]) test(`at ${width}×${height} Shuru 6 shows every tray part, and no Shuru goal card covers a spot's label`, async ({ page }) => {
   await page.setViewportSize({ width, height })
+  // One run each, so Shuru 5 and 6 show their price line and the card is at its tallest.
+  await page.addInitScript(revision => localStorage.setItem('jugaad.4', JSON.stringify({ builds: {}, best: {}, winners: {}, tries: { shuru5: 1, shuru6: 1 }, lastDaily: 0, streak: 0, muted: true, wind: false, rain: false, revision })), REVISION)
   await load(page, 'shuru6')
   const tray = (await page.locator('#tray').boundingBox())!, parts = page.locator('#tray [data-kind]')
   await expect(parts).toHaveCount(4)
@@ -43,10 +46,11 @@ for (const [width, height] of [[844, 390], [740, 360], [667, 375]]) test(`at ${w
     expect(b.height).toBeGreaterThanOrEqual(44)
     expect(b.x >= tray.x && b.x + b.width <= tray.x + tray.width && b.y >= tray.y && b.y + b.height <= tray.y + tray.height).toBe(true)
   }
-  // The real label boxes, on the two boards whose spots sit side by side.
-  for (const id of ['shuru3', 'shuru5']) {
+  // The real label boxes, on every first-steps board.
+  for (const id of ['shuru1', 'shuru2', 'shuru3', 'shuru4', 'shuru5', 'shuru6']) {
     await load(page, id)
     await expect(page.locator('#goal-card')).toBeVisible()
+    await expect(page.locator('#goal-card em').first()).toBeVisible()
     const card = (await page.locator('#goal-card').boundingBox())!
     const labels = await page.evaluate(() => (window as unknown as { qa: { labels(): { a: Point, b: Point }[] } }).qa.labels())
     expect(labels.length, id).toBe(byId(id).slots!.length)
