@@ -205,6 +205,19 @@ describe('Shuru 5 and 6 keep the ★★★ price back until the first run', () =
     expect(meter.title).toContain(`★★★ at ₹${three} or less`)
     expect(meter.kids.find(k => k.tag === 'em')?.textContent).toBe(`★★★ ≤ ₹${three}`)
   })
+  test('a hint never lowers the meter\'s stars on a first-steps board, and no star price is over the budget', async () => {
+    const one = byId('shuru1'), gali = byId('gali4'), stars = () => root.found['#money'].kids.filter(k => k.tag === 'em').at(-1)!.textContent
+    install()
+    const { updatePrice } = await import('../../src/workshop')
+    updatePrice(one, bands(one).three, true)
+    expect(stars()).toBe('★★★')
+    updatePrice(gali, bands(gali).three, true)
+    expect(stars()).toBe('★★☆')
+    for (const l of shuru) {
+      updatePrice(l, 1)
+      for (const [, price] of root.found['#money'].title.matchAll(/at ₹(\d+)/g)) expect(Number(price), l.id).toBeLessThanOrEqual(l.budget)
+    }
+  })
   test('the goal card holds the price back on the bench until the save counts a run', async () => {
     install()
     const { bench } = await import('../../src/views')

@@ -37,13 +37,13 @@ test('a fresh save: picker, Shuru 1 by drag, three stars, then Next to Shuru 2',
   for (const id of ['shuru2', 'gali1', 'chhat1', 'rasoi1']) await expect(page.locator(`button[data-do="level-${id}"]`)).toBeDisabled()
   await page.locator('button[data-do="level-shuru1"]').click()
   await expect(page.locator('#root')).toHaveClass(/slotted/)
-  // The goal card says the rule in plain words and carries no star price on a first-steps board.
+  // The goal card says the rule in plain words and, since round thirteen, the ★★★ price like any other board.
   const card = page.locator('#goal-card')
   await expect(card.locator('span')).toHaveText(objective(one))
   await expect(card.locator('span')).toContainText('just passing through counts')
-  await expect(card.locator('em')).toHaveCount(0)
-  await expect(page.locator('#money b')).toHaveCount(0)
-  await expect(page.locator('#money em')).toHaveCount(0)
+  await expect(card.locator('em')).toHaveText('★★★ at ₹29 or less')
+  await expect(page.locator('#money b')).toHaveCount(2)
+  await expect(page.locator('#money em')).toHaveText('★★★ ≤ ₹29')
   // Drag the wheel to just off its spot: it snaps in, with its hinge to the chai.
   await drag(page, await centre(page, '#tray [data-kind=wheel]'), await board(page, { x: 214, y: 330 }))
   await expect.poll(() => qa(page).current()).toEqual(one.solutions.cheap)
@@ -90,7 +90,10 @@ test('Shuru 5: after a miss, picking up the next part clears the miss flag off i
   await page.goto(process.env.JUGAAD_PREVIEW!)
   await button(page, 'Play').waitFor()
   await qa(page).load('shuru5')
+  // Round thirteen: Shuru 5 has two spots, so the tapped brick waits for one.
   await page.locator('#tray [data-kind=brick]').click()
+  const spot = await board(page, lift)
+  await page.mouse.click(spot.x, spot.y)
   await expect.poll(async () => (await qa(page).current()).parts.length).toBe(1)
   await button(page, 'Chalo!').click()
   await expect(page.getByText('TRY AGAIN', { exact: true })).toBeVisible({ timeout: 35000 })

@@ -91,7 +91,7 @@ export function updatePrice(l:Level,total:number,sketched=false,priced=true){
   // Round thirteen: a first-steps puzzle has star prices too, but its hints never cap them. Before
   // its first run a starsAfterRun puzzle shows only the cost and budget (src/progress.ts starPriceShown).
   const stars=!!l.goal&&priced
-  const label=`₹${total}${l.goal?` / ₹${l.budget}`:''}${stars?` · ★★★ at ₹${three} or less, ★★ at ₹${two} or less`:''}`+
+  const label=`₹${total}${l.goal?` / ₹${l.budget}`:''}${stars?` · ★★★ at ₹${three} or less${three<l.budget?`, ★★ at ₹${Math.min(two,l.budget)} or less`:''}`:''}`+
     (sketched&&stars&&!l.tutorial?' · Hint used, up to ★★ this visit':'')
   if(meter.title===label)return
   meter.title=label
@@ -111,7 +111,7 @@ export function updatePrice(l:Level,total:number,sketched=false,priced=true){
       bar.append(tick)
     }
     if(!stars){meter.append(bar);return}
-    const now=total>l.budget?0:starsAt(total,prices,sketched)
+    const now=total>l.budget?0:starsAt(total,prices,sketched&&!l.tutorial)
     rating.textContent=total?'★'.repeat(now)+'☆'.repeat(3-now):`★★★ ≤ ₹${three}`
     rating.dataset.stars=total?String(now):'target'
     rating.setAttribute('role','img')

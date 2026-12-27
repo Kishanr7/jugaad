@@ -39,7 +39,7 @@ export class Forces {
       this.state.hold = view.share
     }
     if (goal.kind === 'carry') {
-      paint(g, tiltMarks(cargo.kind, pose, frame.step, reduced))
+      paint(g, tiltMarks(cargo.kind, pose, frame.step, reduced, holds(goal)))
       this.state.tilt = tiltState(pose.angle).level
     }
   }

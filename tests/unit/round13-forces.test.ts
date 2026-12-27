@@ -177,6 +177,10 @@ describe('the tilt gauge on carry cargo', () => {
     // Too near the top of the board, it hangs below the cargo instead, still clear of it.
     const low = (tiltMarks('chai', { x: 400, y: 30, angle: 0 }, 0, false).filter(m => m.d === 'arc') as Extract<Mark, { d: 'arc' }>[])[0]
     expect(low.y - low.r).toBeGreaterThanOrEqual(30 + Math.hypot(w, h) / 2)
+    // With a hold ring round the cargo, the gauge's pivot stays clear outside the ring.
+    const ring = (holdMarks('chai', pose(0), { share: .5 })[0] as Extract<Mark, { d: 'arc' }>)
+    const pivot = (tiltMarks('chai', pose(0), 0, false, true).filter(m => m.d === 'oval')[0] as Extract<Mark, { d: 'oval' }>)
+    expect(ring.y - pivot.y - pivot.ry).toBeGreaterThan(ring.r + ring.width / 2)
     expect(tiltMarks('chai', pose(10), 0, true)).toEqual(tiltMarks('chai', pose(10), 99, true))
   })
 })

@@ -1,5 +1,6 @@
 import type { Mark } from '../art/reactions'
 import { PARTS } from '../parts'
+import { HOLD } from './hold'
 import type { Kind, Pose } from '../types'
 
 // Round thirteen: a carry goal fails the moment its cargo tips past 35° (MAX_TILT in the sim,
@@ -12,7 +13,7 @@ export const TILT = Object.freeze({
   /** ...and red here, close to the limit. */
   red: 31,
   /** Radius of the gauge's arc, in stage px. */
-  radius: 22,
+  radius: 36,
 })
 
 export type TiltLevel = 'steady' | 'amber' | 'red'
@@ -35,14 +36,14 @@ const up = -Math.PI / 2, rad = Math.PI / 180
 /** Liquids slosh at the low lip as they near the limit. */
 const liquid = (kind: Kind) => kind === 'chai' || kind === 'tumbler'
 
-/** The gauge just above the cargo, upright on screen whatever the cargo's angle. */
-export function tiltMarks(kind: Kind, pose: Pose, step: number, reduced: boolean): Mark[] {
+/** The gauge just above the cargo, upright on screen whatever the cargo's angle. A hold ring pushes it further out. */
+export function tiltMarks(kind: Kind, pose: Pose, step: number, reduced: boolean, ring = false): Mark[] {
   const { w, h } = PARTS[kind]
   const s = tiltState(pose.angle)
   const r = TILT.radius
   // The pivot sits clear of the cargo however it turns, so the arc never covers it: above the
   // cargo, or below it when the cargo is too near the top of the board for the arc to fit.
-  const clear = Math.hypot(w, h) / 2 + 6
+  const clear = Math.hypot(w, h) / 2 + (ring ? HOLD.gap + 9 : 6)
   const px = pose.x, py = pose.y - clear - r < 4 ? pose.y + clear + r : pose.y - clear
   const band = (from: number, to: number, stroke: string, width: number, alpha = 1): Mark =>
     ({ d: 'arc', x: px, y: py, r, from: up + from * rad, to: up + to * rad, stroke, width, alpha })
