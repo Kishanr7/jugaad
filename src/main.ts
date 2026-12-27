@@ -406,9 +406,10 @@ function placeGoalCard(card:HTMLElement){
     if(r.height>stage.bounds.height||!clear(r,goal))continue
     let points=(!drawing||clear(r,drawing)?4:0)+(!keepsSign(g)||clear(r,sign)?2:0)
     if((!tab||clear(r,tab))&&(!ring||clear(r,ring)))points++
-    if(!load||clear(r,load))points+=8
     const open=slots.every(s=>clear(r,s))
-    if(points===15&&open)return
+    if(points===7&&open){
+      if(!load||clear(r,load))return
+    }else if(!load||clear(r,load))points+=8
     if(open)points+=.5
     if(points>score){best=spot;bestEdge=edge;score=points}
   }
