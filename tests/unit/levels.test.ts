@@ -92,7 +92,10 @@ describe.each(puzzles)('$id · $title', level => {
     const fresh=stock(level).filter(k=>!past.has(k))
     expect(fresh.length).toBeLessThanOrEqual(n===1?3:1)
     if(n>1){
-      for(const k of fresh)expect([k,PARTS[k].name].some(s=>first(level).toLowerCase().includes(s.toLowerCase())),k).toBe(true)
+      // Round thirteen: on a slot board the part is the choice, so the first hint names none and
+      // the second hint introduces the new part instead.
+      const says=level.slots?clue(level):first(level)
+      for(const k of fresh)expect([k,PARTS[k].name].some(s=>says.toLowerCase().includes(s.toLowerCase())),k).toBe(true)
     }
   })
   if(level.id!=='gali1')test('every cheap part earns its place',()=>{
@@ -125,8 +128,8 @@ describe.each(puzzles)('$id · $title', level => {
       expect(level.stock[level.silly!]).toBeGreaterThan(0)
     }
     const { cheap, obvious } = level.solutions
-    // A tutorial has one machine, so its obvious and cheap builds are the same one.
-    if (level.tutorial) expect(obvious).toEqual(cheap)
+    // A tutorial's obvious build is its cheap one, or (round thirteen) a dearer second answer.
+    if (level.tutorial && JSON.stringify(obvious) === JSON.stringify(cheap)) expect(obvious).toEqual(cheap)
     else expect(cost(cheap)).toBeLessThan(cost(obvious))
     expect(result(level, { parts: [], joints: [] })).toBe('failure')
   })

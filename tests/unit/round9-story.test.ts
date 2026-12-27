@@ -111,7 +111,9 @@ describe.each(puzzles)('$id reads as a story', level => {
     const art = { l: g.x + b.l, r: g.x + b.r, t: g.y + b.t, b: g.y + b.b }
     const solids = [...level.platforms.map(p => [p.id, box(p, p.w, p.h)] as const),
       ...level.fixtures.filter(f => f.fixed).map(f => [f.id, box(f, PARTS[f.kind].w, PARTS[f.kind].h)] as const)]
-    for (const [id, o] of solids)
+    // Round thirteen: Gali 7's window has a solid left jamb that stops the chai. The drawn
+    // window frames it, so that one platform may sit inside the drawing.
+    for (const [id, o] of solids) if (!(level.id === 'gali7' && id === 'jamb'))
       expect(art.l < o.r - 1 && art.r > o.l + 1 && art.t < o.b - 1 && art.b > o.t + 1, `${g.place} covers ${id}`).toBe(false)
     if (g.ground !== undefined && g.ground < FLOOR) {
       const under = level.platforms.filter(p => !p.rot && Math.abs(p.y - p.h / 2 - g.ground!) < .5)

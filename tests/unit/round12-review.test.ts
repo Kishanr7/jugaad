@@ -66,17 +66,17 @@ describe('first-steps stars', () => {
 })
 
 describe('slot spots say where, not what', () => {
-  test('labels fit, and from Shuru 3 on name no part from the tray', () => {
+  test('labels fit, and name no part from the tray', () => {
+    // Round thirteen: every Shuru spot says where, never what, since each puzzle is a choice.
     for (const l of shuru) for (const s of l.slots!) {
       const text = slotLabel(s, k => verbFor(k, l), l.stock)
       expect(text.length, s.id).toBeLessThanOrEqual(24)
-      if (Number(l.id.slice(5)) >= 3)
-        for (const k of Object.keys(l.stock) as Kind[]) expect(text.toLowerCase(), `${l.id} ${s.id}`).not.toContain(PARTS[k].name.toLowerCase())
+      for (const k of Object.keys(l.stock) as Kind[]) expect(text.toLowerCase(), `${l.id} ${s.id}`).not.toContain(PARTS[k].name.toLowerCase())
     }
     expect(byId('shuru6').slots!.find(s => s.id === 'hub')!.hint).toBe('On the chai')
-    expect(byId('shuru1').slots![0].hint).toBe('Wheel on the chai')
-    // Shuru 3 says what the two spots do together: one tips, the other lands on it.
-    expect(byId('shuru3').slots!.map(s => s.hint)).toEqual(['Seesaw on the post', 'Falls on the seesaw'])
+    expect(byId('shuru1').slots![0].hint).toBe('On the chai')
+    // Shuru 3 offers two drop spots, one over each end of the seesaw.
+    expect(byId('shuru3').slots!.map(s => s.hint)).toEqual(['On the post', 'Left end', 'Right end'])
   })
   test('tasks from Shuru 3 on give the goal, not the part; first and next hints still help', () => {
     for (const l of shuru.slice(2)) {

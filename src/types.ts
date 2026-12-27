@@ -52,8 +52,12 @@ export interface Level {
   goal: Goal | null
   solutions: { obvious: Build; cheap: Build }
   slots?: Slot[]
-  // A first-steps puzzle: exempt from the depth floor, and any win earns three stars.
+  // A first-steps puzzle: exempt from the depth floor, and hints never cap its stars (round
+  // thirteen: its stars follow the usual price bands).
   tutorial?: boolean
+  // Round thirteen: keep the ★★★ price back until the first run of this puzzle (any result), where
+  // the price would otherwise give away the only working build. Runs are free, so trying is cheap.
+  starsAfterRun?: true
 }
 export interface Pose extends Point { angle: number }
 export type Sound = 'thud' | 'clack' | 'whistle' | 'bleat' | 'bell'

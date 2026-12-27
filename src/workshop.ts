@@ -33,7 +33,7 @@ export function hint(l:Level,step:'hint'|'more-hint'|'sketch'='hint',tracing=fal
     <p>${objective(l)}</p></div></div>
     <div class="advice"><div><strong>${shown?'One way to build it · ₹'+cost(plan):specific&&!daily?'How to set it up':'Where to start'}</strong>
     <p>${tip}</p></div></div>
-    ${daily?'':`<p class="cap">${l.tutorial?'Hints are free here: any working build still earns ★★★.':specific?'With this hint, this puzzle can earn up to ★★ on this visit.':'The next hint and the sketch cap this puzzle at ★★ on this visit.'}</p>`}
+    ${daily?'':`<p class="cap">${l.tutorial?'Hints are free here: they never cap your stars.':specific?'With this hint, this puzzle can earn up to ★★ on this visit.':'The next hint and the sketch cap this puzzle at ★★ on this visit.'}</p>`}
     <div class="actions">${!specific?btn('more-hint','Next hint','bulb','yellow'):''}
     ${daily?'':shown?btn('trace',tracing?'Hide trace':'Trace on board','bulb','yellow'):btn('sketch','Show sketch')}
     ${btn('parts','Parts')}${btn('close','Got it','play','green')}</div>`,'casebook'+(shown?' drawn':''))
@@ -85,14 +85,14 @@ export function joinsGuide(l:Level){
     <div class="manual">${ties}</div>
     <div class="actions">${btn('close','Got it','play','green')}</div>`,'parts-book joins-book')
 }
-export function updatePrice(l:Level,total:number,sketched=false){
+export function updatePrice(l:Level,total:number,sketched=false,priced=true){
   const meter=root.querySelector<HTMLElement>('#money')!
   const prices=bands(l), {three,two}=prices
-  // Round twelve: a first-steps puzzle earns three stars for any win, so its meter shows the
-  // price against the budget only, with no star prices or ticks.
-  const stars=!!l.goal&&!l.tutorial
+  // Round thirteen: a first-steps puzzle has star prices too, but its hints never cap them. Before
+  // its first run a starsAfterRun puzzle shows only the cost and budget (src/progress.ts starPriceShown).
+  const stars=!!l.goal&&priced
   const label=`₹${total}${l.goal?` / ₹${l.budget}`:''}${stars?` · ★★★ at ₹${three} or less, ★★ at ₹${two} or less`:''}`+
-    (sketched&&stars?' · Hint used, up to ★★ this visit':'')
+    (sketched&&stars&&!l.tutorial?' · Hint used, up to ★★ this visit':'')
   if(meter.title===label)return
   meter.title=label
   meter.classList.toggle('over',total>l.budget)

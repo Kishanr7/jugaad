@@ -240,7 +240,10 @@ describe('where a spot label goes', () => {
   test('never off the canvas', () => {
     expect(labelAt({ x: 200, y: 285 }, half, size, canvas, [])).toEqual({ x: 170, y: 247 })
     expect(labelAt({ x: 10, y: 150 }, half, size, canvas, []).x).toBe(2)
-    // No room beside: it stays with whichever of the other two hides less.
-    expect(labelAt({ x: 340, y: 150 }, half, size, canvas, [{ ...under, l: 320, r: 360 }, { ...over, l: 320, r: 330 }]).y).toBe(112)
+    // No room on the right: round thirteen tries the left side too, and with that covered as well
+    // it stays with whichever of the other two hides less.
+    const blocked = [{ ...under, l: 320, r: 360 }, { ...over, l: 320, r: 330 }]
+    expect(labelAt({ x: 340, y: 150 }, half, size, canvas, blocked)).toEqual({ x: 242, y: 140 })
+    expect(labelAt({ x: 340, y: 150 }, half, size, canvas, [...blocked, { l: 230, r: 310, t: 130, b: 170 }]).y).toBe(112)
   })
 })

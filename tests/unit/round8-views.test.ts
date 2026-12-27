@@ -44,7 +44,7 @@ describe('every puzzle in a world has its own view', () => {
     expect(moved.length).toBeGreaterThanOrEqual(6)
   })
   test('archived boards share their puzzle view; menus, dailies and other worlds stay neutral', () => {
-    for(const boards of replaced.values())for(const [id,old] of boards)expect(framingFor(old.world,old.id)).toBe(FRAMINGS[id])
+    for(const boards of replaced.values())for(const [id,old] of boards)expect(framingFor(old.world,old.id)).toEqual(framingFor(old.world,id))
     expect(framingFor('Gali')).toEqual(NEUTRAL('Gali'))
     expect(framingFor('Gali','daily-2026-12-21')).toEqual(NEUTRAL('Gali'))
     expect(framingFor('Chhat','gali3')).toEqual(NEUTRAL('Chhat'))

@@ -5,7 +5,7 @@ import { inspector } from './inspect'
 import { PARTS } from './parts'
 import { verbFor } from './verbs'
 import { drawAim } from './fx/aim'
-import { accepting, empty, joinWord, jointSpots, labelAt, movable, nearest, outlineKind, place, slotAt, slotLabel, slotOf, slotPart, tapKind, type Refusal } from './slots'
+import { accepting, empty, joinChips, labelSpots, movable, nearest, place, slotAt, slotLabel, slotOf, slotPart, spotDots, spotShape, tapKind, tapChoices, type LabelAsk, type Refusal, type SpotShape } from './slots'
 import type { Build, Kind, Part, Point, Slot } from './types'
 import './slots.css'
 
@@ -28,7 +28,7 @@ type Press = {
 const coord = (ev: PointerEvent) => ({ x: ev.clientX, y: ev.clientY })
 const ease = (t: number) => 1 - (1 - t) ** 3
 const refusal = (r: Refusal, kind: Kind, s?: Slot) =>
-  r === 'wrong part' && s ? `That spot takes a ${PARTS[s.kinds[0]].name.toLowerCase()}` : r === 'no slot' ? 'Put parts on the dashed spots.' : r
+  r === 'wrong part' && s ? (s.kinds.length === 1 ? `That spot takes a ${PARTS[s.kinds[0]].name.toLowerCase()}` : 'That spot takes another part') : r === 'no slot' ? 'Put parts on the dashed spots.' : r
 
 /** What a player can do on a slot board, in the words of How to play. */
 export const SLOT_HELP = `<p>Drag a part from the tray onto a dashed spot, or tap the part and then a spot. It snaps in and joins itself.</p>
@@ -216,6 +216,7 @@ export function slotControls(e: Editor, stage: Stage, change: (what: Change) => 
       if (d.from) { choosing = undefined; takeOff(d.from); return }
       const kind = tapKind(l, e.build, s.id)
       if (kind) { settle(kind, s, e.build, fromCard(card(kind))); return }
+      if (tapChoices(l, e.build, s.id).length > 1) { toast('Pick a part in the tray, then tap this spot'); return }
       // The tray is out of what this spot takes because it sits in another spot: move it here.
       for (const k of s.kinds) {
         const from = movable(l, e.build, s.id, k)
@@ -292,33 +293,40 @@ export function slotControls(e: Editor, stage: Stage, change: (what: Change) => 
     const holding = choosing?.kind ?? (e.draft ? e.draft.kind : undefined)
     const marked = choosing?.list ?? held
     const hot = choosing ? choosing.list[choosing.index] : target
+    const labels: Label[] = []
     // The arrow goes under the spots' labels, so a balloon's never crosses "Let go to snap".
     if (e.draft) drawAim(c, e.draft, l, pos, z)
     for (const s of l.slots ?? []) {
       const filled = e.build.parts.find(p => p.id === s.id)
       if (filled && s !== hot) {
         // A filled spot that would swap its part for the held one is marked too, round the part it holds.
-        if (cursor === s.id || marked.includes(s)) outline(s, filled.kind, pos, z, 'cursor')
+        if (cursor === s.id || marked.includes(s)) outline(s, spotShape(l, s, filled.kind), pos, z, 'cursor')
+        // Round thirteen: the join word shows once a part sits in the spot, never on an empty one.
+        for (const j of joinChips(l, e.build, s)) word(pos(j), j.word, z)
         continue
       }
-      // The part a slot shows while a matching part is held is that part, at its real size.
-      const kind = holding && s.kinds.includes(holding) ? holding : outlineKind(l, s)
-      outline(s, kind, pos, z, s === hot ? 'hot' : marked.includes(s) ? 'open' : holding ? 'dim' : 'idle')
-      for (const j of jointSpots(l, s, kind)) { mark(pos(j), j.kind === 'hinge' ? hingeTeal : gold, z); word(pos(j), joinWord[j.kind], z) }
-      label(s, kind, pos, z, s === hot)
+      // The part a slot shows while a matching part is held is that part, at its real size. Empty,
+      // a spot for one kind shows that part; a spot for several shows a neutral box (src/slots.ts).
+      const shape = spotShape(l, s, holding)
+      outline(s, shape, pos, z, s === hot ? 'hot' : marked.includes(s) ? 'open' : holding ? 'dim' : 'idle')
+      for (const j of spotDots(l, s, holding)) mark(pos(j), j.kind === 'hinge' ? hingeTeal : gold, z)
+      labels.push(label(s, pos, z, s === hot))
     }
+    drawLabels(labels, pos, z)
   }
   type Look = 'idle' | 'dim' | 'open' | 'hot' | 'cursor'
-  function outline(s: Slot, kind: Kind, pos: (p: Point) => Point, z: number, look: Look) {
-    const { w, h } = PARTS[kind], at = pos(s)
+  function outline(s: Slot, shape: SpotShape, pos: (p: Point) => Point, z: number, look: Look) {
+    const { w, h, kind } = shape, at = pos(s)
     c.save()
     c.translate(at.x, at.y); c.rotate(s.rot * Math.PI / 12); c.scale(s.flip ? -z : z, z)
     if (look !== 'cursor') {
       c.globalAlpha = look === 'hot' ? .55 : look === 'open' ? .38 : look === 'dim' ? .12 : .24
-      c.drawImage(partArt(kind, 0, false, l.world), -w / 2 - 10, -h / 2 - 10, w + 20, h + 20)
+      if (kind) c.drawImage(partArt(kind, 0, false, l.world), -w / 2 - 10, -h / 2 - 10, w + 20, h + 20)
+      // A neutral box: a faint cream fill and no picture, so it reads as a spot and not as a part.
+      else { c.fillStyle = cream; c.beginPath(); c.roundRect(-w / 2 - 3, -h / 2 - 3, w + 6, h + 6, 10); c.fill() }
       c.globalAlpha = look === 'dim' ? .45 : 1
     }
-    const edge = () => { c.beginPath(); c.roundRect(-w / 2 - 3, -h / 2 - 3, w + 6, h + 6, 7) }
+    const edge = () => { c.beginPath(); c.roundRect(-w / 2 - 3, -h / 2 - 3, w + 6, h + 6, kind ? 7 : 10) }
     edge(); c.lineWidth = 6 / z; c.strokeStyle = cream; c.stroke()
     edge(); c.lineWidth = (look === 'hot' || look === 'cursor' ? 3.5 : look === 'open' ? 3 : 2) / z
     c.strokeStyle = look === 'open' || look === 'hot' || look === 'cursor' ? teal : ink
@@ -346,17 +354,26 @@ export function slotControls(e: Editor, stage: Stage, change: (what: Change) => 
     const hw = (Math.abs(Math.cos(a)) * w + Math.abs(Math.sin(a)) * h) / 2 * z, hh = (Math.abs(Math.sin(a)) * w + Math.abs(Math.cos(a)) * h) / 2 * z
     return { l: at.x - hw, r: at.x + hw, t: at.y - hh, b: at.y + hh }
   })
-  function label(s: Slot, kind: Kind, pos: (p: Point) => Point, z: number, hot: boolean) {
+  type Label = { text: string; hot: boolean; size: number; ask: LabelAsk }
+  // A spot's label, measured: it clears the biggest part the spot takes, so a best's ghost or a
+  // held part there never sits under it.
+  function label(s: Slot, pos: (p: Point) => Point, z: number, hot: boolean): Label {
     const text = hot && !choosing ? 'Let go to snap' : slotLabel(s, k => verbFor(k, l), l.stock)
-    const { w, h } = PARTS[kind], a = s.rot * Math.PI / 12
-    const sin = Math.abs(Math.sin(a)), cos = Math.abs(Math.cos(a)), dpr = Math.min(devicePixelRatio, 2)
-    const at = pos(s), size = Math.round(Math.max(12, Math.min(15, 13 * z)))
+    const a = s.rot * Math.PI / 12, sin = Math.abs(Math.sin(a)), cos = Math.abs(Math.cos(a))
+    const w = Math.max(...s.kinds.map(k => cos * PARTS[k].w + sin * PARTS[k].h)), h = Math.max(...s.kinds.map(k => sin * PARTS[k].w + cos * PARTS[k].h))
+    const size = Math.round(Math.max(12, Math.min(15, 13 * z)))
     c.font = `800 ${size}px system-ui`
-    const tw = c.measureText(text).width + 14, th = size + 9
-    const { x, y } = labelAt(at, { w: (cos * w + sin * h) / 2 * z, h: (sin * w + cos * h) / 2 * z }, { w: tw, h: th },
-      { w: cv.width / dpr, h: cv.height / dpr }, boxes(pos, z))
-    c.fillStyle = hot ? teal : ink; c.beginPath(); c.roundRect(x, y, tw, th, 7); c.fill()
-    c.fillStyle = cream; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x + tw / 2, y + th / 2 + 1)
+    return { text, hot, size, ask: { at: pos(s), half: { w: w / 2 * z, h: h / 2 * z }, size: { w: c.measureText(text).width + 14, h: size + 9 } } }
+  }
+  function drawLabels(labels: Label[], pos: (p: Point) => Point, z: number) {
+    const dpr = Math.min(devicePixelRatio, 2)
+    const spots = labelSpots(labels.map(t => t.ask), { w: cv.width / dpr, h: cv.height / dpr }, boxes(pos, z))
+    labels.forEach(({ text, hot, size, ask }, i) => {
+      const { x, y } = spots[i], { w: tw, h: th } = ask.size
+      c.font = `800 ${size}px system-ui`
+      c.fillStyle = hot ? teal : ink; c.beginPath(); c.roundRect(x, y, tw, th, 7); c.fill()
+      c.fillStyle = cream; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x + tw / 2, y + th / 2 + 1)
+    })
   }
   requestAnimationFrame(draw)
   // The editor's changes from elsewhere (undo, restore, clear, a run ending) redraw on the next frame.

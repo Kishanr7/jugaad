@@ -7,12 +7,13 @@ import { decode, encode, legal } from '../../src/links'
 import { reaction } from '../../src/neighbours'
 import { anchor } from '../../src/parts'
 import { load, sandbox, score, unlocked, win, type RecordBook } from '../../src/progress'
+import { REVISION } from '../../src/levels/replaced'
 import { createRun, initPhysics } from '../../src/sim'
 import type { Anchor, Build, Joint, Kind, Level, Part, Slot } from '../../src/types'
 
 // Round twelve: playtesters said the idea was solid but the physics and the play were confusing.
 // Shuru is a new first world of six one-idea puzzles. Each part snaps into a fixed slot and
-// joins itself, and from Shuru 3 on the tray offers one wrong choice to try.
+// joins itself. Round thirteen made each puzzle a small choice (see round13-shuru.test.ts).
 const shuru = levels.filter(l => l.world === 'Shuru')
 const byId = (id: string) => levels.find(l => l.id === id)!
 const read = (f: string) => readFileSync(new URL('../../' + f, import.meta.url), 'utf8')
@@ -47,7 +48,6 @@ function fillings(level: Level) {
     return (Object.keys(used) as Kind[]).every(k => used[k]! <= (level.stock[k] ?? 0))
   })
 }
-const answer = (level: Level) => Object.fromEntries(level.solutions.cheap.parts.map(p => [p.id, p.kind])) as Record<string, Kind>
 function storage(entries: [string, string][] = []) {
   const store = new Map(entries)
   vi.stubGlobal('localStorage', {
@@ -81,42 +81,46 @@ test('Shuru is the first world: six tutorial puzzles with slots, then Gali 1', (
 
 describe.each(shuru)('$id · $title', level => {
   const slots = new Map<string, Slot>(level.slots!.map(s => [s.id, s]))
-  test('its one machine is the slots filled, at the slots’ poses, with the slots’ joins', () => {
-    const { cheap, obvious } = level.solutions
-    expect(obvious).toEqual(cheap)
-    for (const p of cheap.parts) {
-      const s = slots.get(p.id)!
-      expect(s, p.id).toBeTruthy()
-      expect(s.kinds).toContain(p.kind)
-      expect([p.x, p.y, p.rot, !!p.flip]).toEqual([s.x, s.y, s.rot, !!s.flip])
+  // Round thirteen: a Shuru puzzle may have a dearer second answer (Shuru 1's tyre) as its obvious build.
+  test('its answers are the slots filled, at the slots’ poses, with the slots’ joins', () => {
+    for (const b of Object.values(level.solutions)) {
+      for (const p of b.parts) {
+        const s = slots.get(p.id)!
+        expect(s, p.id).toBeTruthy()
+        expect(s.kinds).toContain(p.kind)
+        expect([p.x, p.y, p.rot, !!p.flip]).toEqual([s.x, s.y, s.rot, !!s.flip])
+      }
+      expect(b).toEqual(filled(level, Object.fromEntries(b.parts.map(p => [p.id, p.kind]))))
+      // Slot joints join dots that touch.
+      const pieces = new Map<string, Part>([...level.fixtures, ...b.parts].map(p => [p.id, p]))
+      for (const j of b.joints) if (j.kind === 'nail' || j.kind === 'hinge') {
+        const a = anchor(pieces.get(j.a)!, j.ai), c = anchor(pieces.get(j.b)!, j.bi)
+        expect(Math.hypot(a.x - c.x, a.y - c.y), `${j.a}-${j.b}`).toBeLessThan(1e-6)
+      }
+      expect(legal(level, b)).toBe(true)
     }
-    expect(cheap).toEqual(filled(level, answer(level)))
-    // Slot joints join dots that touch.
-    const pieces = new Map<string, Part>([...level.fixtures, ...cheap.parts].map(p => [p.id, p]))
-    for (const j of cheap.joints) if (j.kind === 'nail' || j.kind === 'hinge') {
-      const a = anchor(pieces.get(j.a)!, j.ai), b = anchor(pieces.get(j.b)!, j.bi)
-      expect(Math.hypot(a.x - b.x, a.y - b.y), `${j.a}-${j.b}`).toBeLessThan(1e-6)
-    }
-    expect(legal(level, cheap)).toBe(true)
   })
-  test('the tray holds what the slots need, plus at most one wrong choice from Shuru 3 on', () => {
-    const needed = new Set(level.solutions.cheap.parts.map(p => p.kind))
+  test('the tray holds what the slots need, plus at most two wrong choices', () => {
+    // Round thirteen: every Shuru puzzle is a choice, so even Shuru 1 and 2 carry a wrong part.
+    const needed = new Set(Object.values(level.solutions).flatMap(b => b.parts.map(p => p.kind)))
     const extra = (Object.keys(level.stock) as Kind[]).filter(k => !needed.has(k))
-    expect(extra.length).toBeLessThanOrEqual(Number(level.id.slice(5)) >= 3 ? 1 : 0)
+    expect(extra.length).toBeLessThanOrEqual(2)
     // Every part in the tray fits a slot, so every wrong choice can be tried.
     for (const k of Object.keys(level.stock) as Kind[]) expect(level.slots!.some(s => s.kinds.includes(k)), k).toBe(true)
-    // Every filling the tray allows stays within the budget.
-    for (const c of fillings(level)) expect(legal(level, filled(level, c)), JSON.stringify(c)).toBe(true)
+    // Only Shuru 6 uses the budget as part of the choice; every other filling fits it.
+    if (level.id !== 'shuru6')
+      for (const c of fillings(level)) expect(legal(level, filled(level, c)), JSON.stringify(c)).toBe(true)
   })
-  test('the answer wins, the empty board fails, and so does every wrong choice', () => {
+  test('the answers win, the empty board fails, and so does every wrong choice', () => {
     expect(wins(level, level.solutions.cheap)).toBe(true)
     expect(wins(level, { parts: [], joints: [] })).toBe(false)
-    const right = JSON.stringify(answer(level))
-    const all = fillings(level)
-    expect(all.length).toBeGreaterThanOrEqual(Number(level.id.slice(5)) >= 3 ? 3 : 2)
-    for (const c of all) expect(wins(level, filled(level, c)), JSON.stringify(c)).toBe(JSON.stringify(c) === right)
+    const right = new Set(Object.values(level.solutions).map(b => JSON.stringify(Object.fromEntries(b.parts.map(p => [p.id, p.kind])))))
+    // A filling over the budget can't be built (Shuru 6), so it is no choice.
+    const all = fillings(level).filter(c => legal(level, filled(level, c)))
+    expect(all.length).toBeGreaterThanOrEqual(3)
+    for (const c of all) expect(wins(level, filled(level, c)), JSON.stringify(c)).toBe(right.has(JSON.stringify(c)))
   })
-  test('any win earns three stars, with or without the hint and sketch', () => {
+  test('the cheapest answer earns three stars, with or without the hint and sketch', () => {
     expect(score(level, level.solutions.cheap)).toMatchObject({ stars: 3, champion: false })
     expect(score(level, level.solutions.cheap, true).stars).toBe(3)
   })
@@ -163,7 +167,7 @@ describe('who starts where', () => {
   })
   test('an old save keeps Gali, Chhat and Rasoi open and sees Shuru as an optional world', () => {
     const gali1 = byId('gali1')
-    const old = { revision: 5, tries: { gali1: 1, chhat3: 2 }, best: { gali1: score(gali1, gali1.solutions.cheap) },
+    const old = { revision: REVISION, tries: { gali1: 1, chhat3: 2 }, best: { gali1: score(gali1, gali1.solutions.cheap) },
       builds: {}, winners: { gali1: gali1.solutions.cheap }, lastDaily: 0, streak: 0, muted: false, wind: false, rain: false }
     const store = storage([['jugaad.4', JSON.stringify(old)]])
     const b = load()
