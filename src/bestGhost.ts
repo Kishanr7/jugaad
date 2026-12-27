@@ -42,8 +42,7 @@ export function makeBestGhost(l: Level, b: Build) {
     if (len > 10) links.circle(z.x, z.y, 6)
     links.fill({ color: rim, alpha: .8 })
   }
-  // On a slot board the spot's own dashed outline and label sit on the same place, so the ghost
-  // stays fainter there and the label reads first.
-  layer.alpha = l.slots?.length ? .26 : .38
+  // On a slot board the ghost sits inside a spot's pale box, so it needs more ink to show at all.
+  layer.alpha = l.slots?.length ? .55 : .38
   return layer
 }

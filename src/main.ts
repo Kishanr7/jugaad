@@ -41,7 +41,7 @@ import './teach.css'
 import './feel.css'
 import { nearMiss, type NearMiss } from './nearMiss'
 import { ActionReplay, actionBand, replayWindow, skipOnInput } from './replayWin'
-import { fitTo } from './slots'
+import { fitTo, spotShape } from './slots'
 import { SLOT_HELP } from './slotPlay'
 import { FREE_MISS, markFreeRuns } from './freeRuns'
 import { keepOutcome, SettleBeat, SlowMo, type Outcome } from './settle'
@@ -393,6 +393,8 @@ function placeGoalCard(card:HTMLElement){
   const pointer=cargo&&cargoPointer(cargo,g,art)
   const tab=pointer&&box(pointer.x,pointer.y,48,54)
   const ring=cargo&&pointer&&box(cargo.x,cargo.y,pointer.radius*2.3,pointer.radius*2.3)
+  // Round thirteen: a slot board's spots are its puzzle, so the card keeps off them where it can.
+  const slots=(level.slots??[]).map(s=>{const {w,h}=spotShape(level,s);return box(s.x,s.y,w,h)})
   const gap=6
   const clear=(r:DOMRect,{a,b}:{a:{x:number,y:number},b:{x:number,y:number}})=>r.right+gap<a.x||r.left-gap>b.x||r.bottom+gap<a.y||r.top-gap>b.y
   let best='low',bestEdge='',score=-1
@@ -404,9 +406,10 @@ function placeGoalCard(card:HTMLElement){
     if(r.height>stage.bounds.height||!clear(r,goal))continue
     let points=(!drawing||clear(r,drawing)?4:0)+(!keepsSign(g)||clear(r,sign)?2:0)
     if((!tab||clear(r,tab))&&(!ring||clear(r,ring)))points++
-    if(points===7){
-      if(!load||clear(r,load))return
-    }else if(!load||clear(r,load))points+=8
+    if(!load||clear(r,load))points+=8
+    const open=slots.every(s=>clear(r,s))
+    if(points===15&&open)return
+    if(open)points+=.5
     if(points>score){best=spot;bestEdge=edge;score=points}
   }
   card.dataset.edge=bestEdge

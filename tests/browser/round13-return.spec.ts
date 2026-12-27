@@ -96,6 +96,22 @@ test('a goal card puzzle shows the best line and ✦ challenge; a slot board reo
   expect(await qa(page).current()).toEqual(shuru3.solutions.cheap)
 })
 
+for (const [width, height] of [[844, 390], [740, 360], [667, 375]]) test(`at ${width}×${height} the best note stays on one line and the goal card keeps off Shuru 5's spots`, async ({ page }) => {
+  await page.setViewportSize({ width, height })
+  const cheap = levels.find(l => l.id === 'gali1')!.solutions.cheap, five = levels.find(l => l.id === 'shuru5')!
+  await seed(page, { best: { gali1: { rupees: cost(cheap), count: 1, stars: 3, badge: false, champion: false } }, winners: { gali1: cheap } })
+  await pick(page, 'gali1')
+  const note = (await page.locator('#best-note').boundingBox())!
+  expect(note.height).toBeLessThan(40)
+  await pick(page, 'shuru5')
+  await expect(page.locator('#goal-card')).toBeVisible()
+  const card = (await page.locator('#goal-card').boundingBox())!, r = (await page.locator('#stage>canvas').boundingBox())!, z = r.width / 1200
+  for (const s of five.slots!) {
+    const x = r.x + s.x * z, y = r.y + s.y * z, half = 30 * z
+    expect(card.x + card.width < x - half || card.x > x + half || card.y + card.height < y - half || card.y > y + half, s.id).toBe(true)
+  }
+})
+
 test('an unfinished draft that differs from the winner is kept as before', async ({ page }) => {
   const gali4 = levels.find(l => l.id === 'gali4')!, cheap = gali4.solutions.cheap
   const draft: Build = { parts: gali4.solutions.obvious.parts.slice(0, 1), joints: [] }

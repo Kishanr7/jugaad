@@ -152,8 +152,8 @@ describe('small review items', () => {
     expect(main.slice(main.indexOf('function seek('), main.indexOf('function winPose('))).toContain('slowMo.reset()')
     expect(main).toContain('settleAllowed&&!motion.matches&&!fast&&!slow)')
   })
-  test('the best ghost is fainter on a slot board', () => {
-    expect(src('bestGhost.ts')).toContain('layer.alpha = l.slots?.length ? .26 : .38')
+  test('the best ghost is stronger inside a slot board\'s pale boxes', () => {
+    expect(src('bestGhost.ts')).toContain('layer.alpha = l.slots?.length ? .55 : .38')
     expect(cost(byId('shuru1').solutions.cheap)).toBe(29)
   })
 })
