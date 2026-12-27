@@ -7,6 +7,7 @@ import { dots, Editor } from './editor'
 import type { Build, Frame, JointKind, Level, Part, Point } from './types'
 import { look } from './look'
 import { makePlan } from './fx/plan'
+import { makeBestGhost } from './bestGhost'
 import { GoalSign } from './fx/goal'
 import { Motion } from './fx/motion'
 import { Depth } from './fx/depth'
@@ -27,6 +28,7 @@ import type { Demo } from './demo'
 import type { Dot } from './preview'
 import { MissMark, type MissShow } from './fx/miss'
 import { Reaction } from './fx/reaction'
+import { Forces } from './fx/forces'
 
 const rad=Math.PI/12
 export const reduced=matchMedia('(prefers-reduced-motion: reduce)')
@@ -74,6 +76,8 @@ export class Stage {
   // Round eleven: the near-miss ghost and note, and the destination's reaction to a win.
   private missMark=new MissMark()
   private reaction=new Reaction()
+  // Round thirteen: the fan's push, the carry tilt gauge and the hold ring.
+  private forces=new Forces()
   private motion=new Motion()
   private depth=new Depth()
   private flock=new Flock()
@@ -103,7 +107,10 @@ export class Stage {
   private guide?:Container
   private ghosts:{s:Sprite,kind:string,x:number,y:number}[]=[]
   private plan?:Container
+  // Round thirteen: the best machine's ghost on a solved puzzle reopened clean.
+  private best?:Container
   get tracing(){return !!this.plan}
+  get ghosting(){return !!this.best}
   /** Ask for the quiet board (building) or the full scene (running, replays, results). */
   hushed(on:boolean){
     if(this.hushWanted===on)return
@@ -151,6 +158,12 @@ export class Stage {
     if(this.plan)this.board.addChildAt(this.plan,this.board.getChildIndex(this.props))
     this.dirty=true
   }
+  setBest(l:Level,b?:Build){
+    this.best?.destroy({children:true,texture:true,textureSource:true})
+    this.best=b?.parts.length?makeBestGhost(l,b):undefined
+    if(this.best)this.board.addChildAt(this.best,this.board.getChildIndex(this.props))
+    this.dirty=true
+  }
   get canvas(){return this.app.canvas as HTMLCanvasElement}
   get bounds(){ return this.host.getBoundingClientRect() }
   get scale(){return this.bounds.width/1200}
@@ -196,7 +209,7 @@ export class Stage {
     this.trace.clear()
     this.teach.stop();this.teach.path([])
     this.missMark.show(undefined,true)
-    this.setPlan(l)
+    this.setPlan(l);this.setBest(l)
     this.wobble=''; this.ticks=0
     this.halo?.destroy({texture:true,textureSource:true})
     this.halo=undefined
@@ -204,7 +217,7 @@ export class Stage {
     this.scenery=new Container()
     this.flattened=false;this.set=undefined
     this.board.removeChildren().forEach(s=>{
-      if(![this.props,this.solids,this.hush,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.teach.layer,this.missMark.layer,this.reaction.layer,this.depth.layer,this.flock,this.streetShade].includes(s as Container)) s.destroy()
+      if(![this.props,this.solids,this.hush,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.teach.layer,this.missMark.layer,this.reaction.layer,this.depth.layer,this.flock,this.streetShade,this.forces.under,this.forces.over].includes(s as Container)) s.destroy()
     })
     this.props.removeChildren().forEach(s=>s.destroy())
     this.sprites.clear();this.guide=undefined;this.ghosts=[]
@@ -256,8 +269,9 @@ export class Stage {
       }
     }
     this.streetShade.visible=look(l.world)==='Gali'
-    this.board.addChild(this.trace,this.streetShade,this.motion.layer,this.props,this.reaction.layer,this.teach.layer,this.missMark.layer,this.links,this.pins,this.scraps.layer)
+    this.board.addChild(this.trace,this.streetShade,this.forces.under,this.motion.layer,this.props,this.reaction.layer,this.forces.over,this.teach.layer,this.missMark.layer,this.links,this.pins,this.scraps.layer)
     this.reaction.mount(l.goal,cargo?PARTS[cargo.kind].h:0)
+    this.forces.mount()
     if(cargo){
       // Bake the marigold rim once per level. The cutout also works over the 3D camera.
       const art=partArt(cargo.kind,0,false,l.world)
@@ -372,6 +386,7 @@ export class Stage {
       if(!byId.has(key)){s.destroy();this.sprites.delete(key)}
     }
     if(this.plan)this.plan.visible=!frame
+    if(this.best)this.best.visible=!frame&&!this.plan
     if(this.guide){
       this.guide.visible=!frame && !this.plan
       for(const g of this.ghosts) g.s.visible=!e.build.parts.some(p=>p.kind===g.kind&&Math.hypot(p.x-g.x,p.y-g.y)<40)
@@ -399,6 +414,7 @@ export class Stage {
     this.streetShade.visible=look(e.level.world)==='Gali'&&!solid
     if(!solid)this.depth.sync(list,this.sprites,this.offset,this.zoom,reduced.matches,this.low)
     this.motion.sync(e.level,list,this.sprites,frame,this.wind,this.low,reduced.matches,e.build.joints)
+    this.forces.sync(e.level,list,frame,reduced.matches,this.low)
     if(this.streetShade.visible)this.streetShade.sync(list,this.sprites,frame,e.build.joints)
     this.links.clear()
     let used=0
@@ -457,6 +473,8 @@ export class Stage {
   /** Where the winning cargo came to rest, so a door only shuts behind one that is through it. */
   landed(x:number){this.reaction.cargoX=x}
   get reacting(){return this.reaction.at}
+  /** Round thirteen: what the force overlay draws now (streaks, tilt level, hold share). */
+  get forcesDrawn(){return this.forces.state}
   /** Any input ends the demo and the ring. */
   quietTeach(){if(this.teach.active){this.teach.stop();this.dirty=true}}
   drop(id:string){
@@ -527,7 +545,7 @@ export class Stage {
     try{
       this.fit()
       this.sync(new Editor(editor.level,{parts:[],joints:[]},()=>{}))
-      for(const layer of [this.plan,this.guide,this.pins,this.trace,this.scraps.layer,this.teach.layer,this.missMark.layer,this.reaction.layer]){
+      for(const layer of [this.plan,this.best,this.guide,this.pins,this.trace,this.scraps.layer,this.teach.layer,this.missMark.layer,this.reaction.layer,this.forces.under,this.forces.over]){
         if(layer)layer.visible=false
       }
       return this.snapshot()
@@ -535,7 +553,7 @@ export class Stage {
       this.offset=offset
       this.zoom=zoom
       this.tracking=tracking
-      this.pins.visible=this.scraps.layer.visible=this.teach.layer.visible=this.missMark.layer.visible=this.reaction.layer.visible=true
+      this.pins.visible=this.scraps.layer.visible=this.teach.layer.visible=this.missMark.layer.visible=this.reaction.layer.visible=this.forces.under.visible=this.forces.over.visible=true
       this.sync(editor)
     }
   }

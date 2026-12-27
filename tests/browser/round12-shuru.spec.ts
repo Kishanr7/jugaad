@@ -4,7 +4,7 @@ import { levels } from '../../src/levels'
 import type { Build, Point } from '../../src/types'
 
 // Round twelve review: the path a brand-new player takes. A fresh save opens the picker on Shuru,
-// the wheel snaps onto the chai by drag, the win earns three stars with no price talk, and Next
+// the wheel snaps onto the chai by drag, the win earns three stars (the cheapest answer), and Next
 // goes on to Shuru 2. Shuru 4 offers two goat spots, and a tap on the other spot moves the goat.
 type Extra = { load(id: string): Promise<void>, current(): Build }
 const qa = (page: Page) => ({
@@ -50,7 +50,8 @@ test('a fresh save: picker, Shuru 1 by drag, three stars, then Next to Shuru 2',
   await button(page, 'Chalo!').click()
   await expect(page.locator('.stamp.won')).toBeVisible({ timeout: 35000 })
   await expect(page.locator('#report [aria-label="3 of 3 stars"]')).toBeVisible()
-  await expect(page.locator('#report')).toContainText('Every working build earns three stars here.')
+  // Round thirteen: the wheel is the cheapest answer, so the card says so and names no price.
+  await expect(page.locator('#report')).toContainText('Solved with the cheapest parts!')
   await expect(page.locator('#report')).not.toContainText(/★★★ at|Best price/)
   await page.getByRole('dialog').getByRole('button', { name: 'Next', exact: true }).click()
   await expect(page.locator('.mission span')).toHaveText(two.task)
