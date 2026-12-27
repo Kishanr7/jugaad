@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { levels } from '../../src/levels'
 import { PARTS } from '../../src/parts'
@@ -217,6 +218,9 @@ describe('Shuru 5 and 6 keep the ★★★ price back until the first run', () =
       updatePrice(l, 1)
       for (const [, price] of root.found['#money'].title.matchAll(/at ₹(\d+)/g)) expect(Number(price), l.id).toBeLessThanOrEqual(l.budget)
     }
+  })
+  test('Shuru 6\'s win line fits a three-part answer', () => {
+    expect(readFileSync('src/neighbours.ts', 'utf8')).not.toContain('Wheel and plank, both')
   })
   test('the goal card holds the price back on the bench until the save counts a run', async () => {
     install()
