@@ -11,5 +11,6 @@
 #goal-card em.best-line{color:#6b3f12}
 @media(max-width:920px),(max-height:540px){
   #rematch svg{display:none}
-  #best-note{font-size:16px;padding:4px 10px 5px}
+  /* On a narrow board a centred line would sit on the cargo at the top left. */
+  #best-note{font-size:16px;padding:4px 10px 5px;left:auto;right:3%;translate:none;max-width:70%;text-wrap:balance}
 }

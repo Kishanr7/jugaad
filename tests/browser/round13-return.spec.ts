@@ -96,13 +96,17 @@ test('a goal card puzzle shows the best line and ✦ challenge; a slot board reo
   expect(await qa(page).current()).toEqual(shuru3.solutions.cheap)
 })
 
-for (const [width, height] of [[844, 390], [740, 360], [667, 375]]) test(`at ${width}×${height} the best note stays on one line and the goal card keeps off Shuru 5's spots`, async ({ page }) => {
+for (const [width, height] of [[844, 390], [740, 360], [667, 375]]) test(`at ${width}×${height} the best note keeps off the ladoo and the goal card keeps off Shuru 5's spots`, async ({ page }) => {
   await page.setViewportSize({ width, height })
   const cheap = levels.find(l => l.id === 'gali1')!.solutions.cheap, five = levels.find(l => l.id === 'shuru5')!
   await seed(page, { best: { gali1: { rupees: cost(cheap), count: 1, stars: 3, badge: false, champion: false } }, winners: { gali1: cheap } })
   await pick(page, 'gali1')
   const note = (await page.locator('#best-note').boundingBox())!
-  expect(note.height).toBeLessThan(40)
+  // One line, or two even ones on the narrowest board, where a single line would reach the ladoo.
+  expect(note.height).toBeLessThan(width < 700 ? 60 : 40)
+  const one = levels.find(l => l.id === 'gali1')!, ladoo = one.fixtures.find(p => p.id === one.goal!.target)!
+  const b = (await page.locator('#stage>canvas').boundingBox())!, k = b.width / 1200
+  expect(note.x > b.x + (ladoo.x + 30) * k || note.y > b.y + (ladoo.y + 30) * k).toBe(true)
   await pick(page, 'shuru5')
   await expect(page.locator('#goal-card')).toBeVisible()
   const card = (await page.locator('#goal-card').boundingBox())!, r = (await page.locator('#stage>canvas').boundingBox())!, z = r.width / 1200
