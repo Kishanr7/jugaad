@@ -177,14 +177,14 @@ describe('slot play through the pointer and keys', () => {
     expect(e.build).toEqual(solved)
   })
   test('over a filled spot the held part stands in for the one it would replace, and letting go swaps them', async () => {
-    const three = (shuru as unknown as Level[]).find(l => l.id === 'shuru3')!, drop = three.slots!.find(s => s.id === 'drop')!
+    const three = (shuru as unknown as Level[]).find(l => l.id === 'shuru3')!, drop = three.slots!.find(s => s.id === 'dropR')!
     const { place } = await import('../../src/slots')
-    const wheel = place(three, place(three, none, 'beam', 'plank') as Build, 'drop', 'wheel') as Build
+    const wheel = place(three, place(three, none, 'beam', 'plank') as Build, 'dropR', 'wheel') as Build
     const e = await start(wheel, () => false, true, three)
     const card = p.cards.brick, near = { x: drop.x + 18, y: drop.y + 14 }
     down(card, centre(card)); move(card, near)
     // One part with the spot's id, and it is the held one: two would draw as one, the held part unseen.
-    expect(e.items.filter(i => i.id === 'drop').map(i => i.kind)).toEqual(['brick'])
+    expect(e.items.filter(i => i.id === 'dropR').map(i => i.kind)).toEqual(['brick'])
     p.frames.shift()!(0)
     up(card, near)
     expect(e.build).toEqual(three.solutions.cheap)

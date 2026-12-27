@@ -165,6 +165,9 @@
     "tutorial": {
       "type": "boolean"
     },
+    "starsAfterRun": {
+      "const": true
+    },
     "solutions": {
       "type": "object",
       "additionalProperties": false,

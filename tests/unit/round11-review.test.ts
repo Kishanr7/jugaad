@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { levels } from '../../src/levels'
-import { boardAt } from '../../src/levels/replaced'
+import { boardAt, REVISION } from '../../src/levels/replaced'
 import { legal } from '../../src/links'
 import { reaction } from '../../src/neighbours'
 import { load, save, score } from '../../src/progress'
@@ -87,7 +87,7 @@ describe('a tab still on an older build saves after this one migrated', () => {
     book.tries.gali5 = 1
     expect(save(book)).toBe(true)
     const after = JSON.parse(store.get('jugaad.4')!)
-    expect(after.revision).toBe(5)
+    expect(after.revision).toBe(REVISION)
     // The goat left Gali 1's tray, so the draft keeps only what still fits.
     if (after.builds.gali1) {
       expect(after.builds.gali1.parts.some((p: { kind: string }) => p.kind === 'goat')).toBe(false)
@@ -115,7 +115,7 @@ describe('a tab still on an older build saves after this one migrated', () => {
     book.tries.gali5 = 1
     expect(save(book)).toBe(true)
     const after = JSON.parse(store.get('jugaad.4')!)
-    expect(after.revision).toBe(5)
+    expect(after.revision).toBe(REVISION)
     expect(after.muted).toBe(true)
     for (const field of ['builds', 'winners', 'best', 'tries'] as const) expect(after[field]['gali4-v4'], field).toBeUndefined()
     expect(after.best.gali4).toEqual(score(gali4, taught))

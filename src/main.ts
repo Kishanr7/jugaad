@@ -3,13 +3,13 @@ import './bench.css'
 import { levels, dailies } from './levels'
 import { anchor, cost, HEIGHT, PARTS } from './parts'
 import { jointAdvice } from './jointAdvice'
-import { clue } from './clues'
+import { missHint } from './clues'
 import { cargoPointer, destinationLayout, keepsSign } from './fx/goalBadge'
 import { seconds } from './guide'
 import { coach, goalCard, GOAL_CARD_MS, guided, starNote } from './coach'
 import { pacer } from './pace'
 import { missLine, winLine } from './verdict'
-import { bands, dailyFor, dayNumber, empty, load, sandbox, save, score, site, unlocked, win } from './progress'
+import { bands, dailyFor, dayNumber, empty, load, sandbox, save, score, site, starPriceShown, unlocked, win } from './progress'
 import { encode, decode, watchOnly, type Shared } from './links'
 import { beatLine, dailyShare, isDaily, tomorrow } from './daily'
 import { controls, type Change } from './input'
@@ -41,9 +41,12 @@ import './teach.css'
 import './feel.css'
 import { nearMiss, type NearMiss } from './nearMiss'
 import { ActionReplay, actionBand, replayWindow, skipOnInput } from './replayWin'
-import { fitTo } from './slots'
+import { fitTo, spotBoxes, spotShape } from './slots'
 import { SLOT_HELP } from './slotPlay'
 import { FREE_MISS, markFreeRuns } from './freeRuns'
+import { keepOutcome, SettleBeat, SlowMo, type Outcome } from './settle'
+import { decorateGoal, goalLines, mountRematch, rematchFor, syncRematch, unmountRematch, type Rematch } from './rematch'
+import { befriend, rivalLine, rivalShare } from './rival'
 
 const book=load()
 const all=[...levels,...dailies,sandbox]
@@ -57,6 +60,8 @@ function warm(){
 }
 let editor:Editor, level:Level, run:Run|undefined, input:AbortController|undefined
 let replay:Shared|undefined
+// Round thirteen: set while a solved puzzle is open clean, with its best to beat.
+let again:Rematch|undefined
 let originalFragment=''
 let wind=false, key='', today=0, stamp=0
 let pause=false, picking=false, showing=false, pending=false, finished=false
@@ -82,6 +87,12 @@ const pathAllowed=import.meta.env.MODE!=='e2e'||new URLSearchParams(location.sea
 const actionReplayAllowed=import.meta.env.MODE!=='e2e'||new URLSearchParams(location.search).get('actionreplay')==='1'
 let lastMiss:NearMiss|undefined, missShown=false
 let cutaway:{play:ActionReplay,band:ReturnType<typeof actionBand>}|undefined
+// Round thirteen: half speed near the goal and a settle beat after a win. Display only: the run
+// takes the same steps and its outcome is the frame that ended it. The e2e build keeps both off
+// unless the page asks with ?settle=1, so older specs keep their timing.
+const settleAllowed=import.meta.env.MODE!=='e2e'||new URLSearchParams(location.search).get('settle')==='1'
+let outcome:Outcome|undefined, settle:SettleBeat|undefined
+const slowMo=new SlowMo()
 const look=new PathPreview(createRun,(dots,path)=>{
   stage?.lookahead(dots)
   if(path)explainPath(pathCue(level,path,dots,editor.build.parts.map(p=>p.kind)))
@@ -100,7 +111,7 @@ function explainPath(text:string){
   label.setAttribute('role','status')
   label.textContent=text
   host.append(label)
-  const obstacles=[...host.querySelectorAll('#handle,#goal-card,#tip,#demo-verb,.ties,#joint-note>div,#camera,#join-new')].map(el=>el.getBoundingClientRect()).filter(r=>r.width)
+  const obstacles=[...host.querySelectorAll('#handle,#goal-card,#best-note,#tip,#demo-verb,.ties,#joint-note>div,#camera,#join-new')].map(el=>el.getBoundingClientRect()).filter(r=>r.width)
   const s=stage.factor
   const bounds=stage.bounds
   const beside=obstacles.flatMap(r=>[r.bottom-bounds.top+10,r.top-bounds.top-label.offsetHeight-10])
@@ -217,6 +228,7 @@ function stop(){
   recording=undefined
   run?.free()
   endCutaway(false);stage?.react()
+  settle=outcome=undefined;slowMo.reset()
   lastMiss=undefined;missShown=false
   tape=undefined;run=undefined; finished=false; pause=false;slow=false;pauseAt=resultAt=Infinity
   snap=bill=undefined; audio.blowing(false)
@@ -284,8 +296,10 @@ async function openLevel(l:Level,build?:Build,shared?:Shared,breeze?:boolean){
   key=today?`day${today}`:l.id
   level=l
   wind=!l.goal && (breeze??book.wind)
+  // Round thirteen: a solved puzzle whose draft is its winner (or empty) opens clean, to beat.
+  again=!shared&&!build&&(levels.includes(l)||!!today)?rematchFor(book,key,l):undefined
   // Round twelve: a slot board keeps only what its slots can hold of a stored or shared build.
-  editor=new Editor(l,fitTo(l,build??book.builds[key]??empty()),toast)
+  editor=new Editor(l,fitTo(l,build??(again?empty():book.builds[key])??empty()),toast)
   try { stage=await warm() } catch {
     loading=undefined
     menu()
@@ -298,11 +312,14 @@ async function openLevel(l:Level,build?:Build,shared?:Shared,breeze?:boolean){
   root.classList.toggle('bottom',!!book.bottomTray)
   stage.mount(el('stage'),l)
   stage.setTrace([])
+  stage.setBest(l,again?.winner)
+  if(!shared)refreshGoal()
+  if(again)mountRematch(root.querySelector<HTMLElement>('.hud')!,el('stage'),l,again,!goalCard(l))
   stage.wind=wind
   stage.rain=!l.goal && book.rain
   showing=true
   input=new AbortController()
-  controls(editor,stage,update,()=>!!run||!!replay||pending,input.signal)
+  slotLabels=controls(editor,stage,update,()=>!!run||!!replay||pending,input.signal)?.labels
   update()
   const mission=root.querySelector<HTMLElement>('.mission[aria-controls=goal-card]')
   mission?.addEventListener('click',showGoal,{signal:input.signal})
@@ -361,6 +378,7 @@ function showGoal(){
     if(!lastCue&&look.last&&!editor.draft)explainPath(pathCue(level,look.last,look.drawn,editor.build.parts.map(p=>p.kind)))
   },GOAL_CARD_MS)
 }
+let slotLabels:(()=>{a:{x:number,y:number},b:{x:number,y:number}}[])|undefined
 // Prefer the four edges. Try the corners too before covering a part or a marker.
 function placeGoalCard(card:HTMLElement){
   const g=level.goal
@@ -373,23 +391,30 @@ function placeGoalCard(card:HTMLElement){
   const extra=g.holdSteps?Math.max(0,gauge.y+5-badge.y-35):0
   const sign=box(badge.x,badge.y+extra/2,100,70+extra)
   const load=cargo?box(cargo.x,cargo.y,PARTS[cargo.kind].w,PARTS[cargo.kind].h):undefined
-  const pointer=cargo&&cargoPointer(cargo,g,art)
+  const pointer=cargo&&cargoPointer(cargo,g,art,spotBoxes(level,cargo))
   const tab=pointer&&box(pointer.x,pointer.y,48,54)
   const ring=cargo&&pointer&&box(cargo.x,cargo.y,pointer.radius*2.3,pointer.radius*2.3)
-  const gap=6
-  const clear=(r:DOMRect,{a,b}:{a:{x:number,y:number},b:{x:number,y:number}})=>r.right+gap<a.x||r.left-gap>b.x||r.bottom+gap<a.y||r.top-gap>b.y
+  // Round thirteen: a slot board's spots are its puzzle, so the card keeps off them where it can.
+  const slots=(level.slots??[]).map(s=>{const {w,h}=spotShape(level,s);return box(s.x,s.y,w,h)})
+  const labels=slotLabels?.()??[]
+  const clear=(r:DOMRect,{a,b}:{a:{x:number,y:number},b:{x:number,y:number}},gap=6)=>r.right+gap<a.x||r.left-gap>b.x||r.bottom+gap<a.y||r.top-gap>b.y
   let best='low',bestEdge='',score=-1
-  for(const edge of ['','top','bottom'])for(const spot of ['top','low','left','right']){
-    if(edge&&(spot==='top'||spot==='low'))continue
+  // Last, a slot board may lay the card flat along the bottom, under its spots' labels.
+  for(const edge of ['','top','bottom',...slots.length?['flat']:[]])for(const spot of ['top','low','left','right']){
+    if(edge==='flat'?spot!=='low':edge&&(spot==='top'||spot==='low'))continue
     card.dataset.edge=edge
     card.dataset.spot=spot
     const r=card.getBoundingClientRect()
     if(r.height>stage.bounds.height||!clear(r,goal))continue
     let points=(!drawing||clear(r,drawing)?4:0)+(!keepsSign(g)||clear(r,sign)?2:0)
     if((!tab||clear(r,tab))&&(!ring||clear(r,ring)))points++
-    if(points===7){
+    const open=slots.every(s=>clear(r,s))
+    const readable=labels.every(s=>clear(r,s,2))
+    if(points===7&&open&&readable){
       if(!load||clear(r,load))return
     }else if(!load||clear(r,load))points+=8
+    if(open)points+=.5
+    if(readable)points+=.25
     if(points>score){best=spot;bestEdge=edge;score=points}
   }
   card.dataset.edge=bestEdge
@@ -413,6 +438,19 @@ function meetJoins(){
   book.joinsMet=[...book.joinsMet??[],...kinds]
   persist()
   announceJoins(el('stage'),el('tray'),kinds)
+}
+// The goal card's best, ✦ and friend lines, from the save as it is now.
+function refreshGoal(){
+  decorateGoal(document.getElementById('goal-card'),goalLines(level,book.best[key],!!today,book.rivals?.[key]),!!book.best[key])
+}
+// The best was loaded or beaten: the ghost and its button go.
+function endRematch(){
+  if(!again)return
+  again=undefined
+  stage.setBest(level)
+  const focused=document.activeElement?.closest?.('#rematch')
+  unmountRematch()
+  if(focused)action('run').focus()
 }
 function replayMenu(){
   const line=replay&&replay!=='watch'?watchOnly(replay):''
@@ -465,6 +503,7 @@ function update(what:Change='view'){
   stage.hushed(quietWanted({running:!!run,replay:!!replay}))
   lookAhead()
   showJointNote(e)
+  syncRematch(b.parts.length>0||!!e.draft,!!run||!!replay)
   const tip=el('tip')
   if(guided(level)) tip.textContent=run||replay||book.best[key]?'':coach(level,b)+starNote(level,b)
   // Gali 2 opens by naming the chai, so that tip sits over it, above the marker, and points down at it.
@@ -511,7 +550,7 @@ function update(what:Change='view'){
       trick==='sky-catch'?'Catch the flying ladoo in the bucket.':
       trick==='dabba-air'?'Tip the sweet into the bucket.':level.task
   }
-  updatePrice(level,e.previewCost(),!replay&&sketched.has(key))
+  updatePrice(level,e.previewCost(),!replay&&sketched.has(key),priced())
   syncJoinsCard(document.getElementById('tray'),e.kinds)
   const ideas=root.querySelector<HTMLElement>('.ideas')
   if(ideas)ideas.hidden=!!replay||!!run&&run.frame().status!=='failure'
@@ -557,6 +596,8 @@ function timer(f:Frame){
   slider.setAttribute('aria-valuetext',`${(f.step/60).toFixed(1)} seconds`)
   slider.style.backgroundSize=100*(f.step-tape.earliest)/Math.max(1,end-tape.earliest)+'% 6px,100% 6px,100% 12px'
 }
+// Round thirteen: whether the bench shows this puzzle's star prices yet. A replay always does.
+const priced=()=>!!replay||starPriceShown(level,book.tries[key])
 function playState(stopped:boolean){
   pause=stopped;accumulator=0
   const name=stopped?'Resume':'Pause', b=action('pause')
@@ -569,6 +610,8 @@ function seek(step:number,stopped=true) {
   const f=tape.seek(step)
   if(trickStep>f.step){trickStep=0;el('payoff').replaceChildren()}
   nextNoise=f.step;pace=run?pacer(level,editor.build):undefined;fast=false
+  // Round thirteen: a seek starts the slow-motion budget over, so a review near the goal slows too.
+  slowMo.reset()
   playState(stopped);stage.sync(editor,f);timer(f)
   winPose(f)
 }
@@ -602,6 +645,7 @@ async function chalo(){
   stage.setTrace([])
   stage.showMiss()
   run=createRun(level,editor.build,wind)
+  run=outcome=keepOutcome(run)
   tape=new Review(run)
   trickStep=0;pace=pacer(level,editor.build);fast=false
   if(level.goal)trick=''
@@ -609,6 +653,8 @@ async function chalo(){
   last=performance.now();accumulator=0;nextNoise=0
   root.classList.add('running')
   if(!replay){book.tries[key]=(book.tries[key]||0)+1;persist()}
+  // The first run brings out a starsAfterRun puzzle's ★★★ price on the goal card too.
+  if(priced())document.querySelector('#goal-card em.star-target[hidden]')?.removeAttribute('hidden')
   audio.play('start')
   timer(run.frame());update()
 }
@@ -654,7 +700,9 @@ function frame(now:number){
   }
   if(recording) return
   if(run && tape && !pause && !panel.open){
-    const quantum=slow?1000/30:1000/60
+    // At the slow speed setting the near-goal slow motion isn't applied, so it spends none of its budget.
+    const rate=slowMo.update(level,tape.view,tape.at(tape.view.step-3),dt,settleAllowed&&!motion.matches&&!fast&&!slow)
+    const quantum=(slow?1000/30:1000/60)/rate
     accumulator=Math.min(accumulator+Math.max(0,dt),quantum*4)
     if(fast)accumulator=Math.max(accumulator,quantum*30)
     let f=tape.view
@@ -688,7 +736,8 @@ function frame(now:number){
       }
     }
   }
-  if(cutaway)rollCutaway(dt)
+  if(settle)rollSettle(dt)
+  else if(cutaway)rollCutaway(dt)
   stage.paint(dt,run?undefined:editor)
 }
 function rollCutaway(dt:number){
@@ -702,6 +751,7 @@ function rollCutaway(dt:number){
 // Ending the replay (its end, a skip, or leaving) puts the finished frame back. Only a real end or
 // a skip brings the stamp on.
 function endCutaway(reveal:boolean){
+  settle=undefined
   if(!cutaway)return
   cutaway.band.remove();cutaway=undefined
   if(!reveal)return
@@ -709,9 +759,28 @@ function endCutaway(reveal:boolean){
   resultAt=performance.now()
 }
 skipOnInput(()=>!!cutaway,()=>endCutaway(true))
+// The settle beat draws further frames of the won run (never recorded), then puts the win frame
+// back for the replay, or brings the stamp on when there is no replay. A tap skips it too.
+function rollSettle(dt:number){
+  if(!settle)return
+  const heard=settle.frames.length
+  stage.sync(editor,settle.advance(dt))
+  // The landing is heard as well as seen.
+  for(const f of settle.frames.slice(heard))for(const impact of f.impacts)if(impact.sound==='thud'||impact.sound==='clack')audio.impact(impact)
+  if(settle.done)endSettle()
+}
+function endSettle(){
+  if(!settle)return
+  settle=undefined
+  if(run)stage.sync(editor,run.frame())
+  if(!cutaway)resultAt=performance.now()
+}
+skipOnInput(()=>!!settle&&!cutaway,endSettle)
 let newBest=false, worldDone=false
 // Puzzles where the specific hint or the sketch was opened during this visit. Wins there count for two stars at most.
 const sketched=new Set<string>()
+// Misses on each puzzle during this visit: a first-steps miss card starts with the gentle hint.
+const misses:Record<string,number>={}
 // Set when a run has just ended, so reopening the result card doesn't replay the star pop.
 let celebrate=false
 // Tries it took to win each daily, so a later share doesn't count runs made after the win.
@@ -719,7 +788,7 @@ const winTries:Record<string,number>={}
 function finish(f:Frame){
   const ok=f.status==='success',id=stamp
   finished=true;audio.blowing(false)
-  if(!ok&&!replay)action('hint').hidden=false
+  if(!ok&&!replay){misses[key]=(misses[key]||0)+1;action('hint').hidden=false}
   // Round twelve: a miss offers Tweak straight away, before the result card comes up.
   if(!ok&&!replay&&level.goal)relabel(action('reset'),'Tweak')
   timer(f)
@@ -729,8 +798,12 @@ function finish(f:Frame){
   newBest=false;worldDone=false;celebrate=true
   if(ok)el('toast').textContent=''
   if(ok&&!replay){
+    endRematch()
     const hadRecord=!!book.best[key]
-    newBest=win(book,key,score(level,editor.build,sketched.has(key)),today,editor.build) && hadRecord
+    const better=win(book,key,score(level,editor.build,sketched.has(key)),today,editor.build)
+    newBest=better && hadRecord
+    // The card's best line follows a new best on this same visit.
+    if(better)refreshGoal()
     if(today&&!(key in winTries))winTries[key]=book.tries[key]||0
     worldDone=!hadRecord&&!today&&levels.filter(l=>l.world===level.world).every(l=>book.best[l.id])
     if(!book.muted)navigator.vibrate?.([30,50,70])
@@ -750,6 +823,7 @@ function finish(f:Frame){
     const {from,to}=replayWindow(tape.earliest,tape.latest)
     if(to-from>=6){cutaway={play:new ActionReplay(from,to),band:actionBand(el('stage'),level.goal!.y<HEIGHT/2)};resultAt=Infinity}
   }
+  if(ok&&outcome&&settleAllowed&&!motion.matches){settle=new SettleBeat(()=>outcome?.settle(),level.goal!,f);resultAt=Infinity}
   if(ok&&!cutaway)stage.react(1,true)
 }
 // Freeze the board on the frame nearMiss picked, with the cargo's ghost and the chalk note there.
@@ -784,9 +858,9 @@ function results(f:Frame){
   const miss=lastMiss?.line??(held&&level.goal?.holdSteps
     ? `Held for ${(Math.floor(held/6)/10).toFixed(1)} s. Aim for ${level.goal.holdSteps/60} s.`
     : progressLine(f)??f.reason?.replace(/^Chai tipped/,()=>PARTS[level.fixtures.find(p=>p.id===level.goal!.target)!.kind].name+' tipped'))
-  // Round twelve: a first-steps miss says what happened, then the level's own next hint, not a
+  // Round twelve: a first-steps miss says what happened, then the level's own hint (src/clues.ts), not a
   // generic push direction that may point away from the one answer.
-  const said=level.tutorial?[lastMiss?.line.split(/(?<=[.!?])\s+/)[0],clue(level)].filter(Boolean).join(' '):miss
+  const said=level.tutorial?[lastMiss?.line.split(/(?<=[.!?])\s+/)[0],missHint(level,misses[key]||0)].filter(Boolean).join(' '):miss
   if(!ok&&lastMiss&&!missShown)showMiss(lastMiss)
   const review=highlight&&highlight.step>0?btn('miss','See miss','rewind'):btn('rewind','Review','rewind')
   const share=btn('share','Share link','link')
@@ -810,6 +884,7 @@ function results(f:Frame){
     <p>${newBest?'<strong>New best!</strong> ':''}₹${s.rupees} · ${s.count} ${s.count===1?'part':'parts'}</p>
     ${!ok?`<p>${said}</p>${replay?'':`<p class="free-runs">${FREE_MISS}</p>`}`:`<p>${winLine(s,bands(level).three,level.silly?PARTS[level.silly].name.toLowerCase():'',!!today,level.tutorial)}</p>`}
     ${cue?`<p>${cue.message}${cue.change?' Tweak → '+cue.action+'.':''}</p>`:''}
+    ${ok&&today&&!replay&&book.rivals?.[key]?`<p class="rival">${rivalLine(s.rupees,book.rivals[key])}</p>`:''}
     ${ok&&today&&!replay?`<p>Daily streak · ${book.streak}</p><p class="kal">${tomorrow(dailies,today)}</p>`:''}
     </div><div class="actions">${actions}</div>
     ${replay?'':`<button class="show-more" data-do="result-more" aria-controls="extras" aria-expanded="false">More</button>
@@ -844,11 +919,11 @@ function help(){
     ${editor.slotted?SLOT_HELP:`${helpJoins(editor.kinds)}
     <p>Tab to a part and press Enter. Arrows move it, Shift makes small steps. R rotates, F flips, X selects the next piece. Space runs or resets.</p>
     <p>J picks an anchor. Use arrows and Enter to connect it. K cycles joints. Ctrl+Z undoes.</p>`}
-    <p>${editor.part?PARTS[editor.part.kind].line:level.tutorial?'Any build that works earns three stars here.':'The cheapest fix wins. Spend less and use fewer pieces to break ties.'}</p>
+    <p>${editor.part?PARTS[editor.part.kind].line:level.tutorial?'The cheapest working build earns three stars.':'The cheapest fix wins. Spend less and use fewer pieces to break ties.'}</p>
     <div class="actions">${btn('close','Got it','play','yellow')}</div>`)
 }
 async function shareText(daily=false) {
-  const text=daily?dailyShare(today,editor.build,winTries[key]??book.tries[key],await encode(level,editor.build))
+  const text=daily?rivalShare(dailyShare(today,editor.build,winTries[key]??book.tries[key],await encode(level,editor.build)),cost(editor.build),book.rivals?.[key])
     :site+'/'+(replay==='stale'||replay==='trimmed'?originalFragment:await encode(level,editor.build,wind))
   try {
     if(navigator.share) await navigator.share(daily?{text}:{url:text})
@@ -955,6 +1030,8 @@ async function handle(name:string){
     case 'retry-hint':case 'hint':
       if(showing&&level.goal&&!replay&&(!run||run.frame().status==='failure')){
         if(run)reset()
+        // A first-steps miss card has already given the first hint, so Hint opens on the next one.
+        if(level.tutorial&&misses[key]){hint(level,'more-hint',stage.tracing);return}
         hint(level,'hint',stage.tracing)
         // Only the free first hint of a campaign puzzle points at the board. It is not the sketch: no star cap.
         if(levels.includes(level))hintArm.arm(level.id)
@@ -980,6 +1057,10 @@ async function handle(name:string){
     case 'beat':
       panel.close()
       return openLevel(level,isDaily(level)?undefined:editor.build,undefined,wind)
+    case 'load-best':
+      // Round thirteen: the button stays on the bar after a miss, so it puts the board back first.
+      if(showing&&!replay&&run&&run.frame().status==='failure')reset()
+      break
   }
   if(name.startsWith('level-')){
     const pick=levels.find(l=>l.id===name.slice(6))
@@ -1009,7 +1090,7 @@ async function handle(name:string){
     case 'ideas':workshop();return
     case 'more-hint':case 'sketch':
       if(level.goal&&!today)sketched.add(key)
-      updatePrice(level,editor.previewCost(),sketched.has(key))
+      updatePrice(level,editor.previewCost(),sketched.has(key),priced())
       if(level.goal)hint(level,name,stage.tracing,name==='sketch'?stage.sketchBoard(editor):undefined)
       return
     case 'trace':
@@ -1025,7 +1106,10 @@ async function handle(name:string){
     case 'undo':case 'redo':editor.undo(name==='redo');break
     case 'restore':
       if(!book.winners[key] || !editor.commit(structuredClone(book.winners[key])))return
-      editor.selected='';stage.fit();stage.setTrace([]);panel.close();break
+      editor.selected='';stage.fit();stage.setTrace([]);panel.close();endRematch();break
+    case 'load-best':
+      if(!again||!book.winners[key] || !editor.commit(structuredClone(book.winners[key])))return
+      editor.selected='';stage.fit();endRematch();break
     case 'clear':editor.selected='';editor.commit(empty());panel.close();break
     default:return
   }
@@ -1087,6 +1171,15 @@ async function shared(){
     if(location.hash!==fragment)return
     originalFragment=fragment
     await openLevel(data.level,data.build,data.stale?'stale':data.trimmed?'trimmed':'watch',data.wind)
+    // Round thirteen: a friend's link to today's daily keeps their price to beat, once it is proven to win.
+    // The check runs in short idle slices while the replay plays; once kept, the goal card of the
+    // same daily shows the price if the player is building on it by then.
+    const day=key
+    if(!data.stale&&!data.trimmed&&today)void befriend(book,key,data.level,data.build,!!data.wind,createRun,initPhysics).then(kept=>{
+      if(!kept)return
+      persist()
+      if(key===day&&!replay&&showing)refreshGoal()
+    },()=>{})
   } catch {toast('This shared build cannot be opened.')}
 }
 window.addEventListener('hashchange',()=>void shared())
@@ -1146,7 +1239,15 @@ if(import.meta.env.MODE==='e2e'){
     // Round eleven: the near-miss note on the board, the win replay and the destination's reaction.
     miss:()=>stage.missing,
     cutaway:()=>!!cutaway,
-    reacting:()=>stage.reacting??null
+    // Round thirteen: the force overlay as drawn, the settle beat and the display speed.
+    forces:()=>stage.forcesDrawn,
+    settling:()=>!!settle,
+    rate:()=>slowMo.rate,
+    reacting:()=>stage.reacting??null,
+    // Round thirteen: the best's ghost on a clean solved board, and the friend prices kept.
+    ghost:()=>stage.ghosting,
+    labels:()=>slotLabels?.(),
+    rivals:()=>structuredClone(book.rivals??{})
   }})
 }else{
   Object.defineProperty(window,'qa',{value:Object.freeze({hashes})})

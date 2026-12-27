@@ -10,7 +10,7 @@ const cheers={
     'Uchhal gaya! Right through the hoop.',
     'Shabaash bakri! Mangoes at the door.',
     'Upar pahuncha! Lunch at the window.',
-    'Ekdum jugaad! Wheel and plank, both.'
+    'Ekdum jugaad! It rolled, and both gaps held.'
   ],
   Gali:[
     'Arre wah! The ladoo rolled onto the thali.',

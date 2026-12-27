@@ -1,18 +1,20 @@
-// Shuru, the first-steps world. Each puzzle has one idea, taught by the board itself:
-// slots show where a part goes, and the joins come with the slot.
+// Shuru, the first-steps world. Each puzzle asks one small choice on the board itself: which
+// part, which spot or how many. Slots show where a part goes, and the joins come with the slot.
+// Round thirteen: the first hint nudges without naming a part from the tray, since the choice is
+// the puzzle; the tray cards already say what each part does. The second hint may name the part.
 export const tips=[
-  'A box sits still on a slope. A cycle wheel rolls. Drag the wheel onto the dashed spot round the chai.',
-  'A plank is a bridge. Drag it into the gap so the ladoo has a road.',
-  'A plank on a post is a seesaw: push one end down and the other flies up. A brick is heavy, a wheel is light. Which one flings harder?',
-  'A goat walks the way it faces and shoves what is in front of it. Look which way each spot\u2019s goat faces. Which one pushes the crate to the door?',
-  'A balloon floats up. Tie one to the tiffin. What happens if you tie on a brick instead?',
-  'Two ideas at once: something to roll on, and a road over the gap. A crate is no wheel.'
+  'The chai sits flat, so it stays put on the slope. Which shape in the tray would carry it down from the dashed spot, and which of those costs less?',
+  'The ladoo needs a road over the gap, level with both sides. Compare how long each part is with how wide the gap is.',
+  'The tiffin sits on one end of a seesaw. Something dropped on the other end flings it up, and a heavier drop hits harder.',
+  'A goat walks the way it faces and shoves what is in front of it. Look which way each spot\u2019s goat faces.',
+  'Something in the tray floats up, but the crate is heavy. Fill one spot first and watch how far it gets.',
+  'Two ideas at once: something to carry the chai, and a road over each gap. The gaps are not the same width, and the budget buys exactly one set, so read the gaps first.'
 ]
 export const next=[
-  'Put the wheel in its spot and press Chalo! The hinge lets it spin while the chai stays upright.',
-  'Drop the plank into the gap between the two ledges. It rests on the pegs, level with the road.',
-  'Put the plank on the post first. Then the brick up top: it falls on the right end and flings the tiffin up.',
-  'Use the spot on the left. That goat faces right and walks into the crate, towards the door.',
-  'The balloon goes in the spot above the tiffin. The rope is already there.',
-  'Wheel round the chai, plank in the gap. Then Chalo!'
+  'A crate has corners, so it stays put. Both round parts roll the chai there, and the cheaper one earns \u2605\u2605\u2605.',
+  'The plank is long enough to rest on both pegs, level with the road. The crate is narrower than the gap and drops into it.',
+  'The plank on the post is the seesaw. Drop the brick, not the light wheel, on the end away from the tiffin.',
+  'The door is to the right. Choose the goat that faces the crate and the door at the same time.',
+  'If the crate barely moves, it needs more lift. Each spot holds one balloon.',
+  'The second gap is wider than the first, and only the bamboo reaches across it. The cheaper round part leaves room in the budget.'
 ]

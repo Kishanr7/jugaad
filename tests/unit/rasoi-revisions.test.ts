@@ -1,6 +1,7 @@
 import { beforeAll, expect, test, vi } from 'vitest'
 import { released } from '../rasoi-replays'
 import { levels } from '../../src/levels'
+import { archivedBoards } from '../../src/levels/replaced'
 import { decode, encode, legal } from '../../src/links'
 import { cost } from '../../src/parts'
 import { load, sandbox, save, score, unlocked, win } from '../../src/progress'
@@ -53,7 +54,8 @@ test('early v2 preview shares and saves with new parts or fixtures keep the new 
 })
 
 test('v2 shares on unchanged levels and sandbox remain playable', async () => {
-  for (const l of [levels[0], sandbox]) {
+  // Round thirteen replaced Shuru 1, so the unchanged level here is the first one never archived.
+  for (const l of [levels.find(l => !archivedBoards(l.id).length)!, sandbox]) {
     const wire = { v:2, l:l.id, w:1, p:[], j:[] }
     const url = '#c=u' + Buffer.from(JSON.stringify(wire)).toString('base64url')
     const data = await decode(url, [...levels, sandbox], sandbox)

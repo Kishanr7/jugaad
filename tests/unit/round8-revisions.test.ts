@@ -47,7 +47,8 @@ describe('the replaced boards are kept by revision', () => {
       expect(levels.some(l => l.id === old.id)).toBe(false)
       expect(old.title).not.toBe(byId(id).title)
       expect(wins(old, old.solutions.cheap)).toBe(true)
-      expect(archivedBoards(id)).toEqual([old])
+      // Round thirteen archived Gali 7 again (gali7-v5), after this one.
+      expect(archivedBoards(id)[0]).toEqual(old)
     }
   })
   test('a link opens the board that was live when it was written', () => {
@@ -56,7 +57,8 @@ describe('the replaced boards are kept by revision', () => {
     for (const id of ids) {
       expect(boardAt(id, 2)?.id).toBe(id + '-v3')
       expect(boardAt(id, 3)?.id).toBe(id + '-v3')
-      expect(boardAt(id, 4)).toBeUndefined()
+      // A round-eight link opens the round-eight board, archived only if a later round replaced it.
+      expect(boardAt(id, 4)).toBe(replaced.get(6)?.get(id))
       expect(boardAt(id, 1)).toBeUndefined()
     }
     expect(boardAt('gali6', 2)).toBeUndefined()
@@ -120,13 +122,17 @@ describe('old saves', () => {
     } finally { vi.unstubAllGlobals() }
   })
   test('a mixed preview save keeps both the four-plank win and the earlier two-plank archive', () => {
-    const old = boardAt('gali7', 3)!, current = byId('gali7')
+    // The four-plank board of round eight is archived as gali7-v5 since round thirteen.
+    const old = boardAt('gali7', 3)!, eight = boardAt('gali7', 4)!
     const book = load()
-    for (const l of [old, current]) win(book, l.id, score(l, l.solutions.cheap), undefined, l.solutions.cheap)
+    win(book, old.id, score(old, old.solutions.cheap), undefined, old.solutions.cheap)
+    win(book, 'gali7', score(eight, eight.solutions.cheap), undefined, eight.solutions.cheap)
     storage([['jugaad.2', JSON.stringify({ ...book, revision: 4, rasoiRevision: 3 })]])
     try {
-      expect(load()).toEqual(book)
-      expect(load()).toEqual(book)
+      const moved = load()
+      expect(moved.winners).toEqual({ [old.id]: old.solutions.cheap, [eight.id]: eight.solutions.cheap })
+      expect(moved.best[eight.id]).toEqual(book.best.gali7)
+      expect(load()).toEqual(moved)
     } finally { vi.unstubAllGlobals() }
   })
   test('an unreadable machine cannot erase a streak, a valid win or a sibling draft', () => {

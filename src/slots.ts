@@ -1,4 +1,4 @@
-import { anchor, PARTS } from './parts'
+import { anchor, PARTS, SIN } from './parts'
 import { legal } from './links'
 import type { Anchor, Build, Joint, Kind, Level, Part, Point, Slot } from './types'
 
@@ -66,18 +66,36 @@ export function place(l: Level, b: Build, slotId: string, kind: Kind): Build | R
 export function empty(l: Pick<Level, 'slots' | 'fixtures'>, b: Build, slotId: string): Build {
   return rejoin(l, b.parts.filter(p => p.id !== slotId))
 }
-type Box = { l: number; r: number; t: number; b: number }
+export type Box = { l: number; r: number; t: number; b: number }
 /**
  * Where a spot's label goes on the canvas: under the spot, or above it or beside it when that hides
  * less of the fixtures (Shuru 3's post sits under its beam and its tiffin above it).
  */
-export function labelAt(at: Point, half: { w: number; h: number }, size: { w: number; h: number }, canvas: { w: number; h: number }, fixtures: Box[]): Point {
+export function labelAt(at: Point, half: { w: number; h: number }, size: { w: number; h: number }, canvas: { w: number; h: number }, fixtures: Box[], labels: Box[] = []): Point {
   const x = Math.max(2, Math.min(canvas.w - size.w - 2, at.x - size.w / 2)), above = at.y - half.h - 8 - size.h
   const under = { x, y: at.y + half.h + 8 }, over = { x, y: above }, beside = { x: at.x + half.w + 8, y: at.y - size.h / 2 }
-  const covered = (p: Point) => fixtures.reduce((sum, f) =>
+  const left = { x: at.x - half.w - 8 - size.w, y: at.y - size.h / 2 }
+  const area = (p: Point, boxes: Box[]) => boxes.reduce((sum, f) =>
     sum + Math.max(0, Math.min(f.r, p.x + size.w) - Math.max(f.l, p.x)) * Math.max(0, Math.min(f.b, p.y + size.h) - Math.max(f.t, p.y)), 0)
-  const spots = [under, over, beside].filter(p => p.y > 2 && p.y + size.h + 4 < canvas.h && p.x + size.w + 2 <= canvas.w)
+  // Round thirteen: another spot's label counts four times over, so two labels never stack.
+  const covered = (p: Point) => area(p, fixtures) + 4 * area(p, labels)
+  const spots = [under, over, beside, left].filter(p => p.y > 2 && p.y + size.h + 4 < canvas.h && p.x >= 2 && p.x + size.w + 2 <= canvas.w)
   return spots.reduce((best, p) => covered(p) < covered(best) ? p : best, spots[0] ?? over)
+}
+export interface LabelAsk { at: Point; half: { w: number; h: number }; size: { w: number; h: number } }
+/**
+ * Every empty spot's label at once: each keeps off the fixtures, off the other spots' parts and
+ * off the labels placed before it, so two spots side by side (Shuru 3, Shuru 5) read apart.
+ */
+export function labelSpots(asks: LabelAsk[], canvas: { w: number; h: number }, fixtures: Box[]): Point[] {
+  const part = (a: LabelAsk): Box => ({ l: a.at.x - a.half.w, r: a.at.x + a.half.w, t: a.at.y - a.half.h, b: a.at.y + a.half.h })
+  const placed: Box[] = []
+  return asks.map((a, i) => {
+    const others = asks.filter((_, j) => j !== i).map(part)
+    const p = labelAt(a.at, a.half, a.size, canvas, [...fixtures, ...others], placed)
+    placed.push({ l: p.x, r: p.x + a.size.w, t: p.y, b: p.y + a.size.h })
+    return p
+  })
 }
 /** Is this build one a player could make by filling slots? Exact parts, poses and joints. */
 export function fits(l: Level, b: Build) {
@@ -112,10 +130,39 @@ export function accepting(l: Level, b: Build, kind: Kind) {
 export function tapKind(l: Level, b: Build, slotId: string): Kind | undefined {
   const s = slotOf(l, slotId)
   if (!s || b.parts.some(p => p.id === s.id)) return
-  return s.kinds.find(k => typeof place(l, b, s.id, k) !== 'string')
+  // Round thirteen: a tap fills a spot only when one part fits it, so the tap never picks the answer.
+  const fits = s.kinds.filter(k => typeof place(l, b, s.id, k) !== 'string')
+  return fits.length === 1 ? fits[0] : undefined
+}
+/** Kinds the tray could put in an empty spot now. */
+export const tapChoices = (l: Level, b: Build, slotId: string): Kind[] => {
+  const s = slotOf(l, slotId)
+  if (!s || b.parts.some(p => p.id === s.id)) return []
+  return s.kinds.filter(k => typeof place(l, b, s.id, k) !== 'string')
 }
 /** The kind a slot is drawn as while empty: the first kind the tray stocks, or its first kind. */
 export const outlineKind = (l: Pick<Level, 'stock'>, s: Slot) => s.kinds.find(k => (l.stock[k] ?? 0) > 0) ?? s.kinds[0]
+/** The kinds a spot can show: those the tray stocks, or all of them when the tray has none. */
+const shown = (l: Pick<Level, 'stock'>, s: Slot) => {
+  const kinds = s.kinds.filter(k => (l.stock[k] ?? 0) > 0)
+  return kinds.length ? kinds : s.kinds
+}
+/**
+ * Round thirteen: what an empty spot draws. A spot that takes one kind shows that part faintly at
+ * real size. A spot that takes more than one shows only a neutral dashed box as big as the largest
+ * of them, so its outline doesn't say which part fits. Holding a part the spot takes previews that
+ * part's real shape there.
+ */
+export type SpotShape = { kind: Kind; w: number; h: number } | { kind?: undefined; w: number; h: number }
+export function spotShape(l: Pick<Level, 'stock'>, s: Slot, holding?: Kind): SpotShape {
+  if (holding && s.kinds.includes(holding)) return { kind: holding, w: PARTS[holding].w, h: PARTS[holding].h }
+  const kinds = shown(l, s)
+  if (kinds.length === 1) return { kind: kinds[0], w: PARTS[kinds[0]].w, h: PARTS[kinds[0]].h }
+  return { w: Math.max(...kinds.map(k => PARTS[k].w)), h: Math.max(...kinds.map(k => PARTS[k].h)) }
+}
+/** The empty spots' outlines on the board, for keeping a marker off them. A spot on `cargo` itself is left out. */
+export const spotBoxes = (l: Pick<Level, 'slots' | 'stock'>, cargo: Point): Box[] => (l.slots ?? []).filter(s => s.x !== cargo.x || s.y !== cargo.y)
+  .map(s => { const { w, h } = spotShape(l, s); return { l: s.x - w / 2 - 6, r: s.x + w / 2 + 6, t: s.y - h / 2 - 6, b: s.y + h / 2 + 6 } })
 /**
  * How far a drop may land from a slot's centre and still snap, in stage px: half the part's long
  * side, at least 48, and at least 40 screen px however small the board is drawn (`factor` is the
@@ -137,7 +184,7 @@ export function slotAt(l: Pick<Level, 'slots' | 'stock'>, b: Build, pt: Point, p
   const held = new Map(b.parts.map(p => [p.id, p.kind]))
   let best: Slot | undefined, score = Infinity
   for (const s of l.slots ?? []) {
-    const { w, h } = PARTS[held.get(s.id) ?? outlineKind(l, s)]
+    const kind = held.get(s.id), { w, h } = kind ? PARTS[kind] : spotShape(l, s)
     const a = s.rot * Math.PI / 12, dx = pt.x - s.x, dy = pt.y - s.y
     const u = Math.abs(dx * Math.cos(a) + dy * Math.sin(a)), v = Math.abs(dy * Math.cos(a) - dx * Math.sin(a))
     if (u > w / 2 + pad || v > h / 2 + pad) continue
@@ -150,6 +197,30 @@ export function slotAt(l: Pick<Level, 'slots' | 'stock'>, b: Build, pt: Point, p
 export function jointSpots(l: Pick<Level, 'slots' | 'fixtures' | 'stock'>, s: Slot, kind = outlineKind(l, s)) {
   const p = slotPart(s, kind)
   return (s.joints ?? []).map(j => ({ ...anchor(p, j.dot as Anchor), kind: j.kind }))
+}
+/**
+ * Round thirteen: the join dots an empty spot shows, on the edge of what it draws. A neutral box puts
+ * them on its own edges, so a rope dot under it doesn't trace one part's height. No join word goes
+ * with them: "turns" on an empty spot would say "something round".
+ */
+export function spotDots(l: Pick<Level, 'stock'>, s: Slot, holding?: Kind) {
+  const shape = spotShape(l, s, holding)
+  if (shape.kind) return jointSpots({ slots: [], fixtures: [], stock: l.stock }, s, shape.kind)
+  const c = SIN[(s.rot + 6) % 24], sn = SIN[s.rot], f = s.flip ? -1 : 1
+  return (s.joints ?? []).map(j => {
+    const x = f * (j.dot === 1 ? -shape.w / 2 : j.dot === 2 ? shape.w / 2 : 0), y = j.dot === 3 ? -shape.h / 2 : j.dot === 4 ? shape.h / 2 : 0
+    return { x: s.x + x * c - y * sn, y: s.y + x * sn + y * c, kind: j.kind }
+  })
+}
+/**
+ * The join words a filled spot shows, one per joint the build has made for it, at its part's dots.
+ * They appear only once a part sits in the spot.
+ */
+export function joinChips(l: Pick<Level, 'slots' | 'fixtures' | 'stock'>, b: Build, s: Slot) {
+  const part = b.parts.find(p => p.id === s.id)
+  if (!part) return []
+  return (s.joints ?? []).flatMap(sj => b.joints.some(j => j.kind === sj.kind && (j.a === s.id && j.b === sj.to || j.b === s.id && j.a === sj.to))
+    ? [{ ...anchor(part, sj.dot as Anchor), kind: sj.kind, word: joinWord[sj.kind] }] : [])
 }
 /**
  * A filled slot that holds `kind` and could give it up to `slotId`: with the tray out of that kind,

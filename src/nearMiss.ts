@@ -45,6 +45,15 @@ export function nearMiss(level: Pick<Level, 'goal' | 'fixtures'>, frames: readon
   const tipped = g.kind === 'carry' ? recorded.find(f => degrees(f.poses[g.target].angle) > TILT) : undefined
   if (tipped || /tipped/.test(last.reason ?? '')) {
     const f = tipped ?? last, d = Math.round(degrees(f.poses[g.target].angle))
+    // Round thirteen: a cargo that fell and only tipped on landing outside the box didn't fail
+    // for a shaky ride, so say where it fell. The sim's own verdict is the same either way.
+    const at = f.poses[g.target], inBox = (p: Pose) => Math.abs(p.x - g.x) <= g.w / 2 && Math.abs(p.y - g.y) <= g.h / 2
+    if (!inBox(at)) {
+      const before = recorded.filter(r => r.step < f.step)
+      if (before.some(r => inBox(r.poses[g.target]))) return make('tipped', f, `fell out of ${noun}`, `The ${cargo} fell out of ${noun}.`)
+      const from = recorded[0].poses[g.target]
+      if (at.y > g.y + g.h / 2 && at.y - from.y >= MOVED) return make('tipped', f, `fell past ${noun}`, `The ${cargo} fell past ${noun}.`)
+    }
     return make('tipped', f, `tipped at ${d}°`, `The ${cargo} tipped at ${d}°. Try a steadier ride!`)
   }
 

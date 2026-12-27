@@ -1,10 +1,12 @@
 import { Container, Texture, type Sprite } from 'pixi.js'
 import { partArt } from '../art'
 import { PARTS } from '../parts'
+import type { Box } from '../slots'
 import type { Frame, Goal, Part, Point } from '../types'
 import { bake, cream, ink, sticker, teal } from './paper'
 import { cargoPointer, destinationLayout, keepsSign, landed, signKind, tickPosition } from './goalBadge'
 import { drawPlace, drawSpot, placeBounds, spotFor } from '../art/places'
+import { holdShare } from './hold'
 
 const badges=new Map<string,Texture>()
 const gold='#ffbd25'
@@ -87,7 +89,7 @@ export class GoalSign {
   private art:ReturnType<typeof destinationLayout>['art']
   private won=false
   private finishedAt=0
-  constructor(parent:Container,private g:Goal,part:Part,levelId:string){
+  constructor(parent:Container,private g:Goal,part:Part,levelId:string,spots:readonly Box[]=[]){
     const {x,y,w,h}=g
     this.place=destination(parent,g,PARTS[part.kind].h)
     const key=[w,h].join('/')
@@ -111,7 +113,7 @@ export class GoalSign {
       this.fill.tint=0xffc326
     }
     // The cargo's start: a marigold ring with a pointer tab, like the goal's enamel sign, not a sunburst.
-    const pointer=cargoPointer(part,g,art)
+    const pointer=cargoPointer(part,g,art,spots)
     if(!badges.has('ring')) badges.set('ring',bake(128,128,c=>{
       c.translate(64,64)
       const circle=()=>{c.beginPath();c.arc(0,0,RING,0,Math.PI*2)}
@@ -142,7 +144,8 @@ export class GoalSign {
     this.stencil.alpha=frame?0:.32
     const size=frame?Math.max(.45,1/zoom):1
     this.badge.width=100*SIGN*size;this.badge.height=70*SIGN*size
-    if(this.fill) this.fill.width=72*Math.min(1,(frame?.held||0)/this.g.holdSteps!)
+    // Round thirteen: the same share as the ring round the cargo (fx/hold.ts).
+    if(this.fill) this.fill.width=72*holdShare(frame?.held||0,this.g.holdSteps)
     const won=frame?.status==='success'
     if(won!==this.won){
       this.won=won

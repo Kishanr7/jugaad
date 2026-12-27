@@ -139,13 +139,7 @@ export class Motion {
             break
           }
         }
-        const n=low?3:7
-        for(let i=0;i<n;i++){
-          const f=(t/48+i/n+.04)%1
-          const along=(58+390*f)*dir,side=-12+(i%3-1)*(19+f*80)
-          const k=angle+Math.atan2(side+12,along)
-          this.line('breeze',s.x+c*along-sn*side,s.y+sn*along+c*side,k,60+f*74,34+f*15,(frame?.95:.58)*(1-f*f))
-        }
+        // Round thirteen: the push itself is drawn by fx/wind.ts, in the simulation's real zone.
       }else if(p.kind==='cooker'){
         const cycle=(step-30)%180
         if(!frame || step<30 || cycle>=32) continue

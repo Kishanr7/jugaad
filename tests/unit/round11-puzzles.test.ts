@@ -102,10 +102,11 @@ const released = [
 
 describe('the old Gali 4 board is archived like round eight', () => {
   test('revision five holds only Gali 4, and the share version moved with it', () => {
-    expect([...replaced.keys()].sort()).toEqual([3, 4, 5])
+    // Later rounds add their own maps (round thirteen's is pinned in round13-fair.test.ts).
+    expect([...replaced.keys()].sort().slice(0, 3)).toEqual([3, 4, 5])
     expect([...replaced.get(5)!.keys()]).toEqual(['gali4'])
-    expect(REVISION).toBe(5)
-    expect(VERSION).toBe(5)
+    expect(REVISION).toBeGreaterThanOrEqual(5)
+    expect(VERSION).toBe(REVISION)
     const old = replaced.get(5)!.get('gali4')!
     expect(old.id).toBe('gali4-v4')
     expect(old.title).toBe('Moving day')
@@ -145,7 +146,7 @@ describe('the old Gali 4 board is archived like round eight', () => {
       }
       expect(book).toMatchObject({ streak: 2, lastDaily: 7, muted: true })
       expect(unlocked(book, 'gali5')).toBe(true)
-      expect(JSON.parse(store.get('jugaad.4')!).revision).toBe(5)
+      expect(JSON.parse(store.get('jugaad.4')!).revision).toBe(REVISION)
       expect(load()).toEqual(book)
       // The new board can be beaten for its own three stars.
       win(book, 'gali4', score(gali4, gali4.solutions.cheap), undefined, gali4.solutions.cheap)

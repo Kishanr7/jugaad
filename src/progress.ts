@@ -2,6 +2,7 @@ import { cost, JOINTS, PARTS } from './parts'
 import { legal } from './links'
 import { archivedBoards, replaced, REVISION, stockBefore, trimmed, usesPreviewLayout } from './levels/replaced'
 import { levels } from './levels'
+import { cleanRivals, mergeRivals, type Rivals } from './rival'
 import type { Build, JointKind, Kind, Level } from './types'
 
 export const DAILY_EPOCH = '2026-12-18T00:00:00Z'
@@ -38,6 +39,8 @@ export interface RecordBook {
   pathOff?: boolean
   // Round eleven: the rope and band kinds whose one-time "New join" line this save has seen. Absent in older saves.
   joinsMet?: JointKind[]
+  // Round thirteen: a friend's daily price per day, from their shared link. Absent in older saves.
+  rivals?: Rivals
   tries: Record<string, number>
   lastDaily: number
   streak: number
@@ -60,10 +63,11 @@ export function unlocked(book:RecordBook,id:string) {
   const key=/^(shuru|gali|chhat|rasoi)(\d+)$/.exec(id)
   if(!key)return true
   const cleared=(key:string)=>!!book.best[key]||book.tries[key]>=5
-  if(key[2]==='1')return key[1]==='shuru'||veteran(book)||cleared(SHURU_LAST)
+  // A puzzle counts as cleared on its current board or on any board a later round archived.
+  const done=(key:string)=>cleared(key)||archivedBoards(key).some(old=>cleared(old.id))
+  if(key[2]==='1')return key[1]==='shuru'||veteran(book)||done(SHURU_LAST)
   if(key[1]==='shuru'&&veteran(book))return true
-  const previous=key[1]+(Number(key[2])-1)
-  return cleared(previous)||archivedBoards(previous).some(old=>cleared(old.id))
+  return done(key[1]+(Number(key[2])-1))
 }
 // Older tabs still write their whole book on mute. Import once and leave their
 // key alone. Storage generations are independent of the shared board revision.
@@ -93,6 +97,12 @@ function checkRecords(book:RecordBook) {
   if(Object.hasOwn(book,'joinsMet')){
     if(Array.isArray(book.joinsMet))book.joinsMet=[...new Set(book.joinsMet.filter(k=>typeof k==='string'&&Object.hasOwn(JOINTS,k)))]
     else delete book.joinsMet
+  }
+  // Friend prices from the last month only.
+  if(Object.hasOwn(book,'rivals')){
+    const kept=cleanRivals(book.rivals,dayNumber())
+    if(kept)book.rivals=kept
+    else delete book.rivals
   }
 }
 // Archive the replaced puzzles of every later round, retaining unlocks without awarding
@@ -224,6 +234,8 @@ function reconcile(book:RecordBook,base:string|null,current:string) {
   }
   // A join met in either tab stays met.
   if(book.joinsMet?.some(k=>!latest.joinsMet?.includes(k)))latest.joinsMet=[...new Set([...latest.joinsMet??[],...book.joinsMet])]
+  // A friend's price seen in either tab stays, the cheaper one for each day.
+  mergeRivals(latest,book)
   for(const [id,b] of Object.entries(book.builds)){
     if(JSON.stringify(b)!==JSON.stringify(before.builds?.[id]))latest.builds[id]=b
   }
@@ -260,14 +272,18 @@ export function bands(level: Level) {
   const three = cost(level.solutions.cheap)
   return {three, two:Math.max(Math.floor(three*3/2), cost(level.solutions.obvious))}
 }
+// Round thirteen: a puzzle marked starsAfterRun keeps its ★★★ price back until its first run (any
+// result), where the price would give away the only working build. `runs` is the save's tries.
+export const starPriceShown = (level: Pick<Level, 'starsAfterRun'>, runs = 0) => !level.starsAfterRun || runs > 0
 export function starsAt(rupees:number, {three,two}:ReturnType<typeof bands>, sketched:boolean) {
   return rupees<=three && !sketched ? 3 : rupees<=two ? 2 : 1
 }
 export function score(level: Level, b: Build, sketched = false): Score {
   const rupees = cost(b), prices = bands(level)
-  // A first-steps puzzle has one way to win, so any win earns all three stars. Its hints are
-  // part of the lesson, so neither the next hint nor the sketch caps it.
-  const stars = level.tutorial ? 3 : starsAt(rupees,prices,sketched)
+  // Round thirteen: a first-steps puzzle asks one small choice (which part, which spot, how many),
+  // so its stars follow the usual bands: three for the cheapest fix, two for any dearer win. Its
+  // hints are part of the lesson, so neither the next hint nor the sketch caps it.
+  const stars = starsAt(rupees,prices,sketched && !level.tutorial)
   return {rupees, count:b.parts.length, stars, badge:b.parts.some(p=>p.kind===level.silly), champion:!level.tutorial && rupees<prices.three && !sketched}
 }
 export function win(book:RecordBook, id:string, result:Score, day?:number, build?:Build) {

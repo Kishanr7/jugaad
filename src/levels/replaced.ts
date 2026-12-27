@@ -11,6 +11,10 @@ import boards from './replaced.json' with { type: 'json' }
 // Gali 4 goal released in c876c76 (archived as gali4-v4). Only the doorway's goal box changed,
 // from 45 to 70 px tall. On the old box, the wheeled cart that Gali 2 teaches carried the
 // almirah 2 px too high to count as in the door; on the taller box it counts.
+// Round thirteen (6) replaced the boards released through f4db415 (archived as <id>-v5) where a
+// build that looked right missed by a pixel or a notch: Gali 7 and Dailies 7, 16 and 21.
+// It also gave Shuru 1, 2, 3, 5 and 6 a real choice of part, spot or count.
+// Dailies keep their ids and order, so each day still plays the same puzzle.
 export const replaced = new Map<number, Map<string, Level>>(
   Object.entries(boards as Record<string, Level[]>).map(([revision, list]) =>
     [Number(revision), new Map(list.map(l => [l.id.replace(/-v\d+$/, ''), l]))])

@@ -10,7 +10,8 @@ import type { Build, Kind, Level } from '../../src/types'
 // of each world the tray holds the parts of the two reference machines and the ✦ part.
 // A decoy is allowed only when it is named here with the lesson it teaches, and only one.
 // Round twelve: Shuru 3 offers a light wheel beside the brick, so a first try shows that weight is what flings.
-const DECOYS: Record<string, Kind> = { shuru3: 'wheel' }
+// Round thirteen: each Shuru tray offers one choice, so Shuru 1 and 2 have a wrong part too.
+const DECOYS: Record<string, Kind> = { shuru1: 'crate', shuru2: 'crate', shuru3: 'wheel' }
 const early = levels.filter(l => Number(l.id.match(/\d+$/)![0]) <= 4)
 const byId = (id: string) => levels.find(l => l.id === id)!
 const kinds = (b: Build) => b.parts.map(p => p.kind)

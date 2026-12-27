@@ -5,7 +5,7 @@ import {canLight,diorama} from './models/sets'
 import {logo} from './sign'
 import {btn,tool,icon} from './icons'
 import type {Build,Kind,Level,WorldName} from './types'
-import {bands,unlocked,type RecordBook} from './progress'
+import {bands,starPriceShown,unlocked,type RecordBook} from './progress'
 import {PARTS} from './parts'
 import {objective,pieceTip,seconds} from './guide'
 import {joinKinds,joinRows,joinSaid} from './joins'
@@ -14,6 +14,7 @@ import {goalCard} from './coach'
 import {verbFor} from './verbs'
 import {canFreeLadoo} from './jointAdvice'
 import {dailyButton} from './daily'
+import {starGap} from './rematch'
 
 export const root=document.querySelector<HTMLElement>('#root')!
 export const panel=document.querySelector('dialog')!
@@ -86,7 +87,10 @@ export function boxes(book:RecordBook,levels:Level[]) {
         const reason=j?`Solve ${w} ${j} or try it five times`:'Finish Shuru first, or try Shuru 6 five times'
         return `<button disabled data-do="level-${l.id}" class="cut" title="${reason}" aria-label="${w} ${j+1}, locked. ${reason}">${j+1}${icon('lock')}</button>`
       }
-      return `<button data-do="level-${l.id}" class="cut${l===next?' yellow upcoming':''}" aria-label="${w} ${j+1}, ${l.title}, ${score?.stars||0} stars">${j+1}${score?.badge?'<b aria-label="Pure Jugaad">✦</b>':''}${stars(score?.stars||0)}</button>`
+      // Round thirteen: a solved puzzle names its best price and what the third star still needs.
+      const gap=starGap(l,score)
+      const best=score?`, best ₹${score.rupees}${gap?`, ₹${gap} to three stars`:''}`:''
+      return `<button data-do="level-${l.id}" class="cut${l===next?' yellow upcoming':''}" aria-label="${w} ${j+1}, ${l.title}, ${score?.stars||0} stars${best}">${j+1}${score?.badge?'<b aria-label="Pure Jugaad">✦</b>':''}${stars(score?.stars||0)}</button>`
     }).join('')}</div></section>`).join('')}</div>`
   themes.forEach((w,i)=>worldArt(el('scene'+i),w))
   root.querySelectorAll<HTMLButtonElement>('.numbers button').forEach((button,index)=>{
@@ -98,7 +102,8 @@ export function boxes(book:RecordBook,levels:Level[]) {
       label.className='ticket'
       if(item)label.append(copy(partArt(item.kind)))
       const words=document.createElement('div')
-      words.innerHTML=`<strong>${l.title}</strong><span>${score?'Best ₹'+score.rupees:'Budget ₹'+l.budget}</span>`
+      const gap=starGap(l,score)
+      words.innerHTML=`<strong>${l.title}</strong><span>${score?'Best ₹'+score.rupees+' '+'★'.repeat(score.stars)+'☆'.repeat(3-score.stars)+(gap?` · ₹${gap} to ★★★`:''):'Budget ₹'+l.budget}</span>`
       label.append(words)
       scene.querySelector('.ticket')?.remove()
       scene.append(label)
@@ -135,7 +140,7 @@ export function bench(l:Level,label:string,book:RecordBook,build?:Build){
         <i aria-hidden="true"></i>
         <div><span role="status"></span><button class="cut yellow" data-do="adjust-joint"></button></div>
       </div>`:''}
-      ${goalCard(l)?`<div id="goal-card" role="status" hidden><b>Goal</b><strong>${l.task}</strong><span>${objective(l)}</span>${l.tutorial?'':`<em>★★★ at ₹${bands(l).three} or less</em>`}</div>`:''}
+      ${goalCard(l)?`<div id="goal-card" role="status" hidden><b>Goal</b><strong>${l.task}</strong><span>${objective(l)}</span><em class="star-target"${starPriceShown(l,book.tries[l.id])?'':' hidden'}>★★★ at ₹${bands(l).three} or less</em></div>`:''}
       <div id="handle">${tool('rotate-back','Rotate back 15°','rotateBack','yellow')}${tool('rotate','Rotate 15°','rotate','yellow')}${tool('flip','Flip','flip')}${tool('delete','Delete','trash','red')}</div>
       <div id="camera">${tool('fit','Reset zoom','fit')}</div>
       ${!l.goal?`<div class="weather">${tool('wind','Wind','wind')}${tool('rain','Rain','rain')}</div>`:''}

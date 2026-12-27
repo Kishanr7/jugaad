@@ -51,7 +51,8 @@ describe('stars are visible and fair', () => {
     expect(w).toMatch(/bands\(l\)/)
     expect(w).toMatch(/tick\.style\.setProperty\('--at'/)
     expect(w).toMatch(/★★★ at ₹\$\{three\} or less/)
-    expect(src('views.ts')).toMatch(/<em>★★★ at ₹\$\{bands\(l\)\.three\} or less<\/em>/)
+    // Round thirteen: the target is held back (hidden) until the first run where starsAfterRun asks.
+    expect(src('views.ts')).toMatch(/<em class="star-target"[^>]*>★★★ at ₹\$\{bands\(l\)\.three\} or less<\/em>/)
   })
   test('the win line never offers a target the player already reached', () => {
     const base = { rupees: 30, count: 2, badge: false, champion: false }

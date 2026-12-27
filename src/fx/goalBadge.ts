@@ -1,6 +1,7 @@
 import type { Frame, Goal, Part, Point } from '../types'
 import { HEIGHT, PARTS, WIDTH } from '../parts'
 import { placeBounds, spotFor } from '../art/places'
+import type { Box } from '../slots'
 
 export function badgePosition(id:string, {x,y,w,h}:Goal) {
   const top=Math.max(35,y-h/2-35)
@@ -67,8 +68,8 @@ export function destinationLayout(id:string,g:Goal,cargoHeight:number){
   return {art,badge,gauge}
 }
 
-// Prefer the usual down arrow. Leave room for the full 44 x 48 tab and its 3 px bob.
-export function cargoPointer(part:Part,g:Goal,art:ReturnType<typeof destinationLayout>['art']){
+// Prefer the usual down arrow, off a slot board's empty `spots`. Leave room for the full 44 x 48 tab and its 3 px bob.
+export function cargoPointer(part:Part,g:Goal,art:ReturnType<typeof destinationLayout>['art'],spots:readonly Box[]=[]){
   const {x,y}=part, {w,h}=PARTS[part.kind]
   const radius=Math.hypot(w,h)*.45+8, offset=radius+24
   const choices=[
@@ -78,6 +79,7 @@ export function cargoPointer(part:Part,g:Goal,art:ReturnType<typeof destinationL
     {x:x+offset,y,rotation:Math.PI/2}
   ]
   const clear=choices.find(({x,y})=>
+    spots.every(s=>x+24<s.l||x-24>s.r||y+27<s.t||y-27>s.b)&&
     x>=24&&x<=WIDTH-24&&y>=27&&y<=HEIGHT-27&&
     (Math.abs(x-g.x)>g.w/2+27||Math.abs(y-g.y)>g.h/2+30)&&
     (!art||x<art.l-24||x>art.r+24||y<art.t-27||y>art.b+27))
