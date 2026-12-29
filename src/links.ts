@@ -1,5 +1,5 @@
 import { cost, JOINTS, PARTS } from './parts'
-import { boardAt, REVISION, stockBefore, usesPreviewLayout } from './levels/replaced'
+import { boardFor, REVISION, stockBefore } from './levels/replaced'
 import type { Anchor, Build, JointKind, Kind, Level } from './types'
 
 // Each round that replaces a released board bumps this with the save revision.
@@ -58,10 +58,9 @@ export async function decode(hash:string, all:Level[], sandbox:Level) {
   // puzzles and sandbox remain playable, including Try to beat it, because the
   // physics hasn't changed since v2.
   if(!Array.isArray(data.p)||!Array.isArray(data.j)||data.p.length>=150||data.j.length>280)invalid()
-  const old=found ? boardAt(data.l,data.v) : undefined
-  const archived=old&&!usesPreviewLayout(old,
+  const archived=found ? boardFor(data.l,data.v,
     data.p.map(p=>({id:p?.[0],kind:kinds[p?.[1]]})),
-    data.j.map(j=>({a:j?.[0],b:j?.[2]}))) ? old : undefined
+    data.j.map(j=>({a:j?.[0],b:j?.[2]}))) : undefined
   const level=archived ?? found ?? sandbox
   const stale=!found || !!archived || data.v<2 || data.v>VERSION
   if(data.p.length+level.fixtures.length>=150) invalid()
@@ -86,7 +85,8 @@ export async function decode(hash:string, all:Level[], sandbox:Level) {
   })}
   // A current link that needs a part round ten took out of this tray was legal when it
   // was made. The board is unchanged, so it runs the same, but it can only be watched.
-  const trimmed=!stale && !legal(level,build) && legal({...level,stock:stockBefore(level)},build)
+  // An archived board keeps the parts its tray lost too (round fourteen archived Rasoi 3).
+  const trimmed=(!stale||!!archived) && !legal(level,build) && legal({...level,stock:stockBefore(level)},build)
   if((!stale||archived) && !trimmed && !legal(level,build)) invalid()
   return {level,build,stale,trimmed,wind:!level.goal && data.w===1}
 }

@@ -252,67 +252,18 @@
       {
         "id": "shelf",
         "kind": "plank",
-        "x": 540,
-        "y": 181,
+        "x": 478,
+        "y": 155,
         "rot": 0
-      },
-      {
-        "id": "wall",
-        "kind": "plank",
-        "x": 450,
-        "y": 91,
-        "rot": 6
-      },
-      {
-        "id": "colA",
-        "kind": "plank",
-        "x": 450,
-        "y": 271,
-        "rot": 6
-      },
-      {
-        "id": "colB",
-        "kind": "plank",
-        "x": 450,
-        "y": 451,
-        "rot": 6
       }
     ],
     "joints": [
       {
-        "a": "wall",
+        "kind": "nail",
+        "a": "khoonti",
         "ai": 2,
         "b": "shelf",
-        "bi": 1,
-        "kind": "nail"
-      },
-      {
-        "a": "colA",
-        "ai": 1,
-        "b": "shelf",
-        "bi": 1,
-        "kind": "nail"
-      },
-      {
-        "a": "colB",
-        "ai": 1,
-        "b": "colA",
-        "bi": 2,
-        "kind": "nail"
-      },
-      {
-        "a": "shelf",
-        "ai": 2,
-        "b": "fan1",
-        "bi": 2,
-        "kind": "rope"
-      },
-      {
-        "a": "colB",
-        "ai": 2,
-        "b": "post1",
-        "bi": 2,
-        "kind": "rope"
+        "bi": 1
       }
     ]
   },
@@ -470,55 +421,27 @@
   "chhat5": {
     "parts": [
       {
-        "id": "p1",
-        "kind": "bamboo",
-        "x": 723,
-        "y": 266.53,
-        "rot": 8
-      },
-      {
-        "id": "p2",
-        "kind": "bamboo",
-        "x": 564.68,
-        "y": 388.01,
-        "rot": 11
-      },
-      {
-        "id": "p3",
+        "id": "kite",
         "kind": "balloon",
         "x": 250,
-        "y": 330,
+        "y": 359,
         "rot": 0
       }
     ],
     "joints": [
       {
-        "a": "p1",
-        "ai": 1,
-        "b": "peg",
-        "bi": 1,
-        "kind": "nail"
+        "kind": "nail",
+        "a": "cargo",
+        "ai": 3,
+        "b": "kite",
+        "bi": 4
       },
       {
-        "a": "p2",
-        "ai": 1,
-        "b": "p1",
-        "bi": 2,
-        "kind": "nail"
-      },
-      {
-        "a": "p3",
-        "ai": 4,
+        "kind": "rope",
+        "a": "peg",
+        "ai": 3,
         "b": "cargo",
-        "bi": 3,
-        "kind": "rope"
-      },
-      {
-        "a": "p2",
-        "ai": 2,
-        "b": "cargo",
-        "bi": 3,
-        "kind": "rope"
+        "bi": 0
       }
     ]
   },
@@ -726,16 +649,9 @@
       },
       {
         "id": "p2",
-        "kind": "bamboo",
-        "x": 384,
-        "y": 375,
-        "rot": 0
-      },
-      {
-        "id": "p3",
         "kind": "tyre",
         "x": 690,
-        "y": 220,
+        "y": 331,
         "rot": 0
       }
     ],
@@ -746,20 +662,6 @@
         "ai": 0,
         "b": "post1",
         "bi": 0
-      },
-      {
-        "kind": "nail",
-        "a": "p2",
-        "ai": 2,
-        "b": "p1",
-        "bi": 1
-      },
-      {
-        "kind": "band",
-        "a": "p1",
-        "ai": 2,
-        "b": "hook",
-        "bi": 3
       }
     ]
   },
@@ -917,55 +819,20 @@
         "rot": 0
       },
       {
-        "id": "ck",
-        "kind": "cooker",
-        "x": 776,
-        "y": 421,
-        "rot": 0
-      },
-      {
         "id": "bk",
         "kind": "bucket",
-        "x": 710,
-        "y": 180,
+        "x": 686,
+        "y": 186,
         "rot": 0
       }
     ],
     "joints": [
       {
+        "kind": "hinge",
         "a": "arm",
         "ai": 1,
         "b": "post1",
-        "bi": 2,
-        "kind": "hinge"
-      },
-      {
-        "a": "ck",
-        "ai": 3,
-        "b": "arm",
-        "bi": 4,
-        "kind": "nail"
-      },
-      {
-        "a": "arm",
-        "ai": 3,
-        "b": "hook2",
-        "bi": 2,
-        "kind": "rope"
-      },
-      {
-        "a": "bk",
-        "ai": 1,
-        "b": "hook2",
-        "bi": 1,
-        "kind": "rope"
-      },
-      {
-        "a": "bk",
-        "ai": 2,
-        "b": "hook2",
-        "bi": 2,
-        "kind": "rope"
+        "bi": 2
       }
     ]
   },

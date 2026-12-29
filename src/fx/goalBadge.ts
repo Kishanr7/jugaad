@@ -10,7 +10,8 @@ export function badgePosition(id:string, {x,y,w,h}:Goal) {
   // The kite floats directly above the chai. Leave room for it to drift right.
   if(id==='chhat5')return {x:x+w/2+110,y:top-20}
   // Keep the hook, rope and full leftward swing of the bucket clear.
-  if(id==='rasoi7')return {x:x-w/2-165,y}
+  // Round fourteen: the tyre drops on the seesaw's left end, so the sign sits further left still.
+  if(id==='rasoi7')return {x:x-w/2-235,y}
   return {x,y:top}
 }
 
