@@ -54,7 +54,8 @@ for (const [width, height] of [[1200, 700], [667, 375], [740, 360], [844, 390]])
       await expect(card).not.toHaveAccessibleName(/rope|band/i)
       await expect(card.locator('.kinds .n')).toHaveText(['Nail', 'Hinge'])
       await expect(card).toContainText('How to join')
-      for (const id of ['gali1', 'chhat5', 'rasoi7']) {
+      // Two, three and four kinds. Round fourteen's Rasoi 7 needs no rope or band, so Rasoi 5 shows all four.
+      for (const id of ['gali1', 'chhat5', 'rasoi5']) {
         await page.evaluate(id => window.qa.load(id), id)
         await card.scrollIntoViewIfNeeded()
         const side = await page.evaluate(() => !document.getElementById('root')!.classList.contains('bottom') &&

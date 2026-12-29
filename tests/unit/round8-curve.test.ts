@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, test } from 'vitest'
 import { levels } from '../../src/levels'
+import { boardAt } from '../../src/levels/replaced'
 import { tips as chhatTips } from '../../src/hints/chhat'
 import { tips as galiTips } from '../../src/hints/gali'
 import { tips as rasoiTips } from '../../src/hints/rasoi'
@@ -21,7 +22,9 @@ function wins(level: Level, build: Build) {
   } finally { run.free() }
 }
 
-describe('Gali 7: the cheap fix is not the natural balcony made cheaper', () => {
+// Round fourteen made the cheap fix the natural one: a plank shelf on the wall peg. The obvious
+// build is the same shelf as a charpai, so the two still share no part kind.
+describe('Gali 7: the fans do the holding on a shelf under the window', () => {
   test('the cheapest and obvious builds share fewer than half their part kinds', () => {
     const { cheap, obvious } = byId('gali7').solutions
     const a = kinds(cheap), b = kinds(obvious)
@@ -59,13 +62,16 @@ describe('Chhat 5: a kite, not a third bamboo slope', () => {
   })
 })
 
+// Round fourteen replaced this board (archived as rasoi7-v6) with a plain seesaw that flicks the
+// ladoo into a bucket on the window sill. The rope-and-band board is pinned on its archive.
 describe('Rasoi 7: the hardest rope and band puzzle so far', () => {
+  const old = boardAt('rasoi7', 6)!
   test('its cheapest build uses a rope or band', () => {
-    const joints = byId('rasoi7').solutions.cheap.joints.map(j => j.kind)
+    const joints = old.solutions.cheap.joints.map(j => j.kind)
     expect(joints.some(k => k === 'rope' || k === 'band')).toBe(true)
   })
   test('a band launches the ladoo, a rope hangs the bucket, and each is needed', () => {
-    const l = byId('rasoi7'), { cheap } = l.solutions
+    const l = old, { cheap } = l.solutions
     const joints = cheap.joints.map(j => j.kind)
     expect(joints).toContain('band')
     expect(joints).toContain('rope')

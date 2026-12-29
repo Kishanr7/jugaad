@@ -49,7 +49,8 @@ test('Gali 8 explains a stalled engine and lets the player repair just the drive
   await expect(page.locator('.stamp.won')).toHaveText('JUGAAD!', { timeout: 18000 })
 })
 
-for (const [n, pivot, pole, y] of [[3, 600, 384, 375], [7, 635, 851, 381]]) {
+// Round fourteen: Rasoi 3's ladoo rests beside a single seesaw pole, so only Rasoi 7 still has a pole under it.
+for (const [n, pivot, pole, y] of [[7, 635, 851, 381]]) {
   test(`Rasoi ${n} previews the ladoo nail and can release it without losing the pole joint`, async ({ page }) => {
     await page.setViewportSize({ width: 844, height: 390 })
     const { drag, button, note } = await bench(page, `rasoi${n}`)

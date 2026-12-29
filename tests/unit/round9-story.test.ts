@@ -10,6 +10,7 @@ import { boardAt, stockBefore } from '../../src/levels/replaced'
 import { createRun, initPhysics } from '../../src/sim'
 import type { Build, Level } from '../../src/types'
 import baseline from './round9-baseline.json'
+import references from './fixtures/round14-references.json'
 
 // Round nine: every goal reads as a story with a drawn destination. The destination is
 // decoration only, so the boards, goal rectangles and machines are the released ones.
@@ -94,7 +95,11 @@ describe.each(puzzles)('$id reads as a story', level => {
     // A board a later round replaced is pinned by its archive, the board round nine shipped
     // (share version 4). Round eleven made Gali 4's doorway taller and archived the old one.
     // Round twelve added Shuru's six boards to the baseline as they first shipped.
-    const shipped = boardAt(level.id, 4) ?? level
+    // Round fourteen changed only the cheap reference of Gali 3 and Daily 19, so the baseline is
+    // checked with the reference it replaced (fixtures/round14-references.json).
+    const board = boardAt(level.id, 4) ?? level
+    const old = (references as Record<string, Partial<Level['solutions']>>)[level.id]
+    const shipped = old && typeof old === 'object' ? { ...board, solutions: { ...board.solutions, ...old } } : board
     const { place, ground, side, shift, ...rect } = shipped.goal!
     expect(rect).toEqual(original[level.id].goal)
     expect(physics(shipped)).toBe(original[level.id].physics)
@@ -113,7 +118,9 @@ describe.each(puzzles)('$id reads as a story', level => {
       ...level.fixtures.filter(f => f.fixed).map(f => [f.id, box(f, PARTS[f.kind].w, PARTS[f.kind].h)] as const)]
     // Round thirteen: Gali 7's window has a solid left jamb that stops the chai. The drawn
     // window frames it, so that one platform may sit inside the drawing.
-    for (const [id, o] of solids) if (!(level.id === 'gali7' && id === 'jamb'))
+    // Round fourteen: Rasoi 7's window has a solid sill for the bucket, inside the drawing too.
+    const framed = (id: string) => (level.id === 'gali7' && id === 'jamb') || (level.id === 'rasoi7' && id === 'sill')
+    for (const [id, o] of solids) if (!framed(id))
       expect(art.l < o.r - 1 && art.r > o.l + 1 && art.t < o.b - 1 && art.b > o.t + 1, `${g.place} covers ${id}`).toBe(false)
     if (g.ground !== undefined && g.ground < FLOOR) {
       const under = level.platforms.filter(p => !p.rot && Math.abs(p.y - p.h / 2 - g.ground!) < .5)

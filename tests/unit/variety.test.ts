@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import { levels, dailies } from '../../src/levels'
 import { cost } from '../../src/parts'
 import type { Build, Level } from '../../src/types'
+import { NATURAL } from './natural'
 
 // A cart: two or more wheels or tyres hinged by their centre to the same piece.
 export function isCart(level: Level, b: Build) {
@@ -41,7 +42,9 @@ describe.each([...levels, ...dailies])('$id surprise and timing', level => {
     expect(cost(obvious)).toBeGreaterThanOrEqual(Math.ceil(cost(cheap) * 1.3))
     const left = obvious.parts.map(p => p.kind)
     const subset = cheap.parts.every(p => { const i = left.indexOf(p.kind); if (i < 0) return false; left.splice(i, 1); return true })
-    expect(subset, 'obvious is just cheap plus extra parts').toBe(false)
+    // Round fourteen: a board in NATURAL keeps its plain cheap idea even when every dearer win
+    // needs the same parts (Chhat 5's balloon). The price gap above still holds.
+    if (!NATURAL[level.id]) expect(subset, 'obvious is just cheap plus extra parts').toBe(false)
   })
   test('time limit and hold time read as whole or half seconds', () => {
     expect(level.limit % 30).toBe(0)

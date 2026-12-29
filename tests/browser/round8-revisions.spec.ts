@@ -1,6 +1,8 @@
 import { expect, test } from '../console'
 import { released } from '../round8-replays'
 import { boardAt } from '../../src/levels/replaced'
+import { levels } from '../../src/levels'
+import { cost } from '../../src/parts'
 
 test('muting a stale round-seven tab cannot roll back a new Gali 7 win', async ({ page, context }) => {
   const legacy = {
@@ -25,7 +27,8 @@ test('muting a stale round-seven tab cannot roll back a new Gali 7 win', async (
   await page.getByRole('button', { name: 'Play', exact: true }).click()
   await expect(page.locator('[data-do=level-gali7]')).toHaveAccessibleName(/3 stars/)
   const book = await page.evaluate(() => JSON.parse(localStorage.getItem('jugaad.4')!))
-  expect(book.best.gali7.rupees).toBe(56)
+  // The live board's cheap build: round fourteen's one plank on the wall peg.
+  expect(book.best.gali7.rupees).toBe(cost(levels.find(l => l.id === 'gali7')!.solutions.cheap))
   expect(book.best['gali7-v3']).toEqual(legacy.best.gali7)
   expect(book.muted).toBe(false)
 })

@@ -10,8 +10,9 @@ import { createRun, initPhysics } from '../src/sim/index.ts'
 import type { Anchor, Build, JointKind, Kind, Level, Part } from '../src/types.ts'
 import { place } from '../src/slots.ts'
 
-// Tutorial levels that are allowed to be solved with one part.
-export const EXEMPT = new Set(['gali1', 'gali2'])
+// Puzzles that are allowed to be solved with one part. Gali 1 and 2 are tutorials.
+// Round fourteen: Gali 7's intended answer is one plank nailed to the wall peg as a shelf.
+export const EXEMPT = new Set(['gali1', 'gali2', 'gali7'])
 
 const ANCH: Anchor[] = [0, 1, 2, 3, 4]
 const LONG = new Set<Kind>(['plank', 'bamboo', 'roller', 'charpai', 'blade', 'mattress', 'umbrella'])
@@ -85,6 +86,6 @@ for (const level of [...levels, ...dailies].filter(l => !only.length || only.inc
   // Round twelve: Shuru's first-steps puzzles (tutorial: true) are meant to take one or two parts.
   const bad = s && !EXEMPT.has(level.id) && !level.tutorial
   if (bad) failed++
-  console.log(`${level.id.padEnd(9)} ${s ? (bad ? 'TOO EASY: ' : 'exempt tutorial: ') + s : 'ok, no one-part win'}  (${runs} runs, ${((Date.now() - t) / 1000).toFixed(1)}s)`)
+  console.log(`${level.id.padEnd(9)} ${s ? (bad ? 'TOO EASY: ' : 'exempt: ') + s : 'ok, no one-part win'}  (${runs} runs, ${((Date.now() - t) / 1000).toFixed(1)}s)`)
 }
 if (failed) { console.error(`${failed} puzzle(s) can be won with one part or one joint.`); process.exit(1) }
