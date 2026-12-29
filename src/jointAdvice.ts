@@ -21,7 +21,7 @@ export function jointAdvice(level: Level, build: Build): Advice | undefined {
     const joint = joints.find(j => j.kind === 'nail' && (j.a === cargo || j.b === cargo)
       && parts.some(p => p.kind === 'bamboo' && p.id === (j.a === cargo ? j.b : j.a)))
     if (!joint) return
-    // The Rasoi 3 tyre build uses this nail. Let the player choose.
+    // Round thirteen's Rasoi 3 tyre build (now rasoi3-v6) used this nail. Let the player choose.
     return {
       joint, message: 'The ladoo is nailed to the bamboo. They move together.',
       preview: 'Auto-nail on drop · Ladoo to bamboo',
