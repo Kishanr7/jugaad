@@ -44,8 +44,6 @@ export const FOCUS_OVERRIDES: Record<string, string> = {
   gali5: 'f',
   // "Use the brick as a pivot": the plank hinged on the brick, not the one nailed to the kancha.
   gali6: 'p1',
-  // "What if the breeze did the holding?": the plank stood upright beside the falling chai.
-  gali7: 'p4',
   // "Put the fan on the little shelf": the fan's spot, not the balloon on the lid.
   chhat2: 'push',
   // "The crate needs a long lever": the pole hinged on the hub.
@@ -54,8 +52,6 @@ export const FOCUS_OVERRIDES: Record<string, string> = {
   chhat8: 'p2',
   // "Try a hinged ski up front": the belan ski, not the deck.
   rasoi4: 'p3',
-  // "Something stretchy pulling from the other side": the upright pole that holds the band.
-  rasoi5: 'p3',
   // "A fan can push a light sled": the fan.
   rasoi8: 'p5'
 }

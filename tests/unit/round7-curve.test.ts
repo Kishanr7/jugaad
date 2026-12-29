@@ -38,8 +38,10 @@ describe('Rasoi opens with a rubber band, not a balloon rerun', () => {
 })
 
 describe('rope and band carry the Rasoi curve', () => {
-  test('the band is in at least three cheapest Rasoi fixes and the rope in at least two', () => {
-    expect(uses('band').length, uses('band').join(',')).toBeGreaterThanOrEqual(3)
+  // Round fourteen took the band out of Rasoi 3 and 7, where it yanked a contraption nobody
+  // would think of first. The band still opens Rasoi and comes back with the rope in Rasoi 5.
+  test('the band is in at least two cheapest Rasoi fixes and the rope in at least two', () => {
+    expect(uses('band').length, uses('band').join(',')).toBeGreaterThanOrEqual(2)
     expect(uses('rope').length, uses('rope').join(',')).toBeGreaterThanOrEqual(2)
   })
   test('Rasoi 5 combines a rope and a band, and needs both', () => {

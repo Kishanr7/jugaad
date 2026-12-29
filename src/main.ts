@@ -397,6 +397,10 @@ function placeGoalCard(card:HTMLElement){
   // Round thirteen: a slot board's spots are its puzzle, so the card keeps off them where it can.
   const slots=(level.slots??[]).map(s=>{const {w,h}=spotShape(level,s);return box(s.x,s.y,w,h)})
   const labels=slotLabels?.()??[]
+  // Round fourteen: elsewhere the fixed bricks and other pieces are the clue (Chhat 5's roof peg), so
+  // among equally good spots the card takes the one that hides the fewest. A fixed one counts for three.
+  const pieces=slots.length?[]:level.fixtures.filter(p=>p!==cargo).map(p=>({at:box(p.x,p.y,PARTS[p.kind].w,PARTS[p.kind].h),n:p.fixed?3:1}))
+  const weigh=(list:typeof pieces)=>list.reduce((n,p)=>n+p.n,0)
   const clear=(r:DOMRect,{a,b}:{a:{x:number,y:number},b:{x:number,y:number}},gap=6)=>r.right+gap<a.x||r.left-gap>b.x||r.bottom+gap<a.y||r.top-gap>b.y
   let best='low',bestEdge='',score=-1
   // Last, a slot board may lay the card flat along the bottom, under its spots' labels.
@@ -410,11 +414,13 @@ function placeGoalCard(card:HTMLElement){
     if((!tab||clear(r,tab))&&(!ring||clear(r,ring)))points++
     const open=slots.every(s=>clear(r,s))
     const readable=labels.every(s=>clear(r,s,2))
-    if(points===7&&open&&readable){
+    const hidden=weigh(pieces.filter(p=>!clear(r,p.at,0)))
+    if(points===7&&open&&readable&&!hidden){
       if(!load||clear(r,load))return
     }else if(!load||clear(r,load))points+=8
     if(open)points+=.5
     if(readable)points+=.25
+    if(hidden)points-=.5*hidden/weigh(pieces)
     if(points>score){best=spot;bestEdge=edge;score=points}
   }
   card.dataset.edge=bestEdge

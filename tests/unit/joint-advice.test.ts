@@ -2,6 +2,7 @@ import { beforeAll, expect, test } from 'vitest'
 import { Editor } from '../../src/editor'
 import { jointAdvice } from '../../src/jointAdvice'
 import { levels } from '../../src/levels'
+import { boardAt } from '../../src/levels/replaced'
 import { cost } from '../../src/parts'
 import { empty } from '../../src/progress'
 import { createRun, initPhysics } from '../../src/sim'
@@ -73,7 +74,9 @@ test('never offers an unaffordable hinge or connects dots across a gap', () => {
   expect(jointAdvice(gali, build)!.change).toBeUndefined()
 })
 
-test.each(['rasoi3', 'rasoi7'])('%s catches the extra nail on a double snap and keeps the seesaw intact', id => {
+// Round fourteen: Rasoi 3's ladoo now rests beside a single seesaw pole, so only Rasoi 7 still
+// drops a second pole right under the ladoo.
+test.each(['rasoi7'])('%s catches the extra nail on a double snap and keeps the seesaw intact', id => {
   const level = levels.find(l => l.id === id)!
   const [pivot, pole] = level.solutions.cheap.parts
   const e = new Editor(level, empty(), () => {})
@@ -95,10 +98,13 @@ test.each(['rasoi3', 'rasoi7'])('%s catches the extra nail on a double snap and 
 })
 
 test('the intentional tyre build keeps its nail and the loose belan build needs no warning', () => {
-  const { obvious, cheap } = rasoi.solutions
-  expect(jointAdvice(rasoi, obvious)?.joint.kind).toBe('nail')
-  expect(run(rasoi, obvious)).toBe('success')
-  expect(jointAdvice(rasoi, cheap)).toBeUndefined()
+  // These are round thirteen's Rasoi 3 builds, kept on the archived board since round fourteen.
+  const old = { ...boardAt('rasoi3', 6)!, id: 'rasoi3' }, { obvious, cheap } = old.solutions
+  expect(jointAdvice(old, obvious)?.joint.kind).toBe('nail')
+  expect(run(old, obvious)).toBe('success')
+  expect(jointAdvice(old, cheap)).toBeUndefined()
+  // Round fourteen's seesaw: a hinge on the brick and a dropped weight, nothing to warn about.
+  for (const b of [rasoi.solutions.cheap, rasoi.solutions.obvious]) expect(jointAdvice(rasoi, b)).toBeUndefined()
   expect(jointAdvice(gali, gali.solutions.obvious)).toBeUndefined()
   expect(jointAdvice(gali, gali.solutions.cheap)).toBeUndefined()
   expect(jointAdvice(levels[0], obvious)).toBeUndefined()

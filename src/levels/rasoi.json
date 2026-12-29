@@ -84,42 +84,34 @@
     "title": "Ladoo uchhal!",
     "task": "Flick the ladoo up off a seesaw to hit the light switch.",
     "budget": 90,
-    "stock": {"tyre":1,"bamboo":2,"roller":1,"balloon":1},
-    "silly": "balloon",
+    "stock": {"tyre":1,"bamboo":1,"stove":1},
     "power": false,
     "limit": 180,
     "fixtures": [
-      {"id":"cargo","kind":"ladoo","x":384,"y":345,"rot":0},
-      {"id":"post1","kind":"brick","x":600,"y":375,"rot":0,"fixed":true},
-      {"id":"hook","kind":"brick","x":850,"y":534,"rot":0,"fixed":true}
+      {"id":"cargo","kind":"ladoo","x":510,"y":345,"rot":0},
+      {"id":"post1","kind":"brick","x":600,"y":375,"rot":0,"fixed":true}
     ],
-    "platforms": [],
-    "goal": {"kind":"switch","target":"cargo","x":530,"y":140,"w":52,"h":46,"place":"switch"},
+    "platforms": [
+      {"id":"rest","x":505,"y":416,"w":32,"h":66,"rot":0}
+    ],
+    "goal": {"kind":"switch","target":"cargo","x":595,"y":135,"w":52,"h":46,"place":"switch"},
     "solutions": {
       "cheap": {
         "parts": [
           {"id":"p1","kind":"bamboo","x":600,"y":375,"rot":0},
-          {"id":"p2","kind":"bamboo","x":384,"y":375,"rot":0},
-          {"id":"p3","kind":"roller","x":708,"y":318,"rot":6}
+          {"id":"p2","kind":"tyre","x":690,"y":100,"rot":0}
         ],
         "joints": [
-          {"kind":"hinge","a":"post1","ai":0,"b":"p1","bi":0},
-          {"kind":"nail","a":"p1","ai":1,"b":"p2","bi":2},
-          {"kind":"nail","a":"p1","ai":2,"b":"p3","bi":2},
-          {"kind":"band","a":"p3","ai":1,"b":"hook","bi":1}
+          {"kind":"hinge","a":"post1","ai":0,"b":"p1","bi":0}
         ]
       },
       "obvious": {
         "parts": [
           {"id":"p1","kind":"bamboo","x":600,"y":375,"rot":0},
-          {"id":"p2","kind":"bamboo","x":384,"y":375,"rot":0},
-          {"id":"p3","kind":"tyre","x":744,"y":375,"rot":0}
+          {"id":"p2","kind":"stove","x":690,"y":100,"rot":0}
         ],
         "joints": [
-          {"kind":"hinge","a":"post1","ai":0,"b":"p1","bi":0},
-          {"kind":"nail","a":"p1","ai":1,"b":"p2","bi":2},
-          {"kind":"nail","a":"cargo","ai":4,"b":"p2","bi":3},
-          {"kind":"nail","a":"p1","ai":2,"b":"p3","bi":1}
+          {"kind":"hinge","a":"post1","ai":0,"b":"p1","bi":0}
         ]
       }
     }
@@ -177,41 +169,38 @@
     "stock": {"bamboo":3,"roller":1,"tyre":1,"cooker":1},
     "silly": "cooker",
     "power": false,
-    "limit": 240,
+    "limit": 210,
     "platforms": [],
     "fixtures": [
       {"id":"cargo","kind":"ladoo","x":269,"y":145,"rot":0},
       {"id":"post1","kind":"brick","x":145,"y":60,"rot":0,"fixed":true},
-      {"id":"post2","kind":"brick","x":1100,"y":400,"rot":0,"fixed":true}
+      {"id":"post2","kind":"brick","x":300,"y":534,"rot":0,"fixed":true}
     ],
     "goal": {"kind":"hold","target":"cargo","x":555,"y":407,"w":80,"h":56,"holdSteps":60,"place":"hand","side":"right"},
     "solutions": {
       "cheap": {
         "parts": [
           {"id":"p1","kind":"bamboo","x":286,"y":60,"rot":0},
-          {"id":"p2","kind":"bamboo","x":502,"y":60,"rot":0},
-          {"id":"p3","kind":"bamboo","x":1067,"y":292,"rot":18}
+          {"id":"p2","kind":"bamboo","x":502,"y":60,"rot":0}
         ],
         "joints": [
           {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1},
           {"kind":"nail","a":"p1","ai":2,"b":"p2","bi":1},
           {"kind":"rope","a":"p2","ai":2,"b":"cargo","bi":0},
-          {"kind":"nail","a":"post2","ai":1,"b":"p3","bi":1},
-          {"kind":"band","a":"p3","ai":2,"b":"cargo","bi":0}
+          {"kind":"band","a":"post2","ai":3,"b":"cargo","bi":1}
         ]
       },
       "obvious": {
         "parts": [
-          {"id":"p1","kind":"bamboo","x":286,"y":60,"rot":0},
-          {"id":"p2","kind":"bamboo","x":502,"y":60,"rot":0},
-          {"id":"p3","kind":"cooker","x":1100,"y":352,"rot":0}
+          {"id":"a","kind":"bamboo","x":282.31998923921935,"y":87.95245687107224,"rot":1},
+          {"id":"r","kind":"roller","x":436.0034264941517,"y":144.4049137421445,"rot":2},
+          {"id":"w","kind":"cooker","x":700,"y":518,"rot":0}
         ],
         "joints": [
-          {"kind":"nail","a":"post1","ai":2,"b":"p1","bi":1},
-          {"kind":"nail","a":"p1","ai":2,"b":"p2","bi":1},
-          {"kind":"rope","a":"p2","ai":2,"b":"cargo","bi":0},
-          {"kind":"nail","a":"post2","ai":3,"b":"p3","bi":4},
-          {"kind":"band","a":"p3","ai":2,"b":"cargo","bi":0}
+          {"kind":"nail","a":"post1","ai":2,"b":"a","bi":1},
+          {"kind":"nail","a":"a","ai":2,"b":"r","bi":1},
+          {"kind":"rope","a":"r","ai":2,"b":"cargo","bi":0},
+          {"kind":"band","a":"w","ai":3,"b":"cargo","bi":0}
         ]
       }
     }
@@ -269,46 +258,43 @@
     "title": "Balti mein ladoo",
     "task": "Fling the ladoo up to the window and keep it there.",
     "budget": 120,
-    "stock": {"bamboo":2,"roller":2,"bucket":1,"cooker":1},
+    "stock": {"bamboo":2,"bucket":1,"cooker":1,"tyre":1},
     "silly": "cooker",
     "power": false,
     "limit": 240,
-    "platforms": [],
+    "platforms": [
+      {"id":"sill","x":710,"y":250,"w":130,"h":14,"rot":23},
+      {"id":"rest","x":851,"y":422,"w":32,"h":66,"rot":0}
+    ],
     "fixtures": [
       {"id":"cargo","kind":"ladoo","x":851,"y":351,"rot":0},
-      {"id":"post1","kind":"brick","x":635,"y":381,"rot":0,"fixed":true},
-      {"id":"hook","kind":"brick","x":250,"y":476,"rot":0,"fixed":true},
-      {"id":"hook2","kind":"brick","x":710,"y":40,"rot":0,"fixed":true}
+      {"id":"post1","kind":"brick","x":635,"y":381,"rot":0,"fixed":true}
     ],
-    "goal": {"kind":"hold","target":"cargo","x":695,"y":201,"w":80,"h":60,"holdSteps":60,"place":"window"},
+    "goal": {"kind":"hold","target":"cargo","x":710,"y":201,"w":80,"h":60,"holdSteps":60,"place":"window"},
     "solutions": {
       "cheap": {
         "parts": [
           {"id":"p1","kind":"bamboo","x":635,"y":381,"rot":0},
           {"id":"p2","kind":"bamboo","x":851,"y":381,"rot":0},
-          {"id":"p3","kind":"roller","x":527,"y":324,"rot":6},
-          {"id":"p4","kind":"bucket","x":710,"y":183,"rot":0}
+          {"id":"t","kind":"tyre","x":550,"y":220,"rot":0},
+          {"id":"bk","kind":"bucket","x":686,"y":186,"rot":0}
         ],
         "joints": [
           {"kind":"hinge","a":"post1","ai":0,"b":"p1","bi":0},
-          {"kind":"nail","a":"p1","ai":2,"b":"p2","bi":1},
-          {"kind":"nail","a":"p1","ai":1,"b":"p3","bi":2},
-          {"kind":"band","a":"p3","ai":1,"b":"hook","bi":2},
-          {"kind":"rope","a":"hook2","ai":4,"b":"p4","bi":3}
+          {"kind":"nail","a":"p1","ai":2,"b":"p2","bi":1}
         ]
       },
       "obvious": {
         "parts": [
-          {"id":"a","kind":"bamboo","x":635,"y":381,"rot":0},
-          {"id":"b","kind":"bamboo","x":851,"y":381,"rot":0},
-          {"id":"c","kind":"cooker","x":504.37258300203047,"y":403.62741699796953,"rot":15},
-          {"id":"d","kind":"bucket","x":710,"y":183,"rot":0}
+          {"id":"p1","kind":"bamboo","x":635,"y":381,"rot":0},
+          {"id":"p2","kind":"bamboo","x":851,"y":381,"rot":0},
+          {"id":"c","kind":"cooker","x":527,"y":349,"rot":0},
+          {"id":"bk","kind":"bucket","x":686,"y":186,"rot":0}
         ],
         "joints": [
-          {"kind":"hinge","a":"post1","ai":0,"b":"a","bi":0},
-          {"kind":"nail","a":"a","ai":2,"b":"b","bi":1},
-          {"kind":"nail","a":"a","ai":1,"b":"c","bi":4},
-          {"kind":"rope","a":"hook2","ai":4,"b":"d","bi":3}
+          {"kind":"hinge","a":"post1","ai":0,"b":"p1","bi":0},
+          {"kind":"nail","a":"p1","ai":2,"b":"p2","bi":1},
+          {"kind":"nail","a":"p1","ai":1,"b":"c","bi":4}
         ]
       }
     }

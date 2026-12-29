@@ -1,13 +1,15 @@
 import { beforeAll, expect, test } from 'vitest'
-import { levels } from '../../src/levels'
+import { boardAt } from '../../src/levels/replaced'
 import { anchor, cost } from '../../src/parts'
 import { createRun, initPhysics } from '../../src/sim'
 import type { Build } from '../../src/types'
 
 beforeAll(initPhysics)
 
+// Round fourteen replaced Rasoi 7 with a seesaw and a bucket on the sill; this pins the archived
+// band-launcher board (rasoi7-v6) that old links and saves still open.
 test.each([5, 6, 7])('Rasoi 7 needs the ladoo free of the ₹41 launcher at roller rotation %i', rot => {
-  const level = levels.find(l => l.id === 'rasoi7')!
+  const level = boardAt('rasoi7', 6)!
   const { cheap } = level.solutions
   const [pivot, arm, roller] = cheap.parts
   const tip = anchor(pivot, 1)

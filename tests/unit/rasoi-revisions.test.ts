@@ -1,7 +1,7 @@
 import { beforeAll, expect, test, vi } from 'vitest'
 import { released } from '../rasoi-replays'
 import { levels } from '../../src/levels'
-import { archivedBoards } from '../../src/levels/replaced'
+import { archivedBoards, boardAt } from '../../src/levels/replaced'
 import { decode, encode, legal } from '../../src/links'
 import { cost } from '../../src/parts'
 import { load, sandbox, save, score, unlocked, win } from '../../src/progress'
@@ -32,12 +32,14 @@ test('early v2 preview shares and saves with new parts or fixtures keep the new 
   vi.stubGlobal('CompressionStream',undefined)
   try {
     for (const { id } of released) {
-      const l = levels.find(l=>l.id===id)!
+      // The board round seven's previews played. Round fourteen archived Rasoi 5's (rasoi5-v6), so
+      // a preview machine opens there, watch-only, and a preview save moves its records there.
+      const current = levels.find(l=>l.id===id)!, l = boardAt(id,3) ?? current, key = l===current ? id : l.id
       const b = l.solutions.cheap
       const hash = await encode(l,b)
       const wire = JSON.parse(Buffer.from(hash.slice(4),'base64url').toString())
-      const read = () => decode('#c=u'+Buffer.from(JSON.stringify({...wire,v:2})).toString('base64url'),levels,sandbox)
-      expect(await read()).toMatchObject({level:l,stale:false})
+      const read = () => decode('#c=u'+Buffer.from(JSON.stringify({...wire,l:id,v:2})).toString('base64url'),levels,sandbox)
+      expect(await read()).toMatchObject({level:l,stale:l!==current})
       if(id==='rasoi1'){
         wire.p = []
         wire.j = [['hook',0,'cargo',0,0]]
@@ -47,8 +49,8 @@ test('early v2 preview shares and saves with new parts or fixtures keep the new 
       }
       vi.stubGlobal('localStorage',{getItem:()=>JSON.stringify({builds:{[id]:b},tries:{[id]:2}})})
       const book=load()
-      expect(book.builds[id]).toEqual(b)
-      expect(book.tries[id]).toBe(2)
+      expect(book.builds[key]).toEqual(b)
+      expect(book.tries[key]).toBe(2)
     }
   } finally { vi.unstubAllGlobals() }
 })

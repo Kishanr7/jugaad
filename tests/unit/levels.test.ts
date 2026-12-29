@@ -7,6 +7,7 @@ import { anchor, cost, FLOOR, PARTS, SIN, WIDTH } from '../../src/parts'
 import { createRun, initPhysics } from '../../src/sim'
 import type { Build, Level, Kind, Part, Platform } from '../../src/types'
 import { first, clue } from '../../src/clues'
+import { NATURAL } from './natural'
 
 const puzzles = [...levels, ...dailies]
 const validate = new Ajv({ allErrors: true }).compile(schema)
@@ -100,7 +101,8 @@ describe.each(puzzles)('$id · $title', level => {
   })
   if(level.id!=='gali1')test('every cheap part earns its place',()=>{
     // Round twelve: Shuru's first steps (tutorial) take one to three parts, one per slot.
-    expect(cheap.parts.length).toBeGreaterThanOrEqual(level.tutorial?1:daily?3:n===8?5:n>=6?4:n>=3?3:0)
+    // Round fourteen: a board in NATURAL (./natural.ts) keeps its plain first idea, however few parts.
+    expect(cheap.parts.length).toBeGreaterThanOrEqual(level.tutorial||NATURAL[level.id]?1:daily?3:n===8?5:n>=6?4:n>=3?3:0)
     for(const p of cheap.parts){
       const parts=cheap.parts.filter(q=>q!==p)
       const joints=cheap.joints.filter(j=>j.a!==p.id&&j.b!==p.id)
@@ -122,7 +124,9 @@ describe.each(puzzles)('$id · $title', level => {
     expect(valid, JSON.stringify(validate.errors)).toBe(true)
     expect(level.fixtures.some(f => f.id === level.goal!.target && !f.fixed)).toBe(true)
     // Round eleven: Gali 1 to 3 have no ✦ part. A goat can't help build a bridge.
-    if (['gali1','gali2','gali3'].includes(level.id) || level.tutorial) expect(level.silly).toBeUndefined()
+    // Round fourteen: neither has Rasoi 3. A balloon pressed into the seesaw flung the ladoo for less
+    // than the tyre, and the only other ✦ part new players could meet there, the cooker, fires itself up.
+    if (['gali1','gali2','gali3','rasoi3'].includes(level.id) || level.tutorial) expect(level.silly).toBeUndefined()
     else {
       expect(['goat','cooker','mattress','charpai','umbrella','balloon']).toContain(level.silly)
       expect(level.stock[level.silly!]).toBeGreaterThan(0)

@@ -35,8 +35,10 @@ export const jointVerb: Record<JointKind, string> = {
   rope: 'stops drifting apart',
   band: 'pulls together'
 }
-// The card's line for this puzzle. A fan with no power only weighs something.
-export function verbFor(kind: Kind, l: Pick<Level, 'power' | 'powerAfter'>) {
+// The card's line for this puzzle. A fan with no power only weighs something, and so does a stove
+// with no balloon to warm (Rasoi 3's seesaw).
+export function verbFor(kind: Kind, l: Pick<Level, 'power' | 'powerAfter'> & Partial<Pick<Level, 'stock'>>) {
   if (kind === 'fan' && !l.power) return l.powerAfter ? 'blows later' : 'no power'
+  if (kind === 'stove' && l.stock && !l.stock.balloon) return 'heavy'
   return verb[kind]
 }

@@ -57,8 +57,9 @@ describe('the replaced boards are kept by revision', () => {
     for (const id of ids) {
       expect(boardAt(id, 2)?.id).toBe(id + '-v3')
       expect(boardAt(id, 3)?.id).toBe(id + '-v3')
-      // A round-eight link opens the round-eight board, archived only if a later round replaced it.
-      expect(boardAt(id, 4)).toBe(replaced.get(6)?.get(id))
+      // A round-eight link opens the round-eight board, archived only if a later round replaced it
+      // (Gali 7 in round thirteen; Chhat 5 and Rasoi 7 in round fourteen).
+      expect(boardAt(id, 4)).toBe(archivedBoards(id)[1])
       expect(boardAt(id, 1)).toBeUndefined()
     }
     expect(boardAt('gali6', 2)).toBeUndefined()

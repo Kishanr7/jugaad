@@ -103,23 +103,37 @@ describe('Gali 7: the window frame stops the chai and a shelf catches it', () =>
     expect(jamb.x + jamb.w / 2).toBeLessThan(l.goal!.x - l.goal!.w / 2 + 10)
     expect(wins(l, { parts: [], joints: [] })).toBe(false)
   })
-  test('the cheap and obvious builds survive at least half of all one-notch turns', () => {
+  // Round fourteen made the shelf one part nailed to a wall peg (round14-natural.test.ts), so a
+  // one-notch turn has two ways to go, and tilting up runs it into the jamb, which a player
+  // would see as wrong. The turn a player can build must still catch the chai.
+  test('the cheap and obvious shelves survive every one-notch turn a player can build', () => {
     for (const name of ['cheap', 'obvious'] as const) {
       const { won, tried } = notches(l, l.solutions[name])
+      expect(tried, name).toBeGreaterThanOrEqual(1)
+      expect(won, `${name} ${won}/${tried}`).toBe(tried)
+    }
+  })
+  // The four-plank staircase up from the floor brick was round thirteen's answer. Its board is
+  // archived as gali7-v6, where old saves and links still play it, so its slack is checked there.
+  const v6 = replaced.get(7)!.get('gali7')!
+  test('round thirteen\'s staircase board: both builds survive at least half of all one-notch turns', () => {
+    expect(v6.id).toBe('gali7-v6')
+    for (const name of ['cheap', 'obvious'] as const) {
+      const { won, tried } = notches(v6, v6.solutions[name])
       expect(tried, name).toBeGreaterThanOrEqual(3)
       expect(won / tried, `${name} ${won}/${tried}`).toBeGreaterThanOrEqual(.5)
     }
   })
-  test('turning the last two planks up to three notches each wins a third of the time, not one in ten', () => {
-    const b = l.solutions.cheap, [a, c] = b.parts.slice(-2).map(p => p.id)
+  test('round thirteen\'s staircase board: turning the last two planks up to three notches each wins a third of the time', () => {
+    const b = v6.solutions.cheap, [a, c] = b.parts.slice(-2).map(p => p.id)
     let won = 0, tried = 0
     for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) {
       let next: Build | null = b
       if (i) next = turn(next, a, i)
       if (next && j) next = turn(next, c, j)
-      if (!next || clashes(l, next)) continue
+      if (!next || clashes(v6, next)) continue
       tried++
-      if (wins(l, next)) won++
+      if (wins(v6, next)) won++
     }
     expect(won / tried, `${won}/${tried}`).toBeGreaterThanOrEqual(.3)
   })
@@ -160,17 +174,19 @@ describe('Dailies 7 and 16: the catcher itself has slack', () => {
 describe('revision six archives every changed board', () => {
   const six = replaced.get(6)!
   test('the share version and save revision are six, and the archive holds exactly the changed boards', () => {
-    expect(REVISION).toBe(6)
-    expect(VERSION).toBe(6)
+    // Round fourteen moved both to seven (round14-natural.test.ts).
+    expect(REVISION).toBeGreaterThanOrEqual(6)
+    expect(VERSION).toBe(REVISION)
     expect([...six.keys()].sort()).toEqual([...CHANGED, ...SHURU].sort())
     for (const [id, old] of six) {
       expect(old.id).toBe(id + '-v5')
       expect(all.some(l => l.id === old.id), old.id).toBe(false)
-      expect(archivedBoards(id).at(-1)).toBe(old)
+      expect(archivedBoards(id)).toContain(old)
       expect(wins(old, old.solutions.cheap), old.id).toBe(true)
       // A link from round twelve (version 5) opens the old board; a new one opens the new board.
       expect(boardAt(id, 5)).toBe(old)
-      expect(boardAt(id, 6)).toBeUndefined()
+      // A round-thirteen link opens the live board, or its archive if round fourteen replaced it.
+      expect(boardAt(id, 6)).toBe(replaced.get(7)?.get(id))
       expect(JSON.stringify(byId(id))).not.toBe(JSON.stringify({ ...old, id }))
     }
   })
@@ -212,7 +228,7 @@ describe('revision six archives every changed board', () => {
     expect(book.best.daily21).toBeUndefined()
     expect(book).toMatchObject({ streak: 3, lastDaily: 9 })
     expect(unlocked(book, 'gali8')).toBe(true)
-    expect(JSON.parse(store.get('jugaad.4')!).revision).toBe(6)
+    expect(JSON.parse(store.get('jugaad.4')!).revision).toBe(REVISION)
     expect(load()).toEqual(book)
     // The new board earns its own stars.
     const g = byId('gali7')

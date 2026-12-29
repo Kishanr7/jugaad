@@ -175,7 +175,8 @@ describe('Gali 2 shows one goat', () => {
       expect(src('views.ts')).toMatch(/k===l\.silly&&l\.goal\?' silly':''/)
     }
     // Shuru's first steps (round twelve) have no ✦ part either: each teaches one idea.
-    for (const l of levels.filter(l => !['gali1', 'gali2', 'gali3'].includes(l.id) && !l.tutorial)) {
+    // Nor has round fourteen's Rasoi 3, a seesaw with a choice of weight (see levels.test.ts).
+    for (const l of levels.filter(l => !['gali1', 'gali2', 'gali3', 'rasoi3'].includes(l.id) && !l.tutorial)) {
       expect(l.silly, l.id).toBeTruthy()
       expect(l.stock[l.silly!] ?? 0, l.id).toBeGreaterThan(0)
     }

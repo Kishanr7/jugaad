@@ -33,8 +33,9 @@ test.each(displaced)('%s keeps the sign and hold gauge clear through both refere
             Math.abs(dx)-rx-C*a-S*b, Math.abs(dy)-ry-S*a-C*b,
             Math.abs(c*dx+s*dy)-a-C*rx-S*ry, Math.abs(c*dy-s*dx)-b-S*rx-C*ry
           ))
-          if(id==='rasoi7'&&piece.kind==='bucket'){
-            // Both ends of the rope must stay to the right of the entire sign.
+          if(id==='rasoi7'&&piece.kind==='bucket'&&f.poses.hook2){
+            // Both ends of the rope must stay to the right of the entire sign. (Round fourteen's
+            // Rasoi 7 sets the bucket on the window sill, with no rope.)
             clearance=Math.min(clearance,Math.min(f.poses.hook2.x,x-h/2)-badge.x-rx)
           }
         }

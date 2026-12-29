@@ -1,7 +1,8 @@
 import { beforeAll, describe, expect, test, vi } from 'vitest'
 import { levels } from '../../src/levels'
-import { stockBefore, trimmed } from '../../src/levels/replaced'
+import { archivedById, boardAt, stockBefore, trimmed } from '../../src/levels/replaced'
 import { decode, encode, legal, watchOnly } from '../../src/links'
+import { JOINTS, PARTS } from '../../src/parts'
 import { load, sandbox, score, trimDraft, unlocked } from '../../src/progress'
 import { createRun, initPhysics } from '../../src/sim'
 import type { Build, Kind, Level } from '../../src/types'
@@ -55,21 +56,33 @@ describe.each(early)('$id tray', level => {
     expect(others, 'unexplained decoy').toEqual(DECOYS[level.id] ? [DECOYS[level.id]] : [])
     for (const k of needed) expect(level.stock[k] ?? 0, k).toBeGreaterThanOrEqual(Math.max(most(cheap, k), most(obvious, k), 1))
   })
-  // Shuru is new in round twelve: round nine released no tray for it.
+  // Shuru is new in round twelve: round nine released no tray for it. A board a later round
+  // replaced (Rasoi 3 in round fourteen) is checked on its archive, the board round ten trimmed.
   if (!level.tutorial) test('only lost the parts recorded in `trimmed`', () => {
-    expect(stockBefore(level)).toEqual(ROUND_NINE[level.id])
-    for (const k of Object.keys(trimmed[level.id] ?? {}) as Kind[]) expect(level.stock[k] ?? 0, k).toBe(0)
+    const was = boardAt(level.id, 4) ?? level
+    expect(stockBefore(was)).toEqual(ROUND_NINE[level.id])
+    for (const k of Object.keys(trimmed[was.id] ?? {}) as Kind[]) expect(was.stock[k] ?? 0, k).toBe(0)
   })
 })
 
 test('every trimmed puzzle is an early one', () => {
-  for (const id of Object.keys(trimmed)) expect(early.map(l => l.id), id).toContain(id)
+  for (const id of Object.keys(trimmed)) expect(early.map(l => l.id), id).toContain(id.replace(/-v\d+$/, ''))
+  // Round fourteen replaced Rasoi 3: its stove went with the board it was trimmed from.
+  expect(trimmed['rasoi3-v6']).toEqual({ stove: 1 })
+  expect(archivedById.get('rasoi3-v6')).toBe(boardAt('rasoi3', 4))
 })
 
 // A real round-nine machine: float the ladoo with a balloon over the stove. It won Rasoi 3
 // for ₹77, one star, without the gulel the puzzle is about.
-const rasoi3 = byId('rasoi3')
+// Round fourteen replaced Rasoi 3, so the board round ten trimmed is the archived rasoi3-v6, and
+// the records and links below are those of that board.
+const rasoi3 = boardAt('rasoi3', 4)!, V6 = rasoi3.id
 const before: Level = { ...rasoi3, stock: stockBefore(rasoi3) }
+const anyBoard = (id: string) => levels.find(l => l.id === id) ?? archivedById.get(id)!
+// A link the game wrote before round fourteen (share version 6 or older) for Rasoi 3.
+const oldLink = (b: Build, v = 6) => '#c=u' + Buffer.from(JSON.stringify({ v, l: 'rasoi3', w: 0,
+  p: b.parts.map(p => [p.id, Object.keys(PARTS).indexOf(p.kind), p.x, p.y, p.rot, +!!p.flip]),
+  j: b.joints.map(j => [j.a, j.ai, j.b, j.bi, Object.keys(JOINTS).indexOf(j.kind)]) })).toString('base64url')
 const floated: Build = {
   parts: [{ id: 'b', kind: 'balloon', x: 436, y: 345, rot: 0 }, { id: 's', kind: 'stove', x: 384, y: 529, rot: 0 }],
   joints: [{ kind: 'nail', a: 'cargo', ai: 2, b: 'b', bi: 1 }],
@@ -96,19 +109,19 @@ describe('old saves with a trimmed part', () => {
     const store = storage([['jugaad.3', JSON.stringify(old)]])
     const book = load()
     // The draft keeps its balloon and the nail to the ladoo; only the stove is gone.
-    expect(book.builds.rasoi3).toEqual({ parts: [floated.parts[0]], joints: floated.joints })
-    expect(legal(rasoi3, book.builds.rasoi3)).toBe(true)
-    expect(book.winners.rasoi3).toBeUndefined()
-    expect(book.best.rasoi3).toEqual(best)
-    expect(book.tries.rasoi3).toBe(3)
+    expect(book.builds[V6]).toEqual({ parts: [floated.parts[0]], joints: floated.joints })
+    expect(legal(rasoi3, book.builds[V6])).toBe(true)
+    expect(book.winners[V6]).toBeUndefined()
+    expect(book.best[V6]).toEqual(best)
+    expect(book.tries[V6]).toBe(3)
     expect(unlocked(book, 'rasoi4')).toBe(true)
     expect(book.builds.rasoi2).toEqual(old.builds.rasoi2)
     expect(book.winners.rasoi2).toEqual(old.winners.rasoi2)
     expect(book.muted).toBe(true)
     // Written back, so the next load starts clean, and loading again changes nothing.
     const written = store.get('jugaad.4')!
-    expect(JSON.parse(written).builds.rasoi3).toEqual(book.builds.rasoi3)
-    expect(JSON.parse(written).winners.rasoi3).toBeUndefined()
+    expect(JSON.parse(written).builds[V6]).toEqual(book.builds[V6])
+    expect(JSON.parse(written).winners[V6]).toBeUndefined()
     expect(load()).toEqual(book)
     expect(store.get('jugaad.4')).toBe(written)
     vi.unstubAllGlobals()
@@ -131,28 +144,28 @@ describe('old saves with a trimmed part', () => {
     const cheap = rasoi3.solutions.cheap
     storage([['jugaad.3', JSON.stringify({ ...old, builds: { rasoi3: cheap }, winners: { rasoi3: cheap } })]])
     const book = load()
-    expect(book.builds.rasoi3).toEqual(cheap)
-    expect(book.winners.rasoi3).toEqual(cheap)
-    for (const [id, b] of Object.entries(book.winners)) expect(legal(byId(id), b), id).toBe(true)
+    expect(book.builds[V6]).toEqual(cheap)
+    expect(book.winners[V6]).toEqual(cheap)
+    for (const [id, b] of Object.entries(book.winners)) expect(legal(anyBoard(id), b), id).toBe(true)
     vi.unstubAllGlobals()
   })
   test('a round-eight save is archived first and then trimmed', () => {
     storage([['jugaad.3', JSON.stringify({ ...old, revision: 3 })]])
     const book = load()
-    expect(book.winners.rasoi3).toBeUndefined()
-    expect(book.builds.rasoi3).toEqual({ parts: [floated.parts[0]], joints: floated.joints })
-    expect(book.best.rasoi3).toEqual(best)
+    expect(book.winners[V6]).toBeUndefined()
+    expect(book.builds[V6]).toEqual({ parts: [floated.parts[0]], joints: floated.joints })
+    expect(book.best[V6]).toEqual(best)
     vi.unstubAllGlobals()
   })
 })
 
 describe('old share links with a trimmed part', () => {
   test('open watch-only on the same, unchanged board, and say why truthfully', async () => {
-    const link = await encode(before, floated)
-    const shared = await decode(link, levels, sandbox)
+    const shared = await decode(oldLink(floated, 4), levels, sandbox)
     expect(shared.level).toBe(rasoi3)
-    // Not an older board or physics: it runs exactly as it did, so the card doesn't say otherwise.
-    expect(shared.stale).toBe(false)
+    // Round fourteen archived the board, so it is an older board now and the card says so; it
+    // still runs exactly as it did. Before then such a link was trimmed but not stale.
+    expect(shared.stale).toBe(true)
     expect(shared.trimmed).toBe(true)
     expect(watchOnly('trimmed')).toBe("This build uses a part no longer in this puzzle's tray. You can watch it, but not edit it.")
     expect(watchOnly('trimmed')).not.toMatch(/older|differently|version/)
@@ -163,6 +176,7 @@ describe('old share links with a trimmed part', () => {
   })
   test('current links stay playable', async () => {
     for (const id of ['rasoi3', 'gali1']) {
+      // The current Rasoi 3 is round fourteen's board.
       const level = byId(id), build = level.solutions.obvious
       const shared = await decode(await encode(level, build), levels, sandbox)
       expect(shared.level, id).toBe(level)
@@ -174,9 +188,10 @@ describe('old share links with a trimmed part', () => {
   })
   test('links that never fit the tray are still refused', async () => {
     const fan: Build = { parts: [{ id: 'f', kind: 'fan', x: 900, y: 500, rot: 0 }], joints: [] }
-    await expect(decode(await encode(rasoi3, fan), levels, sandbox)).rejects.toThrow()
+    await expect(decode(oldLink(fan), levels, sandbox)).rejects.toThrow()
     const two: Build = { ...floated, parts: [...floated.parts, { id: 't', kind: 'stove', x: 900, y: 529, rot: 0 }] }
-    await expect(decode(await encode(rasoi3, two), levels, sandbox)).rejects.toThrow()
+    await expect(decode(oldLink(two), levels, sandbox)).rejects.toThrow()
+    await expect(decode(await encode(byId('rasoi3'), fan), levels, sandbox)).rejects.toThrow()
   })
 })
 

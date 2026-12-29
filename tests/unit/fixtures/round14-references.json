@@ -1,0 +1,103 @@
+{
+  "//": "Round fourteen changed only the cheap reference of these boards (the board, tray and goal are the round-nine ones). These are the references they replaced, for the round-nine baseline.",
+  "gali3": {
+    "cheap": {
+      "parts": [
+        {
+          "id": "p1",
+          "kind": "bamboo",
+          "x": 486,
+          "y": 275,
+          "rot": 0
+        },
+        {
+          "id": "p2",
+          "kind": "bamboo",
+          "x": 702,
+          "y": 275,
+          "rot": 0
+        },
+        {
+          "id": "p3",
+          "kind": "bamboo",
+          "x": 903.5307436087194,
+          "y": 221,
+          "rot": 22
+        }
+      ],
+      "joints": [
+        {
+          "kind": "nail",
+          "a": "post1",
+          "ai": 2,
+          "b": "p1",
+          "bi": 1
+        },
+        {
+          "kind": "nail",
+          "a": "p1",
+          "ai": 2,
+          "b": "p2",
+          "bi": 1
+        },
+        {
+          "kind": "hinge",
+          "a": "p2",
+          "ai": 2,
+          "b": "p3",
+          "bi": 1
+        }
+      ]
+    }
+  },
+  "daily19": {
+    "cheap": {
+      "parts": [
+        {
+          "id": "r1",
+          "kind": "bamboo",
+          "x": 517.3199892392194,
+          "y": 343.95245687107223,
+          "rot": 1
+        },
+        {
+          "id": "r2",
+          "kind": "plank",
+          "x": 708.5733028444548,
+          "y": 395.19862780137134,
+          "rot": 1
+        },
+        {
+          "id": "k",
+          "kind": "brick",
+          "x": 824.0854655353573,
+          "y": 401.99234186059823,
+          "rot": 22
+        }
+      ],
+      "joints": [
+        {
+          "kind": "nail",
+          "a": "post1",
+          "ai": 2,
+          "b": "r1",
+          "bi": 1
+        },
+        {
+          "kind": "nail",
+          "a": "r1",
+          "ai": 2,
+          "b": "r2",
+          "bi": 1
+        },
+        {
+          "kind": "nail",
+          "a": "r2",
+          "ai": 2,
+          "b": "k",
+          "bi": 1
+        }
+      ]
+    }
+  }
+}

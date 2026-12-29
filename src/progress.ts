@@ -1,6 +1,6 @@
 import { cost, JOINTS, PARTS } from './parts'
 import { legal } from './links'
-import { archivedBoards, replaced, REVISION, stockBefore, trimmed, usesPreviewLayout } from './levels/replaced'
+import { archivedBoards, archivedById, replaced, REVISION, stockBefore, trimmed, usesPreviewLayout } from './levels/replaced'
 import { levels } from './levels'
 import { cleanRivals, mergeRivals, type Rivals } from './rival'
 import type { Build, JointKind, Kind, Level } from './types'
@@ -162,7 +162,8 @@ function archive(book:RecordBook,from:number,mixed:boolean,base?:Partial<RecordB
 function dropTrimmed(book:RecordBook) {
   let dropped=false
   for(const [id,lost] of Object.entries(trimmed)){
-    const level=levels.find(l=>l.id===id)
+    // A trimmed board may since be archived (rasoi3-v6): its records moved there first.
+    const level=levels.find(l=>l.id===id)??archivedById.get(id)
     if(!level)continue
     const before={...level,stock:stockBefore(level)}
     const stale=(b:Build|undefined)=>!!b&&!legal(level,b)&&legal(before,b)
