@@ -46,3 +46,11 @@ footer .join-help{font-size:16px;min-height:48px;padding:0 10px}
   .bench:not(.bottom) #tray:has([data-kind]:nth-child(4)):not(:has([data-kind]:nth-child(5))){gap:6px}
   .bench:not(.bottom) #tray:has([data-kind]:nth-child(4)):not(:has([data-kind]:nth-child(5))) .part{flex:none;height:14.5vh;min-height:52px;padding-block:1px}
 }
+/* The smallest side tray (640×320) fits three parts, or four with the name tucked under the art. All stay tall enough to tap. */
+@media(min-aspect-ratio:19/10) and (min-height:310px) and (max-height:350px){
+  .bench:not(.bottom) #tray .part{height:58px}
+  .bench:not(.bottom) #tray{gap:6px}
+  .bench:not(.bottom) #tray:has([data-kind]:nth-child(4)):not(:has([data-kind]:nth-child(5))){gap:3px;padding-block:3px}
+  .bench:not(.bottom) #tray:has([data-kind]:nth-child(4)):not(:has([data-kind]:nth-child(5))) [data-kind]{height:45px;min-height:45px}
+  .bench:not(.bottom) #tray:has([data-kind]:nth-child(4)):not(:has([data-kind]:nth-child(5))) [data-kind] span{margin-top:-4px}
+}
