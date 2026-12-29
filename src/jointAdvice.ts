@@ -13,29 +13,37 @@ type Advice = {
 export const canFreeLadoo = (id: string) => id === 'rasoi3' || id === 'rasoi7'
 
 // Round fourteen: both boards turn on a bamboo seesaw. Dropped a few pixels off, its edge dot meets the
-// brick instead of its middle, and Auto's nail locks it. Seat its middle on the brick with a hinge.
-function nailedPivot(level: Level, build: Build): Advice | undefined {
+// brick instead of its middle, and Auto's nail locks it. Or its middle meets the brick's edge, and the
+// hinge tips too high or too low to win Rasoi 3. Seat its middle on the brick's with a hinge.
+function offPivot(level: Level, build: Build): Advice | undefined {
   const { parts, joints } = build, post = level.fixtures.find(f => f.id === 'post1')!
   for (const joint of joints) {
-    if (joint.kind !== 'nail' || joint.a !== post.id && joint.b !== post.id) continue
+    if (joint.a !== post.id && joint.b !== post.id) continue
     const first = joint.b === post.id
     const pole = parts.find(p => p.kind === 'bamboo' && p.id === (first ? joint.a : joint.b))
-    if (!pole || (first ? joint.ai : joint.bi) < 3) continue
-    const message = 'The bamboo is nailed to the brick, so it can’t tip.'
-    const preview = 'Auto-nail on drop · The bamboo can’t tip'
-    const extra = JOINTS.hinge - JOINTS.nail
+    if (!pole) continue
+    const [dot, spot] = first ? [joint.ai, joint.bi] : [joint.bi, joint.ai]
+    const nailed = joint.kind === 'nail' && dot >= 3
+    if (!nailed && (joint.kind !== 'hinge' || dot !== 0 || spot === 0)) continue
+    const message = nailed ? 'The bamboo is nailed to the brick, so it can’t tip.' : 'The bamboo is hinged to the brick’s edge, not its centre.'
+    const preview = nailed ? 'Auto-nail on drop · The bamboo can’t tip' : 'Auto-hinge on drop · Off the brick’s centre'
+    const extra = nailed ? JOINTS.hinge - JOINTS.nail : 0
     if (cost(build) + extra > level.budget) return { joint, preview, message: message + ` Save ₹${extra} for a hinge.` }
     // Whatever is fixed to the pole moves with it.
     const held = new Set([pole.id])
+    let stuck = false
     for (const id of held) for (const j of joints) {
       if (j === joint || j.kind !== 'nail' && j.kind !== 'hinge' || j.a !== id && j.b !== id) continue
       const other = j.a === id ? j.b : j.a
       if (parts.some(p => p.id === other)) held.add(other)
+      else stuck = true
     }
+    // Moving it would pull that other joint apart.
+    if (stuck) return { joint, preview, message: message + ' Another joint holds it too. Untie that one first.' }
     const dx = post.x - pole.x, dy = post.y - pole.y
     const pivot: Joint = { a: pole.id, ai: 0, b: post.id, bi: 0, kind: 'hinge' }
     return {
-      joint, preview, message, action: `Hinge at centre +₹${extra}`,
+      joint, preview, message, action: nailed ? `Hinge at centre +₹${extra}` : 'Centre the hinge',
       confirmation: 'Bamboo hinged to the brick',
       change: {
         parts: parts.map(p => held.has(p.id) ? { ...p, x: p.x + dx, y: p.y + dy } : p),
@@ -53,7 +61,7 @@ export function jointAdvice(level: Level, build: Build): Advice | undefined {
     const cargo = level.goal!.target
     const joint = joints.find(j => j.kind === 'nail' && (j.a === cargo || j.b === cargo)
       && parts.some(p => p.kind === 'bamboo' && p.id === (j.a === cargo ? j.b : j.a)))
-    if (!joint) return nailedPivot(level, build)
+    if (!joint) return offPivot(level, build)
     // Dropped a little high, the second pole meets only the ladoo. Freeing it would leave a loose pole
     // that looks joined, so slide its end onto the first pole instead.
     const pole = parts.find(p => p.id === (joint.a === cargo ? joint.b : joint.a))!
