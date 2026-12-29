@@ -167,3 +167,26 @@ TypeScript passed. All 1,297 unit tests passed, and 318 browser tests passed wit
 On production, a fresh save missed Shuru 1 with the crate and won it with the wheel. Gali 7's reference build won three stars and reopened with **Load my best**. A round twelve style save with a Gali 7 win kept Gali 8 open. At 667×375, Shuru 6 showed every part and its goal card kept off the spot labels. Friend prices were checked on a preview, not on production.
 
 Chromium passed the live test. Windows WebKit passed one of two runs. The other reported the same cancelled request for the bill script as rounds eleven and twelve. Real phones and Safari were unavailable.
+
+## Release · Round fourteen
+
+29 December 2026 UTC · `5b65031` · [PR #15](https://github.com/Kishanr7/jugaad/pull/15)
+
+- [Production](https://bcc6ce9e.jugaad-4q1.pages.dev/) · `bcc6ce9e-8beb-4a82-be48-8b72cf736b23`
+- [Rollback](https://93ea5986.jugaad-4q1.pages.dev/) · `93ea5986-ecbf-4bca-8084-fd40222980a9`
+
+The rollback is round thirteen (`16c868c`).
+
+- **Natural answers:** the plain first idea is now the cheap answer on Gali 7 (₹14), Chhat 5 (₹20), Rasoi 3 (₹42), Rasoi 5 (₹28), Rasoi 7 (₹68) and Daily 9 (₹41), all on new boards. Gali 3 (₹30) and Daily 19 keep their boards and get new cheap builds.
+- **Seesaw notes:** on Rasoi 3 and 7, a bamboo that lands a little off gets a note, and usually a one-tap fix.
+- **Goal card:** where it can, it opens clear of the fixed pieces.
+- **Phones:** side trays of three or four parts show every part, down to 640×320.
+- **Saves and links:** the puzzle revision is now 7. Old scores on the six changed boards move to `<id>-v6` and keep their unlocks. Old links to those boards open watch-only.
+
+The simulation and part values are unchanged.
+
+TypeScript passed. All 1,350 unit tests passed, and 338 browser tests passed with two existing skips. Depth exited 0 across 54 puzzles on merged main (Shuru 1, 2 and 4, Gali 1 and Gali 7 exempt). The build was 1,902,958 B gzipped. All live assets passed on both domains without a purge, once the domains had switched over.
+
+On production, the cheap builds for Gali 7, Chhat 5, Rasoi 3 and Rasoi 7 were made by hand at 1536×730 and won three stars. A save made by winning Gali 7, Chhat 5 and Rasoi 3, 5 and 7 on the rollback deployment kept Gali 8, Chhat 6 and Rasoi 4, 6 and 8 open, and the five new boards started fresh. An old Gali 7 link opened watch-only and its build still won.
+
+Chromium and Windows WebKit both passed the live test. Real phones and Safari were unavailable.
