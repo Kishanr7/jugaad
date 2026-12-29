@@ -18,7 +18,7 @@ const daily=[
   "Hang bamboo from the bottom of the fixed brick on a hinge. A belan links the motor on the left. Add bamboo and two bricks on the right.",
   "Build out from the brick and finish with a charpai. Leave a drop onto its bouncy face.",
   "A long plank keeps both wheels clear of the step. Nail the cup to its middle so the stop at the wall can't tip it.",
-  "Nail three belans end to end out from the left of the brick. Hang the bucket from the last one on a rubber band and let it swing across.",
+  "The brick is too far from the bucket for one long rope. Build an arm of belans out to the left, then hang the bucket from it on something stretchy.",
   "Hinge bamboo on the fixed brick. Reach the centre of the crate with a second pole. A belan on the left gives a single brick more leverage.",
   "Hinge a wheel to each end of the bamboo so it rolls over the kerb. Mount a cooker on top of the crate facing left.",
   "Give the fan three more things to push. Nail a kancha by its centre to each end dot of the mattress and to its top dot.",

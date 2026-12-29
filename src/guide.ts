@@ -66,6 +66,7 @@ export function pieceTip(kind:Kind,l:Level){
   if(l.slots?.length&&kind!=='fan')return slotTip(kind,l)
   // Goats placed by the puzzle itself aren't the player's to flip, so their tip says what they do.
   if(kind==='goat'&&!l.stock.goat&&l.fixtures.some(f=>f.kind==='goat'))return 'These goats drive right along the floor and shove whatever stands in their way.'
+  if(kind==='stove'&&!l.stock.balloon)return 'No balloon to warm in this puzzle, but at 3.4 kg the stove still lands hard.'
   if(kind!=='fan')return use[kind]
   if(l.power)return use.fan
   if(l.powerAfter)return `Power comes on after ${l.powerAfter/60} s. ${use.fan}`
