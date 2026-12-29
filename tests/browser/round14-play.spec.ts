@@ -42,3 +42,44 @@ test('Rasoi 3 says a nailed seesaw can’t tip and seats it on a hinge in one ta
   expect(build.parts[0]).toMatchObject({ x: 600, y: 375 })
   expect(build.joints).toMatchObject([{ kind: 'hinge', ai: 0, b: 'post1', bi: 0 }])
 })
+
+for (const [width, height] of [[844, 390], [740, 360], [667, 375]]) {
+  test(`every part of Gali 7, Chhat 5 and Rasoi 7 shows without scrolling the tray at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto(process.env.JUGAAD_PREVIEW!)
+    await page.getByRole('button', { name: 'Play', exact: true }).waitFor()
+    for (const id of ['gali7', 'chhat5', 'rasoi7']) {
+      await page.evaluate(id => window.qa.load(id), id)
+      for (const card of await page.locator('#tray [data-kind]').all()) {
+        await expect(card).toBeInViewport({ ratio: .99 })
+        expect((await card.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+        const [t, c] = await card.evaluate(e => [e.closest('#tray')!, e].map(x => { const r = x.getBoundingClientRect(); return [r.top, r.bottom, r.left, r.right] }))
+        expect(c[0] >= t[0] - 1 && c[1] <= t[1] + 1 && c[2] >= t[2] - 1 && c[3] <= t[3] + 1, `${id} ${await card.getAttribute('data-kind')}`).toBe(true)
+      }
+    }
+  })
+}
+
+test('Rasoi 7 joins a second pole that landed only on the ladoo', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.goto(process.env.JUGAAD_PREVIEW!)
+  await page.getByRole('button', { name: 'Play', exact: true }).waitFor()
+  await page.evaluate(() => window.qa.load('rasoi7'))
+  const board = (await page.locator('#stage>canvas').boundingBox())!
+  for (const [x, y] of [[635, 381], [857, 373]]) {
+    const from = (await page.locator('#tray [data-kind=bamboo]').boundingBox())!
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(board.x + x * board.width / 1200, board.y + y * board.height / 600, { steps: 10 })
+    await page.mouse.up()
+  }
+  await expect(page.locator('#joint-note')).toContainText('not to the other bamboo')
+  const join = page.getByRole('button', { name: 'Join the bamboos', exact: true })
+  await expect(join).toBeInViewport({ ratio: 1 })
+  expect(await join.evaluate(b => b.scrollWidth <= b.clientWidth)).toBe(true)
+  await join.click()
+  await expect(page.locator('#joint-note')).toBeHidden()
+  const build = await page.evaluate(() => window.qa.current())
+  expect(build.joints.map(j => j.kind)).toEqual(['hinge', 'nail'])
+  expect(build.joints.some(j => j.a === 'cargo' || j.b === 'cargo')).toBe(false)
+})

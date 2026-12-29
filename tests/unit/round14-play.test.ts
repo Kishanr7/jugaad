@@ -50,6 +50,21 @@ describe('a seesaw dropped a few pixels off its brick', () => {
     expect(legal(l, fixed)).toBe(true)
     expect(wins(l, fixed)).toBe(true)
   })
+  test.each([-12, -8, -4])('Rasoi 7: a second pole dropped %i px high meets only the ladoo, and one tap joins the poles', dy => {
+    const l = byId('rasoi7'), e = new Editor(l, empty(), () => {})
+    drop(e, 'bamboo', 635, 381)
+    drop(e, 'bamboo', 857, 381 + dy)
+    expect(e.build.joints).toHaveLength(2)
+    const cue = jointAdvice(l, e.build)!
+    expect(cue.message).toBe('The bamboo is nailed to the ladoo, not to the other bamboo.')
+    expect(cue.action).toBe('Join the bamboos')
+    expect(e.commit(cue.change!)).toBe(true)
+    expect(jointAdvice(l, e.build)).toBeUndefined()
+    const rest = l.solutions.cheap.parts.filter(p => p.kind !== 'bamboo')
+    const fixed = { parts: [...e.build.parts, ...rest], joints: e.build.joints }
+    expect(legal(l, fixed)).toBe(true)
+    expect(wins(l, fixed)).toBe(true)
+  })
   test('a pole nailed by its end, a hinged pole and other boards need no note', () => {
     const l = byId('rasoi3'), e = new Editor(l, empty(), () => {})
     drop(e, 'bamboo', 600 + 33 + 108, 375)

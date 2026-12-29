@@ -54,6 +54,23 @@ export function jointAdvice(level: Level, build: Build): Advice | undefined {
     const joint = joints.find(j => j.kind === 'nail' && (j.a === cargo || j.b === cargo)
       && parts.some(p => p.kind === 'bamboo' && p.id === (j.a === cargo ? j.b : j.a)))
     if (!joint) return nailedPivot(level, build)
+    // Dropped a little high, the second pole meets only the ladoo. Freeing it would leave a loose pole
+    // that looks joined, so slide its end onto the first pole instead.
+    const pole = parts.find(p => p.id === (joint.a === cargo ? joint.b : joint.a))!
+    if (!joints.some(j => j !== joint && (j.a === pole.id || j.b === pole.id)))
+      for (const other of parts) if (other !== pole && other.kind === 'bamboo') for (const [ai, bi] of [[1, 2], [2, 1]] as const) {
+        const from = anchor(pole, ai), to = anchor(other, bi), dx = to.x - from.x, dy = to.y - from.y
+        if (Math.hypot(dx, dy) < 18) return {
+          joint, message: 'The bamboo is nailed to the ladoo, not to the other bamboo.',
+          preview: 'Auto-nail on drop · Ladoo to bamboo',
+          action: 'Join the bamboos',
+          confirmation: 'Bamboos joined, ladoo free',
+          change: {
+            parts: parts.map(p => p === pole ? { ...p, x: p.x + dx, y: p.y + dy } : p),
+            joints: joints.map(j => j === joint ? { a: pole.id, ai, b: other.id, bi, kind: 'nail' } : j)
+          }
+        }
+      }
     // Round thirteen's Rasoi 3 tyre build (now rasoi3-v6) used this nail. Let the player choose.
     return {
       joint, message: 'The ladoo is nailed to the bamboo. They move together.',

@@ -42,4 +42,7 @@ footer .join-help{font-size:16px;min-height:48px;padding:0 10px}
   }
   .bench:not(.bottom) #tray{grid-column:1/-1;align-self:stretch}
   .bench:not(.bottom) .join-help{width:100%}
+  /* Round fourteen: a tray of four parts shows all four without scrolling (Rasoi 7's tyre was cut off). */
+  .bench:not(.bottom) #tray:has([data-kind]:nth-child(4)):not(:has([data-kind]:nth-child(5))){gap:6px}
+  .bench:not(.bottom) #tray:has([data-kind]:nth-child(4)):not(:has([data-kind]:nth-child(5))) [data-kind]{flex:none;height:14.5vh;min-height:46px}
 }
