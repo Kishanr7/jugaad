@@ -1093,6 +1093,7 @@ async function handle(name:string){
   if(name.startsWith('level-')){
     const pick=levels.find(l=>l.id===name.slice(6))
     if(pick&&unlocked(book,pick.id))return wipe(()=>openLevel(pick))
+    if(pick)toast(action(name).title)
     return
   }
   if(!showing||run||replay)return

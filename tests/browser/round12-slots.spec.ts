@@ -64,11 +64,14 @@ test('a drop away from every spot puts nothing on the board', async ({ page }) =
   expect(await qa(page).current()).toEqual({ parts: [], joints: [] })
 })
 
-test('a tap on the tray part with one spot puts it there; a tap on the part takes it off; undo puts it back', async ({ page }) => {
+test('a tap on the tray part with one spot puts it there; the next tap on it keeps it, one more takes it off; undo puts it back', async ({ page }) => {
   await open(page)
   await page.locator(plank).click()
   await expect.poll(() => qa(page).current()).toEqual(solved)
   const at = await board(page, { x: 540, y: 290 })
+  await page.mouse.click(at.x, at.y)
+  await expect(page.locator('#toast')).toHaveText('It’s in place. Tap it again to take it off.')
+  expect(await qa(page).current()).toEqual(solved)
   await page.mouse.click(at.x, at.y)
   await expect.poll(() => qa(page).current()).toEqual({ parts: [], joints: [] })
   await button(page, 'Undo').click()
