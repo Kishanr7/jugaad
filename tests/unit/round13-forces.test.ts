@@ -7,7 +7,7 @@ import { Review } from '../../src/review'
 import { score } from '../../src/progress'
 import { blowing, falloff, FAN, fanZone, halfWidth, pushAt, streaks, STREAKS, windMarks } from '../../src/fx/wind'
 import { TILT, TILT_COLOURS, tiltMarks, tiltState } from '../../src/fx/tilt'
-import { HOLD, holdMarks, holds, holdShare, HoldTracker } from '../../src/fx/hold'
+import { HOLD, holdClock, holdMarks, holds, holdShare, HoldTracker } from '../../src/fx/hold'
 import { goalGap, keepOutcome, SETTLE, SettleBeat, SlowMo } from '../../src/settle'
 import type { Mark } from '../../src/art/reactions'
 import type { Build, Fixture, Frame, Goal, Level, Part, Run } from '../../src/types'
@@ -200,6 +200,21 @@ describe('the hold ring', () => {
     const fill = holdMarks('tiffin', pose, { share: .25 }).at(-1) as Extract<Mark, { d: 'arc' }>
     expect(fill.to - fill.from).toBeCloseTo(Math.PI / 2)
     expect((holdMarks('tiffin', pose, { share: 1 }).at(-1) as Extract<Mark, { d: 'arc' }>).stroke).toBe('#087269')
+  })
+  // Rasoi 4, 6 and 8 are won in the first step on the spot, and their clock read "Hold 0.0 / 0.016666666666666666 s".
+  test('the clock counts a hold only on the puzzles that have one, in readable seconds', () => {
+    const shown: Record<string, string> = {}
+    for (const l of [...levels, ...dailies]) {
+      const text = holdClock(l.goal, 0)
+      expect(text, l.id).toMatch(/^( · Hold 0\.0 \/ \d(\.5)? s)?$/)
+      expect(!!text, l.id).toBe((l.goal!.holdSteps ?? 1) > 1)
+      if (text) shown[l.id] = text
+    }
+    expect(levels.map(l => l.id).filter(id => shown[id])).toEqual(['gali4', 'gali7', 'chhat5', 'rasoi1', 'rasoi5', 'rasoi7'])
+    expect(shown.rasoi1).toBe(' · Hold 0.0 / 1 s')
+    expect(holdClock(levels.find(l => l.id === 'chhat5')!.goal, 90)).toBe(' · Hold 1.5 / 2.5 s')
+    expect(holdClock(null, 0)).toBe('')
+    expect(src('main.ts')).toMatch(/s left`:.*\+holdClock\(level\.goal,f\.held\)/)
   })
   test('a hold that breaks shows red for a moment, then the ring is empty again', () => {
     const t = new HoldTracker()

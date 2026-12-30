@@ -5,6 +5,7 @@ import { anchor, cost, HEIGHT, PARTS } from './parts'
 import { jointAdvice } from './jointAdvice'
 import { missHint } from './clues'
 import { cargoPointer, destinationLayout, keepsSign } from './fx/goalBadge'
+import { holdClock } from './fx/hold'
 import { seconds } from './guide'
 import { coach, goalCard, GOAL_CARD_MS, guided, starNote } from './coach'
 import { pacer } from './pace'
@@ -590,9 +591,7 @@ function timer(f:Frame){
     if(status.textContent!==line)status.textContent=line
   }
   const seconds=Math.max(0,(level.limit-f.step)/60)
-  const hold=level.goal?.holdSteps
-  const label=(level.goal?`${seconds.toFixed(1)} s left`:`${(f.step/60).toFixed(1)} s`)+
-    (hold?` · Hold ${(f.held/60).toFixed(1)} / ${hold/60} s`:'')
+  const label=(level.goal?`${seconds.toFixed(1)} s left`:`${(f.step/60).toFixed(1)} s`)+holdClock(level.goal,f.held)
   const display=el('timer')
   if(display.textContent!==label) display.textContent=label
   if(!tape)return

@@ -20,6 +20,10 @@ export function holdShare(held: number, holdSteps?: number) {
   return Math.max(0, Math.min(1, held / need))
 }
 
+/** What the clock adds for a goal with a hold to count. Most goals, and one-step holds, have none. */
+export const holdClock = (g: Goal | null | undefined, held: number) =>
+  holds(g) ? ` · Hold ${(held / 60).toFixed(1)} / ${g!.holdSteps! / 60} s` : ''
+
 export interface HoldView { share: number; broken?: { share: number; fade: number } }
 
 /** Notices a hold that was going and stopped, so the ring can show it reset. */
