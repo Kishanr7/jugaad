@@ -31,7 +31,7 @@ In **Sandbox → Ideas**, try catching a ladoo with a flying bucket, loading a t
 
 On desktop, use Tab and Enter to add a part, X to change selection, arrows to move, Shift for fine steps, R or Shift+R to rotate, F to flip, and Delete to remove. Alt-drag moves one piece while keeping its ropes and bands. Use J, arrows and Enter to connect anchors. K cycles joints. Ctrl+Z and Ctrl+Y undo and redo. Space runs or resets.
 
-Clearing the browser or changing phones loses local progress, and Safari can delete it after about a week of use without a visit. **Options → Save progress to a file** keeps stars, best machines, unfinished builds, tries, the daily streak and settings in one small file. **Load progress from a file** shows what the file and this device hold before it changes anything, then adds the two together. The better result stands on each puzzle, unfinished builds already on the device stay, and streaks are never added up. The file holds no name or account.
+Clearing the browser or changing phones loses local progress, and Safari can delete it after about a week of use without a visit. **Options → Save progress to a file** keeps stars, best machines, unfinished builds, tries, the daily streak and settings in one small file. **Load progress**, on the first screen and in Options, shows what the file and this device hold before it changes anything, then adds the two together. The better result stands on each puzzle, unfinished builds already on the device stay, and streaks are never added up. The file holds no name or account.
 
 ## Verify
 

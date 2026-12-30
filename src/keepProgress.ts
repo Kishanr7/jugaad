@@ -1,11 +1,10 @@
-// The Options buttons that save the player's progress to a file and load it back.
+// Saving the player's progress to a file, from Options, and loading it back, from there or the first screen.
 import { btn } from './icons'
 import { addProgress, MAX_BYTES, merge, progressName, progressText, readProgress, tally, UNREADABLE } from './progressFile'
 import { save, type RecordBook } from './progress'
 import { dialog, panel } from './views'
 
-export const keepButtons = `${btn('save-progress', 'Save progress to a file')}${btn('load-progress', 'Load progress from a file')}
-  <input type="file" id="progress-file" accept=".json,application/json" aria-label="Progress file" hidden>`
+export const keepButtons = btn('save-progress', 'Save progress to a file') + btn('load-progress', 'Load progress from a file')
 
 const gotIt = btn('close', 'Got it', 'play', 'yellow')
 // The focused button reads the message out, since these often replace a dialog that is already open.
@@ -30,7 +29,7 @@ export async function saveProgress(book: RecordBook, download: (file: File) => v
   if (shared) where = `Check that <strong>${file.name}</strong> is where you sent it.`
   else download(file)
   tell('Progress file', `<p>${where}</p>${stored ? '' : '<p>This browser is not storing your progress, so this file is the only copy.</p>'}
-    <p>To bring it back here or on another device, open any puzzle and use Options → Load progress from a file.</p>`)
+    <p>To bring it back here or on another device, choose Load progress on the first screen.</p>`)
 }
 
 let picked: RecordBook | undefined
