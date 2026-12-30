@@ -8,7 +8,7 @@ import { cargoPointer, destinationLayout, keepsSign } from './fx/goalBadge'
 import { seconds } from './guide'
 import { coach, goalCard, GOAL_CARD_MS, guided, starNote } from './coach'
 import { pacer } from './pace'
-import { missLine, winLine } from './verdict'
+import { closestLine, missLine, winLine, type Tries } from './verdict'
 import { bands, dailyFor, dayNumber, empty, load, sandbox, save, score, site, starPriceShown, unlocked, win } from './progress'
 import { encode, decode, watchOnly, type Shared } from './links'
 import { beatLine, dailyShare, isDaily, tomorrow } from './daily'
@@ -787,6 +787,9 @@ let newBest=false, worldDone=false
 const sketched=new Set<string>()
 // Misses on each puzzle during this visit: a first-steps miss card starts with the gentle hint.
 const misses:Record<string,number>={}
+// The closest tries on each puzzle during this visit, and what the miss card says about the last one.
+const closest:Record<string,Tries>={}
+let compared=''
 // Set when a run has just ended, so reopening the result card doesn't replay the star pop.
 let celebrate=false
 // Tries it took to win each daily, so a later share doesn't count runs made after the win.
@@ -805,6 +808,8 @@ function finish(f:Frame){
   if(ok)el('toast').textContent=''
   if(ok&&!replay){
     endRematch()
+    // The next misses are tries at a cheaper fix, so they compare with each other.
+    delete closest[key]
     const hadRecord=!!book.best[key]
     const better=win(book,key,score(level,editor.build,sketched.has(key)),today,editor.build)
     newBest=better && hadRecord
@@ -825,6 +830,8 @@ function finish(f:Frame){
   }).catch(()=>toast('Could not print the bill.'))
   resultAt=performance.now()+(motion.matches?0:ok?1250:580)
   lastMiss=!ok&&tape?nearMiss(level,tape.all(),cargoName()):undefined
+  // Here, not in results(): the card can be opened again, and each run counts once.
+  compared=lastMiss&&!replay&&!level.tutorial?closestLine(closest,key,lastMiss.why,tape!.progress(level.goal!)):''
   if(ok&&tape&&actionReplayAllowed&&!motion.matches){
     const {from,to}=replayWindow(tape.earliest,tape.latest)
     if(to-from>=6){cutaway={play:new ActionReplay(from,to),band:actionBand(el('stage'),level.goal!.y<HEIGHT/2)};resultAt=Infinity}
@@ -860,6 +867,7 @@ function results(f:Frame){
   const tries=book.tries[key]||0
   const highlight=!ok && level.goal?tape?.highlight(level.goal):undefined
   const held=highlight?.held
+  // Joint advice names the fix, so the closest-try line gives way to it and the buttons stay in view.
   const cue=!ok&&!replay?jointAdvice(level,editor.build):undefined
   const miss=lastMiss?.line??(held&&level.goal?.holdSteps
     ? `Held for ${(Math.floor(held/6)/10).toFixed(1)} s. Aim for ${level.goal.holdSteps/60} s.`
@@ -888,7 +896,7 @@ function results(f:Frame){
     ${worldDone?`<p class="world-done">${level.world} complete! All ${levels.filter(l=>l.world===level.world).length} puzzles solved.</p>`:''}
     ${ok?popStars(s.stars,celebrate):''}
     <p>${newBest?'<strong>New best!</strong> ':''}₹${s.rupees} · ${s.count} ${s.count===1?'part':'parts'}</p>
-    ${!ok?`<p>${said}</p>${replay?'':`<p class="free-runs">${FREE_MISS}</p>`}`:`<p>${winLine(s,bands(level).three,level.silly?PARTS[level.silly].name.toLowerCase():'',!!today,level.tutorial)}</p>`}
+    ${!ok?`<p>${said}</p>${compared&&!cue?`<p>${compared}</p>`:''}${replay?'':`<p class="free-runs">${FREE_MISS}</p>`}`:`<p>${winLine(s,bands(level).three,level.silly?PARTS[level.silly].name.toLowerCase():'',!!today,level.tutorial)}</p>`}
     ${cue?`<p>${cue.message}${cue.change?' Tweak → '+cue.action+'.':''}</p>`:''}
     ${ok&&today&&!replay&&book.rivals?.[key]?`<p class="rival">${rivalLine(s.rupees,book.rivals[key])}</p>`:''}
     ${ok&&today&&!replay?`<p>Daily streak · ${book.streak}</p><p class="kal">${tomorrow(dailies,today)}</p>`:''}
