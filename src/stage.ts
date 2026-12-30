@@ -26,7 +26,9 @@ import { QUIET, quietLook, stepQuiet } from './quiet'
 import { Teach } from './fx/teach'
 import type { Demo } from './demo'
 import type { Dot } from './preview'
+import type { Track } from './review'
 import { MissMark, type MissShow } from './fx/miss'
+import { LastTry } from './fx/lastTry'
 import { Reaction } from './fx/reaction'
 import { Forces } from './fx/forces'
 import { spotBoxes } from './slots'
@@ -76,6 +78,8 @@ export class Stage {
   private teach=new Teach()
   // Round eleven: the near-miss ghost and note, and the destination's reaction to a win.
   private missMark=new MissMark()
+  // The last try's cargo, racing the new one.
+  private lastTry=new LastTry()
   private reaction=new Reaction()
   // Round thirteen: the fan's push, the carry tilt gauge and the hold ring.
   private forces=new Forces()
@@ -218,7 +222,7 @@ export class Stage {
     this.scenery=new Container()
     this.flattened=false;this.set=undefined
     this.board.removeChildren().forEach(s=>{
-      if(![this.props,this.solids,this.hush,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.teach.layer,this.missMark.layer,this.reaction.layer,this.depth.layer,this.flock,this.streetShade,this.forces.under,this.forces.over].includes(s as Container)) s.destroy()
+      if(![this.props,this.solids,this.hush,this.pins,this.scraps.layer,this.links,this.motion.layer,this.trace,this.lastTry.layer,this.lastTry.label,this.teach.layer,this.missMark.layer,this.reaction.layer,this.depth.layer,this.flock,this.streetShade,this.forces.under,this.forces.over].includes(s as Container)) s.destroy()
     })
     this.props.removeChildren().forEach(s=>s.destroy())
     this.sprites.clear();this.guide=undefined;this.ghosts=[]
@@ -258,6 +262,9 @@ export class Stage {
     this.flock.visible=l.world==='Chhat'
     this.board.addChild(this.flock,this.depth.layer)
     const cargo=l.fixtures.find(p=>p.id===l.goal?.target)
+    // Under the goal sign and every live piece, so it never hides either. Only its name goes over them.
+    this.lastTry.mount(cargo,l.world)
+    this.board.addChild(this.lastTry.layer)
     this.goal=l.goal && cargo?new GoalSign(this.board,l.goal,cargo,l.id,spotBoxes(l,cargo)):undefined
     if(guided(l)){
       // Faint outlines show where each part of the tutorial build goes.
@@ -270,7 +277,7 @@ export class Stage {
       }
     }
     this.streetShade.visible=look(l.world)==='Gali'
-    this.board.addChild(this.trace,this.streetShade,this.forces.under,this.motion.layer,this.props,this.reaction.layer,this.forces.over,this.teach.layer,this.missMark.layer,this.links,this.pins,this.scraps.layer)
+    this.board.addChild(this.trace,this.streetShade,this.forces.under,this.motion.layer,this.props,this.reaction.layer,this.forces.over,this.lastTry.label,this.teach.layer,this.missMark.layer,this.links,this.pins,this.scraps.layer)
     this.reaction.mount(l.goal,cargo?PARTS[cargo.kind].h:0)
     this.forces.mount()
     if(cargo){
@@ -316,7 +323,8 @@ export class Stage {
     this.dirty=true
   }
   sync(e:Editor,frame?:Frame) {
-    this.trace.visible=!frame
+    // With reduced motion the last try's dotted path stays up through the run, in place of the moving cargo.
+    this.trace.visible=!frame||reduced.matches&&this.lastTry.racing
     this.teach.showPath(!frame&&!e.draft)
     if(frame&&this.teach.active)this.teach.stop()
     if(this.tracking && frame && frame.poses[this.target]){
@@ -381,6 +389,7 @@ export class Stage {
     this.actors=!!solid
     if(this.actors&&this.quiet>0){this.quiet=0;this.applyQuiet()}
     this.motion.layer.visible=this.props.visible=this.solids.visible=!solid
+    this.lastTry.sync(frame?.step??0,solid||reduced.matches?undefined:frame?.poses[this.target],this.factor)
     this.goal?.emphasis(solid?Math.max(0,1-arc*2.6):1)
     const byId=new Map(list.map(p=>[p.id,p]))
     for(const [key,s] of this.sprites){
@@ -469,6 +478,14 @@ export class Stage {
   /** Round eleven: the near-miss ghost and its chalk note. Undefined clears them. */
   showMiss(m?:MissShow){this.missMark.show(m,reduced.matches);if(m)this.missMark.fit(this.factor);this.dirty=true}
   get missing(){return this.missMark.note}
+  /** Race the last try's cargo through the next run. Undefined ends the race. */
+  race(track?:Track){
+    this.lastTry.show(track)
+    this.trace.visible=reduced.matches&&!!track
+    this.dirty=true
+  }
+  /** The last try's cargo as drawn now, or 'path' when its dotted path stands in for it. */
+  get raced(){return this.lastTry.drawn??(this.lastTry.racing&&this.trace.visible&&this.trace.width?'path':undefined)}
   /** Round eleven: the destination's win reaction at t (0 to 1). Undefined clears it. */
   react(t?:number,still=false){this.reaction.draw(t,still);this.dirty=true}
   /** Where the winning cargo came to rest, so a door only shuts behind one that is through it. */
@@ -561,9 +578,13 @@ export class Stage {
   snapshot(){
     const out=document.createElement('canvas')
     out.width=960;out.height=480
+    // The bill shows this run alone.
+    const others=[this.lastTry.layer,this.lastTry.label,this.trace].filter(l=>l.visible)
+    for(const l of others)l.visible=false
     this.app.render()
-    this.dirty=false
     out.getContext('2d')!.drawImage(this.canvas,0,0,960,480)
+    for(const l of others)l.visible=true
+    this.dirty=others.length>0
     return out
   }
 }

@@ -17,7 +17,7 @@ import { Editor } from './editor'
 import { canRecord, recordClip } from './clip'
 import { Soundscape } from './audio'
 import { btn, icon } from './icons'
-import { Review } from './review'
+import { Review, type Track } from './review'
 import { reaction } from './neighbours'
 import { powerNote } from './lines'
 import { hint, joinsGuide, loadToy, partsGuide, sketch, updatePrice, workshop } from './workshop'
@@ -226,8 +226,9 @@ window.addEventListener('pagehide',flushSave)
 function stop(){
   recording?.abort()
   recording=undefined
+  if(tape&&!replay&&level.goal&&!level.tutorial)lastTry[key]=tape.track(level.goal.target)
   run?.free()
-  endCutaway(false);stage?.react()
+  endCutaway(false);stage?.react();stage?.race()
   settle=outcome=undefined;slowMo.reset()
   lastMiss=undefined;missShown=false
   tape=undefined;run=undefined; finished=false; pause=false;slow=false;pauseAt=resultAt=Infinity
@@ -244,6 +245,7 @@ function relabel(b:HTMLButtonElement,text:string){
 // Once a run ends, the bottom bar keeps a clear way on even after the result card is closed.
 function afterBar(ok:boolean){
   resultAt=Infinity
+  stage.race()
   const plan=after(level,ok,!!today,replay,levels)
   root.classList.add('done',ok?'won':'lost')
   relabel(action('reset'),plan.tweak)
@@ -648,11 +650,12 @@ async function chalo(){
   editor.cancel();editor.selected=''
   hideGoal(false)
   stage.fit()
-  stage.setTrace([])
+  if(!motion.matches)stage.setTrace([])
   stage.showMiss()
   run=createRun(level,editor.build,wind)
   run=outcome=keepOutcome(run)
   tape=new Review(run)
+  stage.race(replay?undefined:lastTry[key])
   trickStep=0;pace=pacer(level,editor.build);fast=false
   if(level.goal)trick=''
   playState(false);rate(false)
@@ -790,6 +793,8 @@ const misses:Record<string,number>={}
 // The closest tries on each puzzle during this visit, and what the miss card says about the last one.
 const closest:Record<string,Tries>={}
 let compared=''
+// The cargo's path on the last try of each puzzle during this visit. The next run races it.
+const lastTry:Record<string,Track>={}
 // Set when a run has just ended, so reopening the result card doesn't replay the star pop.
 let celebrate=false
 // Tries it took to win each daily, so a later share doesn't count runs made after the win.
@@ -820,7 +825,7 @@ function finish(f:Frame){
     if(!book.muted)navigator.vibrate?.([30,50,70])
     persist()
   }
-  if(ok){stage.landed(f.poses[level.goal!.target].x);stage.burst(level.goal!,'confetti')}
+  if(ok){stage.landed(f.poses[level.goal!.target].x);stage.race();stage.burst(level.goal!,'confetti')}
   const snapshot=snap||stage.snapshot()
   void import('./bill').then(m=>m.drawBill(level,editor.build,snapshot,ok)).then(file=>{
     if(stamp!==id||run?.frame()!==f)return
@@ -1260,6 +1265,8 @@ if(import.meta.env.MODE==='e2e'){
     reacting:()=>stage.reacting??null,
     // Round thirteen: the best's ghost on a clean solved board, and the friend prices kept.
     ghost:()=>stage.ghosting,
+    // The last try's cargo as the board draws it during a run.
+    race:()=>stage.raced,
     labels:()=>slotLabels?.(),
     rivals:()=>structuredClone(book.rivals??{})
   }})

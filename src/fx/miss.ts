@@ -46,6 +46,25 @@ export function slate(text: string) {
   return made
 }
 
+/** A see-through copy of a piece. */
+export function copyOf(kind: Kind, world: WorldName, flip?: boolean) {
+  const s = new Sprite(Texture.from(partArt(kind, 0, false, world)))
+  s.anchor.set(.5); s.width = PARTS[kind].w + 20; s.height = PARTS[kind].h + 20
+  if (flip) s.scale.x *= -1
+  return s
+}
+/** A dashed chalk ring round a piece. */
+export function chalkRing(g: Graphics, kind: Kind, { x, y } = { x: 0, y: 0 }) {
+  const r = Math.hypot(PARTS[kind].w, PARTS[kind].h) / 2 + 6
+  for (let i = 0; i < 18; i++) {
+    const from = i / 18 * Math.PI * 2, to = from + Math.PI / 18
+    g.moveTo(x + Math.cos(from) * r, y + Math.sin(from) * r)
+      .arc(x, y, r, from, to).stroke({ color: CHALK, width: 2.5, cap: 'round' })
+  }
+}
+/** How much bigger a note is drawn, to stay readable on a small board. */
+export const noteScale = (factor: number) => Math.max(1, Math.min(2.4, .8 / Math.max(.05, factor)))
+
 export class MissMark {
   readonly layer = new Container()
   private ghost?: Sprite
@@ -66,18 +85,10 @@ export class MissMark {
     this.ring.clear()
     this.shown = m
     if (!m) return
-    const a = PARTS[m.kind]
-    this.ghost = new Sprite(Texture.from(partArt(m.kind, 0, false, m.world)))
-    this.ghost.anchor.set(.5); this.ghost.width = a.w + 20; this.ghost.height = a.h + 20
-    if (m.flip) this.ghost.scale.x *= -1
+    this.ghost = copyOf(m.kind, m.world, m.flip)
     this.ghost.position.set(m.pose.x, m.pose.y); this.ghost.rotation = m.pose.angle
     this.ghost.alpha = .42
-    const r = Math.hypot(a.w, a.h) / 2 + 6
-    for (let i = 0; i < 18; i++) {
-      const from = i / 18 * Math.PI * 2, to = from + Math.PI / 18
-      this.ring.moveTo(m.pose.x + Math.cos(from) * r, m.pose.y + Math.sin(from) * r)
-        .arc(m.pose.x, m.pose.y, r, from, to).stroke({ color: CHALK, width: 2.5, cap: 'round' })
-    }
+    chalkRing(this.ring, m.kind, m.pose)
     const note = slate(m.note)
     this.label = new Sprite(note.texture)
     this.label.anchor.set(.5); this.label.width = note.w; this.label.height = note.h
@@ -96,7 +107,7 @@ export class MissMark {
   private place() {
     const m = this.shown, label = this.label
     if (!m || !label) return
-    const note = slate(m.note), k = Math.max(1, Math.min(2.4, .8 / Math.max(.05, this.factor)))
+    const note = slate(m.note), k = noteScale(this.factor)
     label.width = note.w * k; label.height = note.h * k
     const a = PARTS[m.kind], r = Math.hypot(a.w, a.h) / 2 + 12
     const hw = label.width / 2, hh = label.height / 2
