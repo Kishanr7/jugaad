@@ -190,3 +190,15 @@ TypeScript passed. All 1,350 unit tests passed, and 338 browser tests passed wit
 On production, the cheap builds for Gali 7, Chhat 5, Rasoi 3 and Rasoi 7 were made by hand at 1536×730 and won three stars. A save made by winning Gali 7, Chhat 5 and Rasoi 3, 5 and 7 on the rollback deployment kept Gali 8, Chhat 6 and Rasoi 4, 6 and 8 open, and the five new boards started fresh. An old Gali 7 link opened watch-only and its build still won.
 
 Chromium and Windows WebKit both passed the live test. Real phones and Safari were unavailable.
+
+## Not released · Progress file
+
+- **Save progress to a file:** Options downloads `jugaad-progress-<date>.json` with the whole record, a format marker and the puzzle revision. Touch devices get the share sheet first, and a download if the browser refuses to share JSON, as Chrome does.
+- **Load progress from a file:** a summary of the file, this device and the two together comes before any change. Loading merges and never replaces. The cheaper win and its machine stand, no star is lost, the larger try count stands, and unfinished builds already on the device stay. Settings come from the file only on a device nobody has played on.
+- **Streaks:** the later daily stands. The longer streak is kept only when the two records ended on the same or neighbouring days. They are never added together.
+- **Safety:** files over 5 MB, damaged ones and ones from a newer version are refused with no change. Older files go through the same migration as an old browser save. Only known puzzles, well-formed scores and builds that fit their board are read. If storage is blocked or full, the game says so and changes nothing.
+- **Persistent storage:** `navigator.storage.persist()` is not used. WebKit's source grants it only to sites already exempt from deletion, such as Home Screen apps, so it would not help in a Safari tab. Firefox shows a permission prompt. Chrome does not prompt, and gains only against clearing when the disk is nearly full.
+
+The simulation, puzzles, prices, stars, puzzle revision and golden hashes are unchanged, and existing saves load as before.
+
+Real phones were not used. Only a real iPhone can confirm that the share sheet offers Save to Files for the JSON file and that the picker opens it again.

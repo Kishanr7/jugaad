@@ -14,7 +14,7 @@ type Wire = {
 }
 const invalid = () => { throw Error('This scrap of paper is unreadable.') }
 const inRange = (n:number,max:number) => Number.isInteger(n) && n>=0 && n<=max
-const safeId = (s:string) => typeof s==='string' && /^[a-zA-Z][a-zA-Z0-9_-]{0,35}$/.test(s) && !(s in Object.prototype)
+export const safeId = (s:string) => typeof s==='string' && /^[a-zA-Z][a-zA-Z0-9_-]{0,35}$/.test(s) && !(s in Object.prototype)
 
 async function transform(bytes: Uint8Array<ArrayBuffer>, stream: CompressionStream | DecompressionStream) {
   const reader=new Blob([bytes]).stream().pipeThrough(stream).getReader()

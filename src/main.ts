@@ -25,6 +25,7 @@ import { after } from './after'
 import { inventions, trickWorked, trayLoad } from './inventions'
 import { bench, boxes, dialog, el, home, panel, root, sound, speak, stars } from './views'
 import { createRun, initPhysics } from './sim'
+import { addPicked, keepButtons, readPicked, saveProgress } from './keepProgress'
 import type { Build, Frame, Kind, Level, Run } from './types'
 import type { Stage } from './stage'
 import { introCaption, introMoves, startIntro, wantsIntro, type Intro } from './intro'
@@ -917,6 +918,7 @@ function options(){
     ${level.goal&&!run&&!replay&&pathAllowed?btn('path',book.pathOff?'Show path preview':'Hide path preview','track'):''}
     ${!run&&!replay?btn('clear','Clear build','trash'):''}
     ${run && !level.goal && canRecord?btn('clip','Save clip'):''}
+    ${keepButtons}
     ${btn('back','Leave level','back')}${btn('close','Resume','play','green')}</div>`)
 }
 function help(){
@@ -1007,7 +1009,7 @@ async function handle(name:string){
     case 'back':return wipe(()=>menu(!picking && showing && levels.includes(level) && !replay))
     case 'close':panel.close();return
     case 'help':help();return
-    case 'about':dialog('About Jugaad',`<p>Jugaad means finding a clever fix with whatever you have to hand. It might be a bit of string, a spare wheel and an idea that makes the neighbours stop to watch.</p><p>By Kishan · made with GPT-6.3 Astra in Codex.</p><p>Paper art and sound made in code with PixiJS, Rapier 2D and Web Audio.</p><p>Progress stays in this browser. Cloudflare Web Analytics measures visits without setting cookies.</p><p><a href="/licenses.txt" target="_blank" rel="noopener">Software licences</a> · <a href="https://github.com/Kishanr7/jugaad/issues" target="_blank" rel="noopener noreferrer">Leave feedback on GitHub</a></p>`);return
+    case 'about':dialog('About Jugaad',`<p>Jugaad means finding a clever fix with whatever you have to hand. It might be a bit of string, a spare wheel and an idea that makes the neighbours stop to watch.</p><p>By Kishan · made with GPT-6.3 Astra in Codex.</p><p>Paper art and sound made in code with PixiJS, Rapier 2D and Web Audio.</p><p>Progress stays in this browser. Options in any puzzle can save it to a file. Cloudflare Web Analytics measures visits without setting cookies.</p><p><a href="/licenses.txt" target="_blank" rel="noopener">Software licences</a> · <a href="https://github.com/Kishanr7/jugaad/issues" target="_blank" rel="noopener noreferrer">Leave feedback on GitHub</a></p>`);return
     case 'sound':
       book.muted=!book.muted;audio.mute(book.muted);persist()
       for(const b of document.querySelectorAll('[data-do=sound]'))b.outerHTML=sound(book)
@@ -1017,6 +1019,15 @@ async function handle(name:string){
     case 'share':return shareText()
     case 'daily-share':return shareText(true)
     case 'bill':return sendBill()
+    case 'save-progress':return saveProgress(book,download)
+    case 'load-progress':panel.querySelector<HTMLInputElement>('#progress-file')!.click();return
+    case 'add-progress':{
+      const said=await addPicked(book)
+      if(!said)return
+      audio.mute(book.muted)
+      // The level picker shows the new stars at once.
+      return wipe(()=>{menu(true);toast(said)})
+    }
     case 'clip':return clip()
     case 'fit':stage.fit();update();return
     case 'track':
@@ -1158,6 +1169,10 @@ window.addEventListener('keydown',ev=>{
     ev.preventDefault()
     void handle(run?'reset':'run')
   }
+})
+panel.addEventListener('change',ev=>{
+  const file=(ev.target as HTMLInputElement).files?.[0]
+  if(file)void readPicked(book,file)
 })
 document.addEventListener('click',ev=>{
   const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-do]')
