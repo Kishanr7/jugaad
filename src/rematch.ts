@@ -4,7 +4,7 @@
 // A draft that differs from the winner is unfinished tinkering and opens as before. Nothing here
 // writes the best score or its machine.
 import { bands, type RecordBook, type Score } from './progress'
-import { PARTS } from './parts'
+import { cost, PARTS } from './parts'
 import { rivalGoal, sameBuild, type Rival } from './rival'
 import { btn } from './icons'
 import type { Build, Level } from './types'
@@ -21,6 +21,10 @@ export function rematchFor(book: Pick<RecordBook, 'best' | 'builds' | 'winners'>
   return { best, winner }
 }
 
+/** What a button calls the saved machine. A progress file can bring a better score without its
+ * machine, and then the machine kept here is dearer than the best, so it goes by its own price. */
+export const machineName = (winner: Build, best?: Score) => cost(winner) === best?.rupees ? 'best' : `₹${cost(winner)} build`
+
 const starText = (n: number) => '★'.repeat(n) + '☆'.repeat(3 - n)
 
 /** "Your best ₹72 ★★☆ · ★★★ at ₹48 or less", or what a three-star best can still go for. */
@@ -32,7 +36,9 @@ export function bestLine(level: Level, best: Score) {
   // A first-steps puzzle can't be a champion (its slots hold the cheapest fix already), so a
   // three-star best there has nothing left to chase.
   if (level.tutorial) return head
-  return best.champion ? `${head} · Jugaad champion` : `${head} · under ₹${three} beats our fix`
+  if (best.champion) return `${head} · Jugaad champion`
+  // Below our price without the champion mark: a sketched win. There is nothing of ours left to beat.
+  return best.rupees < three ? head : `${head} · under ₹${three} beats our fix`
 }
 
 /** The ✦ challenge while the best win has not used the puzzle's silly part. Dailies have none. */
@@ -74,11 +80,14 @@ export function mountRematch(hud: HTMLElement, stageHost: HTMLElement, level: Le
   if (r.winner) {
     const wrap = document.createElement('div')
     wrap.id = 'rematch'
-    wrap.innerHTML = btn('load-best', 'Load my best', 'rewind', 'yellow')
-    const button = wrap.querySelector('button')!
-    const said = `Load my best build, ₹${r.best.rupees}, ${r.best.stars} of 3 stars`
-    button.setAttribute('aria-label', said)
-    button.title = said
+    const name = machineName(r.winner, r.best), best = name === 'best'
+    wrap.innerHTML = btn('load-best', best ? 'Load my best' : `Load ${name}`, 'rewind', 'yellow')
+    if (best) {
+      const button = wrap.querySelector('button')!
+      const said = `Load my best build, ₹${r.best.rupees}, ${r.best.stars} of 3 stars`
+      button.setAttribute('aria-label', said)
+      button.title = said
+    }
     const after = hud.querySelector('#tracing') ?? hud.querySelector('.ideas')
     if (after) after.after(wrap)
     else hud.append(wrap)

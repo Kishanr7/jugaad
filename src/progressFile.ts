@@ -4,6 +4,7 @@
 import { dailies, levels } from './levels'
 import { archivedById, REVISION } from './levels/replaced'
 import { legal, safeId } from './links'
+import { cost } from './parts'
 import { adopt, blank, dailyFor, dayNumber, migrate, sandbox, save, win, type RecordBook, type Score } from './progress'
 import { mergeRivals } from './rival'
 import type { Build, Kind, Level } from './types'
@@ -86,7 +87,10 @@ export function merge(book: RecordBook, file: RecordBook) {
   for (const [id, n] of Object.entries(file.tries)) book.tries[id] = Math.max(book.tries[id] ?? 0, n)
   for (const [id, result] of Object.entries(file.best)) {
     const stars = Math.max(book.best[id]?.stars ?? 0, result.stars)
-    win(book, id, result, undefined, file.winners[id])
+    const better = win(book, id, result), mine = book.winners[id], theirs = file.winners[id]
+    // Either score may lack its machine, so the cheaper machine stays, whichever score won. One cheaper
+    // than its own score never won it.
+    if (theirs && cost(theirs) >= result.rupees && (!mine || cost(theirs) < cost(mine) || (better && cost(theirs) === cost(mine)))) book.winners[id] = theirs
     // win() lets a cheaper sketched fix replace a three-star one. A file must never cost a star.
     book.best[id].stars = stars
   }

@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '../console'
 import { REVISION } from '../../src/levels/replaced'
-import { skipShuru } from './reference'
+import { cost } from '../../src/parts'
+import { gali1, skipShuru } from './reference'
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const raw = (page: Page) => page.evaluate(() => localStorage.getItem('jugaad.4'))
@@ -173,4 +174,40 @@ test('a phone gets the share sheet, a cancelled one says nothing, and a refused 
   await button(page, 'Save progress to a file').click()
   await saving
   await expect(page.getByRole('dialog', { name: 'Progress file' })).toContainText('in your downloads')
+})
+
+for (const via of ['Load', 'Restore']) test(`at 640x320 a better score without its machine leaves a ${via} button that names the machine it loads`, async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 320 })
+  const mine = gali1.solutions.obvious, price = cost(mine)
+  await page.addInitScript(([save, revision]) => {
+    if (!localStorage.getItem('jugaad.4')) localStorage.setItem('jugaad.4', JSON.stringify({ ...save as object, revision }))
+  }, [record({ best: { gali1: score(price, 2) }, winners: { gali1: mine } }), REVISION] as const)
+  await openOptions(page)
+  await pick(page, good({ best: { gali1: score(14, 3) } }))
+  await button(page, 'Add to this device').click()
+  const gali = page.locator('[data-do=level-gali1]')
+  await expect(gali).toHaveAccessibleName(/3 stars, best ₹14/)
+  await gali.click()
+  const load = button(page, `Load ₹${price} build`)
+  await expect(load).toBeVisible()
+  const box = (await load.boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(640)
+  await page.screenshot({ path: `screenshots/progress-machine-640-${test.info().project.name}.png` })
+  await button(page, 'Options').click()
+  await expect(page.getByRole('dialog')).toContainText('Best ₹14')
+  await expect(button(page, `Restore ₹${price} build`)).toBeVisible()
+  await expect(button(page, 'Restore best')).toHaveCount(0)
+  // Another tab wins with the cheaper machine, and this tab's next save takes that in. Both buttons
+  // still name the dearer one, so that is the one they must load.
+  await page.evaluate(cheap => {
+    const save = JSON.parse(localStorage.getItem('jugaad.4')!)
+    save.winners.gali1 = cheap
+    localStorage.setItem('jugaad.4', JSON.stringify(save))
+  }, gali1.solutions.cheap)
+  await page.getByRole('dialog').getByRole('button', { name: 'Turn sound on' }).click()
+  await expect.poll(async () => { const s = JSON.parse((await raw(page))!); return [s.muted, s.winners.gali1] }).toEqual([false, gali1.solutions.cheap])
+  if (via === 'Load') await button(page, 'Resume').click()
+  await button(page, `${via} ₹${price} build`).click()
+  await expect.poll(() => page.evaluate(() => window.qa.current())).toEqual(mine)
 })

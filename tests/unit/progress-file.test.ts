@@ -2,6 +2,8 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { inventions } from '../../src/inventions'
 import { dailies, levels } from '../../src/levels'
 import { replaced, REVISION } from '../../src/levels/replaced'
+import { cost } from '../../src/parts'
+import { bestLine, machineName, rematchFor } from '../../src/rematch'
 import { blank, dailyFor, dayNumber, load, save, score, unlocked, win, type RecordBook } from '../../src/progress'
 import { addProgress, merge, NEWER, progressName, progressText, readProgress, tally, UNREADABLE } from '../../src/progressFile'
 
@@ -113,6 +115,62 @@ test('a cheaper sketched fix in a file cannot cost a star', () => {
   sketched.best.gali1 = { rupees: 12, count: 1, stars: 2, badge: false, champion: false }
   for (const [a, b] of [[three, sketched], [sketched, three]])
     expect(merge(structuredClone(a), b).best.gali1).toMatchObject({ rupees: 12, stars: 3 })
+})
+
+test('a better score without its machine keeps the cheaper machine, and the button names its real price', () => {
+  const l = byId('gali1'), { cheap, obvious } = l.solutions
+  const device = wins(blank(), 'gali1', 'obvious'), scoreOnly = blank()
+  scoreOnly.best.gali1 = score(l, cheap)
+  const book = merge(structuredClone(device), read(progressText(scoreOnly)))
+  expect(book.best.gali1).toMatchObject({ rupees: cost(cheap), stars: 3 })
+  expect(book.winners.gali1).toEqual(obvious)
+  const { best, winner } = rematchFor(book, 'gali1', l)!
+  expect(machineName(winner!, best)).toBe(`₹${cost(obvious)} build`)
+  expect(machineName(cheap, best)).toBe('best')
+  // Such a record, exported in turn, must not push a cheaper machine off another device.
+  const dearer = structuredClone(book)
+  dearer.winners.gali1 = { parts: [...cheap.parts, { id: 'p9', kind: 'plank', x: 100, y: 500, rot: 0 }], joints: cheap.joints }
+  const extra = cost(dearer.winners.gali1)
+  expect(extra).toBeLessThan(cost(obvious))
+  for (const [a, b] of [[book, dearer], [dearer, book]])
+    expect(cost(merge(structuredClone(a), read(progressText(b))).winners.gali1)).toBe(extra)
+  // Another tab may pass the best score with the dearer machine it still holds.
+  const tab = structuredClone(dearer)
+  win(tab, 'gali1', score(l, cheap), undefined, obvious)
+  expect(tab.winners).toEqual(dearer.winners)
+  // A machine cheaper than the score it came with is not the one that won, so it pushes nothing out.
+  const forged = wins(blank(), 'gali1', 'obvious')
+  forged.winners.gali1 = { parts: cheap.parts, joints: [] }
+  expect(merge(structuredClone(device), read(progressText(forged)))).toEqual(device)
+  // Any cheaper win here replaces the dearer machine, and the best stays. A dearer one doesn't.
+  const between = dearer.winners.gali1, played = structuredClone(book)
+  expect(win(played, 'gali1', score(l, between), undefined, between)).toBe(false)
+  expect(win(played, 'gali1', score(l, obvious), undefined, obvious)).toBe(false)
+  expect(played.winners.gali1).toEqual(between)
+  expect(played.best.gali1).toEqual(book.best.gali1)
+  // A best with no machine at all still waits for its own, as it did before progress files.
+  const none = structuredClone(scoreOnly)
+  win(none, 'gali1', score(l, obvious), undefined, obvious)
+  expect(none.winners).toEqual({})
+  win(none, 'gali1', score(l, cheap), undefined, cheap)
+  expect(none.winners.gali1).toEqual(cheap)
+  // The best's own machine arrives with a later file, or when the player makes the same win here.
+  expect(merge(structuredClone(book), wins(blank(), 'gali1')).winners.gali1).toEqual(cheap)
+  expect(win(book, 'gali1', score(l, cheap), undefined, cheap)).toBe(false)
+  expect(book.winners.gali1).toEqual(cheap)
+})
+
+test('a kept star below our price is not told to go below it', () => {
+  const l = byId('gali1'), three = cost(l.solutions.cheap)
+  const alone = blank(), sketched = blank()
+  alone.best.gali1 = score(l, l.solutions.cheap)
+  sketched.best.gali1 = { rupees: three - 2, count: 1, stars: 2, badge: false, champion: false }
+  for (const [a, b] of [[alone, sketched], [sketched, alone]]) {
+    const best = merge(structuredClone(a), b).best.gali1
+    expect(best).toMatchObject({ rupees: three - 2, stars: 3, champion: false })
+    expect(bestLine(l, best)).toBe(`Your best ₹${three - 2} ★★★`)
+  }
+  expect(bestLine(l, alone.best.gali1)).toBe(`Your best ₹${three} ★★★ · under ₹${three} beats our fix`)
 })
 
 test('drafts and settings on this device stay, and a fresh device takes the file\'s', () => {

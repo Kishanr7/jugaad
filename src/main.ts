@@ -46,7 +46,7 @@ import { fitTo, spotBoxes, spotShape } from './slots'
 import { SLOT_HELP } from './slotPlay'
 import { FREE_MISS, markFreeRuns } from './freeRuns'
 import { keepOutcome, SettleBeat, SlowMo, type Outcome } from './settle'
-import { decorateGoal, goalLines, mountRematch, rematchFor, syncRematch, unmountRematch, type Rematch } from './rematch'
+import { decorateGoal, goalLines, machineName, mountRematch, rematchFor, syncRematch, unmountRematch, type Rematch } from './rematch'
 import { befriend, rivalLine, rivalShare } from './rival'
 
 const book=load()
@@ -63,6 +63,8 @@ let editor:Editor, level:Level, run:Run|undefined, input:AbortController|undefin
 let replay:Shared|undefined
 // Round thirteen: set while a solved puzzle is open clean, with its best to beat.
 let again:Rematch|undefined
+// The machine Options' Restore button names. Another tab can save a better one while Options is open.
+let restorable:Build|undefined
 let originalFragment=''
 let wind=false, key='', today=0, stamp=0
 let pause=false, picking=false, showing=false, pending=false, finished=false
@@ -906,6 +908,7 @@ function results(f:Frame){
 }
 function options(){
   const best=book.best[key]
+  restorable=run||replay?undefined:book.winners[key]
   const power=powerNote(level)
   dialog(level.title,`<p>${level.task} ${level.goal?`${seconds(level.limit)} s${power?' · '+power:''}`:''}</p>
     ${best?`<p>Best ₹${best.rupees} · ${best.count} ${best.count===1?"part":"parts"} ${stars(best.stars)} ${best.badge?'✦ Pure Jugaad':''}</p>`:''}
@@ -913,7 +916,7 @@ function options(){
     ${level.goal&&!run&&!replay&&pathAllowed&&!book.pathOff?'<p>Dots show up to one second of cargo travel. They stop short of the goal. A short path can hide under the cargo.</p>':''}
     <div class="actions">${btn('help','How to play','help','yellow')}${!run&&!replay?btn('parts','Parts & joints'):''}${sound(book)}
     ${btn('share','Share link','share')}
-    ${!run&&!replay&&book.winners[key]?btn('restore','Restore best','rewind','yellow'):''}
+    ${restorable?btn('restore',`Restore ${machineName(restorable,best)}`,'rewind','yellow'):''}
     ${matchMedia('(min-aspect-ratio:19/10) and (min-height:310px) and (max-height:540px)').matches?btn('tray-side',book.bottomTray?'Move tray right':'Move tray down'):''}
     ${level.goal&&!run&&!replay&&pathAllowed?btn('path',book.pathOff?'Show path preview':'Hide path preview','track'):''}
     ${!run&&!replay?btn('clear','Clear build','trash'):''}
@@ -1122,10 +1125,11 @@ async function handle(name:string){
     case 'flip':case 'delete':editor.modify(name);break
     case 'undo':case 'redo':editor.undo(name==='redo');break
     case 'restore':
-      if(!book.winners[key] || !editor.commit(structuredClone(book.winners[key])))return
+      if(!restorable || !editor.commit(structuredClone(restorable)))return
       editor.selected='';stage.fit();stage.setTrace([]);panel.close();endRematch();break
     case 'load-best':
-      if(!again||!book.winners[key] || !editor.commit(structuredClone(book.winners[key])))return
+      // The machine the button names and the ghost shows, even if another tab has saved a better one.
+      if(!again?.winner || !editor.commit(structuredClone(again.winner)))return
       editor.selected='';stage.fit();endRematch();break
     case 'clear':editor.selected='';editor.commit(empty());panel.close();break
     default:return

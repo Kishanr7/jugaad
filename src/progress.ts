@@ -302,7 +302,9 @@ export function win(book:RecordBook, id:string, result:Score, day?:number, build
   const better = !prev || result.rupees<prev.rupees || (result.rupees===prev.rupees &&
     (result.stars>prev.stars || (result.stars===prev.stars && result.count<prev.count)))
   book.best[id]={...(better ? result : prev), badge:result.badge || !!prev?.badge}
-  if(build && (better || (!book.winners[id] && result.rupees===prev?.rupees && result.count===prev?.count))){
+  // A tie supplies a missing machine. A progress file can leave one dearer than the best, and any cheaper win replaces that.
+  const kept=book.winners[id]
+  if(build && (better || (kept ? cost(build)<cost(kept) : result.rupees===prev?.rupees && result.count===prev?.count))){
     book.winners[id]=structuredClone(build)
   }
   if(day && day>book.lastDaily){
