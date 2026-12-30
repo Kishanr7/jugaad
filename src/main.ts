@@ -48,6 +48,7 @@ import { FREE_MISS, markFreeRuns } from './freeRuns'
 import { keepOutcome, SettleBeat, SlowMo, type Outcome } from './settle'
 import { decorateGoal, goalLines, mountRematch, rematchFor, syncRematch, unmountRematch, type Rematch } from './rematch'
 import { befriend, rivalLine, rivalShare } from './rival'
+import { hasSpare, SPARE } from './spare'
 
 const book=load()
 const all=[...levels,...dailies,sandbox]
@@ -794,6 +795,8 @@ const closest:Record<string,Tries>={}
 let compared=''
 // The cargo's path on the last try of each puzzle during this visit. The next run races it.
 const lastTry:Record<string,Track>={}
+// The won run proven to work with one part or joint fewer. Kept as the run itself, so no other build's card can say it.
+let spared:Run|undefined
 // Set when a run has just ended, so reopening the result card doesn't replay the star pop.
 let celebrate=false
 // Tries it took to win each daily, so a later share doesn't count runs made after the win.
@@ -823,6 +826,13 @@ function finish(f:Frame){
     worldDone=!hadRecord&&!today&&levels.filter(l=>l.world===level.world).every(l=>book.best[l.id])
     if(!book.muted)navigator.vibrate?.([30,50,70])
     persist()
+    const won=run
+    if(!level.tutorial)void hasSpare(level,editor.build,wind,createRun,()=>run!==won).then(found=>{
+      if(!found)return
+      spared=won
+      const line=document.getElementById('spare')
+      if(line)line.textContent=SPARE
+    })
   }
   if(ok){stage.landed(f.poses[level.goal!.target].x);stage.race();stage.burst(level.goal!,'confetti')}
   const snapshot=snap||stage.snapshot()
@@ -900,7 +910,7 @@ function results(f:Frame){
     ${worldDone?`<p class="world-done">${level.world} complete! All ${levels.filter(l=>l.world===level.world).length} puzzles solved.</p>`:''}
     ${ok?popStars(s.stars,celebrate):''}
     <p>${newBest?'<strong>New best!</strong> ':''}₹${s.rupees} · ${s.count} ${s.count===1?'part':'parts'}</p>
-    ${!ok?`<p>${said}</p>${compared&&!cue?`<p>${compared}</p>`:''}${replay?'':`<p class="free-runs">${FREE_MISS}</p>`}`:`<p>${winLine(s,bands(level).three,level.silly?PARTS[level.silly].name.toLowerCase():'',!!today,level.tutorial)}</p>`}
+    ${!ok?`<p>${said}</p>${compared&&!cue?`<p>${compared}</p>`:''}${replay?'':`<p class="free-runs">${FREE_MISS}</p>`}`:`<p>${winLine(s,bands(level).three,level.silly?PARTS[level.silly].name.toLowerCase():'',!!today,level.tutorial)}</p><p id="spare" role="status">${spared===run?SPARE:''}</p>`}
     ${cue?`<p>${cue.message}${cue.change?' Tweak → '+cue.action+'.':''}</p>`:''}
     ${ok&&today&&!replay&&book.rivals?.[key]?`<p class="rival">${rivalLine(s.rupees,book.rivals[key])}</p>`:''}
     ${ok&&today&&!replay?`<p>Daily streak · ${book.streak}</p><p class="kal">${tomorrow(dailies,today)}</p>`:''}
