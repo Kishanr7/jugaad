@@ -83,6 +83,18 @@ button:not(:disabled):not([aria-disabled=true]):hover{translate:none}
   .home nav>div{margin-top:6px}
   .corners,.home .load{top:8px}
 }
+/* A short sideways screen has no room for the line under the logo: with it, the last row of buttons falls off.
+   That line takes three rows of text up to 1034px wide and two beyond. */
+@media(max-height:343px) and (max-width:1034px) and (orientation:landscape),(max-height:333px) and (orientation:landscape){
+  .home p{display:none}
+  .home h1{margin-bottom:8px}
+}
+/* In a narrow one the top buttons reach over the logo, so the text goes and the rest sits clear below them. */
+@media(max-width:545px) and (max-height:450px) and (orientation:landscape){
+  #root.home{grid-template-columns:min(100%,370px) 1fr}
+  .home :is(p,ol){display:none}
+  .home h1{margin-bottom:12px}
+}
 
 /* Three views across the neighbourhood, with a row of keys under each. */
 #root.pick{
