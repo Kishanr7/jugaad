@@ -181,6 +181,13 @@ export class Stage {
     this.app.stage.addChild(this.board)
     this.canvas.setAttribute('aria-label','Contraption workbench')
     this.canvas.tabIndex=0
+    // The game focuses the board on every press, and browsers count that as :focus-visible. So the ring
+    // goes by which came last, Tab or a press.
+    let tabbed=true
+    const ring=()=>this.canvas.classList.toggle('keyed',tabbed)
+    window.addEventListener('keydown',ev=>{if(ev.key==='Tab')tabbed=true},true)
+    window.addEventListener('pointerdown',()=>{tabbed=false;ring()},true)
+    this.canvas.addEventListener('focus',ring)
     return this
   }
   resize(){

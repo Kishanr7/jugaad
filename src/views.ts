@@ -48,6 +48,7 @@ export function home(book:RecordBook) {
       <h1 aria-label="Jugaad"></h1>
       <p>Fix everyday problems with scrap. Build a contraption, press Chalo!, and let real physics decide.</p>
       <ol>
+        <li class="upright">${icon('rotate')}Turn your phone sideways to play.</li>
         <li>${icon('sandbox')}Drag scrap onto the board.</li>
         <li>${icon('link')}Snap it into place, or join two dots.</li>
         <li>${icon('play')}Press Chalo! and watch.</li>
@@ -85,7 +86,7 @@ export function boxes(book:RecordBook,levels:Level[]) {
       if(!unlocked(book,l.id)){
         // Round twelve: each world's first puzzle waits for the end of Shuru.
         const reason=j?`Solve ${w} ${j} or try it five times`:'Finish Shuru first, or try Shuru 6 five times'
-        return `<button disabled data-do="level-${l.id}" class="cut" title="${reason}" aria-label="${w} ${j+1}, locked. ${reason}">${j+1}${icon('lock')}</button>`
+        return `<button aria-disabled="true" data-do="level-${l.id}" class="cut" title="${reason}" aria-label="${w} ${j+1}, locked. ${reason}">${j+1}${icon('lock')}</button>`
       }
       // Round thirteen: a solved puzzle names its best price and what the third star still needs.
       const gap=starGap(l,score)
@@ -162,7 +163,7 @@ export function bench(l:Level,label:string,book:RecordBook,build?:Build){
       ${btn('result','Result','card','after')}${btn('run','Chalo!','play','yellow go')}${btn('reset','Reset','reset','yellow go')}
       <button type="button" data-do="next" class="cut green go after onward" aria-label="Next level" title="Next level"><span>Next level</span>${icon('next')}</button>
     </footer>
-    <div class="landscape">${icon('rotate')}<b>Turn your phone sideways to play</b>${tool('back',levels.includes(l)&&label!=='Replay'?'Levels':'Home','back')}</div>`
+    <div class="landscape">${icon('rotate')}<b>Turn your phone sideways to play</b><p>If the screen doesn’t turn, switch off rotation lock in your phone’s quick settings.</p>${tool('back',levels.includes(l)&&label!=='Replay'?'Levels':'Home','back')}</div>`
   // Keep a shortcut beside Chalo while the price card is out of view, even after a resize.
   joinsVisibility?.disconnect()
   const joins=root.querySelector<HTMLButtonElement>('.joins')
