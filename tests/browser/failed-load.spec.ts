@@ -15,6 +15,7 @@ for (const name of ['stage', 'WebGLRenderer']) {
     const message = page.getByRole('dialog')
     await expect(message).toContainText('Download failed')
     await expect(message).not.toContainText('WebGL')
+    await expect(message).toContainText('open the game in a new tab')
     // Offline, the game stays on the page and says so.
     await page.context().setOffline(true)
     await message.getByRole('button', { name: 'Try again' }).click()

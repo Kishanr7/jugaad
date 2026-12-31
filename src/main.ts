@@ -60,6 +60,7 @@ let stage:Stage, loading:Promise<Stage>|undefined
 function warm(){
   // A failed load (a network blip, or a file served wrongly mid-deploy) must not stick: the next tap tries again.
   // Firefox and older Chrome still remember it until the page reloads, so the message offers a reload.
+  // WebKit 26.5 can remember it even then, for a file the stage imports. Only a new tab clears that.
   return loading??=import('./stage').then(({Stage})=>new Stage().init()).catch(e=>{loading=undefined;throw e})
 }
 let editor:Editor, level:Level, run:Run|undefined, input:AbortController|undefined
@@ -315,7 +316,7 @@ async function openLevel(l:Level,build?:Build,shared?:Shared,breeze?:boolean){
     // Stage's own check, or Pixi when the browser refuses it later. A failed WebGLRenderer download matches neither.
     if(/WebGL required|not support WebGL/.test(String(e)))
       dialog('WebGL is unavailable','<p>Turn on hardware acceleration in your browser to play Jugaad.</p>')
-    else dialog('Download failed',`<p role="status">Part of the game didn’t arrive. Check your connection, then try again.</p>
+    else dialog('Download failed',`<p role="status">Part of the game didn’t arrive. Check your connection, then try again. If it keeps failing, open the game in a new tab.</p>
       <div class="actions">${btn('reload','Try again','reset','yellow')}</div>`)
     return
   }
