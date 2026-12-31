@@ -164,11 +164,13 @@ describe('slot play through the pointer and keys', () => {
     expect(e.build).toEqual(none)
     expect(said.at(-1)).toBe('Drop it on a dashed spot')
   })
-  test('a tap on a tray part with one spot puts it there; a tap on the placed part takes it off', async () => {
-    const e = await start()
+  test('a tap on a tray part with one spot puts it there; the next tap on it keeps it, one more takes it off', async () => {
+    const e = await start(), tap = () => { down(p.canvas, { x: 540, y: 290 }); up(p.canvas, { x: 540, y: 290 }) }
     down(p.cards.plank, centre(p.cards.plank)); up(p.cards.plank, centre(p.cards.plank))
     expect(e.build).toEqual(solved)
-    down(p.canvas, { x: 540, y: 290 }); up(p.canvas, { x: 540, y: 290 })
+    tap()
+    expect(e.build).toEqual(solved)
+    tap()
     expect(e.build).toEqual(none)
   })
   test('a tap on an empty spot fills it with the part it takes', async () => {

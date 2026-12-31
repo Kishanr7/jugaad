@@ -5,10 +5,11 @@ import { anchor, cost, HEIGHT, PARTS } from './parts'
 import { jointAdvice } from './jointAdvice'
 import { missHint } from './clues'
 import { cargoPointer, destinationLayout, keepsSign } from './fx/goalBadge'
+import { holdClock } from './fx/hold'
 import { seconds } from './guide'
 import { coach, goalCard, GOAL_CARD_MS, guided, starNote } from './coach'
 import { pacer } from './pace'
-import { missLine, winLine } from './verdict'
+import { closestLine, missLine, winLine, type Tries } from './verdict'
 import { bands, dailyFor, dayNumber, empty, load, sandbox, save, score, site, starPriceShown, unlocked, win } from './progress'
 import { encode, decode, watchOnly, type Shared } from './links'
 import { beatLine, dailyShare, isDaily, tomorrow } from './daily'
@@ -17,7 +18,7 @@ import { Editor } from './editor'
 import { canRecord, recordClip } from './clip'
 import { Soundscape } from './audio'
 import { btn, icon } from './icons'
-import { Review } from './review'
+import { Review, type Track } from './review'
 import { reaction } from './neighbours'
 import { powerNote } from './lines'
 import { hint, joinsGuide, loadToy, partsGuide, sketch, updatePrice, workshop } from './workshop'
@@ -47,6 +48,7 @@ import { FREE_MISS, markFreeRuns } from './freeRuns'
 import { keepOutcome, SettleBeat, SlowMo, type Outcome } from './settle'
 import { decorateGoal, goalLines, mountRematch, rematchFor, syncRematch, unmountRematch, type Rematch } from './rematch'
 import { befriend, rivalLine, rivalShare } from './rival'
+import { hasSpare, SPARE } from './spare'
 
 const book=load()
 const all=[...levels,...dailies,sandbox]
@@ -226,8 +228,9 @@ window.addEventListener('pagehide',flushSave)
 function stop(){
   recording?.abort()
   recording=undefined
+  if(tape&&!replay&&level.goal&&!level.tutorial)lastTry[key]=tape.track(level.goal.target)
   run?.free()
-  endCutaway(false);stage?.react()
+  endCutaway(false);stage?.react();stage?.race()
   settle=outcome=undefined;slowMo.reset()
   lastMiss=undefined;missShown=false
   tape=undefined;run=undefined; finished=false; pause=false;slow=false;pauseAt=resultAt=Infinity
@@ -244,6 +247,7 @@ function relabel(b:HTMLButtonElement,text:string){
 // Once a run ends, the bottom bar keeps a clear way on even after the result card is closed.
 function afterBar(ok:boolean){
   resultAt=Infinity
+  stage.race()
   const plan=after(level,ok,!!today,replay,levels)
   root.classList.add('done',ok?'won':'lost')
   relabel(action('reset'),plan.tweak)
@@ -588,9 +592,7 @@ function timer(f:Frame){
     if(status.textContent!==line)status.textContent=line
   }
   const seconds=Math.max(0,(level.limit-f.step)/60)
-  const hold=level.goal?.holdSteps
-  const label=(level.goal?`${seconds.toFixed(1)} s left`:`${(f.step/60).toFixed(1)} s`)+
-    (hold?` · Hold ${(f.held/60).toFixed(1)} / ${hold/60} s`:'')
+  const label=(level.goal?`${seconds.toFixed(1)} s left`:`${(f.step/60).toFixed(1)} s`)+holdClock(level.goal,f.held)
   const display=el('timer')
   if(display.textContent!==label) display.textContent=label
   if(!tape)return
@@ -648,11 +650,12 @@ async function chalo(){
   editor.cancel();editor.selected=''
   hideGoal(false)
   stage.fit()
-  stage.setTrace([])
+  if(!motion.matches)stage.setTrace([])
   stage.showMiss()
   run=createRun(level,editor.build,wind)
   run=outcome=keepOutcome(run)
   tape=new Review(run)
+  stage.race(replay?undefined:lastTry[key])
   trickStep=0;pace=pacer(level,editor.build);fast=false
   if(level.goal)trick=''
   playState(false);rate(false)
@@ -787,6 +790,13 @@ let newBest=false, worldDone=false
 const sketched=new Set<string>()
 // Misses on each puzzle during this visit: a first-steps miss card starts with the gentle hint.
 const misses:Record<string,number>={}
+// The closest tries on each puzzle during this visit, and what the miss card says about the last one.
+const closest:Record<string,Tries>={}
+let compared=''
+// The cargo's path on the last try of each puzzle during this visit. The next run races it.
+const lastTry:Record<string,Track>={}
+// The won run proven to work with one part or joint fewer. Kept as the run itself, so no other build's card can say it.
+let spared:Run|undefined
 // Set when a run has just ended, so reopening the result card doesn't replay the star pop.
 let celebrate=false
 // Tries it took to win each daily, so a later share doesn't count runs made after the win.
@@ -805,6 +815,8 @@ function finish(f:Frame){
   if(ok)el('toast').textContent=''
   if(ok&&!replay){
     endRematch()
+    // The next misses are tries at a cheaper fix, so they compare with each other.
+    delete closest[key]
     const hadRecord=!!book.best[key]
     const better=win(book,key,score(level,editor.build,sketched.has(key)),today,editor.build)
     newBest=better && hadRecord
@@ -814,8 +826,15 @@ function finish(f:Frame){
     worldDone=!hadRecord&&!today&&levels.filter(l=>l.world===level.world).every(l=>book.best[l.id])
     if(!book.muted)navigator.vibrate?.([30,50,70])
     persist()
+    const won=run
+    if(!level.tutorial)void hasSpare(level,editor.build,wind,createRun,()=>run!==won).then(found=>{
+      if(!found)return
+      spared=won
+      const line=document.getElementById('spare')
+      if(line)line.textContent=SPARE
+    })
   }
-  if(ok){stage.landed(f.poses[level.goal!.target].x);stage.burst(level.goal!,'confetti')}
+  if(ok){stage.landed(f.poses[level.goal!.target].x);stage.race();stage.burst(level.goal!,'confetti')}
   const snapshot=snap||stage.snapshot()
   void import('./bill').then(m=>m.drawBill(level,editor.build,snapshot,ok)).then(file=>{
     if(stamp!==id||run?.frame()!==f)return
@@ -825,6 +844,8 @@ function finish(f:Frame){
   }).catch(()=>toast('Could not print the bill.'))
   resultAt=performance.now()+(motion.matches?0:ok?1250:580)
   lastMiss=!ok&&tape?nearMiss(level,tape.all(),cargoName()):undefined
+  // Here, not in results(): the card can be opened again, and each run counts once.
+  compared=lastMiss&&!replay&&!level.tutorial?closestLine(closest,key,lastMiss.why,tape!.progress(level.goal!)):''
   if(ok&&tape&&actionReplayAllowed&&!motion.matches){
     const {from,to}=replayWindow(tape.earliest,tape.latest)
     if(to-from>=6){cutaway={play:new ActionReplay(from,to),band:actionBand(el('stage'),level.goal!.y<HEIGHT/2)};resultAt=Infinity}
@@ -860,6 +881,7 @@ function results(f:Frame){
   const tries=book.tries[key]||0
   const highlight=!ok && level.goal?tape?.highlight(level.goal):undefined
   const held=highlight?.held
+  // Joint advice names the fix, so the closest-try line gives way to it and the buttons stay in view.
   const cue=!ok&&!replay?jointAdvice(level,editor.build):undefined
   const miss=lastMiss?.line??(held&&level.goal?.holdSteps
     ? `Held for ${(Math.floor(held/6)/10).toFixed(1)} s. Aim for ${level.goal.holdSteps/60} s.`
@@ -888,7 +910,7 @@ function results(f:Frame){
     ${worldDone?`<p class="world-done">${level.world} complete! All ${levels.filter(l=>l.world===level.world).length} puzzles solved.</p>`:''}
     ${ok?popStars(s.stars,celebrate):''}
     <p>${newBest?'<strong>New best!</strong> ':''}₹${s.rupees} · ${s.count} ${s.count===1?'part':'parts'}</p>
-    ${!ok?`<p>${said}</p>${replay?'':`<p class="free-runs">${FREE_MISS}</p>`}`:`<p>${winLine(s,bands(level).three,level.silly?PARTS[level.silly].name.toLowerCase():'',!!today,level.tutorial)}</p>`}
+    ${!ok?`<p>${said}</p>${compared&&!cue?`<p>${compared}</p>`:''}${replay?'':`<p class="free-runs">${FREE_MISS}</p>`}`:`<p>${winLine(s,bands(level).three,level.silly?PARTS[level.silly].name.toLowerCase():'',!!today,level.tutorial)}</p><p id="spare" role="status">${spared===run?SPARE:''}</p>`}
     ${cue?`<p>${cue.message}${cue.change?' Tweak → '+cue.action+'.':''}</p>`:''}
     ${ok&&today&&!replay&&book.rivals?.[key]?`<p class="rival">${rivalLine(s.rupees,book.rivals[key])}</p>`:''}
     ${ok&&today&&!replay?`<p>Daily streak · ${book.streak}</p><p class="kal">${tomorrow(dailies,today)}</p>`:''}
@@ -1071,6 +1093,7 @@ async function handle(name:string){
   if(name.startsWith('level-')){
     const pick=levels.find(l=>l.id===name.slice(6))
     if(pick&&unlocked(book,pick.id))return wipe(()=>openLevel(pick))
+    if(pick)toast(action(name).title)
     return
   }
   if(!showing||run||replay)return
@@ -1252,6 +1275,8 @@ if(import.meta.env.MODE==='e2e'){
     reacting:()=>stage.reacting??null,
     // Round thirteen: the best's ghost on a clean solved board, and the friend prices kept.
     ghost:()=>stage.ghosting,
+    // The last try's cargo as the board draws it during a run.
+    race:()=>stage.raced,
     labels:()=>slotLabels?.(),
     rivals:()=>structuredClone(book.rivals??{})
   }})

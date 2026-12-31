@@ -1,3 +1,7 @@
 /* Round eleven: the streak on the home Daily button and tomorrow's teaser. Flat, no shadow. */
 .home nav .streak{margin-left:.15em;padding:.05em .5em;border-radius:999px;background:#ffbb36;color:#2b1710;font-size:.78em;font-weight:800;line-height:1.35;white-space:nowrap}
 .result .kal{color:#7a4a1c;font-weight:700}
+/* On a phone the streak and tomorrow's teaser share a row, so the win card keeps its buttons in view. */
+@media(max-width:920px),(max-height:540px){
+  .result p:has(+.kal),.result .kal{display:inline-block;margin-inline:6px}
+}

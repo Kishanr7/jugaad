@@ -22,7 +22,7 @@ const HELD = '_held'
 type Change = 'edit' | 'view' | 'drop'
 type Press = {
   id: number; down: Point; touch: boolean; moving: boolean
-  kind?: Kind; tray?: HTMLElement; from?: string; slot?: string
+  kind?: Kind; tray?: HTMLElement; from?: string; slot?: string; fresh?: boolean
   scroll?: { vertical: boolean; from: number }
 }
 const coord = (ev: PointerEvent) => ({ x: ev.clientX, y: ev.clientY })
@@ -56,6 +56,8 @@ export function slotControls(e: Editor, stage: Stage, change: (what: Change) => 
   let target: Slot | undefined
   let held: Slot[] = []
   let cursor = ''
+  // The spot a tap on the tray has just filled. The help says to tap the spot next, so the next press there keeps the part.
+  let fresh = ''
   let easing = 0
   // The snap under way, so Chalo! (Space or a press) can land it at once instead of losing it.
   let landing: { next: Build; id: string } | undefined
@@ -136,7 +138,7 @@ export function slotControls(e: Editor, stage: Stage, change: (what: Change) => 
   function choose(kind: Kind, card?: HTMLElement | null, keyboard = false) {
     const list = accepting(l, e.build, kind)
     if (!list.length) { cancel(); toast(elsewhere(kind) ?? why(kind)); return }
-    if (list.length === 1 && !keyboard) { settle(kind, list[0], e.build, fromCard(card)); return }
+    if (list.length === 1 && !keyboard) { settle(kind, list[0], e.build, fromCard(card)); fresh = list[0].id; return }
     e.cancel()
     choosing = { kind, list, index: 0 }; cursor = ''
     toast(keyboard ? 'Arrows pick a spot. Enter puts it there.' : `Tap a spot for the ${PARTS[kind].name.toLowerCase()}`)
@@ -146,6 +148,8 @@ export function slotControls(e: Editor, stage: Stage, change: (what: Change) => 
     info.hide()
     // A press during a snap (on Chalo! or anywhere) lands the part first.
     if (easing) land()
+    const kept = fresh
+    fresh = ''
     if (ev.button !== 0) return
     const t = ev.target as HTMLElement
     const card = t.closest<HTMLElement>('[data-kind]')
@@ -162,7 +166,7 @@ export function slotControls(e: Editor, stage: Stage, change: (what: Change) => 
     if (s) {
       press.slot = s.id
       const filled = e.build.parts.find(p => p.id === s.id)
-      if (filled) { press.from = s.id; press.kind = filled.kind }
+      if (filled) { press.from = s.id; press.kind = filled.kind; press.fresh = s.id === kept }
     }
   }, { signal })
   root.addEventListener('pointermove', ev => {
@@ -213,6 +217,7 @@ export function slotControls(e: Editor, stage: Stage, change: (what: Change) => 
     if (d.slot) {
       const s = slotOf(l, d.slot)!
       if (choosing && choosing.list.includes(s)) { settle(choosing.kind, s, e.build, fromCard(card(choosing.kind))); return }
+      if (d.fresh) { toast('It’s in place. Tap it again to take it off.'); return }
       if (d.from) { choosing = undefined; takeOff(d.from); return }
       const kind = tapKind(l, e.build, s.id)
       if (kind) { settle(kind, s, e.build, fromCard(card(kind))); return }
@@ -241,7 +246,7 @@ export function slotControls(e: Editor, stage: Stage, change: (what: Change) => 
     if (choosing) focus()
   }, { signal })
   // Space runs the board (src/main.ts). A snap still easing in lands first, so the run has the part.
-  window.addEventListener('keydown', ev => { if (easing && ev.key === ' ') land() }, { signal, capture: true })
+  window.addEventListener('keydown', ev => { fresh = ''; if (easing && ev.key === ' ') land() }, { signal, capture: true })
   window.addEventListener('keydown', ev => {
     if (!active() || ev.altKey) return
     const key = ev.key
