@@ -37,6 +37,8 @@ h1,h2,.go,.hero,.stamp,.numbers button{font-family:inherit;line-height:1;font-we
 #desk{display:grid;place-items:center;position:relative;container-type:size;overflow:hidden;touch-action:none;box-shadow:0 3px var(--ink)}
 #stage{position:relative;width:min(100cqw,200cqh);aspect-ratio:2/1;box-shadow:0 3px var(--ink)}
 #stage>canvas{width:100%;height:100%;pointer-events:auto;touch-action:none;outline:0;cursor:grab}
+/* The board's focus ring: cyan between two dark lines shows in every world, and it starts below the header's shadow. */
+#stage:has(>canvas.keyed:focus)::after{content:'';position:absolute;inset:3px;z-index:1;pointer-events:none;border:4px solid #61d3e8;box-shadow:0 0 0 3px var(--ink),inset 0 0 0 3px var(--ink)}
 .running #stage>canvas{cursor:default}
 #handle,#camera,.weather{position:absolute;z-index:2;display:flex;gap:6px}
 #handle{background:#4d260b9e;padding:4px 4px 8px;border-radius:12px}
@@ -84,7 +86,9 @@ dialog a{color:#075954}
 .result .actions .cut:nth-last-child(2):nth-child(4),.result .actions .cut:nth-last-child(1):nth-child(5){grid-column:span 3}
 .result .actions .cut:first-child:nth-last-child(4),.result .actions .cut:first-child:nth-last-child(4)~.cut{grid-column:span 3}
 #toast{position:fixed;z-index:9;bottom:21%;left:50%;translate:-50% 0;max-width:88vw;width:max-content;background:#352014;color:var(--ivory);padding:9px 15px;border-radius:9px;font-weight:750;pointer-events:none;box-shadow:0 3px var(--ink)}
-#toast:empty{display:none}
+#toast:empty{padding:0;box-shadow:none}
+/* On the level list it sits below the keys, or over as few as it can. */
+.pick~#toast{bottom:max(8px,env(safe-area-inset-bottom))}
 .stamp{color:#be301e;border:4px double;padding:.1em .25em;display:inline-block;font-size:clamp(30px,6vh,54px);transform:none;letter-spacing:.01em;animation:stamp .36s;line-height:1.1}
 @keyframes stamp{from{opacity:.2;transform:scale(1.8)}}
 .result{text-align:center;width:min(570px,94vw)}
@@ -127,9 +131,12 @@ aside q{background:#fffae7;padding:12px;border:2px solid;border-radius:16px 14px
   #money{font-size:17px}
   #money span{font-size:16px}
 }
+.home li.upright{display:none}
 @media(orientation:portrait) and (max-width:740px){
   .landscape{position:absolute;inset:0;z-index:7;background:var(--sheet);display:flex!important;align-items:center;justify-content:center;flex-direction:column;gap:24px}
   .landscape>svg{width:70px;height:70px}
+  .landscape p{padding:0 24px;text-align:center;text-wrap:balance}
+  .home li.upright{display:flex}
 }
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{animation:none!important;transition:none!important}

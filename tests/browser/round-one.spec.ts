@@ -13,13 +13,14 @@ test('one starting key, then three after Shuru, locked handler and next key afte
   const keys=page.locator('.numbers button')
   await expect(keys).toHaveCount(30)
   // Round twelve: a new player starts in Shuru. Shuru 6 opens the first key of every other world.
-  await expect(keys.and(page.locator(':enabled'))).toHaveCount(1)
+  const open=keys.and(page.locator(':not([aria-disabled=true])'))
+  await expect(open).toHaveCount(1)
   await expect(page.locator('[data-do=level-shuru1]')).toBeEnabled()
   for(const world of ['gali','chhat','rasoi'])await expect(page.locator('[data-do=level-'+world+'1]')).toBeDisabled()
   await skipShuru(page)
   await page.reload()
   await page.getByRole('button',{name:'Play',exact:true}).click()
-  await expect(keys.and(page.locator(':enabled'))).toHaveCount(4)
+  await expect(open).toHaveCount(4)
   for(const world of ['gali','chhat','rasoi']){
     await expect(page.locator('[data-do=level-'+world+'1]')).toBeEnabled()
   }
@@ -27,7 +28,7 @@ test('one starting key, then three after Shuru, locked handler and next key afte
   await expect(locked).toBeDisabled()
   // A forged click must not bypass the action handler either.
   await locked.evaluate(el=>{
-    el.removeAttribute('disabled')
+    el.removeAttribute('aria-disabled')
     if(el instanceof HTMLButtonElement)el.click()
   })
   await page.getByRole('button',{name:/Gali 1,/}).click()

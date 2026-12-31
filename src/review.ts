@@ -1,5 +1,8 @@
-import type { Frame, Goal, Point, Run } from './types'
+import type { Frame, Goal, Point, Pose, Run } from './types'
 import { recordMotion } from './fx/contact'
+
+/** One piece's pose at every step of a run, and whether that run got to its end. */
+export interface Track { poses: readonly (Pose | undefined)[], ended: boolean }
 
 // Keep exact frames. Looking back never mutates, clones or fast-forwards a Rapier World.
 // Limit sandbox history by both time and body count so a large build stays inexpensive.
@@ -63,6 +66,10 @@ export class Review {
       if(p)best=Math.min(best,gap(p))
     }
     return {start,best}
+  }
+  // A puzzle's run is shorter than the tape, so the first pose is step 0.
+  track(id:string):Track{
+    return {poses:this.all().map(f=>f.poses[id]),ended:this.run.frame().status!=='running'}
   }
   path(id:string){
     const points:Point[]=[]

@@ -55,6 +55,18 @@ test('a carry run shows the tilt gauge and a hold goal fills its ring', async ({
   await expect(page.locator('.stamp.won')).toBeVisible({ timeout: 30000 })
 })
 
+test('the clock counts a hold only on a puzzle that has one', async ({ page }) => {
+  await open(page)
+  const clock = async (id: string) => page.evaluate(async id => {
+    const { qa } = window as unknown as { qa: { load(id: string): Promise<void>, at(steps: number): string } }
+    await qa.load(id)
+    qa.at(6)
+    return document.getElementById('timer')!.textContent
+  }, id)
+  for (const id of ['rasoi4', 'rasoi6', 'rasoi8', 'gali1']) expect(await clock(id), id).toMatch(/^\d+\.\d s left$/)
+  expect(await clock('rasoi1')).toMatch(/^\d+\.\d s left · Hold 0\.0 \/ 1 s$/)
+})
+
 test.describe('with motion, no flag', () => {
   test.use({ reducedMotion: 'no-preference' })
   test('the e2e build keeps slow motion and the settle beat off', async ({ page }) => {

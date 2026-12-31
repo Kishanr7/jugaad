@@ -6,7 +6,7 @@ The game has 24 parts, 30 campaign puzzles across Shuru, Gali, Chhat and Rasoi, 
 
 ## Gameplay GIF
 
-_Placeholder for a short clip of the first bridge and the tea cart in motion._
+![A ladoo rolls across the first bridge onto a thali, then a goat pushes the tea cart to its stall](docs/gameplay.gif)
 
 ## Run locally
 
@@ -26,6 +26,8 @@ Use **Hint** for a first move, then **Next hint** for setup advice. **Show sketc
 Line up two dots for a ₹2 nail. The centre of a wheel or tyre, or a beam's middle on a fixed piece, snaps with a ₹4 hinge so it can turn. Drag the assembly to move it, or drag the rotate handle to pivot it. The **Joins** card at the end of the tray names each join the puzzle offers. Ropes come in at Chhat 5 and rubber bands at Rasoi 1, and **Join** lets you pick one where the puzzle has it. Without a rope, dots that are apart stay apart: make them touch. Tap a joint to change or untie it.
 
 Press **Chalo!** and try following the cargo. Pause, scrub, rewind or play at half speed. **More → Review** replays a win. **See miss** revisits the moment that explains the miss: the closest approach, longest hold or spill, or where the cargo ended up if it never got nearer. These replays use the recorded frames and cost no tries. Reset returns to the editor. **Options → Restore best** retrieves your lowest-cost successful machine. Undo gets your last edit back.
+
+Run a puzzle again and a faint copy of the cargo, marked **last try**, repeats your previous run beside the new one, so you can see what the change did. With reduced motion, the dotted path of your last miss stays up instead. From the second miss that stops short or runs out of time, the card compares it with your closest try on this visit. After a win, the game quietly tests your machine without each part and each joint. If it still works without one, the card says so, but never which: finding it is up to you, and it doesn't cost stars. Shuru, shared machines and the sandbox leave all of this out.
 
 In **Sandbox → Ideas**, try catching a ladoo with a flying bucket, loading a train with falling marbles or delivering lunch by balloon. Each machine is editable. Undo after opening a machine to recover your previous build.
 
