@@ -59,6 +59,12 @@ button:not(:disabled):not([aria-disabled=true]):hover{translate:none}
 .home nav div .cut{font-size:1em;background:none;border:none;box-shadow:none;color:#fff2d6;padding:0 .66em;gap:.4em}
 .home nav div .cut svg{height:1.18em;width:1.18em;stroke-width:2;color:#ffcd72}
 .home nav div button+button:before{content:'';height:1.15em;left:0;position:absolute;border-left:1px solid #ffe2a963}
+.home .load{margin:0}
+/* Sideways, the menu has no height left for a third row, so Load progress sits beside the two corner buttons. */
+@media(orientation:landscape){
+  .home .load{position:absolute;top:max(16px,env(safe-area-inset-top));right:calc(max(2vw,env(safe-area-inset-right)) + 112px)}
+  .home .load .cut{background:#113438;border:2px solid var(--edge);border-radius:23px;box-shadow:0 3px var(--ink);padding:0 1em;font-size:16px}
+}
 @media(orientation:portrait){
   #root.home{grid-template-columns:1fr;grid-template-rows:auto 1fr}
   .home #set{grid-column:1;grid-row:2}
@@ -75,7 +81,7 @@ button:not(:disabled):not([aria-disabled=true]):hover{translate:none}
   .home ol{gap:4px;padding:2% 0;margin:0 0 3%}
   .home nav .hero{min-height:44px}
   .home nav>div{margin-top:6px}
-  .corners{top:8px}
+  .corners,.home .load{top:8px}
 }
 
 /* Three views across the neighbourhood, with a row of keys under each. */

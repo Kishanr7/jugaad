@@ -2,7 +2,7 @@
 
 Build a tea cart out of bamboo and scooter tyres, float lunch up to a balcony or ring a bell from the ground. Drag scrap into a paper diorama, connect the pieces and press **Chalo!**. The cheapest working contraption wins, with fewer parts breaking ties.
 
-The game has 24 parts, 30 campaign puzzles across Shuru, Gali, Chhat and Rasoi, 24 rotating dailies and a free-build sandbox. A daily win shares its score with a link that lets friends watch the machine and try the same puzzle. New players start with Shuru, and finishing it opens the first puzzle of every other world. Solve a puzzle or try it five times to open the next one in that world. Progress stays in local storage. Shared builds travel in the URL fragment. The static site has no user accounts. Cloudflare Web Analytics measures visits without setting cookies.
+The game has 24 parts, 30 campaign puzzles across Shuru, Gali, Chhat and Rasoi, 24 rotating dailies and a free-build sandbox. A daily win shares its score with a link that lets friends watch the machine and try the same puzzle. New players start with Shuru, and finishing it opens the first puzzle of every other world. Solve a puzzle or try it five times to open the next one in that world. Progress stays in local storage, and **Options** can save it to a file and load it back. Shared builds travel in the URL fragment. The static site has no user accounts. Cloudflare Web Analytics measures visits without setting cookies.
 
 ## Gameplay GIF
 
@@ -32,6 +32,8 @@ Run a puzzle again and a faint copy of the cargo, marked **last try**, repeats y
 In **Sandbox → Ideas**, try catching a ladoo with a flying bucket, loading a train with falling marbles or delivering lunch by balloon. Each machine is editable. Undo after opening a machine to recover your previous build.
 
 On desktop, use Tab and Enter to add a part, X to change selection, arrows to move, Shift for fine steps, R or Shift+R to rotate, F to flip, and Delete to remove. Alt-drag moves one piece while keeping its ropes and bands. Use J, arrows and Enter to connect anchors. K cycles joints. Ctrl+Z and Ctrl+Y undo and redo. Space runs or resets.
+
+Clearing the browser or changing phones loses local progress, and Safari can delete it after about a week of use without a visit. **Options → Save progress to a file** keeps stars, best machines, unfinished builds, tries, the daily streak and settings in one small file. **Load progress**, on the first screen and in Options, shows what the file and this device hold before it changes anything, then adds the two together. The better result stands on each puzzle, unfinished builds already on the device stay, and streaks are never added up. The file holds no name or account.
 
 ## Verify
 

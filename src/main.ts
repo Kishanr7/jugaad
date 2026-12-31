@@ -26,6 +26,7 @@ import { after } from './after'
 import { inventions, trickWorked, trayLoad } from './inventions'
 import { bench, boxes, dialog, el, home, panel, root, sound, speak, stars } from './views'
 import { createRun, initPhysics } from './sim'
+import { addPicked, keepButtons, readPicked, saveProgress } from './keepProgress'
 import type { Build, Frame, Kind, Level, Run } from './types'
 import type { Stage } from './stage'
 import { introCaption, introMoves, startIntro, wantsIntro, type Intro } from './intro'
@@ -46,7 +47,7 @@ import { fitTo, spotBoxes, spotShape } from './slots'
 import { SLOT_HELP } from './slotPlay'
 import { FREE_MISS, markFreeRuns } from './freeRuns'
 import { keepOutcome, SettleBeat, SlowMo, type Outcome } from './settle'
-import { decorateGoal, goalLines, mountRematch, rematchFor, syncRematch, unmountRematch, type Rematch } from './rematch'
+import { decorateGoal, goalLines, machineName, mountRematch, rematchFor, syncRematch, unmountRematch, type Rematch } from './rematch'
 import { befriend, rivalLine, rivalShare } from './rival'
 import { hasSpare, SPARE } from './spare'
 
@@ -64,6 +65,8 @@ let editor:Editor, level:Level, run:Run|undefined, input:AbortController|undefin
 let replay:Shared|undefined
 // Round thirteen: set while a solved puzzle is open clean, with its best to beat.
 let again:Rematch|undefined
+// The machine Options' Restore button names. Another tab can save a better one while Options is open.
+let restorable:Build|undefined
 let originalFragment=''
 let wind=false, key='', today=0, stamp=0
 let pause=false, picking=false, showing=false, pending=false, finished=false
@@ -927,6 +930,7 @@ function results(f:Frame){
 }
 function options(){
   const best=book.best[key]
+  restorable=run||replay?undefined:book.winners[key]
   const power=powerNote(level)
   dialog(level.title,`<p>${level.task} ${level.goal?`${seconds(level.limit)} s${power?' · '+power:''}`:''}</p>
     ${best?`<p>Best ₹${best.rupees} · ${best.count} ${best.count===1?"part":"parts"} ${stars(best.stars)} ${best.badge?'✦ Pure Jugaad':''}</p>`:''}
@@ -934,11 +938,12 @@ function options(){
     ${level.goal&&!run&&!replay&&pathAllowed&&!book.pathOff?'<p>Dots show up to one second of cargo travel. They stop short of the goal. A short path can hide under the cargo.</p>':''}
     <div class="actions">${btn('help','How to play','help','yellow')}${!run&&!replay?btn('parts','Parts & joints'):''}${sound(book)}
     ${btn('share','Share link','share')}
-    ${!run&&!replay&&book.winners[key]?btn('restore','Restore best','rewind','yellow'):''}
+    ${restorable?btn('restore',`Restore ${machineName(restorable,best)}`,'rewind','yellow'):''}
     ${matchMedia('(min-aspect-ratio:19/10) and (min-height:310px) and (max-height:540px)').matches?btn('tray-side',book.bottomTray?'Move tray right':'Move tray down'):''}
     ${level.goal&&!run&&!replay&&pathAllowed?btn('path',book.pathOff?'Show path preview':'Hide path preview','track'):''}
     ${!run&&!replay?btn('clear','Clear build','trash'):''}
     ${run && !level.goal && canRecord?btn('clip','Save clip'):''}
+    ${keepButtons}
     ${btn('back','Leave level','back')}${btn('close','Resume','play','green')}</div>`)
 }
 function help(){
@@ -1029,7 +1034,7 @@ async function handle(name:string){
     case 'back':return wipe(()=>menu(!picking && showing && levels.includes(level) && !replay))
     case 'close':panel.close();return
     case 'help':help();return
-    case 'about':dialog('About Jugaad',`<p>Jugaad means finding a clever fix with whatever you have to hand. It might be a bit of string, a spare wheel and an idea that makes the neighbours stop to watch.</p><p>By Kishan · made with GPT-6.3 Astra in Codex.</p><p>Paper art and sound made in code with PixiJS, Rapier 2D and Web Audio.</p><p>Progress stays in this browser. Cloudflare Web Analytics measures visits without setting cookies.</p><p><a href="/licenses.txt" target="_blank" rel="noopener">Software licences</a> · <a href="https://github.com/Kishanr7/jugaad/issues" target="_blank" rel="noopener noreferrer">Leave feedback on GitHub</a></p>`);return
+    case 'about':dialog('About Jugaad',`<p>Jugaad means finding a clever fix with whatever you have to hand. It might be a bit of string, a spare wheel and an idea that makes the neighbours stop to watch.</p><p>By Kishan · made with GPT-6.3 Astra in Codex.</p><p>Paper art and sound made in code with PixiJS, Rapier 2D and Web Audio.</p><p>Progress stays in this browser. Options in any puzzle can save it to a file. Cloudflare Web Analytics measures visits without setting cookies.</p><p><a href="/licenses.txt" target="_blank" rel="noopener">Software licences</a> · <a href="https://github.com/Kishanr7/jugaad/issues" target="_blank" rel="noopener noreferrer">Leave feedback on GitHub</a></p>`);return
     case 'sound':
       book.muted=!book.muted;audio.mute(book.muted);persist()
       for(const b of document.querySelectorAll('[data-do=sound]'))b.outerHTML=sound(book)
@@ -1039,6 +1044,19 @@ async function handle(name:string){
     case 'share':return shareText()
     case 'daily-share':return shareText(true)
     case 'bill':return sendBill()
+    case 'save-progress':return saveProgress(book,download)
+    case 'load-progress':{
+      const input=el('progress-file') as HTMLInputElement
+      // Emptied first, or choosing the same file again after Cancel would do nothing.
+      input.value='';input.click();return
+    }
+    case 'add-progress':{
+      const said=await addPicked(book)
+      if(!said)return
+      audio.mute(book.muted)
+      // The level picker shows the new stars at once.
+      return wipe(()=>{menu(true);toast(said)})
+    }
     case 'clip':return clip()
     case 'fit':stage.fit();update();return
     case 'track':
@@ -1134,10 +1152,11 @@ async function handle(name:string){
     case 'flip':case 'delete':editor.modify(name);break
     case 'undo':case 'redo':editor.undo(name==='redo');break
     case 'restore':
-      if(!book.winners[key] || !editor.commit(structuredClone(book.winners[key])))return
+      if(!restorable || !editor.commit(structuredClone(restorable)))return
       editor.selected='';stage.fit();stage.setTrace([]);panel.close();endRematch();break
     case 'load-best':
-      if(!again||!book.winners[key] || !editor.commit(structuredClone(book.winners[key])))return
+      // The machine the button names and the ghost shows, even if another tab has saved a better one.
+      if(!again?.winner || !editor.commit(structuredClone(again.winner)))return
       editor.selected='';stage.fit();endRematch();break
     case 'clear':editor.selected='';editor.commit(empty());panel.close();break
     default:return
@@ -1181,6 +1200,10 @@ window.addEventListener('keydown',ev=>{
     ev.preventDefault()
     void handle(run?'reset':'run')
   }
+})
+el('progress-file').addEventListener('change',ev=>{
+  const file=(ev.target as HTMLInputElement).files?.[0]
+  if(file)void readPicked(book,file)
 })
 document.addEventListener('click',ev=>{
   const b=(ev.target as HTMLElement).closest<HTMLElement>('[data-do]')

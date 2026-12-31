@@ -54,7 +54,8 @@ export function home(book:RecordBook) {
         <li>${icon('play')}Press Chalo! and watch.</li>
       </ol>
       <nav aria-label="Main menu">${btn('play','Play','play','yellow hero')}
-      <div>${dailyButton(book)}${btn('sandbox','Sandbox','sandbox')}</div></nav>
+      <div>${dailyButton(book)}${btn('sandbox','Sandbox','sandbox')}</div>
+      <div class="load">${btn('load-progress','Load progress')}</div></nav>
     </div>`
   root.querySelector('h1')!.append(logo())
   // Frame the cart and its driver as they appear before the very first step.

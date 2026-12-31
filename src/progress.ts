@@ -30,6 +30,7 @@ export const sandbox: Level = {
   solutions:{obvious:empty(), cheap:empty()}
 }
 export interface Score { rupees:number; count:number; stars:number; badge:boolean; champion:boolean }
+// A new field here also needs a line in readProgress and merge (src/progressFile.ts), or a progress file drops it.
 export interface RecordBook {
   builds: Record<string, Build>
   best: Record<string, Score>
@@ -69,6 +70,7 @@ export function unlocked(book:RecordBook,id:string) {
   if(key[1]==='shuru'&&veteran(book))return true
   return done(key[1]+(Number(key[2])-1))
 }
+export const blank=():RecordBook=>({builds:{},best:{},winners:{},tries:{},lastDaily:0,streak:0,muted:false,wind:false,rain:false})
 // Older tabs still write their whole book on mute. Import once and leave their
 // key alone. Storage generations are independent of the shared board revision.
 const saveKey='jugaad.4'
@@ -192,14 +194,14 @@ export function trimDraft(level:Level,lost:Partial<Record<Kind,number>>,draft:Bu
 // against an older board to its archived id, and drop machines that need a part a tray lost.
 // Save's merge runs the same steps on what another tab wrote, since that tab may still run an
 // older build that writes an older revision after this one migrated.
-function migrate(book:RecordBook,revision:unknown,rasoiRevision:unknown,base?:Partial<RecordBook>){
+export function migrate(book:RecordBook,revision:unknown,rasoiRevision?:unknown,base?:Partial<RecordBook>){
   checkRecords(book)
   const from=Number(rasoiRevision??revision??2)
   if(from<REVISION)archive(book,from,rasoiRevision!=null&&revision!=null,base)
   return {from,dropped:dropTrimmed(book)}
 }
 export function load(): RecordBook {
-  const clean:RecordBook = {builds:{},best:{},winners:{},tries:{},lastDaily:0,streak:0,muted:false,wind:false,rain:false}
+  const clean=blank()
   try {
     const current=localStorage.getItem(saveKey)
     const raw=current??localStorage.getItem('jugaad.3')??localStorage.getItem('jugaad.2')
@@ -267,6 +269,13 @@ export function save(book:RecordBook){
   }
   catch { return false }
 }
+/** Store `next` and, only once it is stored, make it this tab's book. */
+export function adopt(book:RecordBook,next:RecordBook){
+  if(!save(next))return false
+  Object.assign(book,next)
+  snapshots.set(book,snapshots.get(next)!)
+  return true
+}
 // Three stars for matching the cheapest known fix. Two stars for anything up to the natural first
 // fix or one and a half times the cheapest, whichever is higher, so solving it the obvious way still earns two.
 export function bands(level: Level) {
@@ -293,7 +302,9 @@ export function win(book:RecordBook, id:string, result:Score, day?:number, build
   const better = !prev || result.rupees<prev.rupees || (result.rupees===prev.rupees &&
     (result.stars>prev.stars || (result.stars===prev.stars && result.count<prev.count)))
   book.best[id]={...(better ? result : prev), badge:result.badge || !!prev?.badge}
-  if(build && (better || (!book.winners[id] && result.rupees===prev?.rupees && result.count===prev?.count))){
+  // A tie supplies a missing machine. A progress file can leave one dearer than the best, and any cheaper win replaces that.
+  const kept=book.winners[id]
+  if(build && (better || (kept ? cost(build)<cost(kept) : result.rupees===prev?.rupees && result.count===prev?.count))){
     book.winners[id]=structuredClone(build)
   }
   if(day && day>book.lastDaily){
