@@ -204,6 +204,9 @@ Not merged or deployed yet. The release entry will add the date, links and check
 - **Tap to place:** tapping a part and then its spot, as the help says, now leaves the part on the board. One more tap takes it off.
 - **Locked levels:** a click, a tap or Enter on a locked level says what opens it. Screen readers read it out too.
 - **Keyboard:** the board shows a ring when Tab reaches it.
+- **Failed download:** if part of the game can't be fetched, the message says so instead of blaming WebGL. **Try again** reloads the page and opens the same puzzle or shared link. If the game's own file is lost, the page now says so too, instead of staying blank.
+- **Short sideways phones:** Play, Daily Jugaad, Sandbox and Load progress all fit the first screen from 280 px high. The line under the logo makes room.
+- **Wide, low windows:** at sizes like 1920 × 700, Daily Jugaad and Sandbox are back on the first screen.
 
 The three additions last for the visit and skip Shuru, shared machines and the sandbox. Nothing new is saved. The simulation, part values, prices and puzzles are unchanged.
 ## Not released · Progress file

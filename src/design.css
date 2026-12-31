@@ -37,7 +37,7 @@ button:not(:disabled):not([aria-disabled=true]):hover{translate:none}
 .home #set canvas{position:absolute;bottom:0;left:0;width:max(218%,200dvh);height:auto;max-width:234%}
 .corners{position:absolute;display:flex;gap:10px;top:max(16px,env(safe-area-inset-top));right:max(2vw,env(safe-area-inset-right));z-index:2}
 .corners .square{background:#113438;border-radius:50%}
-.lettering{grid-column:1;grid-row:1;width:min(84%,54vh);margin:auto;font-size:clamp(16px,1.36vw,26px);line-height:1.36}
+.lettering{grid-column:1;grid-row:1;width:min(84%,54vh);margin:auto;font-size:clamp(16px,min(1.36vw,4.1vh - 4.6px),26px);line-height:1.36}
 .devanagari{
   font:750 clamp(21px,2.45vw,54px)/1.4 'Nirmala UI',system-ui,sans-serif;
   color:#ffca63;text-shadow:none;display:flex;justify-content:center;gap:.6em;align-items:center
@@ -82,6 +82,18 @@ button:not(:disabled):not([aria-disabled=true]):hover{translate:none}
   .home nav .hero{min-height:44px}
   .home nav>div{margin-top:6px}
   .corners,.home .load{top:8px}
+}
+/* A short sideways screen has no room for the line under the logo: with it, the last row of buttons falls off.
+   That line takes three rows of text up to 1034px wide and two beyond. */
+@media(max-height:343px) and (max-width:1034px) and (orientation:landscape),(max-height:333px) and (orientation:landscape){
+  .home p{display:none}
+  .home h1{margin-bottom:8px}
+}
+/* In a narrow one the top buttons reach over the logo, so the text goes and the rest sits clear below them. */
+@media(max-width:545px) and (max-height:450px) and (orientation:landscape){
+  #root.home{grid-template-columns:min(100%,370px) 1fr}
+  .home :is(p,ol){display:none}
+  .home h1{margin-bottom:12px}
 }
 
 /* Three views across the neighbourhood, with a row of keys under each. */

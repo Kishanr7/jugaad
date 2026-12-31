@@ -59,6 +59,8 @@ const motion=matchMedia('(prefers-reduced-motion: reduce)')
 let stage:Stage, loading:Promise<Stage>|undefined
 function warm(){
   // A failed load (a network blip, or a file served wrongly mid-deploy) must not stick: the next tap tries again.
+  // Firefox and older Chrome still remember it until the page reloads, so the message offers a reload.
+  // WebKit 26.5 can remember it even then, for a file the stage imports. Only a new tab clears that.
   return loading??=import('./stage').then(({Stage})=>new Stage().init()).catch(e=>{loading=undefined;throw e})
 }
 let editor:Editor, level:Level, run:Run|undefined, input:AbortController|undefined
@@ -307,10 +309,15 @@ async function openLevel(l:Level,build?:Build,shared?:Shared,breeze?:boolean){
   again=!shared&&!build&&(levels.includes(l)||!!today)?rematchFor(book,key,l):undefined
   // Round twelve: a slot board keeps only what its slots can hold of a stored or shared build.
   editor=new Editor(l,fitTo(l,build??(again?empty():book.builds[key])??empty()),toast)
-  try { stage=await warm() } catch {
+  try { stage=await warm() } catch(e) {
     loading=undefined
-    menu()
-    dialog('WebGL is unavailable','<p>Turn on hardware acceleration in your browser to play Jugaad.</p>')
+    // Not menu(): that drops a friend's link from the address, and Try again needs it.
+    home(book)
+    // Stage's own check, or Pixi when the browser refuses it later. A failed WebGLRenderer download matches neither.
+    if(/WebGL required|not support WebGL/.test(String(e)))
+      dialog('WebGL is unavailable','<p>Turn on hardware acceleration in your browser to play Jugaad.</p>')
+    else dialog('Download failed',`<p role="status">Part of the game didn’t arrive. Check your connection, then try again. If it keeps failing, open the game in a new tab.</p>
+      <div class="actions">${btn('reload','Try again','reset','yellow')}</div>`)
     return
   }
   void initPhysics().catch(()=>toast('Physics could not load. Reload to try again.'))
@@ -1033,6 +1040,11 @@ async function handle(name:string){
     })
     case 'back':return wipe(()=>menu(!picking && showing && levels.includes(level) && !replay))
     case 'close':panel.close();return
+    case 'reload':
+      // Offline, a reload would swap the game for the browser's own error page.
+      if(!navigator.onLine){panel.querySelector('p')!.textContent='You’re still offline. Check your connection, then try again.';return}
+      // The level goes along in the history entry, which a reload keeps, so it opens by itself.
+      history.replaceState(level.id,'');location.reload();return
     case 'help':help();return
     case 'about':dialog('About Jugaad',`<p>Jugaad means finding a clever fix with whatever you have to hand. It might be a bit of string, a spare wheel and an idea that makes the neighbours stop to watch.</p><p>By Kishan · made with GPT-6.3 Astra in Codex.</p><p>Paper art and sound made in code with PixiJS, Rapier 2D and Web Audio.</p><p>Progress stays in this browser. Options in any puzzle can save it to a file. Cloudflare Web Analytics measures visits without setting cookies.</p><p><a href="/licenses.txt" target="_blank" rel="noopener">Software licences</a> · <a href="https://github.com/Kishanr7/jugaad/issues" target="_blank" rel="noopener noreferrer">Leave feedback on GitHub</a></p>`);return
     case 'sound':
@@ -1238,6 +1250,11 @@ window.addEventListener('hashchange',()=>void shared())
 home(book)
 requestAnimationFrame(frame)
 void shared()
+const retry=all.find(l=>l.id===history.state)
+if(retry){
+  history.replaceState(null,'')
+  if(!location.hash)void openLevel(retry)
+}
 
 if(import.meta.hot){
   // A live art or code update should put the player back at their workbench.
