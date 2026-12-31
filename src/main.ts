@@ -1023,7 +1023,11 @@ async function handle(name:string){
     case 'daily-share':return shareText(true)
     case 'bill':return sendBill()
     case 'save-progress':return saveProgress(book,download)
-    case 'load-progress':panel.querySelector<HTMLInputElement>('#progress-file')!.click();return
+    case 'load-progress':{
+      const input=el('progress-file') as HTMLInputElement
+      // Emptied first, or choosing the same file again after Cancel would do nothing.
+      input.value='';input.click();return
+    }
     case 'add-progress':{
       const said=await addPicked(book)
       if(!said)return
@@ -1174,7 +1178,7 @@ window.addEventListener('keydown',ev=>{
     void handle(run?'reset':'run')
   }
 })
-panel.addEventListener('change',ev=>{
+el('progress-file').addEventListener('change',ev=>{
   const file=(ev.target as HTMLInputElement).files?.[0]
   if(file)void readPicked(book,file)
 })

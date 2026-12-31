@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { expect, test, type Page } from '../console'
 import { REVISION } from '../../src/levels/replaced'
 import { cost } from '../../src/parts'
@@ -17,9 +17,11 @@ async function openOptions(page: Page) {
   await expect(page.locator('#stage>canvas')).toBeVisible()
   await button(page, 'Options').click()
 }
-async function pick(page: Page, chosen: ReturnType<typeof file>) {
+async function pick(page: Page, chosen: ReturnType<typeof file> | string, open = () => button(page, 'Load progress from a file').click()) {
   const chooser = page.waitForEvent('filechooser')
-  await button(page, 'Load progress from a file').click()
+  // Playwright sends that without waiting, so a bare key press can overtake it. One round trip lets it land first.
+  await page.evaluate(() => 0)
+  await open()
   await (await chooser).setFiles(chosen)
 }
 
@@ -39,6 +41,7 @@ test('a real win moves to a cleared browser through the file, by keyboard', asyn
   const text = await readFile(await download.path(), 'utf8')
   expect(JSON.parse(text)).toMatchObject({ format: 'jugaad-progress', version: 1, revision: REVISION, save: { best: { gali1: { stars: 3 } } } })
   await expect(page.getByRole('dialog', { name: 'Progress file' })).toContainText(download.suggestedFilename())
+  await expect(page.getByRole('dialog', { name: 'Progress file' })).toContainText('choose Load progress on the first screen')
   await expect(button(page, 'Got it')).toBeFocused()
 
   const context = await browser.newContext({ viewport: { width: 1200, height: 700 }, reducedMotion: 'reduce' })
@@ -210,4 +213,76 @@ for (const via of ['Load', 'Restore']) test(`at 640x320 a better score without i
   if (via === 'Load') await button(page, 'Resume').click()
   await button(page, `${via} ₹${price} build`).click()
   await expect.poll(() => page.evaluate(() => window.qa.current())).toEqual(mine)
+})
+
+test('a new player loads a file from the first screen by touch, and Cancel changes nothing', async ({ browser, watchConsole }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' })
+  const page = await context.newPage()
+  watchConsole(page)
+  await page.goto(process.env.JUGAAD_PREVIEW!)
+  const before = await raw(page), load = () => button(page, 'Load progress').tap()
+  // On disk, since browsers ignore the same real file chosen twice unless the input was emptied.
+  const saved = test.info().outputPath('jugaad-progress.json')
+  await writeFile(saved, good().buffer)
+  await pick(page, saved, load)
+  await expect(page.locator('#progress-note')).toContainText('This file: 8 stars, 3 puzzles.')
+  await expect(page.locator('#progress-note')).toContainText('This device: 0 stars, 0 puzzles.')
+  await button(page, 'Cancel').tap()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(button(page, 'Play')).toBeVisible()
+  expect(await raw(page)).toBe(before)
+  await pick(page, saved, load)
+  await button(page, 'Add to this device').tap()
+  await expect(page.locator('#toast')).toHaveText('Progress loaded: 8 stars, 3 puzzles')
+  await expect(page.locator('.tally')).toHaveAccessibleName(/^8 out of/)
+  await page.reload()
+  await button(page, 'Play').tap()
+  await expect(page.locator('.tally')).toHaveAccessibleName(/^8 out of/)
+  await context.close()
+})
+
+test('by keyboard, a bad file on the first screen is refused there and the button keeps its place', async ({ page }) => {
+  await page.goto(process.env.JUGAAD_PREVIEW!)
+  const before = await raw(page), load = button(page, 'Load progress'), enter = () => page.keyboard.press('Enter')
+  await button(page, 'Sandbox').focus()
+  await page.keyboard.press('Tab')
+  await expect(load).toBeFocused()
+  await pick(page, file('{"format":'), enter)
+  const note = page.getByRole('dialog', { name: 'Not loaded' })
+  await expect(note).toContainText('Nothing on this device changed.')
+  await expect(button(page, 'Got it')).toBeFocused()
+  await enter()
+  await expect(note).toBeHidden()
+  await expect(load).toBeFocused()
+  expect(await raw(page)).toBe(before)
+  await pick(page, good(), enter)
+  await expect(button(page, 'Add to this device')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(load).toBeFocused()
+  expect(await raw(page)).toBe(before)
+})
+
+test('Load progress fits the first screen at every size, clear of the other buttons and quieter than Play', async ({ page }) => {
+  // A long streak makes the row beside it as wide as it gets.
+  await page.clock.setFixedTime(new Date('2026-12-30T12:00:00Z'))
+  await page.addInitScript(([save, revision]) => localStorage.setItem('jugaad.4', JSON.stringify({ ...save as object, revision })), [record({ streak: 128, lastDaily: 13 }), REVISION] as const)
+  await page.goto(process.env.JUGAAD_PREVIEW!)
+  await expect(page.locator('.home .streak')).toHaveText('🔥 128')
+  for (const [width, height] of [[640, 320], [568, 320], [844, 390], [390, 844], [320, 568], [1200, 700], [1920, 700]]) {
+    await page.setViewportSize({ width, height })
+    const seen = await page.evaluate(() => {
+      const load = document.querySelector('.home [data-do=load-progress]')!, r = load.getBoundingClientRect()
+      const others = [...document.querySelectorAll('.home button, .home h1, .home p, .home li')].filter(e => e !== load)
+      return {
+        over: others.filter(e => { const q = e.getBoundingClientRect(); return r.left < q.right && q.left < r.right && r.top < q.bottom && q.top < r.bottom }).map(e => e.getAttribute('aria-label') ?? e.textContent),
+        inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
+        finger: r.height >= 44 && load.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)),
+        level: innerWidth < innerHeight || r.top === document.querySelector('.corners button')!.getBoundingClientRect().top,
+      }
+    })
+    expect(seen, `${width}x${height}`).toEqual({ over: [], inside: true, finger: true, level: true })
+    if (width === 640 || width === 390) await page.screenshot({ path: `screenshots/progress-home-${width}-${test.info().project.name}.png` })
+  }
+  await expect(page.locator('.home button.yellow')).toHaveCount(1)
 })
