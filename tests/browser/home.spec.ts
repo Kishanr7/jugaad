@@ -1,5 +1,14 @@
 import { expect, test } from '../console'
 
+test('in a wide, low window every button of the first screen is whole', async ({ page }) => {
+  await page.goto(process.env.JUGAAD_PREVIEW!)
+  for (const [width, height] of [[1800, 690], [1920, 700], [2560, 720], [3440, 737]]) {
+    await page.setViewportSize({ width, height })
+    const lowest = await page.locator('.home nav button').evaluateAll(all => Math.max(...all.map(button => button.getBoundingClientRect().bottom)))
+    expect(lowest, `${width}x${height}`).toBeLessThanOrEqual(height)
+  }
+})
+
 test('on a short sideways screen every button of the first screen is whole and clear of the logo', async ({ page }) => {
   await page.goto(process.env.JUGAAD_PREVIEW!)
   // Pixel 5, Pixel 9, Pixel 4a 5G, iPhone SE, iPhone 15 and the Galaxy Z Flip 6 cover, then small windows.
