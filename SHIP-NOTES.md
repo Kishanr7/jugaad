@@ -221,3 +221,14 @@ The three additions last for the visit and skip Shuru, shared machines and the s
 The simulation, puzzles, prices, stars, puzzle revision and golden hashes are unchanged, and existing saves load as before.
 
 Real phones were not used. Only a real iPhone can confirm that the share sheet offers Save to Files for the JSON file and that the picker opens it again.
+
+## Not released · What each part does
+
+- **Each part acts once:** the first time a part turns up in a tray, its own card plays a tiny scene of what it does, with its word under it. At most three play per visit, only while the board is idle. Any press, key or scroll ends one at once, and a card out of sight is brought into view and put back. The scenes run in the game's own simulation. Reduced motion holds one still picture.
+- **See it again:** hovering, holding or tabbing to a tray card plays the same scene in its note, every time.
+- **One line to start:** Shuru 1 says to tap or drag a part onto the dashed spot, then to press Chalo!. Any other puzzle without a walkthrough, never run and still empty after six seconds, shows its free hint's first sentence until a part is placed or Hint is opened. Dailies have no free hint, so they stay quiet.
+- **Hints:** six free hints (Gali 3, Chhat 2, 3, 7 and 8, Rasoi 4) now open with the sentence that helps on its own.
+- **Lit hint card:** in side trays about 430 to 540 px high, the card Hint lights up no longer slips half out of view (Gali 5, Rasoi 4 and 8).
+- **Path note:** Shuru 1 no longer talks about the cargo's path before the first run, and no first-steps board does while it is empty.
+
+The save gains one optional list, the parts already met. Older saves see each scene once. Progress files carry it. The simulation, puzzles, prices, stars, tries and hint limits are unchanged.

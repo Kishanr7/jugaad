@@ -1,8 +1,8 @@
 export const tips=[
   'Only the outlined pieces are solid. The painted kitchen is just scenery, so hang it from the hook. A rubber band pulls its two ends together, while a rope only stops them drifting apart.',
-  'The ladoo drops the moment you press Chalo!. Bamboo or a belan up high gives it something to swing from.',
+  'When you press Chalo!, the ladoo drops at once. Bamboo or a belan up high gives it something to swing from.',
   'Think seesaw. The brick can hold the middle of a pole, with the ladoo sitting on one end. A scooter tyre is heavy. Where should it land?',
-  'An engine costs a bundle. Let gravity push instead and try a hinged ski up front.',
+  'Gravity can do the pushing. An engine costs a bundle, so try a hinged ski up front.',
   'A rope alone lets the ladoo swing straight past Chintu’s hand. Something stretchy pulling down from the floor brick can hold it still. You won’t need the cooker.',
   'The cooker kicks towards its lid when it whistles. Try it as a rocket on wheels.',
   'Flick it up off a seesaw again. Nothing at the window catches a ladoo, but a bucket on the sill would.',

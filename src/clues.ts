@@ -9,6 +9,9 @@ export function first(l:Level){
   return hints[l.world].tips[Number(l.id.slice(l.world.length))-1]
 }
 
+/** The free hint's first sentence, for a quiet nudge. Dailies have no free hint, only the full Guide. */
+export const opening=(l:Level)=>l.id.startsWith('daily')?'':/^.*?[.!?]+(?=\s|$)/.exec(first(l))?.[0]??''
+
 const daily=[
   "Hinge the middle of a belan to the top of the fixed brick. Two more belans carry lunch on the right. Two bricks pay for it on the left.",
   "Give the lower brick a balloon on each cheek. Put a fan on the high brick to catch them on the way up.",

@@ -62,6 +62,7 @@ export function readProgress(text: string): RecordBook | string {
       }
     for (const key of SETTINGS) if (from[key] === true) book[key] = true
     if (from.joinsMet) book.joinsMet = from.joinsMet
+    if (from.partsMet) book.partsMet = from.partsMet
     if (from.rivals) book.rivals = from.rivals
     // Tomorrow is allowed for a clock that runs behind. A streak can't be older than Daily #1.
     if (whole(from.lastDaily, 1, dayNumber() + 1) && whole(from.streak, 1, from.lastDaily)) {
@@ -78,6 +79,7 @@ export function merge(book: RecordBook, file: RecordBook) {
   if (!Object.keys(book.best).length && !Object.keys(book.tries).length)
     for (const key of SETTINGS) if (file[key]) book[key] = true
   if (file.joinsMet) book.joinsMet = [...new Set([...book.joinsMet ?? [], ...file.joinsMet])]
+  if (file.partsMet) book.partsMet = [...new Set([...book.partsMet ?? [], ...file.partsMet])]
   mergeRivals(book, file)
   for (const [id, b] of Object.entries(file.builds)) {
     const mine = book.builds[id]

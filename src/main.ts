@@ -3,7 +3,7 @@ import './bench.css'
 import { levels, dailies } from './levels'
 import { anchor, cost, HEIGHT, PARTS } from './parts'
 import { jointAdvice } from './jointAdvice'
-import { missHint } from './clues'
+import { missHint, opening } from './clues'
 import { cargoPointer, destinationLayout, keepsSign } from './fx/goalBadge'
 import { holdClock } from './fx/hold'
 import { seconds } from './guide'
@@ -35,7 +35,7 @@ import { bandGuide, DEMO, FirstUse } from './demo'
 import { hintFocus, HINT_FOCUS, HintArm } from './hintFocus'
 import { marks, previewPath } from './preview'
 import { pathCue } from './pathCue'
-import { PathPreview, pulseCard, verbLabel } from './teach'
+import { PathPreview, pulseCard, showCard, verbLabel } from './teach'
 import { announceJoins, helpJoins, newJoins, syncJoinsCard } from './joins'
 import './design.css'
 import './phone.css'
@@ -50,6 +50,9 @@ import { keepOutcome, SettleBeat, SlowMo, type Outcome } from './settle'
 import { decorateGoal, goalLines, machineName, mountRematch, rematchFor, syncRematch, unmountRematch, type Rematch } from './rematch'
 import { befriend, rivalLine, rivalShare } from './rival'
 import { hasSpare, SPARE } from './spare'
+import { actOnCard, ACTS, actsAllowed } from './acts'
+import { newParts } from './scenes'
+import { verb } from './verbs'
 
 const book=load()
 const all=[...levels,...dailies,sandbox]
@@ -110,6 +113,8 @@ let lastCue=''
 function explainPath(text:string){
   // Nothing worth saying: take down an older key rather than leave it describing another build.
   if(!text){document.getElementById('path-cue')?.remove();lastCue='';return}
+  // Until its first run, Shuru 1 only says how to start.
+  if(actsAllowed&&level.id==='shuru1'&&openingLine())return
   if(text===lastCue||!level.goal||!showing||intro||run||replay||book.pathOff)return
   const host=el('stage')
   document.getElementById('path-cue')?.remove()
@@ -118,12 +123,19 @@ function explainPath(text:string){
   label.setAttribute('role','status')
   label.textContent=text
   host.append(label)
-  const obstacles=[...host.querySelectorAll('#handle,#goal-card,#best-note,#tip,#demo-verb,.ties,#joint-note>div,#camera,#join-new')].map(el=>el.getBoundingClientRect()).filter(r=>r.width)
+  if(!placeNote(label))return label.remove()
+  lastCue=text
+  window.setTimeout(()=>label.remove(),4500)
+}
+// Put a small note on the board where it hides no piece, goal or control. False if there is no such place.
+function placeNote(label:HTMLElement,spots=false){
+  const host=el('stage'),goal=level.goal!
+  const obstacles=[...host.querySelectorAll('#handle,#goal-card,#best-note,#tip,#demo-verb,.ties,#joint-note>div,#camera,#join-new,#path-cue,#start-line')].filter(el=>el!==label).map(el=>el.getBoundingClientRect()).filter(r=>r.width)
   const s=stage.factor
   const bounds=stage.bounds
   const beside=obstacles.flatMap(r=>[r.bottom-bounds.top+10,r.top-bounds.top-label.offsetHeight-10])
-  const cargo=level.fixtures.find(p=>p.id===level.goal!.target)
-  const {art,badge,gauge}=destinationLayout(level.id,level.goal,cargo?PARTS[cargo.kind].h:0)
+  const cargo=level.fixtures.find(p=>p.id===goal.target)
+  const {art,badge,gauge}=destinationLayout(level.id,goal,cargo?PARTS[cargo.kind].h:0)
   if(art){
     const corner=stage.screen({x:art.l,y:art.t})
     obstacles.push(new DOMRect(corner.x-4,corner.y-4,(art.r-art.l)*s+8,(art.b-art.t)*s+8))
@@ -132,11 +144,18 @@ function explainPath(text:string){
     const {x,y}=stage.screen(mark)
     obstacles.push(new DOMRect(x-54*s,y-36*s,108*s,72*s))
   }
-  for(const item of [...level.fixtures,...editor.build.parts,...level.platforms,level.goal]){
+  for(const item of [...level.fixtures,...editor.build.parts,...level.platforms,goal]){
     const {x,y}=stage.screen(item)
     const {w,h}='w' in item?item:PARTS[item.kind]
-    const pad=item===level.goal||('id' in item&&item.id===level.goal.target)?34:6
+    const pad=item===goal||('id' in item&&item.id===goal.target)?34:6
     obstacles.push(new DOMRect(x-w*s/2-pad,y-h*s/2-pad,w*s+2*pad,h*s+2*pad))
+  }
+  if(spots){
+    for(const s of level.slots??[]){
+      const {w,h}=spotShape(level,s),a=stage.screen({x:s.x-w/2,y:s.y-h/2}),b=stage.screen({x:s.x+w/2,y:s.y+h/2})
+      obstacles.push(new DOMRect(a.x-6,a.y-6,b.x-a.x+12,b.y-a.y+12))
+    }
+    for(const {a,b} of slotLabels?.()??[])obstacles.push(new DOMRect(a.x-4,a.y-4,b.x-a.x+8,b.y-a.y+8))
   }
   for(const compact of [false,true]){
     label.classList.toggle('compact',compact)
@@ -148,14 +167,77 @@ function explainPath(text:string){
         const r=new DOMRect(bounds.left+left,bounds.top+top,w,h)
         if(obstacles.some(o=>o.right>r.left&&o.left<r.right&&o.bottom>r.top&&o.top<r.bottom))continue
         label.style.left=left+'px';label.style.top=top+'px'
-        lastCue=text
-        window.setTimeout(()=>label.remove(),4500)
-        return
+        return true
       }
     }
   }
-  label.remove()
+  return false
 }
+// One quiet line on a puzzle never run: how to start on Shuru 1, and elsewhere the free hint's first
+// sentence once the board has stayed empty for a while. Anything placed, run or asked for ends it.
+let lineWait=0, lineNext=0, lineDone=false
+function openingLine(){
+  if(run||replay||lineDone||!level.goal||guided(level)||book.tries[key])return ''
+  const placed=editor.build.parts.length>0
+  if(level.id==='shuru1')return placed?'Now press Chalo!':'Tap or drag a part onto the dashed spot'
+  if(placed)lineDone=true
+  return placed||lineWait>0?'':opening(level)
+}
+function rollLine(dt:number){
+  if(!actsAllowed||intro||introPending||goalUp())return
+  if(!panel.open&&!editor.draft)lineWait-=dt
+  const text=openingLine(), old=document.getElementById('start-line')
+  if((old?.textContent??'')===text)return
+  old?.remove()
+  lineNext-=dt
+  // One note at a time: a new join's own line goes first.
+  if(!text||lineNext>0||document.getElementById('join-new'))return
+  const label=document.createElement('div')
+  label.id='start-line'
+  label.setAttribute('role','status')
+  label.textContent=text
+  el('stage').append(label)
+  // No free place now: the board may have one once another note goes, so look again in a moment.
+  if(!placeNote(label,true)){label.remove();lineNext=500}
+}
+const goalUp=()=>document.getElementById('goal-card')?.hidden===false
+// Each part this save hasn't met acts once, on its own tray card, while the board is idle.
+let stopAct:(()=>void)|undefined, actWait=0, actsLeft=0, aimed=false, physics=false
+// Where the player left the tray, while it is away showing a card that was out of sight.
+let trayHome:{left:number,top:number}|undefined
+const boardIdle=()=>showing&&!!level.goal&&!run&&!replay&&!intro&&!introPending&&!pending&&!panel.open&&!editor.draft&&!editor.start&&!goalUp()
+  &&!root.querySelector('#demo-verb,#tray .hint-pulse,#piece-tip:not([hidden])')&&!root.querySelector('.landscape')!.getClientRects().length
+function meetPart(kind:Kind){
+  if(book.partsMet?.includes(kind))return
+  book.partsMet=[...book.partsMet??[],kind]
+  persist()
+}
+function rollActs(dt:number){
+  if(!actsAllowed||!physics||stopAct||actWait===Infinity||!boardIdle())return
+  actWait-=dt
+  if(actWait>0)return
+  const kind=actsLeft>0?newParts(level,book.partsMet)[0]:undefined, tray=el('tray')
+  // WebKit can leave a smooth scroll stuck in the snapping tray, so a second pass finishes it outright.
+  const behavior=motion.matches||aimed?'auto':'smooth'
+  if(!kind){
+    if(trayHome)tray.scrollTo({...trayHome,behavior})
+    if(trayHome&&!aimed){aimed=true;actWait=600;return}
+    aimed=false;trayHome=undefined;actWait=Infinity
+    return
+  }
+  const card=tray.querySelector<HTMLElement>(`[data-kind="${kind}"]`)!, home={left:tray.scrollLeft,top:tray.scrollTop}
+  if(showCard(tray,card,behavior)){
+    trayHome??=home
+    if(!aimed){aimed=true;actWait=motion.matches?0:600;return}
+  }
+  aimed=false
+  stopAct=actOnCard(card,kind,level.world,verb[kind],motion.matches,boardIdle,played=>{
+    stopAct=undefined
+    actWait=played?ACTS.gapMs:ACTS.quietMs
+    if(played){actsLeft--;meetPart(kind)}
+  })
+}
+root.addEventListener('part-met',ev=>meetPart((ev as CustomEvent<Kind>).detail))
 let hideVerb:(()=>void)|undefined, unpulse:(()=>void)|undefined
 const hintArm=new HintArm()
 function lookAhead(){
@@ -169,6 +251,8 @@ function quietTeach(){
   document.getElementById('path-cue')?.remove()
   stage?.quietTeach();hideVerb?.();hideVerb=undefined
   unpulse?.();unpulse=undefined
+  stopAct?.();stopAct=undefined
+  aimed=false;actWait=ACTS.quietMs
 }
 // The first time in a visit a part that acts on its own lands, show its action for a second.
 function firstDemo(e:Editor,placed:boolean,breeze:boolean){
@@ -320,7 +404,7 @@ async function openLevel(l:Level,build?:Build,shared?:Shared,breeze?:boolean){
       <div class="actions">${btn('reload','Try again','reset','yellow')}</div>`)
     return
   }
-  void initPhysics().catch(()=>toast('Physics could not load. Reload to try again.'))
+  void initPhysics().then(()=>physics=true,()=>toast('Physics could not load. Reload to try again.'))
   bench(l,label(l),book,editor.build)
   markFreeRuns(root)
   root.classList.toggle('bottom',!!book.bottomTray)
@@ -332,6 +416,8 @@ async function openLevel(l:Level,build?:Build,shared?:Shared,breeze?:boolean){
   stage.wind=wind
   stage.rain=!l.goal && book.rain
   showing=true
+  actsLeft=ACTS.perVisit;actWait=0;trayHome=undefined
+  lineWait=ACTS.lineMs;lineNext=0;lineDone=false
   input=new AbortController()
   slotLabels=controls(editor,stage,update,()=>!!run||!!replay||pending,input.signal)?.labels
   update()
@@ -339,6 +425,8 @@ async function openLevel(l:Level,build?:Build,shared?:Shared,breeze?:boolean){
   mission?.addEventListener('click',showGoal,{signal:input.signal})
   mission?.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.stopPropagation();showGoal()}},{signal:input.signal})
   for(const id of ['stage','tray']) el(id).addEventListener('pointerdown',()=>hideGoal(),{signal:input.signal})
+  // Once the player moves the tray, where it stands is where they want it.
+  for(const type of ['pointerdown','wheel','keydown'])el('tray').addEventListener(type,()=>trayHome=undefined,{signal:input.signal,passive:true})
   // A shared build never replays the problem, not even after "Try to beat it".
   if(shared)introSeen.add(key)
   if(replay) replayMenu()
@@ -755,6 +843,7 @@ function frame(now:number){
       }
     }
   }
+  rollLine(dt);rollActs(dt)
   if(settle)rollSettle(dt)
   else if(cutaway)rollCutaway(dt)
   stage.paint(dt,run?undefined:editor)
@@ -1088,6 +1177,7 @@ async function handle(name:string){
     case 'retry-hint':case 'hint':
       if(showing&&level.goal&&!replay&&(!run||run.frame().status==='failure')){
         if(run)reset()
+        lineDone=true
         // A first-steps miss card has already given the first hint, so Hint opens on the next one.
         if(level.tutorial&&misses[key]){hint(level,'more-hint',stage.tracing);return}
         hint(level,'hint',stage.tracing)
@@ -1224,6 +1314,7 @@ document.addEventListener('click',ev=>{
 window.addEventListener('resize',()=>{
   if(!showing)return
   stage.resize();update()
+  document.getElementById('start-line')?.remove()
   const card=document.getElementById('goal-card')
   if(card&&!card.hidden)placeGoalCard(card)
 })
@@ -1301,6 +1392,7 @@ if(import.meta.env.MODE==='e2e'){
     pointing:()=>({ring:stage.ringing,pulse:!!root.querySelector('#tray .hint-pulse')}),
     focus:()=>hintFocus(level),
     demoSeen:(kind:string)=>firstUse.has(kind),
+    partsMet:()=>[...book.partsMet??[]],
     book:()=>({pathOff:!!book.pathOff,tries:book.tries[key]??0,best:book.best[key]??null}),
     intro:()=>!!intro,
     quiet:()=>stage.quiet,
