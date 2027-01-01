@@ -1,7 +1,7 @@
 export const tips=[
   'Lay a plank across the gap. When its left end touches the brick, look for the gold nail.',
   'Snap a plank under the cup. Drop a wheel centre on each end. Look for two teal hinges. The goat already on the board is free and does the pushing.',
-  'Three ladoos in a queue! A bamboo pole reaches further than a plank. Start your bridge at the brick.',
+  'A bamboo pole reaches further than a plank. Start your bridge at the brick. There are three ladoos in the queue!',
   'This time the goat is yours to place. Put the almirah on a cart like the chai’s, or hinge a scooter tyre to each side, and give the goat a clear run at the kerb.',
   'A table fan can push more than a cup. Build a cart first so the chai stays level.',
   'Use the brick as a pivot. A crate pulling down on the right can lift the kancha on the left.',

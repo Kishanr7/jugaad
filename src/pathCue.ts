@@ -6,7 +6,8 @@ import type { Kind, Level } from './types'
 // whether the build wins, even when there is no room to draw a single dot.
 export function pathCue(level: Level, path: Path, dots: Dot[], kinds: readonly Kind[] = []) {
   const cargo=level.fixtures.find(p=>p.id===level.goal?.target)
-  if(!cargo)return ''
+  // An empty first-steps board says how to start instead. Path words mean nothing to a newcomer.
+  if(!cargo||level.tutorial&&!kinds.length)return ''
   const {name,w,h}=PARTS[cargo.kind]
   const visible=dots.some(d=>Math.abs(d.x-cargo.x)>w/2||Math.abs(d.y-cargo.y)>h/2)
   if(visible)return 'Dots show the '+name.toLowerCase()+'’s path for up to 1 s'

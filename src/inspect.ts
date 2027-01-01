@@ -4,20 +4,24 @@ import type {Stage} from './stage'
 import { PARTS, JOINTS } from './parts'
 import type {Kind} from './types'
 import {copy} from './views'
-import {jointVerb,verbFor} from './verbs'
+import {jointVerb,verb,verbFor} from './verbs'
 import {JOIN_RULE} from './joins'
 import {partArt} from './art'
+import {actsAllowed,playScene} from './acts'
 import './guide.css'
 
-type Note={id:string;heading:string;detail:string;tag?:string;kind?:Kind;verb?:string;anchor:DOMRect}
+type Note={id:string;heading:string;detail:string;tag?:string;kind?:Kind;verb?:string;anchor:DOMRect;scene?:boolean}
 export function inspector(e:Editor,stage:Stage,signal:AbortSignal,active:()=>boolean){
   const root=document.getElementById('root')!,tray=document.getElementById('tray')!,l=e.level
   const note=document.createElement('div')
   note.id='piece-tip';note.setAttribute('role','tooltip');note.hidden=true;root.append(note)
+  let endScene:(()=>void)|undefined
+  const calm=matchMedia('(prefers-reduced-motion: reduce)')
   let pending=0,key='',held=false,lastSeen=-Infinity
   const hide=()=>{
     if(!note.hidden)lastSeen=performance.now()
     clearTimeout(pending);key='';note.hidden=true;held=false
+    endScene?.();endScene=undefined
   }
   function show(item:Note){
     if(!active()||e.draft||e.start)return hide()
@@ -30,8 +34,19 @@ export function inspector(e:Editor,stage:Stage,signal:AbortSignal,active:()=>boo
       job.className='verb';job.textContent=item.verb;title.after(job)
     }
     if(item.kind){
-      const img=copy(partArt(item.kind))
+      const kind=item.kind,art=partArt(kind),img=copy(art)
       note.prepend(img)
+      if(item.scene){
+        // The card's scene, every time. The part's own picture is there before it and comes back after it.
+        img.className='scene'
+        const still=calm.matches
+        endScene=playScene(img,kind,l.world,still,()=>!note.hidden&&active(),played=>{
+          if(played)root.dispatchEvent(new CustomEvent('part-met',{detail:kind}))
+          if(played&&still)return
+          img.width=art.width;img.height=art.height
+          img.getContext('2d')!.drawImage(art,0,0)
+        })
+      }
     }
     if(item.tag){
       const tag=document.createElement('b')
@@ -50,7 +65,8 @@ export function inspector(e:Editor,stage:Stage,signal:AbortSignal,active:()=>boo
   }
   function cardTip(card:HTMLElement):Note{
     const kind=card.dataset.kind as Kind,p=PARTS[kind]
-    return {id:'tray-'+kind,kind,verb:verbFor(kind,l),heading:p.name+' · ₹'+p.price,detail:pieceTip(kind,l),
+    // A part that acts differently here, such as a fan with no power, keeps its still picture.
+    return {id:'tray-'+kind,kind,verb:verbFor(kind,l),scene:actsAllowed&&verbFor(kind,l)===verb[kind],heading:p.name+' · ₹'+p.price,detail:pieceTip(kind,l),
       tag:p.mass+' kg · '+(e.canAdd(kind)||(e.slotted?'Drag onto a dashed spot':'Drag to place · Nail +₹'+JOINTS.nail)),anchor:card.getBoundingClientRect()}
   }
   function find(ev:PointerEvent):Note|undefined{

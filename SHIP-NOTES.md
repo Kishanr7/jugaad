@@ -191,9 +191,14 @@ On production, the cheap builds for Gali 7, Chhat 5, Rasoi 3 and Rasoi 7 were ma
 
 Chromium and Windows WebKit both passed the live test. Real phones and Safari were unavailable.
 
-## Next round · not released
+## Release · 31 December 2026
 
-Not merged or deployed yet. The release entry will add the date, links and checks.
+31 December 2026 UTC · `7bffcbe` · [PR #17](https://github.com/Kishanr7/jugaad/pull/17), [PR #18](https://github.com/Kishanr7/jugaad/pull/18) and [PR #21](https://github.com/Kishanr7/jugaad/pull/21)
+
+- [Production](https://2d401ea9.jugaad-4q1.pages.dev/)
+- [Rollback](https://bcc6ce9e.jugaad-4q1.pages.dev/)
+
+The rollback is round fourteen (`5b65031`).
 
 - **Race your last try:** from the second run of a puzzle, a faint copy of the cargo marked "last try" repeats the run before. With reduced motion, the last miss's dotted path stays up instead.
 - **Closest try:** from the second miss that stops short or runs out of time, the card compares it with the closest one on this visit.
@@ -209,7 +214,8 @@ Not merged or deployed yet. The release entry will add the date, links and check
 - **Wide, low windows:** at sizes like 1920 × 700, Daily Jugaad and Sandbox are back on the first screen.
 
 The three additions last for the visit and skip Shuru, shared machines and the sandbox. Nothing new is saved. The simulation, part values, prices and puzzles are unchanged.
-## Not released · Progress file
+
+### Progress file
 
 - **Save progress to a file:** Options downloads `jugaad-progress-<date>.json` with the whole record, a format marker and the puzzle revision. Touch devices get the share sheet first, and a download if the browser refuses to share JSON, as Chrome does.
 - **Load progress from a file:** a summary of the file, this device and the two together comes before any change. Loading merges and never replaces. The cheaper win and its machine stand, no star is lost, the larger try count stands, and unfinished builds already on the device stay. If a better score arrives without a usable machine, the cheapest saved machine stays and its button names that machine's own price. Settings come from the file only on a device nobody has played on.
@@ -221,3 +227,22 @@ The three additions last for the visit and skip Shuru, shared machines and the s
 The simulation, puzzles, prices, stars, puzzle revision and golden hashes are unchanged, and existing saves load as before.
 
 Real phones were not used. Only a real iPhone can confirm that the share sheet offers Save to Files for the JSON file and that the picker opens it again.
+
+### Checks
+
+All 1,479 unit tests passed. The build was 1,907,648 B gzipped.
+
+On production, a save and a shared link from round fourteen still worked. So did saving and loading a progress file, the messages for a lost game or stage file, and the first screen at 568×320.
+
+Chromium passed the live test. Windows WebKit passed one of three runs. The other two finished every step and reported only the cancelled request for the bill script, as in rounds eleven to thirteen. Real phones and Safari were unavailable.
+
+## Not released · What each part does
+
+- **Each part acts once:** the first time a part turns up in a tray, its own card plays a tiny scene of what it does, with its word under it. At most three play per visit, only while the board is idle. Any press, key or scroll ends one at once, and a card out of sight is brought into view and put back. The scenes run in the game's own simulation. Reduced motion holds one still picture.
+- **See it again:** hovering, holding or tabbing to a tray card plays the same scene in its note, every time.
+- **One line to start:** Shuru 1 says to tap or drag a part onto the dashed spot, then to press Chalo!. Any other puzzle without a walkthrough, never run and still empty after six seconds, shows its free hint's first sentence until a part is placed or Hint is opened. Dailies have no free hint, so they stay quiet.
+- **Hints:** six free hints (Gali 3, Chhat 2, 3, 7 and 8, Rasoi 4) now open with the sentence that helps on its own.
+- **Lit hint card:** in side trays about 430 to 540 px high, the card Hint lights up no longer slips half out of view (Gali 5, Rasoi 4 and 8).
+- **Path note:** Shuru 1 no longer talks about the cargo's path before the first run, and no first-steps board does while it is empty.
+
+The save gains one optional list, the parts already met. Older saves see each scene once. Progress files carry it. The simulation, puzzles, prices, stars, tries and hint limits are unchanged.

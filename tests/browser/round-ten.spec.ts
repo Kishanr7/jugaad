@@ -247,6 +247,18 @@ test.describe('the free hint points at the board', () => {
     await expect(page.locator('#tray .hint-pulse')).toHaveCount(0)
     await expect(page.locator('#money')).toHaveAttribute('title', /Hint used/)
   })
+  test('at 932x430 the lit card stays wholly in view in the snapping side tray', async ({ page }) => {
+    await page.setViewportSize({ width: 932, height: 430 })
+    await open(page)
+    await page.evaluate(() => window.qa.load('gali5'))
+    await button(page, 'Hint').click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Got it' }).click()
+    const card = page.locator('#tray [data-kind=fan]')
+    await expect(card).toHaveClass(/hint-pulse/)
+    // Any slip back to a snap position happens just after the scroll.
+    await page.waitForTimeout(400)
+    expect(await card.evaluate(c => { const r = c.getBoundingClientRect(), t = c.parentElement!.getBoundingClientRect(); return r.top >= t.top - 1 && r.bottom <= t.bottom + 1 })).toBe(true)
+  })
   test('Hint on a failed run’s result card points once its Got it is pressed', async ({ page }) => {
     await open(page)
     await page.evaluate(() => window.qa.load('gali5'))

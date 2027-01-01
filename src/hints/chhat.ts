@@ -1,12 +1,12 @@
 export const tips=[
   'A single balloon can barely budge a brick. Give it a friend.',
-  'Put the fan on the little shelf. Let the tiffin rise into the breeze.',
-  'Make a seesaw on the left brick. The right end goes up when the left end gets heavier.',
+  'Let the tiffin rise into the breeze. Put the fan on the little shelf.',
+  'The right end of a seesaw goes up when the left end gets heavier. Make one on the left brick.',
   'A charpai makes a springy runway for three tyres. A longer downhill road can save you the fan fare.',
   'One balloon runs off with the chai. A kite needs a string, and it flies a string’s length above where you tie it. The breeze from the tank pushes it along.',
   'A cooker whistles twice in five seconds. Turn it sideways to give lunch a push each time.',
-  'Let two bricks drop in quick succession. The crate needs a long lever to reach the bell.',
-  'Give the crate a wheel at each end. A little lift buys extra time in the air.'
+  'The crate needs a long lever to reach the bell. Let two bricks drop in quick succession.',
+  'A little lift buys extra time in the air. Give the crate a wheel at each end.'
 ]
 export const next=[
   'Snap the bottom of one balloon to the top of the brick. Stack the second balloon on the first.',

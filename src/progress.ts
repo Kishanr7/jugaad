@@ -40,6 +40,8 @@ export interface RecordBook {
   pathOff?: boolean
   // Round eleven: the rope and band kinds whose one-time "New join" line this save has seen. Absent in older saves.
   joinsMet?: JointKind[]
+  // The parts whose one-time scene has played to its end on this save. Absent in older saves, which see each once.
+  partsMet?: Kind[]
   // Round thirteen: a friend's daily price per day, from their shared link. Absent in older saves.
   rivals?: Rivals
   tries: Record<string, number>
@@ -99,6 +101,10 @@ function checkRecords(book:RecordBook) {
   if(Object.hasOwn(book,'joinsMet')){
     if(Array.isArray(book.joinsMet))book.joinsMet=[...new Set(book.joinsMet.filter(k=>typeof k==='string'&&Object.hasOwn(JOINTS,k)))]
     else delete book.joinsMet
+  }
+  if(Object.hasOwn(book,'partsMet')){
+    if(Array.isArray(book.partsMet))book.partsMet=[...new Set(book.partsMet.filter(k=>typeof k==='string'&&Object.hasOwn(PARTS,k)))]
+    else delete book.partsMet
   }
   // Friend prices from the last month only.
   if(Object.hasOwn(book,'rivals')){
@@ -237,6 +243,7 @@ function reconcile(book:RecordBook,base:string|null,current:string) {
   }
   // A join met in either tab stays met.
   if(book.joinsMet?.some(k=>!latest.joinsMet?.includes(k)))latest.joinsMet=[...new Set([...latest.joinsMet??[],...book.joinsMet])]
+  if(book.partsMet?.some(k=>!latest.partsMet?.includes(k)))latest.partsMet=[...new Set([...latest.partsMet??[],...book.partsMet])]
   // A friend's price seen in either tab stays, the cheaper one for each day.
   mergeRivals(latest,book)
   for(const [id,b] of Object.entries(book.builds)){

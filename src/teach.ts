@@ -135,13 +135,22 @@ export function verbLabel(host: HTMLElement, text: string, at: Point, ms: number
   return () => { cancelAnimationFrame(frame); window.clearTimeout(id); b.remove() }
 }
 
+/** Bring a tray card wholly into view, and say whether it was out of it. */
+export function showCard(tray: HTMLElement, card: HTMLElement, behavior: ScrollBehavior = 'auto') {
+  const a = card.getBoundingClientRect(), b = tray.getBoundingClientRect()
+  // The side tray snaps cards to its top edge (6px of padding, phone.css). Stopping anywhere else, it would slip back.
+  if (a.top < b.top - 1 || a.bottom > b.bottom + 1) tray.scrollTo({ top: tray.scrollTop + a.top - b.top - 6, behavior })
+  else if (a.left < b.left - 1 || a.right > b.right + 1) card.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior })
+  else return false
+  return true
+}
 /** A marigold pulse on one tray card for the free hint. */
 export function pulseCard(tray: HTMLElement, kind: string, ms: number) {
   const card = tray.querySelector<HTMLElement>(kind === 'joins' ? '.joins' : `[data-kind="${kind}"]`)
   if (!card) return () => {}
   for (const c of tray.querySelectorAll('.hint-pulse')) c.classList.remove('hint-pulse')
   card.classList.add('hint-pulse')
-  card.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  showCard(tray, card)
   const id = window.setTimeout(() => card.classList.remove('hint-pulse'), ms)
   return () => { window.clearTimeout(id); card.classList.remove('hint-pulse') }
 }
