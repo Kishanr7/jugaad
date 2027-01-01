@@ -1,9 +1,9 @@
 # Jugaad
 
-- [Production](https://jugaad.kishanr7.com/) uses direct Pages uploads from clean main. Rounds one to fourteen and the 31 December 2026 release (PRs #17, #18 and #21) are merged and live. Use Node 22.12+.
+- [Production](https://jugaad.kishanr7.com/) uses direct Pages uploads from clean main. The 1 January 2027 release [What each part does](https://github.com/Kishanr7/jugaad/pull/22) is live at `9ce82cc` (Pages `11a0e590`, rollback `2d401ea9`). Use Node 22.12+.
 - The game has 30 campaign puzzles and 24 dailies, with two solutions each outside Shuru. New players start with the six Shuru puzzles, whose slot boards place and join parts by themselves. Shuru stars follow the price, and hints never cap them. Merge or deploy only when Kishan says so.
 - Keep the fixed-step simulation and part values stable. Check `npm test`, `npm run test:depth`, `npm run build` and `npm run test:e2e`. Only Shuru, Gali 1 and 2, and Gali 7 (one plank on the wall peg is its intended answer, from round fourteen) are exempt from depth.
-- Hover, Tab or hold to inspect. Every puzzle has a goal and a first move. Campaign Hint → Show sketch → Trace on board guides the player without changing the build. Daily Guide keeps solutions private.
+- Each new part acts once in the tray. Hover, Tab or hold to replay its demo. Unplayed campaign puzzles without a walkthrough show one line after six idle seconds. Campaign Hint → Show sketch → Trace on board guides the player without changing the build. Daily Guide keeps solutions private.
 - Try Follow cargo on Gali 5, Gali 8 and Chhat 6. V2 saves import only preferences. Older shared builds open watch-only.
 - A fresh blind review in round 22 chose Jugaad 5–0 for the first time. Chhat 6 and Gali 9 won against Lumino City, the cart against Poly Bridge, and the chain and editor against Contraption Maker. Round 21 was 4–1. Retain the same reference timings and fresh reviewers. Keep reference footage outside the game.
 - See SHIP-NOTES.md for each release, its rollback link and the WebKit exceptions. A physical Android performance check is pending.

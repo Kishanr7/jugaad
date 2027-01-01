@@ -177,8 +177,10 @@ export function bench(l:Level,label:string,book:RecordBook,build?:Build){
     },{root:el('tray'),threshold:.99})
     joinsVisibility.observe(joins)
   }
-  for(const card of root.querySelectorAll<HTMLButtonElement>('[data-kind]'))
-    card.prepend(copy(partArt(card.dataset.kind as Kind)))
+  for(const card of root.querySelectorAll<HTMLButtonElement>('[data-kind]')){
+    const art=partArt(card.dataset.kind as Kind)
+    card.prepend(copy(art,l.goal&&art.width>=2*art.height?'wide':''))
+  }
   // Wide screens show the world's own backdrop around the board, well behind it and clearly outside play.
   const wide=document.createElement('canvas')
   wide.className='surround';wide.width=600;wide.height=300;wide.style.opacity=String(SURROUND)
