@@ -236,7 +236,12 @@ On production, a save and a shared link from round fourteen still worked. So did
 
 Chromium passed the live test. Windows WebKit passed one of three runs. The other two finished every step and reported only the cancelled request for the bill script, as in rounds eleven to thirteen. Real phones and Safari were unavailable.
 
-## Not released · What each part does
+## Release · What each part does
+
+1 January 2027 UTC · `9ce82cc` · [PR #22](https://github.com/Kishanr7/jugaad/pull/22)
+
+- [Production](https://11a0e590.jugaad-4q1.pages.dev/)
+- [Rollback](https://2d401ea9.jugaad-4q1.pages.dev/)
 
 - **Each part acts once:** the first time a part turns up in a tray, its own card plays a tiny scene of what it does, with its word under it. At most three play per visit, only while the board is idle. Any press, key or scroll ends one at once, and a card out of sight is brought into view and put back. The scenes run in the game's own simulation. Reduced motion holds one still picture.
 - **See it again:** hovering, holding or tabbing to a tray card plays the same scene in its note, every time.

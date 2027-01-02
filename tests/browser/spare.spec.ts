@@ -120,7 +120,7 @@ test('first steps and shared machines keep quiet, until the machine is the playe
   await expect(clue(page)).toHaveText(SPARE)
 })
 
-test('at 640×320 the fullest daily card has room for the clue: every main button is in view', async ({ page }) => {
+test('at 640×320 the fullest daily card has room for the clue: every main button is in view', async ({ page, browserName }) => {
   // Day 17 plays Daily 17, whose obvious build has a spare fan.
   await page.clock.setFixedTime('2027-01-03T09:00:00Z')
   await page.addInitScript(revision => {
@@ -133,7 +133,8 @@ test('at 640×320 the fullest daily card has room for the clue: every main butto
   await page.evaluate(() => window.qa.load('daily17', 'obvious'))
   await expect(page.locator('.mission b')).toHaveText('Daily #17')
   await win(page)
-  await expect(clue(page)).toHaveText(SPARE)
+  // WebKit can take 20 seconds to finish checking the daily build after the win.
+  await expect(clue(page)).toHaveText(SPARE, browserName === 'webkit' ? { timeout: 25000 } : {})
   const report = page.locator('#report')
   for (const line of ['New best!', 'your friend ₹12', 'Daily streak · 12', 'Tomorrow:']) await expect(report).toContainText(line)
   for (const name of ['Tweak', 'Share score', 'Levels']) await expect(inCard(page, name)).toBeInViewport({ ratio: 1 })
