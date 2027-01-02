@@ -251,3 +251,22 @@ Chromium passed the live test. Windows WebKit passed one of three runs. The othe
 - **Path note:** Shuru 1 no longer talks about the cargo's path before the first run, and no first-steps board does while it is empty.
 
 The save gains one optional list, the parts already met. Older saves see each scene once. Progress files carry it. The simulation, puzzles, prices, stars, tries and hint limits are unchanged.
+
+## Release · Tray counts
+
+2 January 2027 UTC · `2bf910e` · [PR #23](https://github.com/Kishanr7/jugaad/pull/23)
+
+- [Production](https://f689a54c.jugaad-4q1.pages.dev/) · `f689a54c`
+- [Rollback](https://11a0e590.jugaad-4q1.pages.dev/) · `11a0e590`
+
+Wide parts now fit below the price and stock count, or between them on the shortest side trays. Regression tests cover the plank, bamboo, charpai and belan at four screen sizes in Chromium and WebKit.
+
+The clean build was 1,910,901 B gzipped. After 15 consecutive homepage matches, all 22 build files were verified. Both live tests passed. A returning Chromium profile kept its three-star ₹29 Shuru 1 win and could still open Shuru 2.
+
+## Development tooling · Wrangler WebSocket fix
+
+2 January 2027 UTC · `85b6a50` · [PR #24](https://github.com/Kishanr7/jugaad/pull/24)
+
+Wrangler stayed at 4.176.0. A scoped npm override updated Miniflare’s `ws` from 8.23.1 to 8.23.4. The game’s runtime dependencies were unchanged, so no deployment was needed. Production stayed on `f689a54c`.
+
+The clean install and build passed. Both npm audits reported zero vulnerabilities. All 1,509 unit tests and six local WebSocket checks passed.
